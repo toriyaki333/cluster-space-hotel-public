@@ -1,0 +1,9 @@
+{
+ "sr": 48000,
+ "frames": 4992000,
+ "callbacks": 61,
+ "peak": 0.39183342456817627,
+ "rms": 0.07540917704923757,
+ "sec": 104,
+ "source": "script.js startAudio(見本 index.html 1773-1786)"
+}

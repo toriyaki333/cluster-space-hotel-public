@@ -1,0 +1,6 @@
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Module] Error: 'com.unity.editor.headless' was not found.
+Shader 'VRM/Universal Render Pipeline/MToon': fallback shader 'Hidden/Universal Render Pipeline/FallbackError' not found
+UnityEngine.Debug:LogWarning (object)
+Shader error in 'SpaceHotel/Points': invalid subscript 'xy' at Assets/SpaceHotel/Shaders/Points.shader(28) (on glcore)

@@ -1,0 +1,42 @@
+# 見本で近くの光を1つずつ消し、画の明るさの下がり方を書き出す(2026-12-14、7階までのスレッド。Unity の同じ試しと並べるため)。Unity は使わない。
+# tools/export/light_contrib.js が docs/ref/extra/light_contrib.txt を置いて push する。
+# 使うのは GitHub が用意する GITHUB_TOKEN だけ(このリポジトリへの書き込みのみ)
+name: light-contrib
+on:
+  push:
+    branches: [claude/project-thread-234rox]
+    paths:
+      - tools/export/light_contrib.js
+      - .github/workflows/light-contrib.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: light-contrib-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: playwright
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: site
+        run: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+      - name: light
+        run: |
+          set -o pipefail
+          node tools/export/light_contrib.js docs/ref/extra/light_contrib.txt 2>&1 | tee /tmp/light.log
+      - name: push
+        if: always()
+        run: |
+          git config user.name "light-contrib (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ref/extra/light_contrib.txt
+          git commit -q -m "見本の光の効き方を書き出した(docs/ref/extra/light_contrib.txt、GitHub Actions)" || exit 0
+          # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで rebase が途中で止まり、残りの回も「unmerged files」で止まって結果が消えたのに、段は成功になった)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

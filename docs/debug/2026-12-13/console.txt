@@ -1,0 +1,5 @@
+コンパイルエラー: 0件
+警告: Shader Unsupported: 'VRM/Universal Render Pipeline/MToon' - All subshaders removed（CCK同梱シェーダー、Built-inでは未対応。今回のシーンでは未使用）
+ライセンス: 'com.unity.editor.headless' was not found（前回同様、実行自体は完走）
+[宇宙ホテル] 1F ロビーを組み立てました
+後処理: スクショに掛けた（ブルーム適用成功）

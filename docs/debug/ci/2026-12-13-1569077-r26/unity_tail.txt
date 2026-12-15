@@ -1,0 +1,80 @@
+映り込みの箱: 1 個
+  箱 MirrorProbe: 形 Custom・焼いた画 MirrorProbe_Linear_v35・今使う画 MirrorProbe_Linear_v35・箱に合わせる True・中心 (-3.43, 3.00, 0.00)・大きさ (81.55, 24.00, 88.40)・強さ 1
+  Floor_Mirror が受ける箱: 1 個 MirrorProbe 1.00・受け方 BlendProbes・床の大きさ (88.92, 0.00, 88.92)(0 個なら空の既定の映り込み=黒)
+  既定の映り込み: Custom・Env
+周辺減光: あり
+後処理: あり、にじみ: あり
+撮る物: AU(SPACEHOTEL_DIAG で全部の場所を同じ物に)。800×450。明るさは 0〜255、暗=16未満、暖=赤〜黄、光=200超(シャンデリアなど)の割合
+04(AU): 見本 RGB[25,51,95] 明るさ10/50/90%=3/17/160 暗49% 暖0.1% 青52% 光2.3%
+  A_そのまま: RGB[19,49,96] 明るさ10/50/90%=1/14/156 暗52% 暖0.1% 青52% 光0.9%  20.0 秒
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[20,51,98] 明るさ10/50/90%=2/16/157 暗50% 暖0.1% 青53% 光1.0%  14.5 秒
+
+    設定: pp=Bloom.diffusion=max(7→10)→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[2,8,39] 明るさ10/50/90%=2/4/24 暗85% 暖0.2% 青20% 光0.0%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[17,30,103] 明るさ10/50/90%=5/21/78 暗45% 暖0.0% 青63% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[1,6,37] 明るさ10/50/90%=2/4/18 暗89% 暖0.2% 青19% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  04 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 [25,51,95]・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差43  全体[19,49,96]  床[2,7,37] [16,28,101] [1,5,35]
+    2. U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため)  差50  全体[20,51,98]  床[2,8,39] [17,30,103] [1,6,37]
+10(AU): 見本 RGB[4,6,31] 明るさ10/50/90%=1/2/13 暗92% 暖0.1% 青11% 光0.2%
+  A_そのまま: RGB[4,7,31] 明るさ10/50/90%=1/3/13 暗91% 暖0.2% 青10% 光0.1%  7.7 秒
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[4,7,32] 明るさ10/50/90%=1/3/13 暗91% 暖0.2% 青10% 光0.1%  7.5 秒
+
+    設定: pp=Bloom.diffusion=max(7→10)→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[0,2,14] 明るさ10/50/90%=1/2/3 暗99% 暖0.0% 青1% 光0.0%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[1,5,20] 明るさ10/50/90%=2/2/3 暗97% 暖0.0% 青4% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[14,16,41] 明るさ10/50/90%=1/2/89 暗80% 暖0.0% 青14% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  10 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 [4,6,31]・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差189  全体[4,7,31]  床[0,2,13] [1,5,20] [14,16,41]
+    2. U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため)  差189  全体[4,7,32]  床[0,2,14] [1,5,20] [14,16,41]
+12(AU): 見本 RGB[25,41,96] 明るさ10/50/90%=8/24/99 暗24% 暖1.6% 青70% 光1.7%
+  A_そのまま: RGB[14,31,81] 明るさ10/50/90%=1/16/92 暗51% 暖1.0% 青48% 光1.2%  22.1 秒
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[14,32,82] 明るさ10/50/90%=1/17/93 暗49% 暖1.0% 青49% 光1.2%  21.7 秒
+
+    設定: pp=Bloom.diffusion=max(7→10)→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[20,27,68] 明るさ10/50/90%=13/24/43 暗31% 暖2.6% 青33% 光0.4%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[6,16,70] 明るさ10/50/90%=9/17/22 暗40% 暖0.6% 青65% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[9,18,80] 明るさ10/50/90%=11/17/34 暗37% 暖0.9% 青70% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  12 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 [25,41,96]・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差259  全体[14,31,81]  床[20,26,67] [6,15,69] [9,17,78]
+    2. U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため)  差260  全体[14,32,82]  床[20,27,68] [6,16,70] [9,18,80]
+  (撮った物の合計: 94.7 秒)
+合計: 94.8 秒 / 終わり 14:44:04
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:106)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 106)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

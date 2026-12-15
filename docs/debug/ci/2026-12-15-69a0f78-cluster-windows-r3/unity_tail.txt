@@ -1,0 +1,80 @@
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m239_sprite_312.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m226_sprite_299.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m224_sprite_297.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m223_sprite_296.mat
+ 0.2 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/World/Implements/WorldRuntimeSetting/WorldRuntimeSetting.cs
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/EnvSky.mat
+ 0.2 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/World/Implements/DespawnHeights/DespawnHeight.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/World/Implements/SpawnPoints/SpawnPoint.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/PostProcessVolume.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/PostProcessProfile.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/Item/Implements/RidableItem.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/ColorGrading.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/Item/Implements/Item.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Vignette.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Bloom.cs
+-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
+Bundle Name: StandaloneWindows
+Compressed Size:1.0 kb
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               0.0 kb	 0.0% 
+Meshes                 0.0 kb	 0.0% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                0.0 kb	 0.0% 
+Other Assets           0.2 kb	 4.4% 
+Levels                 0.0 kb	 0.0% 
+File headers           3.9 kb	 95.6% 
+Total User Assets      4.1 kb	 100.0% 
+Complete build size    4.1 kb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 0.1 kb	 2.5% AssetBundle Object
+ 0.1 kb	 2.0% Built-in AssetBundleManifest: AssetBundleManifest
+-------------------------------------------------------------------------------
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=79100e1a8411252a5897c30f0a0248ad): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+DisplayProgressbar: Post-Process Export Resource
+[宇宙ホテル cluster]
+cluster に上げる前の確かめ(上げない): 向け windows / 名前 spacehotelcheck / Unity 6000.2.6f2
+カメラの描く範囲: 0.05 m から 6000 m(見本と同じ。cluster の既定は 1000 m まで)
+作る: 162 秒
+音: BGM / bgm_loop 64.0 秒 / くり返し True / 起動で鳴る True / 2D True / 音量 1.00 / 読み方 Streaming
+座れる椅子: 274 席(Ridable Item 274・降りる所あり 273・CCK あり) / 1F dining 56 / 1F sofa 22 / 1F tub1 4 / 2F dining 116 / 7F bench 1 / 7F chair7 10 / 7F stool 11 / 7F tub7 54
+物の数(実測、組み立て前のシーン): GameObject 7643 個・形(MeshRenderer 1662・骨の形 10、骨 1301)・描く回数の上限 1672 回(全部が見えた時、光の描き足しは別)・三角形 2,711,299・頂点 2,826,262・光 26(点 25・スポット 1)・Animator 13・当たり判定 624
+  三角形の多い形(上位 8): m106_0_std 349,592 / m371_0_basic 161,200 / s_jelly_m221_0_basic(骨) 146,300 / m369_0_std 118,032 / m10_0_basic 67,808 / m514_0_std 67,584 / m117_0_basic 64,896 / m518_0_basic 59,248
+  流れ星: Animator 4・濃さの動き 4・長さ 120 秒
+  1000 m(cluster の既定)より先にかかる形 8 個(出現場所から、箱の近い所〜遠い所): g2_gen(SpaceHotel/G2) 61〜1798 m 一部切れる / g1_gen(SpaceHotel/G1) 96〜1740 m 一部切れる / g1124_gen(SpaceHotel/G6) 1102〜1590 m 全部切れる / g0_gen(SpaceHotel/G0) 0〜5218 m 一部切れる / g4_gen(SpaceHotel/G3) 273〜2527 m 一部切れる / g6_gen(SpaceHotel/G3) 976〜1650 m 一部切れる / g3_gen(SpaceHotel/G3) 281〜2239 m 一部切れる / g5_gen(SpaceHotel/G3) 0〜2444 m 一部切れる
+落ちた時の高さ: -230.0 m(建物の一番下 -210.0 m の 20 m 下。見当)
+CCK の検査: 通った 
+組み立て: 110 秒
+  StandaloneWindows: 42.4 MB(spacehotelcheck)
+合計 42.4 MB・1 個
+全体: 273 秒 / 結果: ok
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:173)
+
+(Filename: Assets/Editor/SpaceHotelCluster.cs Line: 173)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

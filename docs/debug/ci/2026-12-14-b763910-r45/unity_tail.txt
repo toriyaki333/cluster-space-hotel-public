@@ -1,0 +1,80 @@
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[22,35,108] 明るさ10/50/90%=8/25/86 暗40% 暖0.0% 青64% 光0.1%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[3,9,40] 明るさ10/50/90%=5/7/22 暗88% 暖0.2% 青19% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+12(U): 見本 RGB[25,41,96] 明るさ10/50/90%=8/24/99 暗24% 暖1.6% 青70% 光1.7%
+    HDR を書き出した: 12_hdr.f16.gz 800×450 RGB 16bit 小数・下の行から、1612 KB、明るさの平均 0.108・最大 16.82、8.2 秒
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[28,44,104] 明るさ10/50/90%=5/27/109 暗21% 暖2.1% 青71% 光2.0%  8.0 秒
+
+    設定: hdr=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[40,44,98] 明るさ10/50/90%=23/40/73 暗0% 暖3.1% 青93% 光0.9%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[15,26,93] 明るさ10/50/90%=24/26/32 暗0% 暖0.5% 青97% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[14,27,99] 明るさ10/50/90%=22/25/41 暗0% 暖0.7% 青92% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+r05(U): 見本 docs/ref/05_1F水槽バー.jpg
+    HDR を書き出した: r05_hdr.f16.gz 800×450 RGB 16bit 小数・下の行から、1694 KB、明るさの平均 0.150・最大 19.47、12.0 秒
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[38,59,144] 明るさ10/50/90%=10/49/128 暗17% 暖0.2% 青81% 光2.5%  12.0 秒
+
+    設定: hdr=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[49,58,160] 明るさ10/50/90%=35/53/103 暗0% 暖0.0% 青99% 光0.1%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[62,81,194] 明るさ10/50/90%=52/73/132 暗0% 暖0.1% 青98% 光1.5%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[51,63,168] 明るさ10/50/90%=41/59/106 暗0% 暖0.0% 青99% 光0.4%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+r06(U): 見本 docs/ref/06_バーの天井のクラゲ.jpg
+    HDR を書き出した: r06_hdr.f16.gz 800×450 RGB 16bit 小数・下の行から、1047 KB、明るさの平均 0.172・最大 4.25、2.7 秒
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[53,101,185] 明るさ10/50/90%=17/74/222 暗10% 暖0.0% 青82% 光12.2%  2.8 秒
+
+    設定: hdr=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[44,92,197] 明るさ10/50/90%=43/72/153 暗0% 暖0.0% 青94% 光7.8%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[107,141,220] 明るさ10/50/90%=68/109/254 暗0% 暖0.0% 青80% 光26.8%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[51,101,207] 明るさ10/50/90%=51/81/178 暗0% 暖0.0% 青93% 光8.5%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+r07(U): 見本 docs/ref/07_バーのお酒の棚.jpg
+    HDR を書き出した: r07_hdr.f16.gz 800×450 RGB 16bit 小数・下の行から、1462 KB、明るさの平均 0.127・最大 60.66、1.5 秒
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[35,66,141] 明るさ10/50/90%=3/44/159 暗28% 暖0.3% 青65% 光7.0%  1.5 秒
+
+    設定: hdr=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[26,39,99] 明るさ10/50/90%=2/13/88 暗51% 暖0.1% 青50% 光0.0%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[15,24,61] 明るさ10/50/90%=1/11/86 暗55% 暖0.8% 青35% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[28,39,94] 明るさ10/50/90%=1/8/94 暗52% 暖0.0% 青49% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  (撮った物の合計: 65.5 秒)
+合計: 65.6 秒 / 終わり 19:14:55
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:119)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 119)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

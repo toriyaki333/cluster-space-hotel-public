@@ -1,0 +1,107 @@
+# ワールドの流れ: 見本を撮る → 書き出す → 音 → 4つ向けの組み立てと CCK の検査 → 見本との比べ → 1枚の要約、をボタン1つで最後まで回す
+# (2026-12-15 [道具] 指示 20261215122500078「クレジットでやってた処理の大半を自動化」・00079「最高効率で、クレジットもほんの少し」)。
+# 中身は今までの手順(export-scene・render-bgm・shoot-ref・cluster-check・unity-floors)をそのまま呼ぶだけ(workflow_call)。段の中身は変えない。
+# いつ動くか: tools/world/run.env が main で変わった時(Claude から回す道。GitHub の連携は Run workflow を押せない: 2026-12-15 403)と、Actions の画面の Run workflow。
+# 結果: docs/debug/pipeline/日付-コミット-r回/summary.md(60 行まで)と summary.json、docs/debug/pipeline/runs.log に1行。
+# 上げる(cluster-upload)は呼ばない(upload.env の push だけで動く決まり。selftest の cluster_upload_guard)。
+# 書き出しの後の段は main の今の版(ref: main)を組み立てる。書き出しが push した物を使うため(呼ばれた手順は呼んだ側の github.sha を取り出す)。
+# 出どころ: https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations
+#   (呼ぶ側の env は渡らない・secrets: inherit・jobs.<id>.if が使える・呼んだ側と同じ concurrency の組に cancel を付けると取り消し合う)
+name: world-pipeline
+on:
+  push:
+    branches: [main]
+    paths: [tools/world/run.env]
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: 回す段(ref,export,bgm,check,floors から。空なら tools/world/run.env の STEPS)
+        required: false
+        default: ''
+      platforms:
+        description: 向け(windows,mac,ios,android から。空なら run.env の PLATFORMS)
+        required: false
+        default: ''
+permissions:
+  contents: write
+  actions: read
+# この流れは1つずつ(中で呼ぶ Unity の段は、それぞれの手順の組 unity-diag・unity-floors で順番を待つ。ここに同じ組の名前は付けない)
+concurrency: { group: world-pipeline, cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      steps: ${{ steps.p.outputs.steps }}
+      platforms: ${{ steps.p.outputs.platforms }}
+      floors: ${{ steps.p.outputs.floors }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 段を決める
+        id: p
+        env:
+          IS: ${{ inputs.steps }}
+          IP: ${{ inputs.platforms }}
+        run: |
+          v() { sed -n "s/^$1=//p" tools/world/run.env | head -1; }
+          S=${IS:-$(v STEPS)}; P=${IP:-$(v PLATFORMS)}
+          for s in $(echo "$S" | tr ',' ' '); do case "$s" in ref|export|bgm|check|floors) ;; *) echo "::error::知らない段: $s"; exit 1;; esac; done
+          echo "steps=,$S," >> "$GITHUB_OUTPUT"; echo "platforms=$P" >> "$GITHUB_OUTPUT"; echo "floors=$(v FLOORS)" >> "$GITHUB_OUTPUT"
+          echo "段: $S / 向け: $P" >> "$GITHUB_STEP_SUMMARY"
+  ref:
+    needs: plan
+    if: contains(needs.plan.outputs.steps, ',ref,')
+    uses: ./.github/workflows/shoot-ref.yml
+    with: { ref: main }
+    secrets: inherit
+  export:
+    needs: [plan, ref]
+    if: ${{ !cancelled() && contains(needs.plan.outputs.steps, ',export,') && needs.ref.result != 'failure' }}
+    uses: ./.github/workflows/export-scene.yml
+    with: { ref: main }
+    secrets: inherit
+  bgm:
+    needs: [plan, ref]
+    if: ${{ !cancelled() && contains(needs.plan.outputs.steps, ',bgm,') && needs.ref.result != 'failure' }}
+    uses: ./.github/workflows/render-bgm.yml
+    with: { ref: main }
+    secrets: inherit
+  # 組み立てと比べは別の組なので同時に走る(Unity の席は2台まで。selftest unity_groups)
+  check:
+    needs: [plan, export, bgm]
+    if: ${{ !cancelled() && contains(needs.plan.outputs.steps, ',check,') && needs.export.result != 'failure' && needs.bgm.result != 'failure' }}
+    uses: ./.github/workflows/cluster-check.yml
+    with: { ref: main, platforms: '${{ needs.plan.outputs.platforms }}' }
+    secrets: inherit
+  floors:
+    needs: [plan, export, bgm]
+    if: ${{ !cancelled() && contains(needs.plan.outputs.steps, ',floors,') && needs.export.result != 'failure' && needs.bgm.result != 'failure' }}
+    uses: ./.github/workflows/unity-floors.yml
+    with: { ref: main, floors: '${{ needs.plan.outputs.floors }}' }
+    secrets: inherit
+  summary:
+    needs: [plan, ref, export, bgm, check, floors]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: 1枚の要約を作る
+        env:
+          RES: '{"ref":"${{ needs.ref.result }}","export":"${{ needs.export.result }}","bgm":"${{ needs.bgm.result }}","check":"${{ needs.check.result }}","floors":"${{ needs.floors.result }}"}'
+        run: |
+          git pull -q --rebase origin main || true
+          D="docs/debug/pipeline/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
+          python3 -I tools/world/summary.py . --sha "${{ github.sha }}" --run "${{ github.run_number }}" --results "$RES" --out "$D"
+          cat "$D/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "D=$D" >> "$GITHUB_ENV"
+      - name: 要約を push
+        run: |
+          git config user.name "world-pipeline (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D" docs/debug/pipeline/runs.log
+          git commit -q -m "ワールドの流れ r${{ github.run_number }} の要約($(head -1 "$D/summary.md" | cut -c1-60))" || exit 0
+          # 食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(selftest 7t)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

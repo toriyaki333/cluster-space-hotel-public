@@ -1,0 +1,9 @@
+﻿cluster: 登録したワールドに上げる(非公開のまま)
+  StandaloneWindows: 26.3 MB
+  StandaloneOSX: 26.2 MB
+  iOS: 24.4 MB
+  Android: 24.7 MB
+上げる先: 「宇宙ホテル(試し)」(登録した物、ID が一致)
+サムネイルを付けた: thumbnail.jpg 122 KB(名前・説明は変えていない)
+上げた(cluster の返事を受け取った)。ワールドは公開していない
+全体: 312 秒 / 結果: ok

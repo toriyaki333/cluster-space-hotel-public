@@ -1,0 +1,74 @@
+// 2026-12-13 v8 の Builder(書き出しを読む方式)で使う Unity の関数の形だけ
+using System; using System.Collections.Generic;
+namespace UnityEngine {
+public struct Matrix4x4 { public float this[int r,int c]{get=>0;set{}} public Matrix4x4 inverse=>this; public Matrix4x4 transpose=>this; public float determinant=>0; public Vector3 MultiplyPoint3x4(Vector3 p)=>p; public Vector3 MultiplyVector(Vector3 v)=>v; public Vector3 MultiplyPoint(Vector3 p)=>p; public static Matrix4x4 identity; public float m11,m13; public static Matrix4x4 operator*(Matrix4x4 a,Matrix4x4 b)=>a; }
+public struct Vector4 { public float x,y,z,w; public Vector4(float x,float y,float z,float w){this.x=x;this.y=y;this.z=z;this.w=w;} public static Vector4 zero; }
+public enum MeshTopology{Triangles,Quads,Lines,LineStrip,Points}
+public enum TextureWrapMode{Repeat,Clamp,Mirror,MirrorOnce}
+public enum FilterMode{Point,Bilinear,Trilinear}
+public enum FogMode{Linear=1,Exponential,ExponentialSquared}
+public enum ColorSpace{Uninitialized=-1,Gamma,Linear}
+public enum LightShadows{None,Hard,Soft} public enum LightRenderMode{Auto,ForcePixel,ForceVertex}
+public class Texture3D:Texture{ public Texture3D(int w,int h,int d,TextureFormat f,bool m){} public TextureWrapMode wrapMode; public FilterMode filterMode; public void SetPixels(Color[] c){} public void Apply(){} public int depth; public TextureFormat format; public Color[] GetPixels()=>null; }
+public class BoxCollider:Collider{ public bool isTrigger; public Vector3 size, center; }
+public class Cubemap:Texture{ public Cubemap(int w,TextureFormat f,bool m){} public TextureFormat format; public int mipmapCount; }
+public class QualitySettings{ public static int pixelLightCount, antiAliasing; public static string[] names; public static ShadowQuality shadows; public static int GetQualityLevel()=>0; } public enum ShadowQuality{Disable,HardOnly,All}
+public class DynamicGI{ public static void UpdateEnvironment(){} }
+}
+namespace UnityEngine { public static class JsonUtility { public static T FromJson<T>(string s)=>default(T); } }
+namespace UnityEditor { public class AssetPostprocessor{ public string assetPath; public AssetImporter assetImporter; } }
+// 2026-12-13 v10: 通り道の確認で、手前の飾りの奥まで全部の当たりを見る
+namespace UnityEngine { public partial struct RaycastHit{ public float distance; public Vector3 point; } public partial class Physics{ public static RaycastHit[] RaycastAll(Vector3 o,Vector3 d,float m)=>null; } }
+// 2026-12-13 v11: 短い試し(SpaceHotelDiag.cs)
+namespace UnityEngine { public struct Ray{ public Ray(Vector3 o,Vector3 d){} } public struct Color32{ public byte r,g,b,a; public static implicit operator Color(Color32 c)=>default(Color); } public static partial class ImageConversion{ public static bool LoadImage(Texture2D t,byte[] d)=>true; } public partial class Physics{ public static RaycastHit[] RaycastAll(Ray r,float m)=>null; } public class Color2{} }
+namespace UnityEngine.Profiling { public class Profiler{ public static long GetRuntimeMemorySizeLong(UnityEngine.Object o)=>0; } }
+namespace UnityEngine { public partial class StubExtra{ } }
+// 2026-12-13 v12
+namespace UnityEngine { public partial class StubExtra{} }
+// v14: Unity を開いたまま試しを始める所(SpaceHotelTrigger)
+namespace UnityEditor { public class InitializeOnLoadAttribute:System.Attribute{} public static class EditorApplication{ public delegate void CallbackFunction(); public static CallbackFunction update; public static double timeSinceStartup; public static bool isCompiling, isUpdating; public static void Exit(int c){} } }
+namespace UnityEngine { public static class SystemInfo{ public static string graphicsDeviceName, graphicsDeviceVersion; public static int processorCount; public static UnityEngine.Rendering.GraphicsDeviceType graphicsDeviceType; } }
+namespace UnityEngine { public static class Application{ public static bool isBatchMode; public static string unityVersion; } }
+// v28: 映り込みの設定を書く(型は Unity の本当の名前空間に置く。ScriptReference で確かめた)
+namespace UnityEngine { public enum RenderingPath{UsePlayerSettings=-1,VertexLit=0,Forward=1,DeferredLighting=2,DeferredShading=3} public class Graphics{ public static UnityEngine.Rendering.GraphicsTier activeTier; public static void Blit(Texture s, RenderTexture d, Material m, int pass){} } }
+namespace UnityEngine.Rendering { public enum GraphicsTier{Tier1=0,Tier2=1,Tier3=2} public enum GraphicsDeviceType{OpenGLCore=17,Vulkan=21,Null=4} }
+namespace UnityEditor { public enum BuildTargetGroup{Unknown=0,Standalone=1} }
+namespace UnityEditor.Rendering { public struct TierSettings{ public bool reflectionProbeBoxProjection, reflectionProbeBlending; } public static class EditorGraphicsSettings{ public static TierSettings GetTierSettings(UnityEditor.BuildTargetGroup g, UnityEngine.Rendering.GraphicsTier t)=>default(TierSettings); } }
+
+// 2026-12-13 動く物(天球儀)の AnimationClip・Animator と、確認で使う関数
+namespace UnityEngine {
+ public partial struct Quaternion{ public float x,y,z,w; public Quaternion(float x,float y,float z,float w){this.x=x;this.y=y;this.z=z;this.w=w;} public static float Angle(Quaternion a,Quaternion b)=>0; }
+ public partial struct Keyframe{ public Keyframe(float t,float v,float i,float o){} }
+ public partial class AnimationClip{ public string name; public float length; public void EnsureQuaternionContinuity(){} public void SampleAnimation(GameObject g,float t){} }
+ public enum AnimatorCullingMode{AlwaysAnimate,CullUpdateTransforms,CullCompletely}
+ public partial class Animator{ public AnimatorCullingMode cullingMode; }
+ public partial class RuntimeAnimatorController{ public AnimationClip[] animationClips; }
+ public partial class Transform{ public void LookAt(Vector3 p){} }
+}
+namespace UnityEditor { public partial class AnimationClipSettings{ public float stopTime; } }
+// AnimatorController.CreateAnimatorControllerAtPathWithClip は UnityStubs.cs にある
+// 2026-12-15 [色] cluster に上げる前の確かめ(tools/ci/SpaceHotelCluster.cs。名前空間は ScriptReference の EditorSceneManager.NewScene のとおり)
+namespace UnityEditor.SceneManagement { public enum NewSceneSetup{EmptyScene=0,DefaultGameObjects=1} public enum NewSceneMode{Single=0,Additive=1} }
+// 2026-12-15 [色] cluster に上げる(tools/ci/SpaceHotelClusterUpload.cs。BuildTarget は UnityEditor。値は ScriptReference の BuildTarget)
+namespace UnityEditor { public enum BuildTarget{StandaloneOSX=2,StandaloneWindows=5,iOS=9,Android=13} }
+// 2026-12-15 [色] BGM(SpaceHotelBuilder.BuildAudio、指示 20261215081600066)。名前空間は ScriptReference の AudioSource・AudioClipLoadType(UnityEngine)、AudioImporter・AudioImporterSampleSettings(UnityEditor)
+namespace UnityEngine { public class AudioClip:Object{ public float length; } public class AudioSource:Behaviour{ public AudioClip clip; public bool loop, playOnAwake; public float spatialBlend, volume; } public enum AudioClipLoadType{DecompressOnLoad=0,CompressedInMemory=1,Streaming=2} }
+namespace UnityEditor { public struct AudioImporterSampleSettings{ public UnityEngine.AudioClipLoadType loadType; } public class AudioImporter:AssetImporter{ public AudioImporterSampleSettings defaultSampleSettings; } }
+// 2026-12-15 [2F〜7F] 座れる椅子(BuildSeats)で使う物
+namespace UnityEditor { public partial class SerializedProperty{ public UnityEngine.Object objectReferenceValue; public string stringValue; public ulong ulongValue; } public class SerializedObject{ public SerializedObject(UnityEngine.Object o){} public SerializedProperty FindProperty(string n)=>null; public bool ApplyModifiedPropertiesWithoutUndo()=>true; } }
+namespace UnityEngine { public partial class Transform{ public Vector3 InverseTransformPoint(Vector3 p)=>p; } }
+// 2026-12-15 [色] 海の生き物を骨で動かす(BuildAnim の群れの Animator・BuildMeshes の SkinnedMeshRenderer)で使う物
+namespace UnityEngine { public partial class Transform{ public Matrix4x4 worldToLocalMatrix; } public struct BoneWeight{ public int boneIndex0; public float weight0; } public partial class Mesh{ public Bounds bounds; public BoneWeight[] boneWeights; public Matrix4x4[] bindposes; } public enum SkinQuality{Auto=0,Bone1=1,Bone2=2,Bone4=4} public class SkinnedMeshRenderer:Renderer{ public Mesh sharedMesh; public Transform[] bones; public Transform rootBone; public SkinQuality quality; public bool updateWhenOffscreen; public Bounds localBounds; } public partial struct Bounds{ public void Expand(float a){} } }
+namespace UnityEditor { public partial class AnimationUtility{ public static string CalculateTransformPath(UnityEngine.Transform t,UnityEngine.Transform r)=>null; public static EditorCurveBinding[] GetCurveBindings(UnityEngine.AnimationClip c)=>null; } public struct EditorCurveBinding{ public string path, propertyName; public System.Type type; } }
+namespace UnityEditor.Animations { public partial class AnimatorController{ public static AnimatorController CreateAnimatorControllerAtPath(string p)=>null; public void AddLayer(AnimatorControllerLayer l){} } public partial class AnimatorControllerLayer{ public string name; public float defaultWeight; } public partial class AnimatorStateMachine:UnityEngine.Object{ public AnimatorState AddState(string n)=>null; } public partial class AnimatorState{ public UnityEngine.Motion motion; } }
+// 2026-12-15 [色] cluster のカメラの描く範囲(WorldRuntimeSetting)と、物の数の実測(SpaceHotelCluster.Stats)で使う物
+namespace UnityEngine { public partial class Mesh{ public int subMeshCount; public uint GetIndexCount(int i)=>0; } }
+namespace UnityEditor { public partial class SerializedProperty{ public bool boolValue; public float floatValue; } }
+// 2026-12-15 [道具] 場所ごとの重さ(SpaceHotelFloors.Measure、指示 20261215125900089)。名前空間は ScriptReference の UnityEngine.GeometryUtility・UnityEngine.Rendering.ShaderTagId・UnityEditor.Editor
+namespace UnityEngine { public struct Plane { } public static class GeometryUtility { public static Plane[] CalculateFrustumPlanes(Camera c)=>null; public static bool TestPlanesAABB(Plane[] p, Bounds b)=>false; } public partial class Shader { public int passCount; public UnityEngine.Rendering.ShaderTagId FindPassTagValue(int i, UnityEngine.Rendering.ShaderTagId t)=>default; } }
+namespace UnityEngine.Rendering { public struct ShaderTagId { public ShaderTagId(string n){ name = n; } public string name; } }
+namespace UnityEditor { public class Editor : UnityEngine.ScriptableObject { } }
+
+namespace UnityEngine { public partial struct Bounds { public Vector3 extents; } public partial class Material { public void CopyPropertiesFromMaterial(Material m){} } }
+
+namespace UnityEngine { public partial class Material { public Vector4 GetVector(string n)=>default(Vector4); } }

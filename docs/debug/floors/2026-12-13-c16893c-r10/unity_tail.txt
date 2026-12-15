@@ -1,0 +1,80 @@
+  後処理・保存: 7.2 秒
+  合計: 63.2 秒
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelBuilder:Build () (at Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:92)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:137)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs Line: 92)
+
+Start importing Assets/SpaceHotel_1F.unity using Guid(f889a2ace18c4840cb60b62a7b9cfdba) (DefaultImporter) -> (artifact id: 'f7ef2e9762710a2b3b888dda31ff389d') in 0.002519433 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cac2cfeeee1fbee0fb719f50ec07e44c): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[宇宙ホテル] できました: 形 22871 個 → まとめて 4197 個、64 秒
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelBuilder:Build () (at Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:98)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:137)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs Line: 98)
+
+宇宙ホテル 階ごとに見本と比べる 2026-12-13 13:56:57
+シーン: Builder 15b1b316(前のシーン シーン無し)、用意 63.6 秒、形 4195 個
+環境: FAST=1 FALLOFF=1 CELL=8 SUN=- / 描く物 llvmpipe (LLVM 20.1.2, 256 bits) / CPU 2 個
+見本の画の版: データ a4f0a9b5 / 見本 a4f0a9b5 / 足した場所(5F・6F) a4f0a9b5 → 同じ
+後処理: あり
+偶然の高さ(別の場所の見本との輪郭の相関の平均): NaN
+場所ごと(輪郭・明暗は 1 が見本と同じ。色は 平均RGB 明るさ10/50/90%):
+[3F] 輪郭の平均 0.869・明暗の平均 0.864(1/1 か所に見本)
+  21 客室の扉: 輪郭 0.869・明暗 0.864 / 見本 RGB[7,7,67] 2/7/18 / Unity RGB[2,3,36] 1/3/5 / 14.6 秒
+4項目の表(形=輪郭の相関[1 が同じ]・色=4×3 マスの平均RGBの差[0 が同じ]・明るさ=平均の明るさの差 Unity−見本[0 が同じ]・物=輪郭が一番合うずれ(画素)と輪郭の量が2倍以上違うマス[0/32 が同じ]):
+| 場所 | 階 | 名前 | 形 | 色 | 明るさ | 物 |
+| 21 | 3F | 客室の扉 | 形 0.869 | 色 13.5 | 明るさ -6.7 | 物 ずれ(0,0)・違うマス 0/32 |
+歩ける床(見本の歩ける点で Unity の当たり判定を下へ調べた。合う=床の高さ±0.3m に当たる):
+  1F: 3131 点・合う 3116(99.5%)・当たり判定が無い 0・高さ違い 15 例 (24,-19,0.0)→1.0 (25,-18,0.0)→1.0 (25,-12,0.0)→0.9 (26,-17,0.0)→1.0 (26,-16,0.0)→0.9 (27,-15,0.0)→1.0 (27,-14,0.0)→1.0 (28,-13,0.0)→1.0 (28,-12,0.0)→1.0 (29,-11,0.0)→1.0 (29,-10,0.0)→1.0 (29,-9,0.0)→1.0
+  2F: 2462 点・合う 2460(99.9%)・当たり判定が無い 2・高さ違い 0 例 (-14,-3,12.0)無 (-14,3,12.0)無
+  3F: 388 点・合う 386(99.5%)・当たり判定が無い 2・高さ違い 0 例 (-14,-3,19.5)無 (-14,3,19.5)無
+  4F: 408 点・合う 406(99.5%)・当たり判定が無い 2・高さ違い 0 例 (-14,-3,27.0)無 (-14,3,27.0)無
+  5F: 388 点・合う 386(99.5%)・当たり判定が無い 2・高さ違い 0 例 (-14,-3,34.5)無 (-14,3,34.5)無
+  6F: 1542 点・合う 1540(99.9%)・当たり判定が無い 2・高さ違い 0 例 (-14,-3,42.0)無 (-14,3,42.0)無
+  7F: 1476 点・合う 1472(99.7%)・当たり判定が無い 2・高さ違い 2 例 (-14,-3,49.5)無 (-14,3,49.5)無 (-4,17,49.5)→50.4 (4,17,49.5)→50.4
+合計: 78.8 秒(撮る 14.6 秒・1 枚)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelFloors:Write (System.Text.StringBuilder) (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:498)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:316)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelFloors.cs Line: 498)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

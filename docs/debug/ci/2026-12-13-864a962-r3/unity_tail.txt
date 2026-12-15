@@ -1,0 +1,80 @@
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs Line: 560)
+
+[宇宙ホテル] かかった時間:
+  データを読む: 0.7 秒
+  模様の画像: 0.2 秒
+  形と材質: 13.5 秒
+  映り込みの空: 0.7 秒
+  床の映り込みを焼く: 66.6 秒
+  後処理・保存: 7.3 秒
+  合計: 89.1 秒
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelBuilder:Build () (at Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:89)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:74)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs Line: 89)
+
+Start importing Assets/SpaceHotel_1F.unity using Guid(6e79e89d2a68b623c8527a29f7770b64) (DefaultImporter) -> (artifact id: 'a467f793a44cd1fbb4e5ee94ae7e9f5f') in 0.002982779 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=aa7b3c81e56aeee3eae607aed4d743ac): Total: 0.082 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[宇宙ホテル] できました: 形 22871 個 → まとめて 4195 個、89 秒
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelBuilder:Build () (at Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:95)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:74)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs Line: 95)
+
+撮る前の確かめ:
+  見本の画の版: データ a4f0a9b5 / 見本の画 a4f0a9b5(/work/docs/ref) → 同じ
+  光 PointLight: 見本 25 / Unity 25 → 同じ
+  光 SpotLight: 見本 1 / Unity 1 → 同じ
+  光 DirectionalLight: 見本 1 / Unity 0 → 違う
+  模様: 見本 70 枚 / 無い物 0 枚 → そろっている
+  材質: 見本 1285 種 / シーンに無い物 0 種 → そろっている
+止めた: 上の「違う・足りない」を直してから、もう一度(見本の画は tools/export/shoot_ref.js で撮り直す)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogError (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:88)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 88)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

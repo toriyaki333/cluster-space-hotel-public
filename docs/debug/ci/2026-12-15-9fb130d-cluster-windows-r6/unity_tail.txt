@@ -1,0 +1,80 @@
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m245_sprite_318.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m244_sprite_317.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m243_sprite_316.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m242_sprite_315.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m241_sprite_314.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m240_sprite_313.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m239_sprite_312.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m226_sprite_299.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m224_sprite_297.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/m223_sprite_296.mat
+ 0.2 kb	 0.0% Assets/SpaceHotel/Built/EnvSky.mat
+ 0.2 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/World/Implements/DespawnHeights/DespawnHeight.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/World/Implements/SpawnPoints/SpawnPoint.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/PostProcessVolume.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/PostProcessProfile.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/Item/Implements/RidableItem.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/ColorGrading.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/Item/Implements/Item.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Vignette.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Bloom.cs
+-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
+Bundle Name: StandaloneWindows
+Compressed Size:1.0 kb
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               0.0 kb	 0.0% 
+Meshes                 0.0 kb	 0.0% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                0.0 kb	 0.0% 
+Other Assets           0.2 kb	 4.4% 
+Levels                 0.0 kb	 0.0% 
+File headers           3.9 kb	 95.6% 
+Total User Assets      4.1 kb	 100.0% 
+Complete build size    4.1 kb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 0.1 kb	 2.5% AssetBundle Object
+ 0.1 kb	 2.0% Built-in AssetBundleManifest: AssetBundleManifest
+-------------------------------------------------------------------------------
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ac917163bf9e32f0f975866dac5adc83): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+DisplayProgressbar: Post-Process Export Resource
+[宇宙ホテル cluster]
+cluster に上げる前の確かめ(上げない): 向け windows / 名前 spacehotelcheck / Unity 6000.2.6f2
+作る: 153 秒
+音: BGM / bgm_loop 64.0 秒 / くり返し True / 起動で鳴る True / 2D True / 音量 1.00 / 読み方 Streaming
+座れる椅子: 274 席(Ridable Item 274・降りる所あり 273・CCK あり) / 1F dining 56 / 1F sofa 22 / 1F tub1 4 / 2F dining 116 / 7F bench 1 / 7F chair7 10 / 7F stool 11 / 7F tub7 54
+落ちた時の高さ: -230.0 m(建物の一番下 -210.0 m の 20 m 下。見当)
+CCK の検査: 通った 
+組み立て: 93 秒
+  StandaloneWindows: 26.4 MB(spacehotelcheck)
+合計 26.4 MB・1 個
+全体: 246 秒 / 結果: ok
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:116)
+
+(Filename: Assets/Editor/SpaceHotelCluster.cs Line: 116)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

@@ -1,0 +1,161 @@
+# 宇宙ホテル: Muse と同じ短い試しを、GitHub の機械の Unity(GameCI の Docker)で回す(2026-12-13、ユーザー「GameCI やって」)。
+# Muse の機械も、回すたびの許可も要らない。Muse の流れ(tools/muse/・docs/muse-debug.md)は変えない。
+# いつ動くか: Assets/SpaceHotel・tools/ci・この手順が main で変わった時と、Actions の画面の「Run workflow」。
+# 順番: 自己テスト(mcs と selftest)が通ってから Unity を回す。結果は docs/debug/ci/日付-コミット-回/ に push(数字・画像)と、
+#   Actions の成果物(unity.log も入る、7日で消える)。描く物は Muse と同じ llvmpipe(GPU なし)。
+# ライセンス: Secrets の UNITY_EMAIL・UNITY_PASSWORD(と、なくてよい UNITY_LICENSE)。回すたびに取って、終わったら返す。
+# 使う権限: GitHub が用意する GITHUB_TOKEN(このリポジトリへの書き込みだけ)。トークンや秘密はどこにも書かない
+name: unity-diag
+on:
+  push:
+    branches: [main]   # 作業ブランチでは回さない(main に入れたので。ブランチの回が待ちの列を埋めていた)
+    paths:
+      - Assets/SpaceHotel/**
+      - tools/ci/**
+      - '!tools/ci/SpaceHotelCluster*.cs'   # 2026-12-15 [色]: cluster の確かめ・上げる時だけ使う C#。1F の試しには使わないので回さない(待ちの列が延びて上げるのが遅れた)
+      - '!tools/ci/cluster/**'
+      - .github/workflows/unity-diag.yml
+  workflow_dispatch:
+    inputs:
+      diag:
+        description: 撮る物(例 MZIJKOT)。空なら tools/ci/diag.env のまま
+        required: false
+        default: ''
+      views:
+        description: 撮る場所(例 04、05旧,04、all)。空なら tools/ci/diag.env のまま
+        required: false
+        default: ''
+      size:
+        description: 大きさ(例 400x225)。空なら 800x450
+        required: false
+        default: ''
+permissions:
+  contents: write
+# 同じ組(1F の試し)は1つずつ。ほかの組(2F〜7F の unity-floors)とは同時に回る。Unity のライセンスの1席は同時に2台まで
+#   (出どころ: https://support.unity.com/hc/en-us/articles/4402049280276 。Unity を回す組は2つまでを selftest 7g が見張る)
+# 順番待ちは消さずに全部残す(queue: max。既定の single だと新しい待ちが古い待ちを消す。2026-12-13 v28 の回が 2F〜7F の回に消された)
+# 出どころ: https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency ・ https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues
+concurrency: { group: unity-diag, cancel-in-progress: false, queue: max }
+env:
+  IMAGE: unityci/editor:ubuntu-6000.2.6f2-base-4
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      lic: ${{ steps.sec.outputs.ok }}
+    steps:
+      - name: ライセンスの秘密があるか(無ければ Unity の段を飛ばす。赤にはしない)
+        id: sec
+        env:
+          E: ${{ secrets.UNITY_EMAIL }}
+          PW: ${{ secrets.UNITY_PASSWORD }}
+          L: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if { [ -n "$E" ] && [ -n "$PW" ]; } || [ -n "$L" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Unity のライセンスの秘密がまだ無いので、Unity の段は飛ばします(Settings → Secrets and variables → Actions に UNITY_EMAIL と UNITY_PASSWORD)"; fi
+      - uses: actions/checkout@v4
+      - name: mcs
+        run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh > /tmp/mcs.txt 2>&1 || { tail -40 /tmp/mcs.txt; exit 1; }
+      - name: selftest
+        run: sh tools/selftest/selftest.sh
+
+  diag:
+    needs: selftest
+    if: needs.selftest.outputs.lic == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 始めの時刻
+        run: date +%s > "$RUNNER_TEMP/t_start"
+      - name: 場所を空ける・Unity の Docker(約5GB)を裏で取り始める(取り出しと Library の戻しに重ねて待ちを減らす)
+        run: |
+          nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+          nohup sh -c 't=$(date +%s); docker pull -q "$IMAGE" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.rc"; echo "  Docker を取る(裏で): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"' > /dev/null 2>&1 &
+      - uses: actions/checkout@v4
+      - name: Library を前の回から戻す
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ci/project/Library
+            .ci/project/ProjectSettings
+            .ci/project/Packages/packages-lock.json
+          key: unity-lib-6000.2.6f2-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/project/**') }}
+          restore-keys: unity-lib-6000.2.6f2-
+      - name: Unity の Docker を待つ
+        run: |
+          t=$(date +%s); while [ ! -f "$RUNNER_TEMP/pull.rc" ]; do sleep 2; done
+          echo "  Docker を待った(取り出し・Library の後): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+          df -h / | tail -1
+          [ "$(cat "$RUNNER_TEMP/pull.rc")" = 0 ] || { cat "$RUNNER_TEMP/pull.log"; exit 1; }
+      - name: Unity で短い試し
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          CI_DIAG: ${{ inputs.diag }}
+          CI_VIEWS: ${{ inputs.views }}
+          CI_SIZE: ${{ inputs.size }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" .ci/project
+          t=$(date +%s); set +e
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE -e CI_DIAG -e CI_VIEWS -e CI_SIZE \
+            "$IMAGE" sh /work/tools/ci/unity_diag.sh
+          rc=$?
+          echo "  Docker の中(合計): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+          exit $rc
+      - name: 持ち主を戻す
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .ci "$RUNNER_TEMP/out" 2>/dev/null || true
+      - name: Library を次の回のために残す
+        if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.ci/project/ProjectSettings/ProjectSettings.asset') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .ci/project/Library
+            .ci/project/ProjectSettings
+            .ci/project/Packages/packages-lock.json
+          key: unity-lib-6000.2.6f2-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/project/**') }}
+      - name: 時間をまとめる
+        if: always()
+        run: |
+          set +e  # 無いファイルがあっても(失敗の回でも)まとめは最後まで書く
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"
+          { echo "GitHub の機械(${{ runner.os }}、CI 回 ${{ github.run_number }}、${{ github.sha }})"
+            HIT='${{ steps.cache.outputs.cache-hit }}'; MK='${{ steps.cache.outputs.cache-matched-key }}'
+            if [ "$HIT" = true ]; then echo "Library: そのまま戻った"; elif [ -n "$MK" ]; then echo "Library: 前の版から戻った"; else echo "Library: 無し(初回)"; fi
+            cat "$RUNNER_TEMP/host_times.txt" 2>/dev/null
+            cat "$O/ci_times.txt" 2>/dev/null
+            echo "  ジョブ全体(始め〜ここ): $(( $(date +%s) - $(cat "$RUNNER_TEMP/t_start") )) 秒"
+          } > "$O/times.txt"
+          { echo '```'; cat "$O/times.txt"; echo; cat "$O/status.txt" 2>/dev/null; echo; sed -n '1,/^$/p' "$O/diag_report.txt" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat "$O/times.txt"
+      - name: 成果物(7日で消える)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-diag-${{ github.run_number }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: 結果を docs/debug/ci に push
+        if: always()
+        run: |
+          O="$RUNNER_TEMP/out"; [ -f "$O/times.txt" ] || exit 0
+          D="docs/debug/ci/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
+          mkdir -p "$D"
+          for f in diag_report.txt times.txt status.txt version.txt ci_project.txt run_diag.txt unity_tail.txt unity_prepare_tail.txt license_try.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done
+          cp "$O"/*.jpg "$D/" 2>/dev/null || true
+          cp "$O"/*_hdr.f16.gz "$D/" 2>/dev/null || true   # v43: 後処理の前の HDR(1か所 約1〜2 MB 見当)
+          # いつ何をしたかの記録: 回ごとに1行足す(追記だけ。ユーザー「いつ何したかのログはとっててね」)
+          T() { sed -n "s/^ *$1: *\([0-9.]*\) 秒.*/\1/p" "$O/times.txt" | head -n 1; }
+          echo "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) r${{ github.run_number }} $(echo ${{ github.sha }} | cut -c1-7) $(sed 's/(.*//' "$O/version.txt" 2>/dev/null || echo 版?) 結果=$(head -c 80 "$O/status.txt" 2>/dev/null | tr '\n' ' ') 全体=$(T 'ジョブ全体(始め〜ここ)')秒 Docker=$(T 'Docker を取る(裏で)')秒 Unity=$(T 'Unity で撮る(起動・取り込み・作る・撮る)')秒 画=$(ls "$D"/*.jpg 2>/dev/null | wc -l)枚 → $D" >> docs/debug/ci/runs.log
+          git config user.name "unity-diag (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D" docs/debug/ci/runs.log
+          git commit -q -m "CI の短い試し r${{ github.run_number }}($(cat "$O/status.txt" 2>/dev/null | head -c 60))" || exit 0
+          # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで rebase が途中で止まり、残りの回も「unmerged files」で止まって結果が消えたのに、段は成功になった)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

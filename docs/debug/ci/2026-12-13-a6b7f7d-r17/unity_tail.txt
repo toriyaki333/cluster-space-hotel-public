@@ -1,0 +1,80 @@
+  m518_0_-2_0_-1_basic 頂点88,872 9.24MB
+  m518_0_-2_0_0_basic 頂点88,872 9.24MB
+  m517_0_-2_0_-1_std 頂点75,348 7.84MB
+  m517_0_-2_0_0_std 頂点75,348 7.84MB
+描く物: 4195 個
+  (大きさを数えた時間: 0.0 秒)
+05_1F売店: カメラ (3.90,1.80,7.15) 向き (0.67,-0.02,0.75)
+  当たり判定(真ん中の線、近い順): なし
+  見た目(真ん中の線にかかる箱、近い順): m103_0_0_0_0_basic[m103_basic_106] 0.0m / m118_0_0_0_0_std[m118_std_121] 0.0m / m106_0_0_0_0_std[m106_std_109] 0.0m / g3943_gen[m127_gen_195] 0.0m / m30_0_0_0_0_basic[m30_basic_33] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / m106_0_1_0_2_std[m106_std_109] 11.6m / m173_0_1_0_2_std[m173_std_241] 16.9m
+06_1F青のラウンジ: カメラ (-23.79,1.60,-18.59) 向き (-0.78,-0.18,-0.60)
+  当たり判定(真ん中の線、近い順): Floor_Mirror 8.9m / m129_0_0_0_0_std 14.5m
+  見た目(真ん中の線にかかる箱、近い順): m103_0_0_0_0_basic[m103_basic_106] 0.0m / m118_0_0_0_0_std[m118_std_121] 0.0m / g3938_gen[m125_gen_193] 0.0m / m106_0_0_0_0_std[m106_std_109] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / m849_0_-4_0_-3_std[m849_std_922] 4.6m / t95_0_0_0_stdT[m95_stdT_98] 8.9m / Floor_Mirror[Mirror] 8.9m
+18_入口の廊下: カメラ (0.00,1.70,39.78) 向き (0.00,0.02,1.00)
+  当たり判定(真ん中の線、近い順): なし
+  見た目(真ん中の線にかかる箱、近い順): m8_0_0_1_0_ext[m8_ext_11] 0.0m / m103_0_0_0_0_basic[m103_basic_106] 0.0m / m11_0_0_0_0_ext[m11_ext_14] 0.0m / m118_0_0_0_0_std[m118_std_121] 0.0m / m76_1_basic[m76_basic_79] 0.0m / m78_0_0_0_0_ext[m78_ext_81] 0.0m / m77_2_points[m77_points_80] 0.0m / m106_0_0_0_0_std[m106_std_109] 0.0m
+  (前の物を調べた時間: 0.0 秒)
+光: 26 個(点 25・スポット 1・向き 0)、一度に描く光の数の上限 32
+映り込みの箱: 1 個
+  箱 MirrorProbe: 形 Custom・焼いた画 MirrorProbe_Linear・今使う画 MirrorProbe_Linear・箱に合わせる True・中心 (0.00, 3.00, 0.00)・大きさ (88.40, 24.00, 88.40)・強さ 1
+  Floor_Mirror が受ける箱: 1 個 MirrorProbe 1.00・受け方 BlendProbes・床の大きさ (88.92, 0.00, 88.92)(0 個なら空の既定の映り込み=黒)
+  既定の映り込み: Custom・Env
+周辺減光: あり
+後処理: あり、にじみ: あり
+撮る物: IU(SPACEHOTEL_DIAG で全部の場所を同じ物に)。800×450。明るさは 0〜255、暗=16未満、暖=赤〜黄、光=200超(シャンデリアなど)の割合
+04(IU): 見本 RGB[25,51,95] 明るさ10/50/90%=3/17/160 暗49% 暖0.1% 青52% 光2.3%
+  I_太陽なし・鏡を消す(床は大理石だけ): RGB[27,53,93] 明るさ10/50/90%=1/18/156 暗48% 暖4.9% 青45% 光0.9%  11.4 秒
+    消した床: 1 枚 Floor_Mirror[SpaceHotel/Mirror]
+    床の左(映り込みの強さ 1): RGB[23,18,35] 明るさ10/50/90%=6/8/70 暗73% 暖15.9% 青1% 光0.0%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[45,37,82] 明るさ10/50/90%=9/30/91 暗38% 暖11.3% 青35% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[22,17,36] 明るさ10/50/90%=6/9/66 暗78% 暖15.5% 青3% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[19,46,87] 明るさ10/50/90%=0/9/156 暗56% 暖0.0% 青47% 光0.9%  5.7 秒
+
+    箱の中身 MirrorProbe: MirrorProbe_diag_y1_5・形 Cube・512px / 前(+z) [31,45,72] 最大115 / 後(-z) [34,49,76] 最大124 / 左(-x) [30,43,70] 最大111 / 右(+x) [33,48,73] 最大124 / 上 [9,16,30] 最大58 / 下 [11,17,41] 最大111(0〜255。全部 0 に近ければ黒い)
+    既定の映り込みの中身: Env・形 Cube・128px / 前(+z) [48,61,111] 最大253 / 後(-z) [64,78,123] 最大253 / 左(-x) [52,63,114] 最大253 / 右(+x) [58,71,117] 最大253 / 上 [69,84,130] 最大253 / 下 [42,55,107] 最大107(0〜255。全部 0 に近ければ黒い)
+    映り込みの設定: 画質 Ultra・箱に合わせる(Tier) True・混ぜる(Tier) True・描き方 Forward・描く物 OpenGLCore・既定の映り込み Custom 強さ 1
+    床: 受け方 BlendProbes・基準 なし・まとめ描き False・材質 SpaceHotel/Mirror
+    設定: sun=0→0 個 / probey=1.5→1 個 / hide=t95_0_0_0_stdT→1 個 / hide=t102_0_0_0_stdT→1 個 / probe=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[0,0,19] 明るさ10/50/90%=0/0/4 暗97% 暖0.0% 青9% 光0.0%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[14,16,66] 明るさ10/50/90%=0/7/57 暗64% 暖0.0% 青42% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[0,2,16] 明るさ10/50/90%=0/0/5 暗98% 暖0.0% 青8% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  04 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 [25,51,95]・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため)  差126  全体[19,46,87]  床[0,0,19] [14,16,66] [0,2,16]
+    2. I_太陽なし・鏡を消す(床は大理石だけ)  差150  全体[27,53,93]  床[23,18,35] [45,37,82] [22,17,36]
+  (撮った物の合計: 40.4 秒)
+合計: 40.4 秒 / 終わり 13:00:47
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:101)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 101)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

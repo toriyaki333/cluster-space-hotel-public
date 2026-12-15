@@ -1,0 +1,78 @@
+星の海ホテル 客室デザインの話（2026-12-13）
+
+■ コンセプト（ユーザー）
+・宇宙の駅のホテル
+・イメージは海
+・部屋は高級感を出す
+・丸い窓から宇宙が見える
+
+■ 方向（案）
+豪華客船の船室。丸窓は船の
+「舷窓（げんそう）」として扱う。
+
+■ 広さ・並び
+・奥行き約6m・幅約5m
+  （3F〜6F、各階10室）
+・宇宙側：大きな丸窓と窓辺のベンチ
+・真ん中：ベッド（窓向き）
+・手前：ソファ・机
+・廊下側：浴室・物入れ・扉
+
+ ┌───────────────┐
+ │ ╭───╮ 窓辺の   │
+ │ │ ◯ │ ベンチ    │←宇宙
+ │ ╰───╯         │
+ │  ベッド(窓向き) │
+ │ ソファ   机    │
+ │ 浴室 │ 物入れ  │
+ └──┤扉├─────────┘
+
+■ 1. 丸窓（主役）
+・直径2mくらいの大きな舷窓
+・縁は太い金色の輪に鋲を並べる
+・窓のまわりに座れるベンチ
+
+■ 2. 海らしさ
+・天井に水面のゆらめきの光が
+  ゆっくり動く
+・壁は下ほど深い青、上ほど明るい青
+・じゅうたんは波の渦の模様
+
+■ 3. 高級感
+・色は紺・金・白の3色だけ
+・ベッドの頭の板は紺のビロード
+  に金の縁
+・間接照明を中心にする
+・部屋の角を丸くする（船室らしさ）
+
+■ 4. 駅らしさ（少しだけ）
+・机の上に、次の宇宙船の出発時刻が
+  出る小さな画面
+
+■ Unity で作る時
+・天井の水のゆらめきは、動く模様の
+  光る素材で作る。本物のライトを
+  増やさないので、スマホでも重く
+  なりにくい。
+
+■ 参考画像を探す検索語（ピンタレスト）
+luxury cruise ship suite
+ocean liner cabin interior
+yacht bedroom interior navy gold
+sci-fi hotel room concept art
+space station luxury bedroom
+porthole window interior
+round window bedroom view
+spaceship porthole earth view
+window seat round window
+water caustics ceiling light
+underwater themed bedroom luxury
+ocean inspired interior navy
+navy and gold bedroom
+art deco ship interior
+velvet headboard navy gold
+日本語：豪華客船 客室／舷窓 インテリア／
+ネイビー ゴールド 寝室
+
+■ まだ決めていないこと
+・全室同じか、スイートを作るか

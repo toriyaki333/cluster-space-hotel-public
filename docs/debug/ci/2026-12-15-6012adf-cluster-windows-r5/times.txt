@@ -1,0 +1,4 @@
+GitHub の機械(cluster-check windows、回 5、6012adfb5ac0b99c03865aae1b6ea40d5cf8920c)
+  Docker を取る(裏で): 259 秒
+  Docker を待った: 231 秒
+  ジョブ全体(始め〜ここ): 272 秒

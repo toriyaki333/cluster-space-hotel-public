@@ -1,0 +1,128 @@
+﻿時間(実測の秒 / 目標。1回の目標は push を含めて合計60秒):
+  取り込み(git pull): 0.0 / 5
+  コピー: 0.3 / 3
+  読み直し・コンパイル(C# やデータが変わった回だけ): 33.7 / 12  ←超え
+  シーンを作る: 267.2 / 0  ←超え
+  撮る前の確かめ: 0.3 / 2
+  大きさ・前の物を数える: 0.1 / 1
+  何も描かない画(後処理と読み出しだけ): 0.7 / 0.5  ←超え
+  撮る 12 U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため)(描く 21.4・読み出し 0.0): 21.4 / 2.5  ←超え
+    書き出し・数える 12 U: 0.0 / 0.5
+  push の前までの合計: 323.7 / 26.5  ←超え(push は run.sh が最後に足す)
+  機械: 描く物 llvmpipe (LLVM 20.1.2, 256 bits) / OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 / CPU 2 個 / LP_NUM_THREADS=(なし)
+
+撮る前の確かめ:
+  見本の画の版: データ a4f0a9b5 / 見本の画 a4f0a9b5(/work/docs/ref) → 同じ
+  光 PointLight: 見本 25 / Unity 25 → 同じ
+  光 SpotLight: 見本 1 / Unity 1 → 同じ
+  光 DirectionalLight: 見本 0 / Unity 0 → 同じ
+  模様: 見本 70 枚 / 無い物 0 枚 → そろっている
+  材質: 見本 1285 種 / シーンに無い物 0 種 → そろっている
+  シーンを作った時の Builder: 38f127cc / 今 38f127cc → 同じ
+宇宙ホテル 短い試し 2026-12-13 15:29:36 始め
+画像: 71 枚 計算 115.4MB / Unity 230.9MB。大きい順10:
+  t1.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t2.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t8.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t9.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t15.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t16.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t52.png 4096×320 RGBA32 透けなし 計算6.99MB Unity13.98MB
+  t30.png 2048×2048 BC7 透けなし 計算5.59MB Unity11.19MB
+  t39.png 4096×512 BC7 透けあり 計算2.80MB Unity5.59MB
+  t40.png 4096×512 BC7 透けあり 計算2.80MB Unity5.59MB
+形: 4195 個 頂点 2,826,262 Unity 325.3MB。大きい順5:
+  m221_0_basic 頂点88,935 12.05MB
+  m518_0_-2_0_0_basic 頂点88,872 9.24MB
+  m518_0_-2_0_-1_basic 頂点88,872 9.24MB
+  m517_0_-2_0_0_std 頂点75,348 7.84MB
+  m517_0_-2_0_-1_std 頂点75,348 7.84MB
+描く物: 4195 個
+  (大きさを数えた時間: 0.0 秒)
+05_1F売店: カメラ (3.90,1.80,7.15) 向き (0.67,-0.02,0.75)
+  当たり判定(真ん中の線、近い順): なし
+  見た目(真ん中の線にかかる箱、近い順): m103_0_0_0_0_basic[m103_basic_106] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / m30_0_0_0_0_basic[m30_basic_33] 0.0m / m106_0_0_0_0_std[m106_std_109] 0.0m / m118_0_0_0_0_std[m118_std_121] 0.0m / g3943_gen[m127_gen_195] 0.0m / m106_0_1_0_2_std[m106_std_109] 11.6m / m173_0_1_0_2_std[m173_std_241] 16.9m
+06_1F青のラウンジ: カメラ (-23.79,1.60,-18.59) 向き (-0.78,-0.18,-0.60)
+  当たり判定(真ん中の線、近い順): Floor_Mirror 8.9m / m129_0_0_0_0_std 14.5m
+  見た目(真ん中の線にかかる箱、近い順): m103_0_0_0_0_basic[m103_basic_106] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / g3938_gen[m125_gen_193] 0.0m / m106_0_0_0_0_std[m106_std_109] 0.0m / m118_0_0_0_0_std[m118_std_121] 0.0m / m849_0_-4_0_-3_std[m849_std_922] 4.6m / t95_0_0_0_stdT[m95_stdT_98] 8.9m / Floor_Mirror[Mirror] 8.9m
+18_入口の廊下: カメラ (0.00,1.70,39.78) 向き (0.00,0.02,1.00)
+  当たり判定(真ん中の線、近い順): なし
+  見た目(真ん中の線にかかる箱、近い順): m77_2_points[m77_points_80] 0.0m / m78_0_0_0_0_ext[m78_ext_81] 0.0m / m103_0_0_0_0_basic[m103_basic_106] 0.0m / m8_0_0_1_0_ext[m8_ext_11] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / t13_0_0_0_ext[m13_ext_16] 0.0m / m30_0_0_0_0_basic[m30_basic_33] 0.0m / m11_0_0_0_0_ext[m11_ext_14] 0.0m
+  (前の物を調べた時間: 0.0 秒)
+光: 26 個(点 25・スポット 1・向き 0)、一度に描く光の数の上限 32
+映り込みの箱: 1 個
+  箱 MirrorProbe: 形 Custom・焼いた画 MirrorProbe_Linear_v35・今使う画 MirrorProbe_Linear_v35・箱に合わせる True・中心 (-3.43, 3.00, 0.00)・大きさ (81.55, 24.00, 88.40)・強さ 1
+  Floor_Mirror が受ける箱: 1 個 MirrorProbe 1.00・受け方 BlendProbes・床の大きさ (88.92, 0.00, 88.92)(0 個なら空の既定の映り込み=黒)
+  既定の映り込み: Custom・Env
+周辺減光: あり
+後処理: あり、にじみ: あり
+撮る物: U(SPACEHOTEL_DIAG で全部の場所を同じ物に)。800×450。明るさは 0〜255、暗=16未満、暖=赤〜黄、光=200超(シャンデリアなど)の割合
+12(U): 見本 RGB[25,41,96] 明るさ10/50/90%=8/24/99 暗24% 暖1.6% 青70% 光1.7%
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[14,31,81] 明るさ10/50/90%=1/16/93 暗51% 暖1.0% 青48% 光1.2%  21.4 秒
+
+    PPv2 の元のコード(にじみの強さ・広がりの換算):
+      com.unity.postprocessing@141166b789e3
+      PostProcessing/Runtime/Effects/Bloom.cs:20: [Min(0f), Tooltip("Strength of the bloom filter. Values higher than 1 will make bloom contribute more energy to the final render.")]
+      PostProcessing/Runtime/Effects/Bloom.cs:21: public FloatParameter intensity = new FloatParameter { value = 0f };
+      PostProcessing/Runtime/Effects/Bloom.cs:27: [Min(0f), Tooltip("Filters out pixels under this level of brightness. Value is in gamma-space.")]
+      PostProcessing/Runtime/Effects/Bloom.cs:34: [Range(0f, 1f), Tooltip("Makes transitions between under/over-threshold gradual. 0 for a hard threshold, 1 for a soft threshold).")]
+      PostProcessing/Runtime/Effects/Bloom.cs:49: [Range(1f, 10f), Tooltip("Changes the extent of veiling effects. For maximum quality, use integer values. Because this value changes the internal iteration count, You should not animating it as it may introduce issues with the perceived radius.")]
+      PostProcessing/Runtime/Effects/Bloom.cs:50: public FloatParameter diffusion = new FloatParameter { value = 7f };
+      PostProcessing/Runtime/Effects/Bloom.cs:56: [Range(-1f, 1f), Tooltip("Distorts the bloom to give an anamorphic look. Negative values distort vertically, positive values distort horizontally.")]
+      PostProcessing/Runtime/Effects/Bloom.cs:85: [Min(0f), Tooltip("The intensity of the lens dirtiness."), DisplayName("Intensity")]
+      PostProcessing/Runtime/Effects/Bloom.cs:96: && intensity.value > 0f;
+      PostProcessing/Runtime/Effects/Bloom.cs:109: UpsampleTent,
+      PostProcessing/Runtime/Effects/Bloom.cs:110: UpsampleBox,
+      PostProcessing/Runtime/Effects/Bloom.cs:163: int s = Mathf.Max(tw, th);
+      PostProcessing/Runtime/Effects/Bloom.cs:164: float logs = Mathf.Log(s, 2f) + Mathf.Min(settings.diffusion.value, 10f) - 10f;
+      PostProcessing/Runtime/Effects/Bloom.cs:166: int iterations = Mathf.Clamp(logs_i, 1, k_MaxPyramidSize);
+      PostProcessing/Runtime/Effects/Bloom.cs:167: float sampleScale = 0.5f + logs - logs_i;
+      PostProcessing/Runtime/Effects/Bloom.cs:168: sheet.properties.SetFloat(ShaderIDs.SampleScale, sampleScale);
+      PostProcessing/Runtime/Effects/Bloom.cs:182: for (int i = 0; i < iterations; i++)
+      PostProcessing/Runtime/Effects/Bloom.cs:196: tw_stereo = Mathf.Max(tw_stereo, 1);
+      PostProcessing/Runtime/Effects/Bloom.cs:197: th = Mathf.Max(th / 2, 1);
+      PostProcessing/Runtime/Effects/Bloom.cs:201: int lastUp = m_Pyramid[iterations - 1].down;
+      PostProcessing/Runtime/Effects/Bloom.cs:202: for (int i = iterations - 2; i >= 0; i--)
+      PostProcessing/Runtime/Effects/Bloom.cs:207: cmd.BlitFullscreenTriangle(lastUp, mipUp, sheet, (int)Pass.UpsampleTent + qualityOffset);
+      PostProcessing/Runtime/Effects/Bloom.cs:212: float intensity = RuntimeUtilities.Exp2(settings.intensity.value / 10f) - 1f;
+      PostProcessing/Runtime/Effects/Bloom.cs:213: var shaderSettings = new Vector4(sampleScale, intensity, settings.dirtIntensity.value, iterations);
+      PostProcessing/Runtime/Effects/Bloom.cs:222: sheet.properties.SetVector(ShaderIDs.ColorIntensity, new Vector4(linearColor.r, linearColor.g, linearColor.b, intensity));
+      PostProcessing/Runtime/Effects/Bloom.cs:261: for (int i = 0; i < iterations; i++)
+      PostProcessing/Shaders/Builtins/Bloom.shader:10: TEXTURE2D_SAMPLER2D(_BloomTex, sampler_BloomTex);
+      PostProcessing/Shaders/Builtins/Bloom.shader:61: half4 Combine(half4 bloom, float2 uv)
+      PostProcessing/Shaders/Builtins/Bloom.shader:63: half4 color = SAMPLE_TEXTURE2D(_BloomTex, sampler_BloomTex, uv);
+      PostProcessing/Shaders/Builtins/Bloom.shader:67: half4 FragUpsampleTent(VaryingsDefault i) : SV_Target
+      PostProcessing/Shaders/Builtins/Bloom.shader:69: half4 bloom = UpsampleTent(TEXTURE2D_PARAM(_MainTex, sampler_MainTex), i.texcoord, UnityStereoAdjustedTexelSize(_MainTex_TexelSize).xy, _SampleScale);
+      PostProcessing/Shaders/Builtins/Bloom.shader:70: return Combine(bloom, i.texcoordStereo);
+      PostProcessing/Shaders/Builtins/Bloom.shader:73: half4 FragUpsampleBox(VaryingsDefault i) : SV_Target
+      PostProcessing/Shaders/Builtins/Bloom.shader:75: half4 bloom = UpsampleBox(TEXTURE2D_PARAM(_MainTex, sampler_MainTex), i.texcoord, UnityStereoAdjustedTexelSize(_MainTex_TexelSize).xy, _SampleScale);
+      PostProcessing/Shaders/Builtins/Bloom.shader:76: return Combine(bloom, i.texcoordStereo);
+      PostProcessing/Shaders/Builtins/Bloom.shader:90: half4 bloom = UpsampleTent(TEXTURE2D_PARAM(_MainTex, sampler_MainTex), i.texcoord, UnityStereoAdjustedTexelSize(_MainTex_TexelSize).xy, _SampleScale);
+      PostProcessing/Shaders/Builtins/Bloom.shader:91: return half4(bloom.rgb * _ColorIntensity.w * _ColorIntensity.rgb, 1.0);
+      PostProcessing/Shaders/Builtins/Bloom.shader:96: half4 bloom = UpsampleBox(TEXTURE2D_PARAM(_MainTex, sampler_MainTex), i.texcoord, UnityStereoAdjustedTexelSize(_MainTex_TexelSize).xy, _SampleScale);
+      PostProcessing/Shaders/Builtins/Bloom.shader:97: return half4(bloom.rgb * _ColorIntensity.w * _ColorIntensity.rgb, 1.0);
+      PostProcessing/Shaders/Builtins/Bloom.shader:156: #pragma fragment FragUpsampleTent
+      PostProcessing/Shaders/Builtins/Bloom.shader:167: #pragma fragment FragUpsampleBox
+      PostProcessing/Shaders/Sampling.hlsl:57: half4 UpsampleTent(TEXTURE2D_ARGS(tex, samplerTex), float2 uv, float2 texelSize, float4 sampleScale)
+      PostProcessing/Shaders/Sampling.hlsl:59: float4 d = texelSize.xyxy * float4(1.0, 1.0, -1.0, 0.0) * sampleScale;
+      PostProcessing/Shaders/Sampling.hlsl:78: half4 UpsampleBox(TEXTURE2D_ARGS(tex, samplerTex), float2 uv, float2 texelSize, float4 sampleScale)
+      PostProcessing/Shaders/Sampling.hlsl:80: float4 d = texelSize.xyxy * float4(-1.0, -1.0, 1.0, 1.0) * (sampleScale * 0.5);
+      PostProcessing/Shaders/Builtins/Uber.shader:35: TEXTURE2D_SAMPLER2D(_BloomTex, sampler_BloomTex);
+      PostProcessing/Shaders/Builtins/Uber.shader:37: float4 _BloomTex_TexelSize;
+      PostProcessing/Shaders/Builtins/Uber.shader:39: half3 _Bloom_Settings; // x: sampleScale, y: intensity, z: dirt intensity
+      PostProcessing/Shaders/Builtins/Uber.shader:64: half4 _Vignette_Settings; // x: intensity, y: smoothness, z: roundness, w: rounded
+      PostProcessing/Shaders/Builtins/Uber.shader:71: half2 _Grain_Params1; // x: lum_contrib, y: intensity
+      PostProcessing/Shaders/Builtins/Uber.shader:151: half4 bloom = UpsampleTent(TEXTURE2D_PARAM(_BloomTex, sampler_BloomTex), uvDistorted, _BloomTex_TexelSize.xy, _Bloom_Settings.x);
+      PostProcessing/Shaders/Builtins/Uber.shader:153: half4 bloom = UpsampleBox(TEXTURE2D_PARAM(_BloomTex, sampler_BloomTex), uvDistorted, _BloomTex_TexelSize.xy, _Bloom_Settings.x);
+      PostProcessing/Shaders/Builtins/Uber.shader:163: bloom *= _Bloom_Settings.y;
+      PostProcessing/Shaders/Builtins/Uber.shader:164: dirt *= _Bloom_Settings.z;
+      PostProcessing/Shaders/Builtins/Uber.shader:165: color += bloom * half4(_Bloom_Color, 1.0);
+    設定: src=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[20,26,67] 明るさ10/50/90%=13/24/42 暗35% 暖2.6% 青29% 光0.4%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[6,15,69] 明るさ10/50/90%=8/17/22 暗47% 暖0.6% 青63% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[9,17,78] 明るさ10/50/90%=10/16/33 暗45% 暖0.9% 青67% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  (撮った物の合計: 22.3 秒)
+合計: 22.4 秒 / 終わり 15:29:58

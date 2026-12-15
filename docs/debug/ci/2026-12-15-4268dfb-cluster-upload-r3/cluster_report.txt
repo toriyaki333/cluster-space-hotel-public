@@ -1,0 +1,8 @@
+﻿cluster: 登録したワールドに上げる(非公開のまま)
+  StandaloneWindows: 26.3 MB
+  StandaloneOSX: 26.2 MB
+  iOS: 24.4 MB
+  Android: 24.7 MB
+上げる先: 「宇宙ホテル(試し)」(この回に登録した物)
+止まった: AggregateException: One or more errors occurred. (StatusCode:400, Error[Code: , Message: , Detail: venue thumbnail is required, Title: bad_request, Type: venue])
+全体: 193 秒 / 結果: ng

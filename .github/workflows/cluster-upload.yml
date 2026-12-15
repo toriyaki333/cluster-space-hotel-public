@@ -1,0 +1,234 @@
+# 宇宙ホテル: cluster に上げる(2026-12-15 [色]、指示 20261215071500063「クラスターへのアップロードまでやって欲しい」・
+#   20261215071800064「アップロードの際は非公開にしといてね」)。
+# いつ動くか: tools/cluster/upload.env が main で変わり、UPLOAD=1 の時だけ(ユーザーの「上げて」の後。selftest 7g)。
+# 順: 新しいワールドを登録 → 4 つの向けを組み立て(その ID の名前で)→ 4 つをそのワールドに上げる。
+#   組み立ては2つずつ同時(2026-12-15 [色] 指示 20261215090600067 ユーザー「長くね？」)。Unity の席は同時に2台まで(selftest unity_groups の URL)で、
+#   この回は unity-diag の組を持つので、2F〜7F の unity-floors が回っている・待っている時だけ 1 つずつに戻す(gate が数える)。
+#   組み立ての報告に BGM の行(音: BGM / bgm_loop)が無ければ上げない(曲の確かめを兼ねる)。
+#   上げ直し: upload.env に REUSE_RUN・REUSE_SHA・VENUE・GROUP があれば、登録と組み立てを飛ばし、その回のワールドと組み立てた物で上げる
+#   (同じワールドがもう1つできるのと、組み立ての約35分を避ける。REUSE_SHA から Assets/SpaceHotel・tools/ci/cluster が変わっていれば止める)。
+#   同じワールドに新しい版(2026-12-15 [色] 指示 20261215113800070、コーディネーターの「同じワールド・非公開のまま」):
+#   upload.env に VENUE・GROUP だけあり REUSE_RUN が無ければ、登録を飛ばし、組み立て直してそのワールドに上げる。
+#   VENUE はこの手順で登録したワールドだけ(docs/debug/ci の上げた回の報告に ID がある物。selftest の cluster_upload_guard が見る)。
+#   サムネイルの無いワールドには tools/cluster/thumbnail.jpg を付けてから上げる(cluster が断るため。2026-12-15 r3)。
+#   既存のワールドは触らない。名前・説明・公開の設定は変えない(上げたワールドは公開前。https://docs.cluster.mu/creatorkit/world/publish/)
+# 秘密: Unity のライセンス(UNITY_EMAIL・UNITY_PASSWORD)と cluster のトークン(CLUSTER_ACCESS_TOKEN)。どこにも書かない
+name: cluster-upload
+on:
+  push:
+    branches: [main]
+    paths: [tools/cluster/upload.env]
+permissions:
+  contents: write
+  actions: read
+concurrency: { group: unity-diag, cancel-in-progress: false, queue: max }
+env:
+  IMAGE_BASE: unityci/editor:ubuntu-6000.2.6f2
+  CI_MANIFEST: tools/ci/cluster/manifest.json
+  CI_EXTRA_CS: tools/ci/SpaceHotelCluster.cs tools/ci/SpaceHotelClusterUpload.cs
+  CI_RESULT: Unity_cluster
+  CI_REPORT: cluster_report.txt
+  CI_OK_GREP: '結果: ok'
+  CI_UNITY_TIMEOUT: '3600'
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+      par: ${{ steps.g.outputs.par }}
+      reuse: ${{ steps.g.outputs.reuse }}
+      venue: ${{ steps.g.outputs.venue }}
+      group: ${{ steps.g.outputs.group }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: 上げてよいか(UPLOAD=1・指示の行・秘密)
+        id: g
+        env:
+          E: ${{ secrets.UNITY_EMAIL }}
+          PW: ${{ secrets.UNITY_PASSWORD }}
+          TK: ${{ secrets.CLUSTER_ACCESS_TOKEN }}
+        run: |
+          grep -qx 'UPLOAD=1' tools/cluster/upload.env || { echo "UPLOAD=1 ではないので上げない"; exit 0; }
+          # 2026-12-15 指示 20261215141000092: 公開用のリポジトリ(tools/publish/PUBLIC がある)では上げない。上げるには cluster の ID が要り、ID は公開しない
+          [ ! -f tools/publish/PUBLIC ] || { echo "::error::公開用のリポジトリでは上げない(cluster の ID を公開しないため。上げるのは作業用の非公開リポジトリから)"; exit 1; }
+          grep -q '^# 指示: 20[0-9]\{15\}' tools/cluster/upload.env || { echo "::error::指示の行が無い"; exit 1; }
+          [ -n "$E" ] && [ -n "$PW" ] || { echo "::error::Unity のライセンスの秘密が無い"; exit 1; }
+          [ -n "$TK" ] || { echo "::error::cluster のトークン(Secrets の CLUSTER_ACCESS_TOKEN)が無い"; exit 1; }
+          v() { sed -n "s/^$1=//p" tools/cluster/upload.env; }
+          if [ -n "$(v REUSE_RUN)" ]; then
+            [ -n "$(v REUSE_SHA)" ] && [ -n "$(v VENUE)" ] && [ -n "$(v GROUP)" ] || { echo "::error::上げ直しに REUSE_SHA・VENUE・GROUP が無い"; exit 1; }
+            git diff --quiet "$(v REUSE_SHA)" HEAD -- Assets/SpaceHotel tools/ci/cluster || { echo "::error::$(v REUSE_SHA) から建物が変わったので、前の組み立ては使えない"; exit 1; }
+            echo "reuse=$(v REUSE_RUN)" >> "$GITHUB_OUTPUT"; echo "venue=$(v VENUE)" >> "$GITHUB_OUTPUT"; echo "group=$(v GROUP)" >> "$GITHUB_OUTPUT"
+            echo "上げ直し: 回 $(v REUSE_RUN) のワールドと組み立てた物を使う"
+          elif [ -n "$(v VENUE)" ]; then
+            [ -n "$(v GROUP)" ] || { echo "::error::同じワールドに上げるのに GROUP が無い"; exit 1; }
+            grep -rqs "$(v VENUE)" docs/debug/ci/*cluster-upload*/*.txt || { echo "::error::$(v VENUE) はこの手順で登録したワールドではない(既存のワールドは触らない)"; exit 1; }
+            echo "venue=$(v VENUE)" >> "$GITHUB_OUTPUT"; echo "group=$(v GROUP)" >> "$GITHUB_OUTPUT"
+            echo "同じワールド $(v VENUE) に、組み立て直して上げる(登録はしない)"
+          fi
+          echo "go=1" >> "$GITHUB_OUTPUT"
+          # unity-floors(2F〜7F)が回っている・待っていれば、Unity の席が足りなくなるので 1 つずつ
+          n=$(GH_TOKEN="${{ github.token }}" gh api "repos/${{ github.repository }}/actions/workflows/unity-floors.yml/runs?per_page=20" --jq '[.workflow_runs[]|select(.status!="completed")]|length' 2>/dev/null || echo 1)
+          if [ "$n" = 0 ]; then echo "par=2" >> "$GITHUB_OUTPUT"; else echo "par=1" >> "$GITHUB_OUTPUT"; fi; echo "unity-floors の回っている・待っている回: $n"
+      - name: mcs
+        if: steps.g.outputs.go == '1'
+        run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh > /tmp/mcs.txt 2>&1 || { tail -40 /tmp/mcs.txt; exit 1; }
+      - name: selftest
+        if: steps.g.outputs.go == '1'
+        run: sh tools/selftest/selftest.sh
+
+  register:
+    needs: gate
+    if: needs.gate.outputs.go == '1' && needs.gate.outputs.reuse == '' && needs.gate.outputs.venue == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      venue: ${{ steps.ids.outputs.venue }}
+      group: ${{ steps.ids.outputs.group }}
+    steps:
+      - name: 場所を空ける(Unity の像は大きく、無いと場所が足りない。2026-12-15 r2 の登録が残り 73 MB で止まった)
+        run: nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+      - uses: actions/checkout@v4
+      - name: 新しいワールドを登録(Unity・CCK)
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          CLUSTER_ACCESS_TOKEN: ${{ secrets.CLUSTER_ACCESS_TOKEN }}
+          CI_PROJECT: /work/.ci/cluster-base
+          CI_METHOD: SpaceHotel.SpaceHotelClusterUpload.Register
+          CI_NO_QUIT: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" .ci/cluster-base
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e CLUSTER_ACCESS_TOKEN -e CI_PROJECT -e CI_MANIFEST -e CI_EXTRA_CS -e CI_METHOD \
+            -e CI_RESULT -e CI_REPORT -e CI_OK_GREP -e CI_UNITY_TIMEOUT -e CI_NO_QUIT \
+            "$IMAGE_BASE-base-4" sh /work/tools/ci/unity_diag.sh
+      - name: ワールドの ID
+        id: ids
+        run: |
+          sudo chown -R "$(id -u)" "$RUNNER_TEMP/out"
+          f="$RUNNER_TEMP/out/cluster_ids.txt"; [ -f "$f" ] || { cat "$RUNNER_TEMP/out/cluster_report.txt" 2>/dev/null; exit 1; }
+          echo "venue=$(sed -n 's/^VENUE=//p' "$f")" >> "$GITHUB_OUTPUT"; echo "group=$(sed -n 's/^GROUP=//p' "$f")" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/out/cluster_report.txt"
+
+  build:
+    needs: [gate, register]
+    if: always() && needs.gate.outputs.go == '1' && needs.gate.outputs.reuse == '' && (needs.register.result == 'success' || (needs.register.result == 'skipped' && needs.gate.outputs.venue != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      max-parallel: ${{ fromJSON(needs.gate.outputs.par) }}
+      fail-fast: true
+      matrix:
+        include:
+          - { p: windows, img: windows-mono-4, bt: Win }
+          - { p: mac, img: mac-mono-4, bt: OSXUniversal }
+          - { p: ios, img: ios-4, bt: iOS }
+          - { p: android, img: android-4, bt: Android }
+    steps:
+      - name: 場所を空ける
+        run: nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ci/cluster-${{ matrix.p }}/Library
+            .ci/cluster-${{ matrix.p }}/ProjectSettings
+            .ci/cluster-${{ matrix.p }}/Packages/packages-lock.json
+          key: cluster-lib-6000.2.6f2-${{ matrix.p }}-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/cluster/**') }}
+          restore-keys: cluster-lib-6000.2.6f2-${{ matrix.p }}-
+      - name: 組み立て(この回に登録したワールドの ID の名前で)
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          CLUSTER_PLATFORM: ${{ matrix.p }}
+          CLUSTER_VENUE_ID: ${{ needs.register.outputs.venue || needs.gate.outputs.venue }}
+          CI_BUILD_TARGET: ${{ matrix.bt }}
+          CI_PROJECT: /work/.ci/cluster-${{ matrix.p }}
+          CI_METHOD: SpaceHotel.SpaceHotelCluster.Check
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" ".ci/cluster-${{ matrix.p }}"
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e CLUSTER_PLATFORM -e CLUSTER_VENUE_ID -e CI_BUILD_TARGET -e CI_PROJECT -e CI_MANIFEST \
+            -e CI_EXTRA_CS -e CI_METHOD -e CI_RESULT -e CI_REPORT -e CI_OK_GREP -e CI_UNITY_TIMEOUT \
+            "$IMAGE_BASE-${{ matrix.img }}" sh /work/tools/ci/unity_diag.sh
+      - name: 曲が入ったか(入っていなければ上げない)
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/out" 2>/dev/null; cat "$RUNNER_TEMP/out/cluster_report.txt"
+          mkdir -p "$RUNNER_TEMP/rep" && cp "$RUNNER_TEMP/out/cluster_report.txt" "$RUNNER_TEMP/rep/build_${{ matrix.p }}.txt"
+          grep -q "^音: BGM / bgm_loop" "$RUNNER_TEMP/out/cluster_report.txt" || { echo "::error::BGM が入っていない"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cluster-report-${{ matrix.p }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/rep
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: 持ち主を戻す
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .ci "$RUNNER_TEMP/out" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cluster-bundle-${{ matrix.p }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/out/bundles
+          retention-days: 3
+          if-no-files-found: error
+
+  upload:
+    needs: [gate, register, build]
+    if: always() && needs.gate.outputs.go == '1' && (needs.gate.outputs.reuse != '' || ((needs.register.result == 'success' || (needs.register.result == 'skipped' && needs.gate.outputs.venue != '')) && needs.build.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 場所を空ける(Unity の像は大きく、無いと場所が足りない。2026-12-15 r2 の登録が残り 73 MB で止まった)
+        run: nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cluster-bundle-*
+          run-id: ${{ needs.gate.outputs.reuse || github.run_id }}
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: .ci/upl
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cluster-report-*
+          run-id: ${{ needs.gate.outputs.reuse || github.run_id }}
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: .ci/rep
+      - name: 4 つを登録したワールドに上げる(非公開のまま)
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          CLUSTER_ACCESS_TOKEN: ${{ secrets.CLUSTER_ACCESS_TOKEN }}
+          CLUSTER_VENUE_ID: ${{ needs.register.outputs.venue || needs.gate.outputs.venue }}
+          CLUSTER_GROUP_ID: ${{ needs.register.outputs.group || needs.gate.outputs.group }}
+          CLUSTER_BUNDLES_DIR: /work/.ci/upl
+          CLUSTER_THUMBNAIL: /work/tools/cluster/thumbnail.jpg
+          CI_PROJECT: /work/.ci/cluster-base
+          CI_METHOD: SpaceHotel.SpaceHotelClusterUpload.Upload
+          CI_NO_QUIT: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" .ci/cluster-base; ls -lR .ci/upl
+          set +e
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e CLUSTER_ACCESS_TOKEN -e CLUSTER_VENUE_ID -e CLUSTER_GROUP_ID -e CLUSTER_BUNDLES_DIR -e CLUSTER_THUMBNAIL \
+            -e CI_PROJECT -e CI_MANIFEST -e CI_EXTRA_CS -e CI_METHOD -e CI_RESULT -e CI_REPORT -e CI_OK_GREP -e CI_UNITY_TIMEOUT -e CI_NO_QUIT \
+            "$IMAGE_BASE-base-4" sh /work/tools/ci/unity_diag.sh
+          echo $? > "$RUNNER_TEMP/rc"
+      - name: 結果を docs/debug/ci に push
+        if: always()
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/out" 2>/dev/null; O="$RUNNER_TEMP/out"
+          D="docs/debug/ci/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-cluster-upload-r${{ github.run_number }}"
+          mkdir -p "$D"; for f in cluster_report.txt status.txt unity_tail.txt ci_times.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done; cp .ci/rep/build_*.txt "$D/" 2>/dev/null || true
+          echo "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) cluster-upload r${{ github.run_number }} $(echo ${{ github.sha }} | cut -c1-7) 結果=$(head -c 80 "$O/status.txt" 2>/dev/null | tr '\n' ' ') → $D" >> docs/debug/ci/runs.log
+          git config user.name "cluster-upload (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D" docs/debug/ci/runs.log; git commit -q -m "cluster に上げた回 r${{ github.run_number }}($(head -c 60 "$O/status.txt" 2>/dev/null))" || exit 0
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった"; exit 1; }
+          [ "$(cat "$RUNNER_TEMP/rc" 2>/dev/null)" = 0 ]

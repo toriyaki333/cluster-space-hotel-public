@@ -1,0 +1,60 @@
+	InvokeCustomDependenciesCallbacks: 0.002ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.143ms
+	Scan: 105.691ms
+	OnSourceAssetsModified: 0.001ms
+	CategorizeAssetsWithTransientArtifact: 0.002ms
+	ProcessAssetsWithTransientArtifactChanges: 0.103ms
+	CategorizeAssets: 6.931ms
+	ImportOutOfDateAssets: 19064.745ms (0.134ms without children)
+		ImportManagerImport: 19062.206ms (13.035ms without children)
+			ImportInProcess: 19046.606ms
+			UpdateCategorizedAssets: 2.565ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.229ms
+		ReloadImportedAssets: 0.097ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.172ms
+		InitializingProgressBar: 0.006ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.017ms
+		OnDemandSchedulerStart: 1.885ms
+	PostProcessAllAssets: 28.371ms
+	Hotreload: 1.545ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.090ms
+	UnloadStreamsBegin: 0.020ms
+	PersistCurrentRevisions: 0.627ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 27.692ms
+
+Start importing ProjectSettings/TagManager.asset using Guid(00000000000000003000000000000000) (LibraryAssetImporter) -> (artifact id: 'b5228e4b713730c0fa3b80add1837443') in 0.001384138 seconds
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '7389060397e039bd8856e5e8a1181774') in 0.001988343 seconds
+Start importing ProjectSettings/DynamicsManager.asset using Guid(00000000000000008000000000000000) (LibraryAssetImporter) -> (artifact id: 'cdf8605d387c1ee5b0a4ac204ba232cb') in 0.0008941 seconds
+Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=23524d6b15393f89b909d7bbcf404f67): Total: 0.017 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[宇宙ホテル CI] 色空間: Linear
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelCi:Prepare () (at Assets/Editor/SpaceHotelCi.cs:20)
+
+(Filename: Assets/Editor/SpaceHotelCi.cs Line: 20)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 42
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

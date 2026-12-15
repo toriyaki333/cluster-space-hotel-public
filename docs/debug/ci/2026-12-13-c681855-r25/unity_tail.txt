@@ -1,0 +1,80 @@
+  (大きさを数えた時間: 0.0 秒)
+床の場所ごとの映り込みの大きさ(6枚の合計): 512: 6 枚 計算 12.58MB・Unity 25.17MB(512px BC6H) / 256: 6 枚 計算 3.15MB・Unity 6.30MB(256px BC6H) / 128: 6 枚 計算 0.79MB・Unity 1.58MB(128px BC6H)
+05_1F売店: カメラ (3.90,1.80,7.15) 向き (0.67,-0.02,0.75)
+  当たり判定(真ん中の線、近い順): なし
+  見た目(真ん中の線にかかる箱、近い順): m103_0_0_0_0_basic[m103_basic_106] 0.0m / g3943_gen[m127_gen_195] 0.0m / m118_0_0_0_0_std[m118_std_121] 0.0m / m30_0_0_0_0_basic[m30_basic_33] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / m106_0_0_0_0_std[m106_std_109] 0.0m / m106_0_1_0_2_std[m106_std_109] 11.6m / m173_0_1_0_2_std[m173_std_241] 16.9m
+06_1F青のラウンジ: カメラ (-23.79,1.60,-18.59) 向き (-0.78,-0.18,-0.60)
+  当たり判定(真ん中の線、近い順): Floor_Mirror 8.9m / m129_0_0_0_0_std 14.5m
+  見た目(真ん中の線にかかる箱、近い順): m103_0_0_0_0_basic[m103_basic_106] 0.0m / m118_0_0_0_0_std[m118_std_121] 0.0m / g3938_gen[m125_gen_193] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / m106_0_0_0_0_std[m106_std_109] 0.0m / m849_0_-4_0_-3_std[m849_std_922] 4.6m / t95_0_0_0_stdT[m95_stdT_98] 8.9m / Floor_Mirror[Mirror] 8.9m
+18_入口の廊下: カメラ (0.00,1.70,39.78) 向き (0.00,0.02,1.00)
+  当たり判定(真ん中の線、近い順): なし
+  見た目(真ん中の線にかかる箱、近い順): m103_0_0_0_0_basic[m103_basic_106] 0.0m / m76_1_basic[m76_basic_79] 0.0m / m118_0_0_0_0_std[m118_std_121] 0.0m / m8_0_0_1_0_ext[m8_ext_11] 0.0m / t13_0_0_0_ext[m13_ext_16] 0.0m / m78_0_0_0_0_ext[m78_ext_81] 0.0m / g1041_gen[m75_gen_78] 0.0m / m30_0_0_0_0_basic[m30_basic_33] 0.0m
+  (前の物を調べた時間: 0.0 秒)
+光: 26 個(点 25・スポット 1・向き 0)、一度に描く光の数の上限 32
+映り込みの箱: 1 個
+  箱 MirrorProbe: 形 Custom・焼いた画 MirrorProbe_Linear_v35・今使う画 MirrorProbe_Linear_v35・箱に合わせる True・中心 (-3.43, 3.00, 0.00)・大きさ (81.55, 24.00, 88.40)・強さ 1
+  Floor_Mirror が受ける箱: 1 個 MirrorProbe 1.00・受け方 BlendProbes・床の大きさ (88.92, 0.00, 88.92)(0 個なら空の既定の映り込み=黒)
+  既定の映り込み: Custom・Env
+周辺減光: あり
+後処理: あり、にじみ: あり
+撮る物: A56(SPACEHOTEL_DIAG で全部の場所を同じ物に)。800×450。明るさは 0〜255、暗=16未満、暖=赤〜黄、光=200超(シャンデリアなど)の割合
+04(A56): 見本 RGB[25,51,95] 明るさ10/50/90%=3/17/160 暗49% 暖0.1% 青52% 光2.3%
+  A_そのまま: RGB[19,49,96] 明るさ10/50/90%=1/14/156 暗52% 暖0.1% 青52% 光0.9%  16.0 秒
+  5_床の場所ごとの映り込みを 256 に縮める(軽くする案): RGB[19,48,94] 明るさ10/50/90%=1/10/156 暗55% 暖0.1% 青51% 光0.9%  11.5 秒
+  6_床の場所ごとの映り込みを 128 に縮める(軽くする案): RGB[19,47,93] 明るさ10/50/90%=1/10/155 暗56% 暖0.1% 青49% 光0.9%  11.1 秒
+  04 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 [25,51,95]・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. 5_床の場所ごとの映り込みを 256 に縮める(軽くする案)  差38  全体[19,48,94]  床[2,4,33] [16,22,97] [1,3,32]
+    2. A_そのまま  差43  全体[19,49,96]  床[2,7,37] [16,28,101] [1,5,35]
+    3. 6_床の場所ごとの映り込みを 128 に縮める(軽くする案)  差45  全体[19,47,93]  床[2,4,31] [16,21,95] [1,2,29]
+10(A56): 見本 RGB[4,6,31] 明るさ10/50/90%=1/2/13 暗92% 暖0.1% 青11% 光0.2%
+  A_そのまま: RGB[4,7,31] 明るさ10/50/90%=1/3/13 暗91% 暖0.2% 青10% 光0.1%  6.1 秒
+  5_床の場所ごとの映り込みを 256 に縮める(軽くする案): RGB[4,7,31] 明るさ10/50/90%=1/3/13 暗91% 暖0.2% 青10% 光0.1%  6.1 秒
+    ↑ そのままと全く同じ数字: 外したつもりの物が効いていない(この行は原因の判断に使わない)
+  6_床の場所ごとの映り込みを 128 に縮める(軽くする案): RGB[4,6,30] 明るさ10/50/90%=1/3/12 暗92% 暖0.2% 青9% 光0.1%  6.1 秒
+  10 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 [4,6,31]・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差189  全体[4,7,31]  床[0,2,13] [1,5,20] [14,16,41]
+    2. 5_床の場所ごとの映り込みを 256 に縮める(軽くする案)  差192  全体[4,7,31]  床[0,1,13] [1,3,19] [14,16,40]
+    3. 6_床の場所ごとの映り込みを 128 に縮める(軽くする案)  差195  全体[4,6,30]  床[0,1,12] [1,2,17] [14,15,40]
+12(A56): 見本 RGB[25,41,96] 明るさ10/50/90%=8/24/99 暗24% 暖1.6% 青70% 光1.7%
+  A_そのまま: RGB[14,31,81] 明るさ10/50/90%=1/16/92 暗51% 暖1.0% 青48% 光1.2%  17.6 秒
+  5_床の場所ごとの映り込みを 256 に縮める(軽くする案): RGB[14,30,80] 明るさ10/50/90%=1/16/88 暗52% 暖0.8% 青49% 光1.2%  17.1 秒
+  6_床の場所ごとの映り込みを 128 に縮める(軽くする案): RGB[14,30,80] 明るさ10/50/90%=1/16/87 暗52% 暖0.8% 青49% 光1.2%  17.4 秒
+  12 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 [25,41,96]・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. 6_床の場所ごとの映り込みを 128 に縮める(軽くする案)  差249  全体[14,30,80]  床[18,24,62] [5,13,64] [7,14,74]
+    2. 5_床の場所ごとの映り込みを 256 に縮める(軽くする案)  差253  全体[14,30,80]  床[19,25,64] [5,13,66] [7,15,75]
+    3. A_そのまま  差258  全体[14,31,81]  床[20,26,67] [6,15,69] [9,17,78]
+  (撮った物の合計: 109.9 秒)
+合計: 292.0 秒 / 終わり 14:25:27
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:106)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 106)
+
+Batchmode quit successfully invoked - shutting down!
+Start importing Assets/SpaceHotel/Built/Mirror.mat using Guid(6831d920cee387c44a87d2df0c19cc7e) (NativeFormatImporter) -> (artifact id: '75905a753afbcc8ebecd9f390cc3304c') in 0.001453933 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cbf06cbc8c207fd92a9d62bcc00ade5a): Total: 0.024 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

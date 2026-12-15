@@ -1,0 +1,1029 @@
+// 宇宙ホテル: 見本(three.js、docs/handoff の preview)をそのまま Unity に組み立てる。メニュー「宇宙ホテル → シーンを作る」
+// 2026-12-13 v8: 手で形を写すのをやめ、見本をブラウザで動かして書き出した物(Assets/SpaceHotel/Data)を読む方式に変えた。
+//   形・置き場所・色・模様・光るシェーダーは見本と同じ数値(書き出しの手順は tools/export/README.md)。
+//   座標: 見本の座標の z を反転した物が Unity の座標(見本の「横に 1.3 倍」は書き出しの時点で入っている)。
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace SpaceHotel
+{
+    public static class SpaceHotelBuilder
+    {
+        const string ROOT = "SpaceHotel_1F";
+        const string DATA = "Assets/SpaceHotel/Data";
+        const string BUILT = "Assets/SpaceHotel/Built";     // 毎回作り直す(材質・形・後処理)
+        const string CACHE = "Assets/SpaceHotel/Cache";     // 焼いた映り込み(SPACEHOTEL_FAST=1 の時に使い回す)
+        const float HK = 1.3f;
+        const float WR = 34f;
+        static string SWITCHED => Path.Combine(Path.GetTempPath(), "spacehotel_colorspace_switched.txt");
+        static bool Fast => Environment.GetEnvironmentVariable("SPACEHOTEL_FAST") == "1";
+
+        // ---- 書き出しの形(tools/export/to_unity.py と同じ項目) ----
+        [Serializable] class Geo { public int pos, vn, nor, uv, col, colS, ex, idx, inum; }
+        [Serializable] class Uni { public string n; public float[] v; public int tex; }
+        [Serializable] class Mat { public string kind; public int prog; public float[] col, emi; public float metal, smooth, envI, frs, liq; public int map, emap, amap; public float alphaTest; public int blend, side, zw, zt, vcol; public float size; public int att; public float rot; public Uni[] u; public int nofog; }   // nofog = 1: 見本の fog:false(無い時は 0 = 霧あり)
+        [Serializable] class Draw { public int k, g, m; public float[] M; public int s, c, ro; public float[] ic; public int ext; public float[] ctr, tint; public int an = -1; }
+        [Serializable] class Tex { public string file, wrapS, wrapT; public float[] rep, ofs; public int srgb; }
+        [Serializable] class Lit { public string type; public float[] col; public float i; public float[] p; public float dist, decay; public float[] t; public float angle, pen; public float[] gnd; }
+        [Serializable] class SceneData { public Geo[] geos; public Mat[] mats; public Draw[] draws; public Tex[] texs; public Lit[] lights; public float[] fogCol; public float fogD; public AnimNode[] anim; }
+        // 2026-12-13 動く物(to_unity.py の anim)。土台2つ(bp・bq・bs → cq)の下に、動く物(ch の10本: 位置 xyz・四元数 xyzw・大きさ xyz)
+        [Serializable] class Ch { public float[] t, v, s; }   // s = 傾き(秒あたり)。ある時はなめらかにつなぐ(2026-12-15 海の生き物)
+        [Serializable] class AnimNode { public int par; public float[] bp, bq, bs, cq; public float len; public string grp; public int nid; public Ch[] ch; public float[] p0; public int sk; public Ch al; }   // al = 濃さ(材質の色の a、流れ星)   // sk = 骨でまとめる群れ(海の生き物)
+
+        // 1つの Unity の形にまとめる単位
+        class Grp
+        {
+            public string name; public Material mat; public MeshTopology topo = MeshTopology.Triangles; public bool gen, collide, mirror; public Transform parent;
+            public List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
+            public List<Vector2> uv = new List<Vector2>(), uv1 = new List<Vector2>();
+            public List<Vector4> lp = new List<Vector4>(), ln = new List<Vector4>(), ex = new List<Vector4>();
+            public List<Color> col = new List<Color>(); public List<int> idx = new List<int>();
+            // 2026-12-15 骨で動かす形(海の生き物): 頂点ごとの骨の番号と骨の一覧
+            public bool skin; public List<int> bone = new List<int>(); public List<Transform> bones = new List<Transform>(); public Dictionary<Transform, int> bi = new Dictionary<Transform, int>();
+        }
+
+        static SceneData S; static byte[] BIN;
+        static Texture2D[] TEX;
+
+        [MenuItem("宇宙ホテル/シーンを作る")]
+        public static void Build()
+        {
+            var t0 = DateTime.Now; var tm = new System.Text.StringBuilder(); var t = DateTime.Now;   // どこで時間を使ったかを残す(v8 で確認が遅かったため)
+            Action<string> lap = name => { tm.AppendLine($"  {name}: {(DateTime.Now - t).TotalSeconds:0.0} 秒"); t = DateTime.Now; };
+            var old = GameObject.Find(ROOT); if (old != null) UnityEngine.Object.DestroyImmediate(old);
+            if (AssetDatabase.IsValidFolder(BUILT)) AssetDatabase.DeleteAsset(BUILT);
+            AssetDatabase.CreateFolder("Assets/SpaceHotel", "Built");
+            if (!AssetDatabase.IsValidFolder(CACHE)) AssetDatabase.CreateFolder("Assets/SpaceHotel", "Cache");
+
+            tm.AppendLine($"  始めた時刻: {t0:HH:mm:ss}");
+            if (File.Exists(SWITCHED))
+            {   // 2026-12-13: v10 は全体の時間が見積もりを超えた。色空間を変えた時の読み直しは測っていなかったので、ここで測る
+                try { tm.AppendLine($"  色空間を Linear に変えてから、この「シーンを作る」まで: {(t0 - new DateTime(long.Parse(File.ReadAllText(SWITCHED)))).TotalSeconds:0} 秒(Unity の読み直しと、押すまでの待ちを含む)"); } catch { }
+                File.Delete(SWITCHED);
+            }
+            S = JsonUtility.FromJson<SceneData>(System.Text.Encoding.UTF8.GetString(Gunzip(DATA + "/scene.json.gz")));
+            BIN = Gunzip(DATA + "/geo.bin"); lap("データを読む");
+            // 2026-12-13 v10: v9 は Gamma のまま動いて、全体が暗く青に寄った(色の表は「線形の色」を返し、最後に sRGB に直すのは Linear の時だけのため)。
+            // Gamma なら Linear に変えて止める(変えると Unity がシェーダー等を読み直すので、その途中で作らない)
+            if (PlayerSettings.colorSpace != ColorSpace.Linear)
+            {
+                File.WriteAllText(SWITCHED, DateTime.Now.Ticks.ToString());   // 読み直しにかかった時間を次の「シーンを作る」で出すため
+                PlayerSettings.colorSpace = ColorSpace.Linear;
+                Debug.LogError("[宇宙ホテル] 色空間を Linear に変えました(Project Settings → Player → Color Space)。Unity の読み直しが終わってから、もう一度「シーンを作る」を実行してください");
+                return;
+            }
+            GraphicsSettings.lightsUseLinearIntensity = true;   // 光の強さを見本と同じ「線形」で掛ける
+            if (QualitySettings.pixelLightCount < 32) QualitySettings.pixelLightCount = 32;   // 見本の点光源 25 個を全部ピクセル単位で
+
+            LoadTextures(); lap("模様の画像");
+            var root = new GameObject(ROOT).transform;
+            // v28: 作った時の Builder の印をシーンに残す(Muse が v19 の前のシーンを使い回していた。短い試しが印を見て、古ければ止める)
+            new GameObject("BuiltBy_" + BuilderStamp()).transform.SetParent(root, false);
+            BuildAnim(root); lap("動く物の土台と動き");
+            BuildMeshes(root); lap("形と材質");
+            BuildAlpha();
+            BuildEnvironment(); lap("映り込みの空");
+            if (!NOSKYBOX) SkyToSkybox(root);   // 2026-12-15 指示 20261215120000086: 遠すぎる空の形をスカイボックスに
+            BuildLights(root);
+            if (!NOFOLD) FoldLights(root);   // 2026-12-15 指示 20261215141000091: 動かない点光源をシェーダーで1回に(描き足しの回を無くす)
+            BuildMirrorProbe(root); lap("床の映り込みを焼く");
+            BuildPostProcess(root);
+            SpaceHotelFloors.BuildUpperPost(root);   // 2F〜7F の場所ごとの後処理(見本 script.js 1687 行: 2F〜は仕上げ 1。2F〜7F のスレッド、SpaceHotelFloors.cs)
+            // 2026-12-14 指示 20261214070400060: 見本の霧は 1F のカメラだけ(script.js 26 行 密度 0、1687 行 カメラの高さ 11 未満で .016)。
+            // 霧は全体でオンにし、シェーダー(SpaceHotelStd.cginc の SHFog・Basic など)がカメラの高さ 11 以上では霧を足さない。
+            // (00055 で 29 か所の平均 1 つで全体を霧なしにしたのはミス: 1F は霧あり 5.15・霧なし 6.32、2F〜7F は霧なしが近く、階で向きが逆だった。docs/look-decisions.md)
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = S.fogD; RenderSettings.fogColor = Lin(S.fogCol, 1);
+            BuildAudio(root);   // 2026-12-15 [色] 見本の「音を出す」の音(指示 20261215081600066)
+            BuildSeats(root);   // 2026-12-15 [2F〜7F] 椅子に座れるように(指示 20261215090800068)
+            PlaceSpawn();
+            AssetDatabase.SaveAssets(); lap("後処理・保存");
+            tm.AppendLine($"  合計: {(DateTime.Now - t0).TotalSeconds:0.0} 秒(終わった時刻 {DateTime.Now:HH:mm:ss})");
+            try
+            {
+                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "宇宙ホテルSS", "Unity_1F");
+                Directory.CreateDirectory(dir); File.WriteAllText(Path.Combine(dir, "build_time.txt"), tm.ToString(), System.Text.Encoding.UTF8);
+            }
+            catch (Exception e) { Debug.LogWarning("[宇宙ホテル] build_time.txt を書けません: " + e.Message); }
+            Debug.Log("[宇宙ホテル] かかった時間:\n" + tm);
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            // v14: シーンを保存する(次から「短い試し」だけで撮れる。作る段 約33秒を毎回省くため)
+            // v15: 名前の無いシーン(batchmode で開いた時など)は決まった所に保存する。次の回は SpaceHotelDiag がそこを開いて、作る段を省く
+            var act = EditorSceneManager.GetActiveScene();
+            if (!(string.IsNullOrEmpty(act.path) ? EditorSceneManager.SaveScene(act, SCENE_PATH) : EditorSceneManager.SaveScene(act))) Debug.LogWarning("[宇宙ホテル] シーンを保存できませんでした");
+            Debug.Log($"[宇宙ホテル] できました: 形 {S.draws.Length} 個 → まとめて {root.childCount - 4} 個、{(DateTime.Now - t0).TotalSeconds:0} 秒");
+        }
+
+        static byte[] Gunzip(string path)
+        {
+            using (var fs = File.OpenRead(path))
+            using (var gz = new GZipStream(fs, CompressionMode.Decompress))
+            using (var ms = new MemoryStream()) { gz.CopyTo(ms); return ms.ToArray(); }
+        }
+
+        // 見本の色(線形の値) → Unity の Color(SetColor は sRGB の値を受け取って線形に直すため、先に sRGB へ)
+        static Color Lin(float[] c, float a) => new Color(c[0], c[1], c[2], a).gamma;
+        static float F(int byteOfs, int i) => BitConverter.ToSingle(BIN, byteOfs + 4 * i);
+        static int I(int byteOfs, int i) => (int)BitConverter.ToUInt32(BIN, byteOfs + 4 * i);
+
+        // 見本の行列(列の順に16個) → Unity の Matrix4x4(見本の座標のまま)
+        static Matrix4x4 ToM(float[] e)
+        {
+            var m = new Matrix4x4();
+            for (int r = 0; r < 4; r++) for (int c = 0; c < 4; c++) m[r, c] = e[c * 4 + r];
+            return m;
+        }
+        static Vector3 Fz(Vector3 p) => new Vector3(p.x, p.y, -p.z);
+
+        // ================= 模様(見本のキャンバスの絵をそのまま PNG にした物) =================
+        static void LoadTextures()
+        {
+            TEX = new Texture2D[S.texs.Length];
+            for (int i = 0; i < S.texs.Length; i++)
+            {
+                var t = S.texs[i]; string path = $"{DATA}/Tex/{t.file}";
+                var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (imp == null) { Debug.LogWarning("[宇宙ホテル] 模様が見つかりません: " + path); continue; }
+                var wu = Wrap(t.wrapS); var wv = Wrap(t.wrapT); bool srgb = t.srgb == 1;
+                if (imp.sRGBTexture != srgb || imp.wrapModeU != wu || imp.wrapModeV != wv || imp.npotScale != TextureImporterNPOTScale.None || imp.anisoLevel != 8 || imp.maxTextureSize != 4096)
+                {
+                    imp.textureType = TextureImporterType.Default; imp.sRGBTexture = srgb; imp.wrapModeU = wu; imp.wrapModeV = wv;
+                    imp.npotScale = TextureImporterNPOTScale.None; imp.mipmapEnabled = true; imp.anisoLevel = 8; imp.filterMode = FilterMode.Trilinear;
+                    imp.maxTextureSize = 4096; imp.textureCompression = TextureImporterCompression.CompressedHQ; imp.alphaIsTransparency = false;
+                    imp.SaveAndReimport();
+                }
+                TEX[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+        }
+        static TextureWrapMode Wrap(string w) => w == "repeat" ? TextureWrapMode.Repeat : (w == "mirror" ? TextureWrapMode.Mirror : TextureWrapMode.Clamp);
+
+        static void SetTex(Material mt, string prop, int ti)
+        {
+            if (ti < 0 || TEX[ti] == null) return;
+            var t = S.texs[ti];
+            mt.SetTexture(prop, TEX[ti]); mt.SetTextureScale(prop, new Vector2(t.rep[0], t.rep[1])); mt.SetTextureOffset(prop, new Vector2(t.ofs[0], t.ofs[1]));
+        }
+
+        // ================= 材質 =================
+        static readonly Dictionary<string, Material> MatCache = new Dictionary<string, Material>();
+        static int matCount;
+
+        static Material MakeMat(int mi, Draw d)
+        {
+            var m = S.mats[mi];
+            string key = mi + "|" + d.k;
+            if (m.kind != "gen" && MatCache.TryGetValue(key, out var cached)) return cached;
+            string sh = m.kind == "std" ? "SpaceHotel/Std" : m.kind == "stdT" ? "SpaceHotel/StdT" : m.kind == "stdA" ? "SpaceHotel/StdA" : m.kind == "ext" ? "SpaceHotel/ExtLit"
+                : m.kind == "points" ? "SpaceHotel/Points" : m.kind == "sprite" ? "SpaceHotel/Sprite" : m.kind == "gen" ? "SpaceHotel/G" + m.prog : "SpaceHotel/Basic";
+            var shader = Shader.Find(sh);
+            if (shader == null) { Debug.LogError("[宇宙ホテル] シェーダーが見つかりません: " + sh); shader = Shader.Find("Unlit/Color"); }
+            var mt = new Material(shader) { name = $"m{mi}_{m.kind}" };
+            mt.SetColor("_Color", Lin(m.col, m.col[3]));
+            SetTex(mt, "_MainTex", m.map); SetTex(mt, "_EmisTex", m.emap); SetTex(mt, "_AlphaTex", m.amap);
+            mt.SetFloat("_Cutoff", m.alphaTest);
+            mt.SetFloat("_Falloff", FALLOFF ? 1 : 0);
+            mt.SetFloat("_Src", m.blend == 0 ? (float)BlendMode.One : (float)BlendMode.SrcAlpha);
+            mt.SetFloat("_Dst", m.blend == 0 ? (float)BlendMode.Zero : m.blend == 2 ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
+            mt.SetFloat("_ZW", m.zw);
+            mt.SetFloat("_Fog", m.nofog == 1 ? 0 : 1);   // 見本の fog:false(流れ星)は霧を掛けない
+            // 見本の面の向き: 0=表だけ 1=裏だけ 2=両面。点と板はいつも両面
+            float cull = (d.k == 2 || d.k == 3) ? 0 : m.side == 0 ? 2 : m.side == 1 ? 1 : 0;
+            mt.SetFloat("_Cull", cull);
+            if (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext")
+            {
+                mt.SetColor("_EmissionColor", Lin(m.emi, 1)); mt.SetFloat("_Metallic", m.metal); mt.SetFloat("_Glossiness", m.smooth); mt.SetFloat("_EnvI", m.envI);
+                mt.SetFloat("_Frs", m.frs); mt.SetFloat("_LiqE", m.liq);   // v59: 見本の差し替え(瓶・グラスのふち、液体の発光。preview/script.js 710・712 行)
+                mt.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            }
+            if (m.kind == "points") { mt.SetFloat("_Size", m.size); mt.SetFloat("_Att", m.att); }
+            if (m.kind == "sprite") { mt.SetFloat("_Rot", m.rot); mt.SetFloat("_Att", m.att); }
+            if (m.kind == "gen")
+            {
+                foreach (var u in m.u) mt.SetVector(u.n + "_", new Vector4(u.v[0], u.v.Length > 1 ? u.v[1] : 0, u.v.Length > 2 ? u.v[2] : 0, u.v.Length > 3 ? u.v[3] : 0));
+                foreach (var u in m.u) if (u.v.Length == 1) mt.SetFloat(u.n + "_", u.v[0]);
+                var e = d.M;   // 見本の modelMatrix(行ごと)
+                for (int r = 0; r < 4; r++) mt.SetVector("_MR" + r, new Vector4(e[r], e[4 + r], e[8 + r], e[12 + r]));
+                mt.SetFloat("_MOV", Mov(d) ? 1 : 0);   // 動く物の中の形は、動く物の Transform を掛ける(_MR はその中の置き場所)
+            }
+            int q = m.blend == 0 ? (m.alphaTest > 0 ? 2450 : 2000) : 3000;
+            mt.renderQueue = q + Mathf.Clamp(d.ro, -50, 50);
+            AssetDatabase.CreateAsset(mt, $"{BUILT}/{mt.name}_{matCount++}.mat");
+            if (m.kind != "gen") MatCache[key] = mt;
+            return mt;
+        }
+
+        // ================= 動く物(2026-12-13) =================
+        // 見本の frame() を進めて記録した動き(周期1回分、キーを減らした物)を AnimationClip にし、動く物ごとに Animator で繰り返す。
+        // 土台2つ = 動く物の親までの止まった行列を「回転×大きさ」「回転」に分けた物(ゆがみがあっても Transform で表せるため)
+        static Transform[] AN = new Transform[0];
+        static readonly string[] CH = { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w", "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" };
+        static void BuildAnim(Transform root)
+        {
+            var list = S.anim ?? new AnimNode[0]; AN = new Transform[list.Length];
+            if (list.Length == 0) return;
+            AssetDatabase.CreateFolder(BUILT, "Anim");
+            var top = new GameObject("Moving").transform; top.SetParent(root, false);
+            // 2026-12-15 [色] 指示 20261215113800070「魚が動いてない」: 海の生き物(sk=1)は群れごとの入れ物の下に置き、入れ物の Animator 1つで動かす。
+            //   周期(長さ)ごとに1つの動き(AnimationClip)を作り、Animator の層に1つずつ置く(1匹ずつ Animator を付けると千を超えて重いため)
+            var hold = new Dictionary<string, Transform>(); var clips = new Dictionary<string, List<AnimationClip>>(); var clipOf = new Dictionary<string, AnimationClip>();
+            SK = new bool[list.Length];
+            for (int i = 0; i < list.Length; i++)
+            {
+                var a = list[i];
+                bool sk = a.sk == 1 && (a.par < 0 || (SK[a.par] && list[a.par].grp == a.grp));   // 親が別の群れなら今までどおり1つずつ
+                SK[i] = sk;
+                Transform up = a.par >= 0 ? AN[a.par] : top;
+                if (sk && a.par < 0)
+                {
+                    if (!hold.TryGetValue(a.grp, out up)) { up = new GameObject($"Moving_{a.grp}").transform; up.SetParent(top, false); hold[a.grp] = up; clips[a.grp] = new List<AnimationClip>(); }
+                }
+                var b1 = new GameObject($"a{i}_{a.grp}_base").transform; b1.SetParent(up, false);
+                b1.localPosition = V3(a.bp); b1.localRotation = Q(a.bq); b1.localScale = V3(a.bs);
+                var b2 = new GameObject($"a{i}_{a.grp}_base2").transform; b2.SetParent(b1, false); b2.localRotation = Q(a.cq);
+                var n = new GameObject($"a{i}_{a.grp}").transform; n.SetParent(b2, false);
+                n.localPosition = new Vector3(a.ch[0].v[0], a.ch[1].v[0], a.ch[2].v[0]);
+                n.localRotation = new Quaternion(a.ch[3].v[0], a.ch[4].v[0], a.ch[5].v[0], a.ch[6].v[0]);
+                n.localScale = new Vector3(a.ch[7].v[0], a.ch[8].v[0], a.ch[9].v[0]);
+                // 2026-12-14 r41: 最初の形は書き出した瞬間の形(見本の止めた形)。記録の始めは 30 秒動かした後なので使わない。Animator は動き出すと記録どおりに回る
+                if (a.p0 != null && a.p0.Length == 10)
+                {
+                    n.localPosition = new Vector3(a.p0[0], a.p0[1], a.p0[2]);
+                    n.localRotation = new Quaternion(a.p0[3], a.p0[4], a.p0[5], a.p0[6]);
+                    n.localScale = new Vector3(a.p0[7], a.p0[8], a.p0[9]);
+                }
+                AN[i] = n;
+                AnimationClip clip; string path = "";
+                if (sk)
+                {   // 群れの入れ物から見た道筋で、同じ長さの動きにまとめる
+                    var h = hold[a.grp]; path = AnimationUtility.CalculateTransformPath(n, h);
+                    string ck = $"{a.grp}_{a.len:0.000}";
+                    if (!clipOf.TryGetValue(ck, out clip)) { clip = new AnimationClip { name = $"Moving_{a.grp}_{clips[a.grp].Count}" }; clipOf[ck] = clip; clips[a.grp].Add(clip); var cs = AnimationUtility.GetAnimationClipSettings(clip); cs.loopTime = true; cs.stopTime = a.len; AnimationUtility.SetAnimationClipSettings(clip, cs); }
+                }
+                else clip = new AnimationClip { name = n.name };
+                for (int c = 0; c < 10; c++)
+                {
+                    var ch = a.ch[c]; var keys = new Keyframe[ch.t.Length];
+                    bool smooth = ch.s != null && ch.s.Length == ch.t.Length;
+                    for (int k = 0; k < keys.Length; k++)
+                    {
+                        if (smooth) { keys[k] = new Keyframe(ch.t[k], ch.v[k], ch.s[k], ch.s[k]); continue; }   // なめらか(to_unity.py が傾きつきで減らした物)
+                        // 直線でつなぐ(記録を減らした時と同じつなぎ方)
+                        float sl = k + 1 < keys.Length ? (ch.v[k + 1] - ch.v[k]) / Mathf.Max(1e-6f, ch.t[k + 1] - ch.t[k]) : 0;
+                        float sr = k > 0 ? (ch.v[k] - ch.v[k - 1]) / Mathf.Max(1e-6f, ch.t[k] - ch.t[k - 1]) : sl;
+                        keys[k] = new Keyframe(ch.t[k], ch.v[k], sr, k + 1 < keys.Length ? sl : sr);
+                    }
+                    clip.SetCurve(path, typeof(Transform), CH[c], new AnimationCurve(keys));
+                }
+                if (sk) continue;
+                clip.EnsureQuaternionContinuity();
+                var st = AnimationUtility.GetAnimationClipSettings(clip); st.loopTime = true; st.stopTime = a.len; AnimationUtility.SetAnimationClipSettings(clip, st);
+                AssetDatabase.CreateAsset(clip, $"{BUILT}/Anim/{n.name}.anim");
+                if (a.al != null && a.al.t != null && a.al.t.Length > 1) ALC[i] = clip;   // 濃さの動き(流れ星)は形ができてから足す(BuildAlpha)
+                var ctrl = AnimatorController.CreateAnimatorControllerAtPathWithClip($"{BUILT}/Anim/{n.name}.controller", clip);
+                var an = n.gameObject.AddComponent<Animator>(); an.runtimeAnimatorController = ctrl; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            }
+            // 群れごとに Animator 1つ。長さごとの動きを層に1つずつ(層の重み 1。層ごとに動かす物が違うので重ならない)
+            foreach (var kv in hold)
+            {
+                var ctrl = AnimatorController.CreateAnimatorControllerAtPath($"{BUILT}/Anim/Moving_{kv.Key}.controller");
+                var cl = clips[kv.Key];
+                for (int j = 0; j < cl.Count; j++)
+                {
+                    cl[j].EnsureQuaternionContinuity();
+                    AssetDatabase.CreateAsset(cl[j], $"{BUILT}/Anim/{cl[j].name}.anim");
+                    AnimatorStateMachine sm;
+                    if (j == 0) sm = ctrl.layers[0].stateMachine;
+                    else
+                    {
+                        var L = new AnimatorControllerLayer { name = cl[j].name, defaultWeight = 1, stateMachine = new AnimatorStateMachine { name = cl[j].name, hideFlags = HideFlags.HideInHierarchy } };
+                        AssetDatabase.AddObjectToAsset(L.stateMachine, ctrl); ctrl.AddLayer(L); sm = L.stateMachine;
+                    }
+                    sm.AddState("loop").motion = cl[j];
+                }
+                var an = kv.Value.gameObject.AddComponent<Animator>(); an.runtimeAnimatorController = ctrl; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                Debug.Log($"[宇宙ホテル] 動く群れ {kv.Key}: 動きの長さ {cl.Count} 種類(Animator の層)");
+            }
+            Debug.Log($"[宇宙ホテル] 動く物: {list.Length} 個");
+        }
+        static bool[] SK = new bool[0];
+        // 2026-12-15 [色] 指示 20261215121400073「流れ星はどこ行った」: 流れ星(見本 script.js 1266〜1279 行)の濃さ(opacity)を、形の材質の色の a として同じ動きに足す。
+        //   色の r・g・b は材質の色のまま(a だけを動かすと他の成分が 0 になるのを避ける)
+        static readonly Dictionary<int, AnimationClip> ALC = new Dictionary<int, AnimationClip>();
+        static void BuildAlpha()
+        {
+            int n = 0;
+            foreach (var kv in ALC)
+            {
+                var a = S.anim[kv.Key]; var r = AN[kv.Key].GetComponentInChildren<MeshRenderer>();
+                if (r == null) throw new Exception($"[宇宙ホテル] 流れ星 a{kv.Key} の形が見つからない");
+                string path = AnimationUtility.CalculateTransformPath(r.transform, AN[kv.Key]);
+                var c = r.sharedMaterial.GetColor("_Color");
+                var ka = new Keyframe[a.al.t.Length];
+                for (int k = 0; k < ka.Length; k++)
+                {
+                    float sl = k + 1 < ka.Length ? (a.al.v[k + 1] - a.al.v[k]) / Mathf.Max(1e-6f, a.al.t[k + 1] - a.al.t[k]) : 0;
+                    float sr = k > 0 ? (a.al.v[k] - a.al.v[k - 1]) / Mathf.Max(1e-6f, a.al.t[k] - a.al.t[k - 1]) : sl;
+                    ka[k] = new Keyframe(a.al.t[k], a.al.v[k], sr, k + 1 < ka.Length ? sl : sr);
+                }
+                var clip = kv.Value;
+                clip.SetCurve(path, typeof(MeshRenderer), "material._Color.r", AnimationCurve.Constant(0, a.len, c.r));
+                clip.SetCurve(path, typeof(MeshRenderer), "material._Color.g", AnimationCurve.Constant(0, a.len, c.g));
+                clip.SetCurve(path, typeof(MeshRenderer), "material._Color.b", AnimationCurve.Constant(0, a.len, c.b));
+                clip.SetCurve(path, typeof(MeshRenderer), "material._Color.a", new AnimationCurve(ka));
+                EditorUtility.SetDirty(clip); n++;
+            }
+            if (n > 0) { AssetDatabase.SaveAssets(); Debug.Log($"[宇宙ホテル] 流れ星: {n} 本・濃さの動きを足した"); }
+            ALC.Clear();
+        }
+        static bool Mov(Draw d) => d.an >= 0 && d.an < AN.Length;
+        static bool Skin(Draw d, Mat m) => Mov(d) && SK[d.an] && m.kind != "gen" && (d.k == 0 || d.k == 1);   // 骨で動かす形にまとめるか(点・板・自作シェーダーは今までどおり)   // 動く物の中の形か(前の書き出しには an が無い)
+        static Vector3 V3(float[] a) => new Vector3(a[0], a[1], a[2]);
+        static Quaternion Q(float[] a) => new Quaternion(a[0], a[1], a[2], a[3]);
+
+        // ================= 形 =================
+        // 2026-12-13 v12: 点光源の弱まり方を見本の式にする(SPACEHOTEL_FALLOFF=1)。v11 で、今の換算は光の近くが弱く遠くが強かった(計算)
+        static bool SUN => Environment.GetEnvironmentVariable("SPACEHOTEL_SUN") == "1";   // v19: 既定は太陽なし(見本は建物の中に太陽を当てない。下の説明)
+        static bool FALLOFF => Environment.GetEnvironmentVariable("SPACEHOTEL_FALLOFF") == "1";
+        static bool NOSKYBOX => Environment.GetEnvironmentVariable("SPACEHOTEL_NOSKYBOX") == "1";   // 1 なら前の形(半径 3000 の空の形を置く)
+        static bool NOFOLD => Environment.GetEnvironmentVariable("SPACEHOTEL_NOFOLD") == "1";   // 1 なら前の形(Unity の点光源 25 個、光ごとに描き足す)
+        // 2026-12-13 v12 候補: 光を受ける物を分ける升目の大きさ(m)。0 なら今までどおり材質ごとに1つ
+        static float CELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_CELL") ?? "", out var c) ? c : 0;
+
+        static void BuildMeshes(Transform root)
+        {
+            MatCache.Clear(); matCount = 0;
+            var groups = new Dictionary<string, Grp>(); var order = new List<Grp>();
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                for (int di = 0; di < S.draws.Length; di++)
+                {
+                    var d = S.draws[di];
+                    if (d.k == 4) { var gm = new Grp { name = "Floor_Mirror", mirror = true, collide = true }; AddMesh(gm, d, null, false); order.Add(gm); continue; }
+                    var m = S.mats[d.m];
+                    bool gen = m.kind == "gen";
+                    string key;
+                    if (gen) key = "g" + di;
+                    else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
+                    else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
+                    else if (d.k == 0 && m.blend == 1)
+                    {   // 半透明は奥から順に描くため、6m の升目ごとに分ける
+                        Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
+                        key = $"t{d.m}_{Mathf.FloorToInt(c.x / 6)}_{Mathf.FloorToInt(c.y / 6)}_{Mathf.FloorToInt(c.z / 6)}";
+                    }
+                    else if (CELL > 0 && d.k == 0 && (m.kind != "basic" || m.blend == 0))
+                    {   // SPACEHOTEL_CELL=8: 光を受ける物を 8m の升目ごとに分ける。1つにまとめると箱が部屋全体になり、
+                        // 25 個の光が全部の物に掛かって、光ごとの描き直し(ForwardAdd)が全部の物に起きるため。光の計算は同じなので見た目は変わらない。
+                        // v14: 光を受けない不透明の物(basic)も升目に分ける(頂点の28%が部屋全体の1つの箱で、どこを向いても全部描いていたため。撮る時間を減らす)
+                        Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
+                        key = $"m{d.m}_{d.k}_{Mathf.FloorToInt(c.x / CELL)}_{Mathf.FloorToInt(c.y / CELL)}_{Mathf.FloorToInt(c.z / CELL)}";
+                    }
+                    else key = $"m{d.m}_{d.k}";
+                    if (!groups.TryGetValue(key, out var G))
+                    {
+                        G = new Grp { name = key + "_" + m.kind, mat = MakeMat(d.m, d), gen = gen };
+                        G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles;
+                        G.collide = d.k == 0 && m.kind == "std" && d.ext == 0 && !Mov(d);   // 歩く・ぶつかるための当たり判定(不透明の止まった物だけ)
+                        if (Skin(d, m)) G.skin = true; else if (Mov(d)) G.parent = AN[d.an];
+                        groups[key] = G; order.Add(G);
+                    }
+                    bool std = m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext";
+                    int v0 = G.v.Count;
+                    if (d.k == 0 || d.k == 1) AddMesh(G, d, m, std);
+                    else if (d.k == 2) AddPoints(G, d, m);
+                    else if (d.k == 3) AddSprite(G, d);
+                    if (G.skin)
+                    {   // 足した頂点は動く物から見た位置。どの骨(動く物)に付くかを覚える
+                        var bt = AN[d.an];
+                        if (!G.bi.TryGetValue(bt, out int b)) { b = G.bones.Count; G.bones.Add(bt); G.bi[bt] = b; }
+                        for (int q = v0; q < G.v.Count; q++) G.bone.Add(b);
+                    }
+                }
+            }
+            finally { AssetDatabase.StopAssetEditing(); }
+
+            string meshPath = $"{BUILT}/Meshes.asset"; bool first = true;
+            var mirrorMat = new Material(Shader.Find("SpaceHotel/Mirror")) { name = "Mirror" };
+            foreach (var G in order)
+            {
+                if (G.v.Count == 0) continue;
+                GameObject sgo = null; Matrix4x4[] bp = null;
+                if (G.skin)
+                {   // 骨で動かす形: 頂点を「動く物から見た位置」から形の置き場所(root)から見た位置に直し、骨ごとの元の姿(bindpose)を持たせる
+                    sgo = new GameObject(G.name); sgo.transform.SetParent(root, false);
+                    bp = new Matrix4x4[G.bones.Count]; var B = new Matrix4x4[G.bones.Count]; var BN = new Matrix4x4[G.bones.Count];
+                    for (int b = 0; b < B.Length; b++) { B[b] = sgo.transform.worldToLocalMatrix * G.bones[b].localToWorldMatrix; bp[b] = B[b].inverse; BN[b] = bp[b].transpose; }
+                    for (int q = 0; q < G.v.Count; q++) { int b = G.bone[q]; G.v[q] = B[b].MultiplyPoint3x4(G.v[q]); G.n[q] = BN[b].MultiplyVector(G.n[q]).normalized; }
+                }
+                var mesh = new Mesh { name = G.name, indexFormat = G.v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                mesh.SetVertices(G.v); mesh.SetNormals(G.n); mesh.SetUVs(0, G.uv); mesh.SetColors(G.col);
+                if (G.uv1.Count == G.v.Count) mesh.SetUVs(1, G.uv1);
+                if (G.lp.Count == G.v.Count) { mesh.SetUVs(2, G.lp); mesh.SetUVs(3, G.ln); }
+                if (G.ex.Count == G.v.Count) mesh.SetUVs(4, G.ex);
+                mesh.SetIndices(G.idx.ToArray(), G.topo, 0);
+                mesh.RecalculateBounds();
+                Renderer mr; GameObject go;
+                if (G.skin)
+                {
+                    var bw = new BoneWeight[G.v.Count];
+                    for (int q = 0; q < bw.Length; q++) bw[q] = new BoneWeight { boneIndex0 = G.bone[q], weight0 = 1 };
+                    mesh.boneWeights = bw; mesh.bindposes = bp;
+                    if (first) { AssetDatabase.CreateAsset(mesh, meshPath); first = false; } else AssetDatabase.AddObjectToAsset(mesh, meshPath);
+                    go = sgo; var smr = go.AddComponent<SkinnedMeshRenderer>();
+                    smr.sharedMesh = mesh; smr.bones = G.bones.ToArray(); smr.rootBone = go.transform; smr.quality = SkinQuality.Bone1; smr.updateWhenOffscreen = false;
+                    var bb = mesh.bounds; bb.Expand(400f); smr.localBounds = bb;   // 泳いで出て行っても消えないように広く(見本の建物は差し渡し 100 m ほど)
+                    mr = smr;
+                }
+                else
+                {
+                    if (first) { AssetDatabase.CreateAsset(mesh, meshPath); first = false; } else AssetDatabase.AddObjectToAsset(mesh, meshPath);
+                    go = new GameObject(G.name); go.transform.SetParent(G.parent != null ? G.parent : root, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    mr = go.AddComponent<MeshRenderer>();
+                }
+                if (G.mirror)
+                {
+                    if (G.mat == null) { mirrorMat.SetColor("_Tint", MirrorTint()); AssetDatabase.CreateAsset(mirrorMat, $"{BUILT}/Mirror.mat"); G.mat = mirrorMat; }
+                }
+                mr.sharedMaterial = G.mat;
+                mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+                mr.lightProbeUsage = LightProbeUsage.Off;
+                mr.reflectionProbeUsage = G.mirror ? ReflectionProbeUsage.BlendProbes : ReflectionProbeUsage.Off;   // 鏡の床だけロビーの映り込み、ほかは見本と同じ光る板の映り込み
+                // 2026-12-14 [2F〜7F](動く物を main に入れる時): 動く物も床の映り込みに焼く。前(9y6b9p)は焼かなかったが、見本の床の鏡(Reflector)は毎コマ描くので天球儀も映る。
+                // 比べの画は時刻 10 秒で止めた姿(= 動きの 0 秒の姿)なので、焼いた姿と同じ。動いても天球儀は縦の軸で回る輪で、映る形はほぼ変わらない
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic);
+                if (G.collide) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            }
+        }
+
+        static Color MirrorTint()
+        {
+            foreach (var d in S.draws) if (d.k == 4 && d.tint != null && d.tint.Length >= 3) return Lin(d.tint, 1);
+            return new Color(.165f, .173f, .235f);
+        }
+
+        // 見本の形を1つ足す。std は Unity の Standard と同じ光り方なので、両面・裏面は面を写して表にする
+        static void AddMesh(Grp G, Draw d, Mat m, bool stdSides)
+        {
+            var g = S.geos[d.g];
+            var M = ToM(d.M); var N = M.inverse.transpose; bool neg = M.determinant < 0;
+            int side = m == null ? 0 : m.side;
+            bool vcol = m != null && m.vcol == 1 && g.col >= 0;
+            Color ic = d.ic != null && d.ic.Length >= 3 ? new Color(d.ic[0], d.ic[1], d.ic[2], 1) : Color.white;
+            var passes = new List<bool>();   // true = 裏返した写し
+            if (!stdSides || side == 0) passes.Add(false); else if (side == 1) passes.Add(true); else { passes.Add(false); passes.Add(true); }
+
+            int start = d.s, count;
+            if (g.idx >= 0) count = d.c < 0 ? g.inum - start : Math.Min(d.c, g.inum - start);
+            else count = d.c < 0 ? g.vn - start : Math.Min(d.c, g.vn - start);
+
+            foreach (bool back in passes)
+            {
+                int b0 = G.v.Count;
+                for (int i = 0; i < g.vn; i++)
+                {
+                    var lp = new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2));
+                    G.v.Add(Fz(M.MultiplyPoint3x4(lp)));
+                    var ln = g.nor >= 0 ? new Vector3(F(g.nor, i * 3), F(g.nor, i * 3 + 1), F(g.nor, i * 3 + 2)) : Vector3.up;
+                    var wn = Fz(N.MultiplyVector(ln).normalized); G.n.Add(back ? -wn : wn);
+                    G.uv.Add(g.uv >= 0 ? new Vector2(F(g.uv, i * 2), F(g.uv, i * 2 + 1)) : Vector2.zero);
+                    Color c = Color.white;
+                    if (vcol) c = new Color(F(g.col, i * g.colS), F(g.col, i * g.colS + 1), F(g.col, i * g.colS + 2), g.colS > 3 ? F(g.col, i * g.colS + 3) : 1);
+                    G.col.Add(c * ic);
+                    if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(new Vector4(ln.x, ln.y, ln.z, 0)); G.ex.Add(new Vector4(g.ex >= 0 ? F(g.ex, i) : 0, 0, 0, 0)); }
+                }
+                if (G.topo == MeshTopology.Lines)
+                {
+                    for (int t = 0; t + 1 < count; t += 2) { G.idx.Add(b0 + Ix(g, start + t)); G.idx.Add(b0 + Ix(g, start + t + 1)); }
+                    continue;
+                }
+                // z を反転すると面の向きが逆になるので、並びを入れ替えて元の向きに戻す(行列が裏返しの時と、裏返した写しの時はさらに逆)
+                bool keep = neg ^ back;
+                for (int t = 0; t + 2 < count; t += 3)
+                {
+                    int a = b0 + Ix(g, start + t), b = b0 + Ix(g, start + t + 1), c = b0 + Ix(g, start + t + 2);
+                    G.idx.Add(a); if (keep) { G.idx.Add(b); G.idx.Add(c); } else { G.idx.Add(c); G.idx.Add(b); }
+                }
+            }
+        }
+        static int Ix(Geo g, int k) => g.idx >= 0 ? I(g.idx, k) : k;
+
+        // 見本の点の粒: 1粒を四角にする(広げるのはシェーダー)
+        static void AddPoints(Grp G, Draw d, Mat m)
+        {
+            var g = S.geos[d.g]; var M = ToM(d.M);
+            bool vcol = m.vcol == 1 && g.col >= 0;
+            var corners = new[] { new Vector2(-1, -1), new Vector2(1, -1), new Vector2(1, 1), new Vector2(-1, 1) };
+            for (int i = 0; i < g.vn; i++)
+            {
+                var lp = new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2));
+                var w = Fz(M.MultiplyPoint3x4(lp));
+                Color c = vcol ? new Color(F(g.col, i * g.colS), F(g.col, i * g.colS + 1), F(g.col, i * g.colS + 2), 1) : Color.white;
+                float seed = g.ex >= 0 ? F(g.ex, i) : 0;
+                int b0 = G.v.Count;
+                foreach (var k in corners)
+                {
+                    G.v.Add(w); G.n.Add(Vector3.up); G.uv.Add(Vector2.zero); G.col.Add(c); G.uv1.Add(k);
+                    if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(Vector4.zero); G.ex.Add(new Vector4(seed, 0, k.x, k.y)); }
+                }
+                G.idx.Add(b0); G.idx.Add(b0 + 1); G.idx.Add(b0 + 2); G.idx.Add(b0); G.idx.Add(b0 + 2); G.idx.Add(b0 + 3);
+            }
+        }
+
+        // 見本の Sprite: 真ん中の位置と、目の前の空間でのずれ(見本の center・scale の式)を持たせる
+        static void AddSprite(Grp G, Draw d)
+        {
+            var e = d.M;
+            var c = Fz(new Vector3(e[12], e[13], e[14]));
+            float sx = new Vector3(e[0], e[1], e[2]).magnitude, sy = new Vector3(e[4], e[5], e[6]).magnitude;
+            float cx = d.ctr != null && d.ctr.Length > 1 ? d.ctr[0] : .5f, cy = d.ctr != null && d.ctr.Length > 1 ? d.ctr[1] : .5f;
+            var P = new[] { new Vector2(-.5f, -.5f), new Vector2(.5f, -.5f), new Vector2(.5f, .5f), new Vector2(-.5f, .5f) };
+            int b0 = G.v.Count;
+            foreach (var p in P)
+            {
+                G.v.Add(c); G.n.Add(Vector3.up); G.col.Add(Color.white);
+                G.uv.Add(new Vector2(p.x + .5f, p.y + .5f));
+                G.uv1.Add(new Vector2((p.x - (cx - .5f)) * sx, (p.y - (cy - .5f)) * sy));
+            }
+            G.idx.Add(b0); G.idx.Add(b0 + 1); G.idx.Add(b0 + 2); G.idx.Add(b0); G.idx.Add(b0 + 2); G.idx.Add(b0 + 3);
+        }
+
+        // ================= 映り込みとまわりの光(見本の scene.environment と同じ、光る板5枚の小さな部屋) =================
+        static void BuildEnvironment()
+        {
+            const int L = 31;   // 一時的に使う層(作り終えたら消す)
+            var tmp = new GameObject("_EnvScene"); tmp.layer = L;
+            var sph = GameObject.CreatePrimitive(PrimitiveType.Sphere); sph.layer = L; sph.transform.SetParent(tmp.transform, false);
+            sph.transform.localScale = Vector3.one * 40; sph.GetComponent<Renderer>().sharedMaterial = EnvMat(LinHex(0x06), LinHex(0x0a), LinHex(0x26), 1);
+            EnvPanel(tmp.transform, L, .4f, .7f, 2.2f, 0, 12, 0, 22, 4); EnvPanel(tmp.transform, L, 2.2f, 1.5f, .6f, 10, 2, 8, 6, 4); EnvPanel(tmp.transform, L, 1.1f, .5f, 2f, -12, 3, -4, 8, 3);
+            EnvPanel(tmp.transform, L, 1.4f, 1.4f, 1.7f, 0, 4, -14, 10, 2); EnvPanel(tmp.transform, L, .5f, .9f, 1.6f, 6, -6, 12, 14, 4);
+            var camGo = new GameObject("_EnvCam"); var cam = camGo.AddComponent<Camera>();
+            cam.cullingMask = 1 << L; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.allowHDR = true; cam.nearClipPlane = .1f; cam.farClipPlane = 100;
+            var cube = new Cubemap(128, TextureFormat.RGBAHalf, true) { name = "SpaceHotelEnv" };
+            cam.RenderToCubemap(cube);
+            UnityEngine.Object.DestroyImmediate(camGo); UnityEngine.Object.DestroyImmediate(tmp);
+            AssetDatabase.CreateAsset(cube, $"{BUILT}/Env.cubemap");
+            var sky = new Material(Shader.Find("Skybox/Cubemap")) { name = "EnvSky" }; sky.SetTexture("_Tex", cube);
+            AssetDatabase.CreateAsset(sky, $"{BUILT}/EnvSky.mat");
+            RenderSettings.skybox = sky;
+            RenderSettings.ambientMode = AmbientMode.Skybox; RenderSettings.ambientIntensity = 1;
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = cube; RenderSettings.reflectionIntensity = 1;
+            DynamicGI.UpdateEnvironment();
+        }
+        static float LinHex(int v) => Mathf.GammaToLinearSpace(v / 255f);
+        static Material EnvMat(float r, float g, float b, float cull)
+        {
+            var m = new Material(Shader.Find("SpaceHotel/Basic")); m.SetColor("_Color", new Color(r, g, b, 1).gamma); m.SetFloat("_Cull", cull); return m;
+        }
+        // 見本の ep(): 平らな板を真ん中に向けて置く(見本の座標の z を反転)
+        static void EnvPanel(Transform parent, int layer, float r, float g, float b, float x, float y, float z, float w, float h)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.layer = layer; q.transform.SetParent(parent, false);
+            var p = new Vector3(x, y, -z); q.transform.localPosition = p; q.transform.localScale = new Vector3(w, h, 1);
+            q.transform.rotation = Quaternion.LookRotation(-p.normalized, Mathf.Abs(p.normalized.y) > .99f ? Vector3.forward : Vector3.up);
+            q.GetComponent<Renderer>().sharedMaterial = EnvMat(r, g, b, 0);
+        }
+
+        // ================= 光(見本の点光源・スポット) =================
+        // 見本(物理の単位、距離の decay 乗で弱まる)と Unity(1/(1+25(d/範囲)^2))の弱まり方は違うので、
+        // 範囲の 3 割の距離で同じ明るさになるように強さを決める: 見本 I/(π d^decay) = Unity 強さ × 1/(1+25×0.09)
+        // 2026-12-15 指示 20261215120000086(ユーザー「そうして欲しい」「描けるならよし」「スカイボックスにすべきものをオブジェクトにしてしまったのはミス」):
+        //   見本の空(半径 3000 の球、星・天の川・太陽の光り)を、形ではなくスカイボックスにする。cluster のカメラの描く範囲(WorldRuntimeSetting の far)に頼らない。
+        //   見つけ方: 自作シェーダー G{n} の形で、大きさが FAR_SKY を超え、gen_shaders.py が G{n}Sky(向きだけで色が決まる空)を作っている物。
+        //   cluster の空は Lighting の Environment → Skybox Material(https://creator.cluster.mu/2021/08/02/skybox/)。遠景をスカイボックスにして軽くするのは
+        //   cluster の手引き https://creator.cluster.mu/2022/08/29/rp_skyox/ と同じ考え。
+        //   まわりの光(Environment Lighting の Source が Skybox だと空から取る。上の手引き)は今までどおり映り込みの部屋(EnvSky)の値にしたいので、
+        //   EnvSky から出た値(ambientProbe)を上・横・下の 3 色(Trilight)にして持たせる。映り込み(customReflectionTexture)は変えない。流れ星は形のまま。
+        const float FAR_SKY = 1000;   // cluster の WorldRuntimeSetting の far の既定(CLAUDE.md の cluster_camera_guard の行)
+        static void SkyToSkybox(Transform root)
+        {
+            Renderer skyR = null; Shader skyS = null; int n = 0;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var m = r.sharedMaterial; if (m == null || m.shader == null || !m.shader.name.StartsWith("SpaceHotel/G")) continue;
+                if (r.bounds.extents.magnitude < FAR_SKY) continue;
+                var ss = Shader.Find(m.shader.name + "Sky"); if (ss == null) continue;
+                skyR = r; skyS = ss; n++;
+            }
+            if (n != 1) { Debug.LogError($"[宇宙ホテル] 空の形が {n} 個(1 個のはず)。スカイボックスにしない"); return; }
+            var sh = RenderSettings.ambientProbe; var dirs = new[] { new Vector3(0, 1, 0), new Vector3(0, -1, 0), new Vector3(0, 0, 1), new Vector3(0, 0, -1), new Vector3(-1, 0, 0), new Vector3(1, 0, 0) }; var col = new Color[6];
+            sh.Evaluate(dirs, col);
+            var eq = new Color((col[2].r + col[3].r + col[4].r + col[5].r) / 4, (col[2].g + col[3].g + col[4].g + col[5].g) / 4, (col[2].b + col[3].b + col[4].b + col[5].b) / 4);   // 横 4 向きの平均
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = col[0].gamma; RenderSettings.ambientEquatorColor = eq.gamma; RenderSettings.ambientGroundColor = col[1].gamma;
+            var mat = new Material(skyS) { name = "SkyBox" }; mat.CopyPropertiesFromMaterial(skyR.sharedMaterial);
+            var sc = skyR.bounds.center; mat.SetVector("_SkyC", new Vector4(sc.x, sc.y, -sc.z, skyR.bounds.extents.y));   // 見本の球の中心(z 反転)と半径。G{n}Sky がカメラの位置からの当たる所で向きを出す(回4 の視差のずれ)
+            AssetDatabase.CreateAsset(mat, $"{BUILT}/SkyBox.mat");
+            RenderSettings.skybox = mat;
+            Debug.Log($"[宇宙ホテル] 空をスカイボックスに: {skyR.name}({skyS.name}、大きさ {skyR.bounds.extents.magnitude:0} m)を消した。まわりの光は上 {col[0]}・横 {eq}・下 {col[1]}");
+            UnityEngine.Object.DestroyImmediate(skyR.gameObject);
+        }
+
+        // 2026-12-15 指示 20261215141000091(ユーザー「2からためそう」、docs/knowhow.md 3-4): 動かない点光源を Std・StdT・StdA のシェーダーの中で
+        //   1回にまとめて描く。Unity の点光源は Important(必ず画素ごと)で、光1つにつき当たる物を全部描き直していた。
+        //   BuildLights が作った点光源の位置・範囲・線形の色×強さ(lightsUseLinearIntensity=true なので color.linear×intensity)を材質へ写し、点光源は消す。
+        //   スポットは Unity の光のまま。枠は 32(シェーダーの _SLP0〜31)。弱まり方は SpaceHotelStd.cginc の SHPt。
+        static void FoldLights(Transform root)
+        {
+            var pts = new List<Light>(); foreach (var l in root.GetComponentsInChildren<Light>(true)) if (l.type == LightType.Point) pts.Add(l);
+            if (pts.Count > 32) { Debug.LogError($"[宇宙ホテル] 点光源 {pts.Count} 個は枠 32 を超える。まとめずに Unity の光のまま"); return; }
+            var names = new HashSet<string> { "SpaceHotel/Std", "SpaceHotel/StdT", "SpaceHotel/StdA" };
+            var mats = new HashSet<Material>();
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials) if (m != null && m.shader != null && names.Contains(m.shader.name)) mats.Add(m);
+            foreach (var m in mats)
+            {
+                for (int i = 0; i < 32; i++)
+                {
+                    if (i < pts.Count)
+                    {
+                        var L = pts[i]; var p = L.transform.position; var c = L.color.linear * L.intensity;
+                        m.SetVector("_SLP" + i, new Vector4(p.x, p.y, p.z, L.range)); m.SetVector("_SLC" + i, new Vector4(c.r, c.g, c.b, 0));
+                    }
+                    else { m.SetVector("_SLP" + i, Vector4.zero); m.SetVector("_SLC" + i, Vector4.zero); }
+                }
+                EditorUtility.SetDirty(m);
+            }
+            foreach (var L in pts) UnityEngine.Object.DestroyImmediate(L.gameObject);
+            Debug.Log($"[宇宙ホテル] 点光源 {pts.Count} 個をシェーダーにまとめた(材質 {mats.Count} 個)。Unity の光はスポットなど {root.GetComponentsInChildren<Light>(true).Length} 個");
+        }
+
+        static void BuildLights(Transform root)
+        {
+            var lr = new GameObject("Lights").transform; lr.SetParent(root, false);
+            int n = 0;
+            foreach (var l in S.lights)
+            {
+                // v19(見本 index.html の 1850〜1853 行で確定): 見本は建物の中の MeshStandard から太陽の光を外している
+                //   (lights_fragment_begin の向きのある光を #if 0 にする。見本のコメント「つやのある床にまぶしい照り返しが出たため」)。
+                //   太陽が当たるのは外の壁(extLit)だけで、Unity では ExtLit.shader が自分で太陽を足している。だから Unity の太陽は作らない。
+                //   v14 の「建物の中も全部照らす」は見本の差し替えを見落とした誤り(床の右に白い筋が出た原因)。SPACEHOTEL_SUN=1 で v14 の形に戻せる
+                if (l.type == "DirectionalLight")
+                {
+                    if (!SUN) continue;
+                    var sg = new GameObject("DirectionalLight_sun"); sg.transform.SetParent(lr, false);
+                    var dir = Fz(new Vector3(l.t[0] - l.p[0], l.t[1] - l.p[1], l.t[2] - l.p[2])).normalized;   // 光の進む向き(見本の位置 → 的)
+                    sg.transform.rotation = Quaternion.LookRotation(dir, Mathf.Abs(dir.y) > .99f ? Vector3.forward : Vector3.up);
+                    var SL = sg.AddComponent<Light>();
+                    SL.type = LightType.Directional; SL.color = Lin(l.col, 1); SL.intensity = l.i / Mathf.PI;   // Standard は拡散に π を掛けないので ÷π(点光源と同じ)
+                    SL.shadows = LightShadows.None; SL.renderMode = LightRenderMode.ForcePixel;
+                    continue;
+                }
+                if (l.type != "PointLight" && l.type != "SpotLight") continue;
+                var go = new GameObject($"{l.type}_{n++}"); go.transform.SetParent(lr, false);
+                go.transform.position = Fz(new Vector3(l.p[0], l.p[1], l.p[2]));
+                var L = go.AddComponent<Light>();
+                float range = l.dist > 0 ? l.dist : 60, d0 = range * .3f;
+                L.type = l.type == "SpotLight" ? LightType.Spot : LightType.Point;
+                L.range = range; L.color = Lin(l.col, 1);
+                L.intensity = l.i / (Mathf.PI * Mathf.Pow(d0, l.decay) * (1f / (1f + 25f * .09f)));
+                if (FALLOFF && L.type == LightType.Point)
+                {   // v12: 弱まり方はシェーダーが見本の式で掛ける(SpaceHotelStd.cginc)。強さは見本の値 ÷π(Standard は拡散に π を掛けないため)。
+                    // 範囲に decay を 1/100 で入れて渡す(範囲は 0.5m 刻みに丸める。光ごとの値をシェーダーへ渡す所がほかに無いため)
+                    L.intensity = l.i / Mathf.PI;
+                    L.range = Mathf.Round(range * 2) / 2 + l.decay / 100f;
+                }
+                L.shadows = LightShadows.None; L.renderMode = LightRenderMode.ForcePixel;
+                if (L.type == LightType.Spot)
+                {
+                    var t = Fz(new Vector3(l.t[0], l.t[1], l.t[2]));
+                    go.transform.rotation = Quaternion.LookRotation((t - go.transform.position).normalized, Vector3.forward);
+                    L.spotAngle = 2 * l.angle * Mathf.Rad2Deg; L.innerSpotAngle = L.spotAngle * (1 - l.pen);
+                }
+            }
+        }
+
+        // ================= 床の鏡の映り込み(ロビーの真ん中で焼く) =================
+        public static string BuilderStamp()
+        {
+            var p = "Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs";
+            if (!File.Exists(p)) return "none";
+            using (var md5 = System.Security.Cryptography.MD5.Create())
+                return BitConverter.ToString(md5.ComputeHash(File.ReadAllBytes(p))).Replace("-", "").Substring(0, 8).ToLowerInvariant();
+        }
+        // 見本(three.js)の座標 → Unity(SpaceHotelDiag.Place と同じ: x・z は 1.3 倍、z は反転)
+        static Vector3 RefPos(float x, float y, float z) => new Vector3(x * HK, y, -z * HK);
+        static void BuildMirrorProbe(Transform root)
+        {
+            var go = new GameObject("MirrorProbe"); go.transform.SetParent(root, false);
+            // 撮る点: 1F の床の空いた所。真ん中(0,3,0)は見本のバーの柱(半径 1.15・高さ 3.05)と丸い棚(1.54m に半径 1.6 など、index.html 816〜819行)の中で、
+            // 箱の中身の上の面が棚で黒くなっていた(v32: 上 [9,16,30])。高さ 1.5m は cluster 公式(creator.cluster.mu/2022/03/22/misaka-1/)、
+            // x・z は 04 のカメラが立つ床(SpaceHotelDiag の 04 = 見本の (15.4, -7.2))。見本の座標は RefPos で ×1.3・z 反転して置く(v33 で変換を忘れた)
+            // v35: 高さは見本の Reflector(three r160 Reflector.js)と同じく「カメラを床の面で折り返した所」= 2×鏡の高さ .002(index.html 298行)− 目の高さ 1.7(04)。
+            // 撮る点・床の点・映る先が一直線になるので、04 から見た床の映り込みは箱の形によらず見本の鏡と同じ向きを引く(受付の机が壁を隠す所も)
+            var cap = RefPos(15.4f, 2 * .002f - 1.7f, -7.2f);
+            go.transform.localPosition = cap;
+            var rp = go.AddComponent<ReflectionProbe>();
+            // 箱: Unity の資料(AdvancedRefProbe)は「箱の大きさを部屋に合わせる」。箱は向きを持てないので、丸い壁のうち 04 の奥の受付の壁にだけ +x の面を合わせる:
+            // 受付の瓶の棚の壁は半径 31.7・向き -25°(index.html 1052・1066行)、×1.3(152・1841行)→ +x の面 = 31.7×1.3×cos25° = 37.35。
+            // ほかの面(-x・±z = 外の壁の 44.2、高さ -9〜15)は今までのまま
+            float xMax = 31.7f * HK * Mathf.Cos(25f * Mathf.Deg2Rad), xMin = -WR * HK, zH = WR * HK;
+            rp.mode = ReflectionProbeMode.Baked; rp.size = new Vector3(xMax - xMin, 24f, 2 * zH); rp.center = new Vector3((xMax + xMin) / 2, 3f, 0) - cap;
+            rp.resolution = 256; rp.boxProjection = true; rp.intensity = 1f; rp.hdr = true;   // 2026-12-14 指示 20261214062700054(ユーザー「おすすめで」): 512→256(重さ 12.6MB→3.2MB)
+            // 色空間ごとに別の名前で残す(v9 までの MirrorProbe.exr は Gamma で焼いた物なので使わず消す。FAST=1 でも Linear で1回は焼き直す)
+            string path = $"{CACHE}/MirrorProbe_{PlayerSettings.colorSpace}_v35.exr"; // 撮る点が変わったら名前も変え、前の点で焼いた物を使い回さない
+            if (AssetDatabase.LoadAssetAtPath<Texture>($"{CACHE}/MirrorProbe.exr") != null) AssetDatabase.DeleteAsset($"{CACHE}/MirrorProbe.exr");
+            var old = Fast ? AssetDatabase.LoadAssetAtPath<Texture>(path) : null;
+            if (old != null) { rp.mode = ReflectionProbeMode.Custom; rp.customBakedTexture = old; }
+            else
+            {
+                try { Lightmapping.BakeReflectionProbe(rp, path); rp.mode = ReflectionProbeMode.Custom; rp.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(path); }
+                catch (Exception e) { Debug.LogWarning("[宇宙ホテル] 床の映り込みを焼けませんでした: " + e.Message); }
+            }
+            BuildOwnCubes(root, rp.transform.position + rp.center, rp.size);
+        }
+
+        // v37: 撮る点が 04 用1つだと、ほかの 1F の場所で受付の壁などが床に大きく映った(v36: 10 は床の形 0.32、12 は 0.38)。
+        // Unity の資料(AdvancedRefProbe)のとおり場所ごとに箱を分け、1F で床が見える見本の場所6か所(見本 index.html 1735行の VIEWS: 01・05・09・10・11・12)ごとに、
+        // 目の高さを床の面で折り返した所で焼く(Reflector.js と同じ)。床の材質(Mirror.shader)がカメラに近い2つを選んで混ぜる。箱の位置・大きさは上と同じ
+        static readonly (float x, float y, float z)[] OwnViews = { (0, 1.7f, -29), (2, 1.7f, 9.8f), (1, 1.7f, 22.3f), (-18.3f, 1.6f, 14.3f), (15.4f, 1.7f, -7.2f), (3, 1.8f, -5.5f) };
+        static void BuildOwnCubes(Transform root, Vector3 boxCenter, Vector3 boxSize)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>($"{BUILT}/Mirror.mat"); if (mat == null) return;
+            var go = new GameObject("MirrorProbe_bake"); go.transform.SetParent(root, false);
+            var rp = go.AddComponent<ReflectionProbe>();
+            rp.mode = ReflectionProbeMode.Baked; rp.resolution = 256;   /* 指示 20261214062700054: 512→256 */ rp.boxProjection = true; rp.intensity = 1f; rp.hdr = true; rp.size = boxSize;
+            int n = 0;
+            for (int i = 0; i < OwnViews.Length; i++)
+            {
+                var v = OwnViews[i]; var cap = RefPos(v.x, 2 * .002f - v.y, v.z);
+                go.transform.position = cap; rp.center = boxCenter - cap;
+                string path = $"{CACHE}/MirrorOwn_{PlayerSettings.colorSpace}_v37_{i}.exr";
+                var tex = Fast ? AssetDatabase.LoadAssetAtPath<Texture>(path) : null;
+                if (tex == null)
+                {
+                    try { Lightmapping.BakeReflectionProbe(rp, path); tex = AssetDatabase.LoadAssetAtPath<Texture>(path); }
+                    catch (Exception e) { Debug.LogWarning("[宇宙ホテル] 床の映り込み(場所ごと)を焼けませんでした: " + e.Message); }
+                }
+                if (tex == null) continue;
+                mat.SetTexture("_Cube" + i, tex); mat.SetVector("_Cap" + i, new Vector4(cap.x, cap.y, cap.z, 1)); n++;
+            }
+            UnityEngine.Object.DestroyImmediate(go);
+            Vector3 bmin = boxCenter - boxSize / 2, bmax = boxCenter + boxSize / 2;
+            mat.SetVector("_BoxMin", new Vector4(bmin.x, bmin.y, bmin.z, 1)); mat.SetVector("_BoxMax", new Vector4(bmax.x, bmax.y, bmax.z, 1));
+            mat.SetFloat("_Own", n == OwnViews.Length ? 1 : 0); EditorUtility.SetDirty(mat);
+        }
+
+        // ================= 後処理(見本の bloom と色の仕上げ) =================
+        static void BuildPostProcess(Transform root)
+        {
+#if UNITY_POST_PROCESSING_STACK_V2
+            var go = new GameObject("PostProcessVolume"); go.transform.SetParent(root, false);
+            int ppLayer = LayerMask.NameToLayer("PostProcessing");
+            go.layer = ppLayer >= 0 ? ppLayer : 0;
+            var vol = go.AddComponent<UnityEngine.Rendering.PostProcessing.PostProcessVolume>();
+            vol.isGlobal = true;
+            var prof = ScriptableObject.CreateInstance<UnityEngine.Rendering.PostProcessing.PostProcessProfile>();
+            // 見本: UnrealBloomPass(強さ .6, 半径 .85, しきい値 .78)。PPv2 のしきい値は sRGB の値で書くので .78 を直す
+            var bloom = prof.AddSettings<UnityEngine.Rendering.PostProcessing.Bloom>();
+            // v46(2026-12-14): 見本はしきい値を超えた画素を丸ごとにじませるが、PPv2 は超えた分だけ(Colors.hlsl QuadraticThreshold)。
+            //   強さは 2^(強さ/10)−1 倍(Bloom.cs:212)。Unity の HDR に見本の後処理を当てた画に一番近い組を tools/postfit/fit.py で探した(しきい値 .82・強さ 6・広がり 10)。
+            //   ひざ(softKnee)は 2F〜 の後処理(SpaceHotelFloors.BuildUpperPost)が上書きしないので .1 のまま。16bit の的で 12 は明るさ −7.3→−2.1(docs/debug/ci/2026-12-14-04d3efe-r35)
+            //   v58(2026-12-14 [色]): v56 r46 でにじみを切ると Unity の画は色の表の計算と合い、明るすぎはにじみと分かった(写し ppbloom.py は実際の PPv2 より弱く、6 は強すぎ)。
+            //   v57 r47(docs/debug/ci/2026-12-14-e21dbab-r47、新見本=時刻 10 秒)で 1F 12 か所を4項目で比べ、強さ 6・3.9・4.7・5.5 のうち 4.7 が一番近い
+            //   (色の差の平均 5.62→5.25、明るさの差(絶対値)2.97→2.76、形 .93 のまま)。r05 だけは 3.9 が近い(場面は見本と同じ所)
+            //   v65(2026-12-14 [色]、コーディネーター「建物全体で1つ」): 見本と Unity の 29 か所をにじみあり・なしで撮り、にじみの分の合計は Unity が 0.89 倍(1F)・0.85 倍(2F〜7F)。
+            //   1F の r55(docs/debug/ci/2026-12-14-e67dd51-r55)で 4.7 = 色 5.16・5.5 ひざ 0 = 5.12・5.5 ひざ .1 = 5.16・5.2 ひざ .1 = 5.08。2F〜7F は強さを変えた時の見当(にじみの分を倍率で伸ばす、1F で実測と 0.03 以内)で
+            //   5 = 6.21・5.2 = 6.23(明るさの差の絶対値 3.49→3.44)。2F〜7F(SpaceHotelFloors.UpBloom*)と同じ 5.2・.82・ひざ 0・広がり 10 にする。ひざ 0 = 見本 UnrealBloomPass.js の smoothWidth .01
+            bloom.intensity.Override(5.2f); bloom.threshold.Override(Mathf.LinearToGammaSpace(.82f)); bloom.softKnee.Override(0f); bloom.diffusion.Override(10f);
+            // 見本: ACES(露出 .66)→ sRGB → 色の仕上げ(彩度 1.3・pow 1.4×1.72・色味・ロビーは .88)。全部を1つの色の表(LUT)にまとめる
+            var cg = prof.AddSettings<UnityEngine.Rendering.PostProcessing.ColorGrading>();
+            cg.gradingMode.Override(UnityEngine.Rendering.PostProcessing.GradingMode.External);
+            var lut = MakeLut(); AssetDatabase.CreateAsset(lut, $"{BUILT}/SampleGradeLut.asset");
+            cg.externalLut.Override(lut);
+            // 見本: 仕上げの最後に画面のふちを 0.68 倍まで暗くする(楕円、smoothstep(.85,.25,|(uv-.5)·(1,1.2)|))。
+            // v13 まで Classic(.35, .6)で、ふちでは見本の約1/10まで暗くしていた(v12 の画を計算して分かった)。見本の式のマスクにする
+            var vig = prof.AddSettings<UnityEngine.Rendering.PostProcessing.Vignette>();
+            var mask = RefVignetteMask(VIG_SRGB); AssetDatabase.CreateAsset(mask, $"{BUILT}/RefVignette.asset");
+            vig.mode.Override(UnityEngine.Rendering.PostProcessing.VignetteMode.Masked); vig.mask.Override(mask);
+            vig.opacity.Override(1f); vig.color.Override(Color.black);
+            AssetDatabase.CreateAsset(prof, $"{BUILT}/SpaceHotelPost.asset");
+            // v16 直し: にじみ・色・周辺減光の設定は profile の中の別の物なので、同じファイルに入れないと保存されない
+            // (v16 で保存したシーンを開くと後処理が空になり、毎回シーンを作り直していた。PPv2 の画面で作る時と同じく AddObjectToAsset で入れる)
+            foreach (var st in prof.settings) { st.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy; AssetDatabase.AddObjectToAsset(st, prof); }
+            AssetDatabase.SaveAssets();
+            vol.sharedProfile = prof;
+            BuildCenterPost(root, vol.gameObject.layer);
+            if (!float.IsNaN(BarBloom)) BuildBarPost(root, vol.gameObject.layer, BarBloom);
+#else
+            Debug.LogWarning("[宇宙ホテル] Post Processing v2 が見つからないので、後処理は作りませんでした");
+#endif
+        }
+
+        // v54(2026-12-14 [色]): 見本 script.js 1687 行 onLobby = カメラの高さ 11 未満 かつ 横の距離 > 4·HK+.8(=6.0 m)の時だけ仕上げ .88、それ以外は 1。
+        //   1F でも吹き抜けの真ん中(半径 6.0 m)は 1 なので、そこだけ仕上げ 1 の色の表の後処理を置く(にじみ・周辺減光は全体の物のまま)。
+        //   v53 r43 で真ん中の 3 か所(r06・r07・r16)だけ Unity が暗かった(明るさ −6.0・−10.5・−7.2、新見本)。ロビーの 9 か所は −0.? 〜 +5.0。
+        //   形: 円柱(Unity の Cylinder、20 角)を凸の MeshCollider にする。PPv2 は Collider.ClosestPoint で中かどうかを見る
+        //   (https://github.com/Unity-Technologies/PostProcessing/blob/v2/PostProcessing/Runtime/PostProcessManager.cs 151 行、
+        //    ClosestPoint は凸の MeshCollider で使える https://docs.unity3d.com/ScriptReference/Collider.ClosestPoint.html)。
+        //   高さ −10〜11(2F〜 の後処理の箱は 11 から)。見本の判定は一瞬で切り替わる(時間で .88 へなじむだけ)ので混ぜ幅 0
+        public const string CENTER_NAME = "PostProcess_1F中央";
+        static void BuildCenterPost(Transform root, int layer)
+        {
+#if UNITY_POST_PROCESSING_STACK_V2
+            foreach (var c in System.Linq.Enumerable.ToList(System.Linq.Enumerable.Where(root.GetComponentsInChildren<Transform>(true), x => x.name.StartsWith(CENTER_NAME)))) UnityEngine.Object.DestroyImmediate(c.gameObject);
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = CENTER_NAME; go.transform.SetParent(root, false); go.layer = layer;
+            UnityEngine.Object.DestroyImmediate(go.GetComponent<CapsuleCollider>()); UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshRenderer>());
+            float r = 4 * HK + .8f, y0 = -10f, y1 = 11f;   // Cylinder は半径 .5・高さ 2
+            go.transform.localPosition = new Vector3(0, (y0 + y1) / 2, 0); go.transform.localScale = new Vector3(2 * r, (y1 - y0) / 2, 2 * r);
+            var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = go.GetComponent<MeshFilter>().sharedMesh; mc.convex = true; mc.isTrigger = true;
+            UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>());
+            var vol = go.AddComponent<UnityEngine.Rendering.PostProcessing.PostProcessVolume>();
+            vol.isGlobal = false; vol.priority = 1; vol.blendDistance = 0; vol.weight = 1;
+            var prof = ScriptableObject.CreateInstance<UnityEngine.Rendering.PostProcessing.PostProcessProfile>();
+            var cg = prof.AddSettings<UnityEngine.Rendering.PostProcessing.ColorGrading>();
+            cg.gradingMode.Override(UnityEngine.Rendering.PostProcessing.GradingMode.External);
+            var lut = MakeLut(1f); lut.name = "SampleGradeLut1"; AssetDatabase.CreateAsset(lut, $"{BUILT}/SampleGradeLut1.asset");
+            cg.externalLut.Override(lut);
+            AssetDatabase.CreateAsset(prof, $"{BUILT}/CenterPost.asset");
+            foreach (var st in prof.settings) { st.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy; AssetDatabase.AddObjectToAsset(st, prof); }
+            AssetDatabase.SaveAssets();
+            vol.sharedProfile = prof;
+#endif
+        }
+
+        // v71(2026-12-15 [色]、指示 20261214062700056・ユーザー「おすすめで」= バーの中だけにじみを強くする): 1F のバー(r07・r08)では
+        //   にじみの分(にじみあり−なしの線形の明るさ)が見本の 0.51 倍・0.46 倍(v65 r54、強さ 4.7。5.2 なら見当で 0.55・0.52)。光は原因でない(PointLight_15 は 0.81 倍)。
+        //   PPv2 のにじみは 2^(強さ/10)−1 倍(Bloom.cs:212)なので、5.2 の 2 倍 = 2·(2^.52−1) = 0.868 → 強さ 10·log2(1.868) = 9.0。
+        //   場所: 見本の水槽バーの席の外まで(index.html 860 行 obs(0,0,BR+1.35,y)、BR=4 → 5.35 m → Unity 6.96 m)。高さは 1F(−10〜11、BuildCenterPost と同じ)。
+        //   境目は 1 m ぼかす(blendDistance、2F〜 の後処理 SpaceHotelFloors.BuildUpperPost と同じ)。にじみの強さだけを上書きし、色の表は真ん中の後処理のまま
+        //   NaN = 置かない(試しの SET barbloom=強さ で置いて 1F の 12 か所を比べてから既定にする)
+        public static float BarBloom = float.NaN;
+        public const string BAR_NAME = "PostProcess_1Fバー";
+        public static GameObject BuildBarPost(Transform root, int layer, float intensity)
+        {
+#if UNITY_POST_PROCESSING_STACK_V2
+            foreach (var c in System.Linq.Enumerable.ToList(System.Linq.Enumerable.Where(root.GetComponentsInChildren<Transform>(true), x => x.name.StartsWith(BAR_NAME)))) UnityEngine.Object.DestroyImmediate(c.gameObject);
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = BAR_NAME; go.transform.SetParent(root, false); go.layer = layer;
+            UnityEngine.Object.DestroyImmediate(go.GetComponent<CapsuleCollider>()); UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshRenderer>());
+            float r = (4 + 1.35f) * HK, y0 = -10f, y1 = 11f;   // Cylinder は半径 .5・高さ 2
+            go.transform.localPosition = new Vector3(0, (y0 + y1) / 2, 0); go.transform.localScale = new Vector3(2 * r, (y1 - y0) / 2, 2 * r);
+            var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = go.GetComponent<MeshFilter>().sharedMesh; mc.convex = true; mc.isTrigger = true;
+            UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>());
+            var vol = go.AddComponent<UnityEngine.Rendering.PostProcessing.PostProcessVolume>();
+            vol.isGlobal = false; vol.priority = 2; vol.blendDistance = 1; vol.weight = 1;
+            var prof = ScriptableObject.CreateInstance<UnityEngine.Rendering.PostProcessing.PostProcessProfile>();
+            var b = prof.AddSettings<UnityEngine.Rendering.PostProcessing.Bloom>(); b.intensity.Override(intensity);
+            AssetDatabase.CreateAsset(prof, $"{BUILT}/BarPost.asset");
+            foreach (var st in prof.settings) { st.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy; AssetDatabase.AddObjectToAsset(st, prof); }
+            AssetDatabase.SaveAssets();
+            vol.sharedProfile = prof;
+            return go;
+#else
+            return null;
+#endif
+        }
+
+        // PPv2 の Masked はマスクを色の表の前(線形)に掛けるので、v12 の画で「表の前に m を掛けると後で v 倍」になる m を合わせた(m≈v^1.06、差 2/255 ほど)。
+        // srgb=true はマスクの値を PPv2 が sRGB→線形に直す読み方。v13 で V(こちら)の平均の色 [18,28,75] が計算の [18,28,74] と合った(W は [16,25,69] で暗すぎ)
+        const bool VIG_SRGB = true;
+        public const string SCENE_PATH = "Assets/SpaceHotel_1F.unity";
+        public static Texture2D RefVignetteMask(bool srgb)
+        {
+            const int N = 256;
+            var t = new Texture2D(N, N, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp, name = srgb ? "RefVignetteV" : "RefVignetteW" };
+            var px = new Color[N * N];
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float qx = (x + .5f) / N - .5f, qy = ((y + .5f) / N - .5f) * 1.2f;
+                    float u = Mathf.Clamp01((.85f - Mathf.Sqrt(qx * qx + qy * qy)) / .6f);
+                    float m = Mathf.Pow(Mathf.Lerp(.68f, 1f, u * u * (3 - 2 * u)), 1.06f);
+                    float a = srgb ? Mathf.LinearToGammaSpace(m) : m;
+                    px[x + y * N] = new Color(a, a, a, a);
+                }
+            t.SetPixels(px); t.Apply();
+            return t;
+        }
+
+        // 色の表: 入力は PPv2 の決まり(LogC で 0〜1)、出力は線形の色
+        // expo: 見本の色の仕上げの明るさ(script.js 1687 行: 1F のロビーは .88、吹き抜けの真ん中と 2F〜は 1)。仕上げの途中(pow 1.4 の前)に掛かるので、出来た表を割っても同じにならない
+        public static Texture3D MakeLut(float expo = .88f)
+        {
+            const int N = 32;
+            var t = new Texture3D(N, N, N, TextureFormat.RGBAHalf, false) { name = "SampleGradeLut", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color[N * N * N];
+            for (int b = 0; b < N; b++) for (int g = 0; g < N; g++) for (int r = 0; r < N; r++)
+                    {
+                        var x = new Vector3(LogCToLinear(r / (N - 1f)), LogCToLinear(g / (N - 1f)), LogCToLinear(b / (N - 1f))) * (.66f / .6f);
+                        var v = new Vector3(.59719f * x.x + .35458f * x.y + .04823f * x.z, .07600f * x.x + .90834f * x.y + .01566f * x.z, .02840f * x.x + .13383f * x.y + .83777f * x.z);
+                        v = new Vector3(Rrt(v.x), Rrt(v.y), Rrt(v.z));
+                        var o = new Vector3(1.60475f * v.x - .53108f * v.y - .07367f * v.z, -.10208f * v.x + 1.10813f * v.y - .00605f * v.z, -.00327f * v.x - .07276f * v.y + 1.07602f * v.z);
+                        var c = new Vector3(Mathf.LinearToGammaSpace(Mathf.Clamp01(o.x)), Mathf.LinearToGammaSpace(Mathf.Clamp01(o.y)), Mathf.LinearToGammaSpace(Mathf.Clamp01(o.z))) * expo;
+                        float l = c.x * .299f + c.y * .587f + c.z * .114f;
+                        c = new Vector3(Mathf.Max(l + (c.x - l) * 1.3f, 0), Mathf.Max(l + (c.y - l) * 1.3f, 0), Mathf.Max(l + (c.z - l) * 1.3f, 0));
+                        c = new Vector3(Mathf.Pow(c.x, 1.4f) * 1.72f * .84f, Mathf.Pow(c.y, 1.4f) * 1.72f * .8f, Mathf.Pow(c.z, 1.4f) * 1.72f * .82f);
+                        px[r + g * N + b * N * N] = new Color(Mathf.GammaToLinearSpace(Mathf.Clamp01(c.x)), Mathf.GammaToLinearSpace(Mathf.Clamp01(c.y)), Mathf.GammaToLinearSpace(Mathf.Clamp01(c.z)), 1);
+                    }
+            t.SetPixels(px); t.Apply();
+            return t;
+        }
+        static float Rrt(float v) => (v * (v + .0245786f) - .000090537f) / (v * (.983729f * v + .4329510f) + .238081f);
+        static float LogCToLinear(float x)
+        {
+            const float cut = .011361f, a = 5.555556f, b = .047996f, c = .244161f, d = .386036f, e = 5.301883f, f = .092819f;
+            return x > e * cut + f ? (Mathf.Pow(10, (x - d) / c) - b) / a : (x - f) / e;
+        }
+
+        // ================= 出現する場所(CCK の SpawnPoint を動かす) =================
+        // 見本の出現は (0, 0, -29)、向きは窓の方。Unity では (0, 0, 29*1.3)、Y 回転 180 度。
+        // ================= BGM(2026-12-15 [色]、指示 20261215081600066) =================
+        // 音は見本の「音を出す」(script.js startAudio、index.html 1773〜1786 行)を、見本のコードのまま GitHub のブラウザで書き出した物(render-bgm.yml)。
+        // くり返し: 32〜96 秒の 64 秒(見本のパッドが 32 秒で一回り)を loop。音量は見本のまま(master .8 は書き出しに入っている)なので volume 1。
+        // 2D(spatialBlend 0)= どこにいても同じ大きさ。見本も場所で音量が変わらない(パンだけ)。
+        // 読み方 Streaming: Unity の Audio Clip の説明 https://docs.unity.com/ja-jp/engine/6000.6/manual/audio/reference/class-audio-clip
+        //   (Decompress On Load は「大きいファイルには使わない」、Streaming は「メモリが最小」)。音質(Quality)は Unity の既定のまま。
+        // cluster ではワールドの AudioSource が鳴る(https://docs.cluster.mu/creatorkit/en/world/unity-spec/asset の AudioLink の項)。
+        const string BGM = "Assets/SpaceHotel/Audio/bgm_loop.ogg";
+        static void BuildAudio(Transform root)
+        {
+            var imp = AssetImporter.GetAtPath(BGM) as AudioImporter;
+            if (imp == null) { Debug.LogWarning("[宇宙ホテル] BGM がありません: " + BGM); return; }
+            var ss = imp.defaultSampleSettings;
+            if (ss.loadType != AudioClipLoadType.Streaming) { ss.loadType = AudioClipLoadType.Streaming; imp.defaultSampleSettings = ss; imp.SaveAndReimport(); }
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(BGM);
+            var go = new GameObject("BGM"); go.transform.SetParent(root, false);
+            var a = go.AddComponent<AudioSource>();
+            a.clip = clip; a.loop = true; a.playOnAwake = true; a.spatialBlend = 0f; a.volume = 1f;
+        }
+
+        // ================= 座れる椅子(2026-12-15 [2F〜7F]、指示 20261215090800068) =================
+        // 席は見本の形から書き出した Assets/SpaceHotel/Data/seats.json(tools/export/seats.js、GitHub の seats.yml)。座標は見本の世界 → z を反転。
+        // cluster の Ridable Item: Seat(座る所・向き)と Exit(降りる所)を指し、同じ物か子に Collider が1つ以上要る
+        //   https://docs.cluster.mu/creatorkit/en/item-components/ridable-item 。CCK 3.4.0 RidableItem.cs は [RequireComponent(typeof(Item))] で Item も付く。
+        // Seat の前は +Z(https://zenn.dev/vkao/articles/ebc54353d41020 で Seat を Z だけで前後にずらす)。座る所は座面の上の真ん中。
+        // CCK の型は名前で探す(GitHub の見た目の試しには CCK が無い。その時は箱と Seat・Exit だけ作る)。
+        // Item の ID は席の番号から決める(0x5348… + 番号)。cluster の組み立てと上げで別々に作り直しても同じ ID になるように
+        //   (CCK の上げの画面は ItemIdAssigner で空の ID だけを乱数で埋める。CCK 3.4.0 Editor/Builder/ItemIdAssigner.cs)。
+        // 椅子にぶつかる当たり判定は、椅子の形そのもの(不透明の止まった物の MeshCollider)が前から持っている。この箱は座る時に押す所。
+        [Serializable] class SeatList { public SeatOne[] seats; }
+        [Serializable] class SeatOne { public int f; public string k; public float[] s, fw, c, z, e; }
+        public static string SeatReport = "座れる椅子: 作っていない";
+        static void BuildSeats(Transform root)
+        {
+            const string P = DATA + "/seats.json";
+            if (!File.Exists(P)) { SeatReport = "座れる椅子: seats.json が無い"; Debug.LogWarning("[宇宙ホテル] " + SeatReport); return; }
+            var L = JsonUtility.FromJson<SeatList>(File.ReadAllText(P));
+            Type ridT = null;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) { ridT = asm.GetType("ClusterVR.CreatorKit.Item.Implements.RidableItem", false); if (ridT != null) break; }
+            var top = new GameObject("Seats"); top.transform.SetParent(root, false);
+            var per = new SortedDictionary<string, int>(); int nRide = 0, nExit = 0;
+            for (int i = 0; i < L.seats.Length; i++)
+            {
+                var q = L.seats[i];
+                var fw = Fz(new Vector3(q.fw[0], 0, q.fw[1]));
+                var go = new GameObject($"Seat_{q.f}F_{q.k}_{i:000}"); go.transform.SetParent(top.transform, false);
+                go.transform.SetPositionAndRotation(Fz(new Vector3(q.s[0], q.s[1], q.s[2])), Quaternion.LookRotation(fw, Vector3.up));
+                var bc = go.AddComponent<BoxCollider>();
+                bc.center = go.transform.InverseTransformPoint(Fz(new Vector3(q.c[0], q.c[1], q.c[2])));
+                bc.size = new Vector3(q.z[0], q.z[1], q.z[2]);
+                var seat = new GameObject("Seat").transform; seat.SetParent(go.transform, false);
+                Transform exit = null;
+                if (q.e != null && q.e.Length == 3)
+                {
+                    exit = new GameObject("Exit").transform; exit.SetParent(go.transform, false);
+                    exit.SetPositionAndRotation(Fz(new Vector3(q.e[0], q.e[1], q.e[2])), go.transform.rotation); nExit++;
+                }
+                if (ridT != null)
+                {
+                    var rid = go.AddComponent(ridT);
+                    var so = new SerializedObject(rid);
+                    so.FindProperty("seat").objectReferenceValue = seat;
+                    if (exit != null) so.FindProperty("exitTransform").objectReferenceValue = exit;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    foreach (var c in go.GetComponentsInChildren<Component>())
+                    {
+                        if (c == null || c.GetType().FullName != "ClusterVR.CreatorKit.Item.Implements.Item") continue;
+                        var si = new SerializedObject(c);
+                        si.FindProperty("itemName").stringValue = q.k == "sofa" ? "ソファ" : "椅子";
+                        si.FindProperty("id.value").ulongValue = 0x5348000000000000UL + (ulong)(i + 1);
+                        si.ApplyModifiedPropertiesWithoutUndo(); nRide++;
+                    }
+                }
+                var key = $"{q.f}F {q.k}"; per[key] = per.TryGetValue(key, out var n) ? n + 1 : 1;
+            }
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"座れる椅子: {L.seats.Length} 席(Ridable Item {nRide}・降りる所あり {nExit}・CCK {(ridT != null ? "あり" : "なし")})");
+            foreach (var kv in per) sb.Append($" / {kv.Key} {kv.Value}");
+            SeatReport = sb.ToString(); Debug.Log("[宇宙ホテル] " + SeatReport);
+        }
+
+        static void PlaceSpawn()
+        {
+            var pos = new Vector3(0, 0, 29 * HK); var rot = Quaternion.Euler(0, 180, 0);
+            bool found = false;
+            foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb == null || mb.GetType().Name != "SpawnPoint") continue;
+                mb.transform.SetPositionAndRotation(pos, rot); found = true;
+            }
+            if (!found) Debug.LogWarning("[宇宙ホテル] SpawnPoint が見つかりません。CCK のワールドのひな形のシーンで実行してください");
+        }
+    }
+}

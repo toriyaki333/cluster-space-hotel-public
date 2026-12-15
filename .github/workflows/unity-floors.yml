@@ -1,0 +1,168 @@
+# 宇宙ホテル: 1F〜7F の見本の場所(29 か所)を GitHub の Unity(GameCI)で撮り、見本の画と数字で比べる(2026-12-13、ユーザー「7階までつくる」)。
+# 中身は unity-diag.yml と同じ段で、Unity の入口だけ SpaceHotel.SpaceHotelFloors.RunCi(tools/ci/unity_diag.sh の CI_METHOD)。
+# 結果は docs/debug/floors/日付-コミット-r回/ に push(floors_report.txt と、左に見本・右に Unity の jpg)。
+# 1F の回(unity-diag)と並べて回す組 unity-floors(GameCI スレッドの 52adfea)。queue: max で待ちを消さない。
+# 使う権限: GitHub が用意する GITHUB_TOKEN(このリポジトリへの書き込みだけ)。トークンや秘密はどこにも書かない
+name: unity-floors
+on:
+  push:
+    branches: [claude/project-thread-234rox]
+    paths:
+      - Assets/SpaceHotel/**
+      - tools/ci/**
+      - docs/ref/extra/version.txt
+      - .github/workflows/unity-floors.yml
+  workflow_dispatch:
+    inputs:
+      floors:
+        description: 撮る階(例 2F,3F)。空なら全部
+        required: false
+        default: ''
+  # 2026-12-15 [道具] ワールドの流れ(world-pipeline.yml)から呼ぶ。ref は組み立てる版(空なら今まで通り)
+  workflow_call:
+    inputs:
+      ref: { type: string, required: false, default: '' }
+      floors: { type: string, required: false, default: '' }
+permissions:
+  contents: write
+# Unity Personal の席を同時に2つ使わない(前の回が終わるまで待つ)
+# 順番待ちは消さずに全部残す(queue: max。unity-diag.yml と同じ。既定の single だと、この回の待ちが色のスレッドの待ちを消した 2026-12-13)
+concurrency: { group: unity-floors, cancel-in-progress: false, queue: max }
+env:
+  IMAGE: unityci/editor:ubuntu-6000.2.6f2-base-4
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      lic: ${{ steps.sec.outputs.ok }}
+    steps:
+      - name: ライセンスの秘密があるか(無ければ Unity の段を飛ばす。赤にはしない)
+        id: sec
+        env:
+          E: ${{ secrets.UNITY_EMAIL }}
+          PW: ${{ secrets.UNITY_PASSWORD }}
+          L: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if { [ -n "$E" ] && [ -n "$PW" ]; } || [ -n "$L" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Unity のライセンスの秘密がまだ無いので、Unity の段は飛ばします(Settings → Secrets and variables → Actions に UNITY_EMAIL と UNITY_PASSWORD)"; fi
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}' }
+      - name: mcs
+        run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh > /tmp/mcs.txt 2>&1 || { tail -40 /tmp/mcs.txt; exit 1; }
+      - name: selftest
+        run: sh tools/selftest/selftest.sh
+
+  diag:
+    needs: selftest
+    if: needs.selftest.outputs.lic == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 始めの時刻
+        run: date +%s > "$RUNNER_TEMP/t_start"
+      - name: 場所を空ける・Unity の Docker(約5GB)を裏で取り始める(取り出しと Library の戻しに重ねて待ちを減らす)
+        run: |
+          nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+          nohup sh -c 't=$(date +%s); docker pull -q "$IMAGE" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.rc"; echo "  Docker を取る(裏で): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"' > /dev/null 2>&1 &
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}' }
+      - name: Library を前の回から戻す
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ci/project/Library
+            .ci/project/ProjectSettings
+            .ci/project/Packages/packages-lock.json
+          key: unity-lib-6000.2.6f2-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/project/**') }}
+          restore-keys: unity-lib-6000.2.6f2-
+      # 2026-12-14 [2F〜7F]: tools/ci/floors.env に SPACEHOTEL_EXPORT=1 がある時だけ、見本をこの回の中で書き出し直してから Unity で撮る
+      #   (export-scene.yml と同じ手順。commit も push もしない。動く物のように書き出しを変える試しを、main の書き出しを変えずに確かめるため。
+      #    このブランチから export-scene を回す権限が無い(workflow_dispatch が 403)。Docker を取るのと重なる)
+      - name: 見本を書き出し直す(SPACEHOTEL_EXPORT=1 の時だけ)
+        run: |
+          grep -q '^SPACEHOTEL_EXPORT=1' tools/ci/floors.env || { echo "書き出し直さない"; exit 0; }
+          set -o pipefail; t=$(date +%s); mkdir -p "$RUNNER_TEMP/out"
+          { npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+            python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+            mkdir -p /tmp/sh/out/tex && node tools/export/export.js
+            python3 tools/export/gen_shaders.py /tmp/sh/out/progs.json Assets/SpaceHotel/Shaders
+            python3 tools/export/to_unity.py /tmp/sh/out/scene.json Assets/SpaceHotel/Data/scene.json.gz
+            rm -f Assets/SpaceHotel/Data/Tex/*.png && cp /tmp/sh/out/geo.bin Assets/SpaceHotel/Data/ && cp /tmp/sh/out/tex/*.png Assets/SpaceHotel/Data/Tex/
+            ls -l Assets/SpaceHotel/Data/scene.json.gz /tmp/sh/out/anim.json.gz 2>/dev/null; git status --short | head -20
+          } 2>&1 | tee "$RUNNER_TEMP/out/export_log.txt"
+          echo "  書き出し直し: $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+      - name: Unity の Docker を待つ
+        run: |
+          t=$(date +%s); while [ ! -f "$RUNNER_TEMP/pull.rc" ]; do sleep 2; done
+          echo "  Docker を待った(取り出し・Library の後): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+          df -h / | tail -1
+          [ "$(cat "$RUNNER_TEMP/pull.rc")" = 0 ] || { cat "$RUNNER_TEMP/pull.log"; exit 1; }
+      - name: Unity で短い試し
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          CI_METHOD: SpaceHotel.SpaceHotelFloors.RunCi
+          CI_RESULT: Unity_floors
+          CI_REPORT: floors_report.txt
+          SPACEHOTEL_FLOORS: ${{ inputs.floors }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" .ci/project
+          t=$(date +%s); set +e
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE -e CI_METHOD -e CI_RESULT -e CI_REPORT -e SPACEHOTEL_FLOORS -e SPACEHOTEL_FLOORS_ENV=/work/tools/ci/floors.env \
+            "$IMAGE" sh /work/tools/ci/unity_diag.sh
+          rc=$?
+          echo "  Docker の中(合計): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+          exit $rc
+      - name: 持ち主を戻す
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .ci "$RUNNER_TEMP/out" 2>/dev/null || true
+      - name: Library を次の回のために残す
+        if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.ci/project/ProjectSettings/ProjectSettings.asset') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .ci/project/Library
+            .ci/project/ProjectSettings
+            .ci/project/Packages/packages-lock.json
+          key: unity-lib-6000.2.6f2-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/project/**') }}
+      - name: 時間をまとめる
+        if: always()
+        run: |
+          set +e  # 無いファイルがあっても(失敗の回でも)まとめは最後まで書く
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"
+          { echo "GitHub の機械(${{ runner.os }}、CI 回 ${{ github.run_number }}、${{ github.sha }})"
+            HIT='${{ steps.cache.outputs.cache-hit }}'; MK='${{ steps.cache.outputs.cache-matched-key }}'
+            if [ "$HIT" = true ]; then echo "Library: そのまま戻った"; elif [ -n "$MK" ]; then echo "Library: 前の版から戻った"; else echo "Library: 無し(初回)"; fi
+            cat "$RUNNER_TEMP/host_times.txt" 2>/dev/null
+            cat "$O/ci_times.txt" 2>/dev/null
+            echo "  ジョブ全体(始め〜ここ): $(( $(date +%s) - $(cat "$RUNNER_TEMP/t_start") )) 秒"
+          } > "$O/times.txt"
+          { echo '```'; cat "$O/times.txt"; echo; cat "$O/status.txt" 2>/dev/null; echo; cat "$O/floors_report.txt" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat "$O/times.txt"
+      - name: 成果物(7日で消える)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-floors-${{ github.run_number }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: 結果を docs/debug/ci に push
+        if: always()
+        run: |
+          O="$RUNNER_TEMP/out"; [ -f "$O/times.txt" ] || exit 0
+          D="docs/debug/floors/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
+          mkdir -p "$D"
+          for f in floors_report.txt export_log.txt times.txt status.txt ci_project.txt run_diag.txt unity_tail.txt unity_prepare_tail.txt license_try.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done
+          cp "$O"/*.jpg "$D/" 2>/dev/null || true
+          git config user.name "unity-floors (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"
+          git commit -q -m "階ごとの比べ r${{ github.run_number }}($(cat "$O/status.txt" 2>/dev/null | head -c 60))" || exit 0
+          # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで rebase が途中で止まり、残りの回も「unmerged files」で止まって結果が消えたのに、段は成功になった)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

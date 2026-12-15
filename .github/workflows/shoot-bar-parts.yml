@@ -1,0 +1,54 @@
+# 見本の場所を、そのまま・にじみなし(・光なし)で撮る(v64 は 29 か所を C=にじみなし、4 つに分けて並べて撮る。A=そのままは docs/ref と同じ撮り方なので、確かめに 04・17 だけ)。v63 は 1F の 12 か所を A・C。もとはバー(07・08)(2026-12-14、色のスレッド。r07・r08 の差を見本の内訳と比べて分ける)。Unity は使わない。
+# tools/export/shoot_bar_parts.js が /tmp に撮り、うまくいった時だけ docs/ref/bar_parts/ に写して push する(CLAUDE.md: ほかの試しのフォルダを消さない)。
+# 使うのは GitHub が用意する GITHUB_TOKEN だけ(このリポジトリへの書き込みのみ)
+name: shoot-bar-parts
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/export/shoot_bar_parts.js
+      - .github/workflows/shoot-bar-parts.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: shoot-bar-parts
+  cancel-in-progress: true
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { views: '01,02,05,06,07,08,09,10', shots: C }
+          - { views: '11,12,15,16,03,13,14,18', shots: C }
+          - { views: '19,20,21,22,23,24,25,04', shots: C }
+          - { views: '17,26,27,28,29', shots: C }
+          - { views: '04,17', shots: A }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: playwright
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: site
+        run: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+      - name: shoot
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/bar_parts && VIEWS=${{ matrix.part.views }} SHOTS=${{ matrix.part.shots }} node tools/export/shoot_bar_parts.js /tmp/bar_parts 2>&1 | tee /tmp/shoot.log
+          mkdir -p docs/ref/bar_parts && cp /tmp/bar_parts/*.jpg docs/ref/bar_parts/
+      - name: push
+        if: always()
+        run: |
+          mkdir -p docs/ref/bar_parts
+          cp /tmp/shoot.log "docs/ref/bar_parts/shoot_log_${{ strategy.job-index }}.txt"
+          git config user.name "shoot-bar-parts (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ref/bar_parts
+          git commit -q -m "見本をにじみなしでも撮った ${{ matrix.part.views }} ${{ matrix.part.shots }}(docs/ref/bar_parts、GitHub Actions)" || exit 0
+          # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで rebase が途中で止まり、残りの回も「unmerged files」で止まって結果が消えたのに、段は成功になった)
+          ok=0; for i in 1 2 3 4 5 6; do if git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

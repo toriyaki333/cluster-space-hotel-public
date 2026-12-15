@@ -1,0 +1,32 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+ok
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "http://localhost:8123/#high", waiting until "load"
+
+    at /home/runner/work/cluster-space-hotel/cluster-space-hotel/tools/export/export.js:7:54 {
+  log: [
+    '  - navigating to "http://localhost:8123/#high", waiting until "load"'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,175 @@
+# 宇宙ホテル: cluster に上げる前の確かめ(2026-12-15 [色]、指示 20261215071500063「クラスターへのアップロードまでやって欲しい」・
+#   ユーザー「ギットハブやね」)。上げはしない。cluster のトークンは読まない。
+# 中身: Creator Kit(CCK 3.4.0)入りの CI 用のプロジェクトで、建物を作り → CCK の検査 → 選んだ向けの組み立て(アセットバンドル)。
+#   向けごとに GameCI の Docker を替える(1つの Unity には1つの向けしか入っていない)。1つずつ回す(max-parallel 1)。
+# いつ動くか: tools/cluster/run.env が main で変わった時(Claude から回す道。GitHub の連携は Run workflow を押せない:
+#   2026-12-15 dispatches が 403「Resource not accessible by integration」)と、Actions の画面の「Run workflow」。
+# 結果: docs/debug/ci/日付-コミット-cluster-向け-回/ に cluster_report.txt など(組み立てた物は成果物だけ、7日で消える。リポジトリには入れない)
+# 出どころ: https://docs.cluster.mu/creatorkit/en/installation/install-creatorkit (CCK の入れ方)・
+#   https://game.ci/docs/docker/docker-images (向けごとの Docker)・CCK 3.4.0 Editor/Builder/AssetExporter.cs(向けごとの組み立て)
+name: cluster-check
+on:
+  push:
+    branches: [main]
+    paths: [tools/cluster/run.env]   # これだけ。Assets などが変わっても回さない
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: 向け(windows,mac,ios,android から。空白なしのカンマ区切り)
+        required: false
+        default: ''   # 空なら tools/cluster/run.env の PLATFORMS
+  # 2026-12-15 [道具] ワールドの流れ(world-pipeline.yml)から呼ぶ。ref は組み立てる版(空なら今まで通り)
+  workflow_call:
+    inputs:
+      ref: { type: string, required: false, default: '' }
+      platforms: { type: string, required: false, default: '' }
+permissions:
+  contents: write
+# Unity を回す組は unity-diag と同じ(ライセンスの1席は同時に2台まで。selftest 7g)。順番待ちは消さない
+concurrency: { group: unity-diag, cancel-in-progress: false, queue: max }
+env:
+  IMAGE_BASE: unityci/editor:ubuntu-6000.2.6f2
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      list: ${{ steps.p.outputs.list }}
+      lic: ${{ steps.sec.outputs.ok }}
+    steps:
+      - name: ライセンスの秘密があるか
+        id: sec
+        env:
+          E: ${{ secrets.UNITY_EMAIL }}
+          PW: ${{ secrets.UNITY_PASSWORD }}
+          L: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if { [ -n "$E" ] && [ -n "$PW" ]; } || [ -n "$L" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::error::Unity のライセンスの秘密がありません"; exit 1; fi
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}' }
+      - name: mcs
+        run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh > /tmp/mcs.txt 2>&1 || { tail -40 /tmp/mcs.txt; exit 1; }
+      - name: selftest
+        run: sh tools/selftest/selftest.sh
+      - name: 向けの表
+        id: p
+        env:
+          PL: ${{ inputs.platforms }}
+        run: |
+          [ -n "$PL" ] || PL=$(sed -n 's/^PLATFORMS=//p' tools/cluster/run.env)
+          python3 -I - "$PL" >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, sys
+          T = {"windows": ("windows-mono-4", "Win"), "mac": ("mac-mono-4", "OSXUniversal"), "ios": ("ios-4", "iOS"), "android": ("android-4", "Android")}
+          ps = [p.strip() for p in (sys.argv[1] or "windows").split(",") if p.strip()]
+          bad = [p for p in ps if p not in T]
+          if bad or not ps: sys.exit(f"知らない向け: {bad}")
+          print("list=" + json.dumps([{"p": p, "img": T[p][0], "bt": T[p][1]} for p in ps]))
+          EOF
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.list) }}
+    env:
+      IMAGE: unityci/editor:ubuntu-6000.2.6f2-${{ matrix.img }}
+    steps:
+      - name: 始めの時刻
+        run: date +%s > "$RUNNER_TEMP/t_start"
+      - name: 場所を空ける・Unity の Docker(約6〜7GB)を裏で取り始める
+        run: |
+          nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+          nohup sh -c 't=$(date +%s); docker pull -q "$IMAGE" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.rc"; echo "  Docker を取る(裏で): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"' > /dev/null 2>&1 &
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}' }
+      - name: Library を前の回から戻す
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ci/cluster-${{ matrix.p }}/Library
+            .ci/cluster-${{ matrix.p }}/ProjectSettings
+            .ci/cluster-${{ matrix.p }}/Packages/packages-lock.json
+          key: cluster-lib-6000.2.6f2-${{ matrix.p }}-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/cluster/**') }}
+          restore-keys: cluster-lib-6000.2.6f2-${{ matrix.p }}-
+      - name: Unity の Docker を待つ
+        run: |
+          t=$(date +%s); while [ ! -f "$RUNNER_TEMP/pull.rc" ]; do sleep 2; done
+          echo "  Docker を待った: $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+          df -h / | tail -1
+          [ "$(cat "$RUNNER_TEMP/pull.rc")" = 0 ] || { cat "$RUNNER_TEMP/pull.log"; exit 1; }
+      - name: Unity で作る・CCK の検査・組み立て(上げない)
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          CLUSTER_PLATFORM: ${{ matrix.p }}
+          CI_BUILD_TARGET: ${{ matrix.bt }}
+          CI_PROJECT: /work/.ci/cluster-${{ matrix.p }}
+          CI_MANIFEST: tools/ci/cluster/manifest.json
+          CI_EXTRA_CS: tools/ci/SpaceHotelCluster.cs
+          CI_METHOD: SpaceHotel.SpaceHotelCluster.Check
+          CI_RESULT: Unity_cluster
+          CI_REPORT: cluster_report.txt
+          CI_OK_GREP: '結果: ok'
+          CI_UNITY_TIMEOUT: '3600'
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" ".ci/cluster-${{ matrix.p }}"
+          t=$(date +%s); set +e
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE -e CLUSTER_PLATFORM -e CI_BUILD_TARGET -e CI_PROJECT \
+            -e CI_MANIFEST -e CI_EXTRA_CS -e CI_METHOD -e CI_RESULT -e CI_REPORT -e CI_OK_GREP -e CI_UNITY_TIMEOUT \
+            "$IMAGE" sh /work/tools/ci/unity_diag.sh
+          rc=$?
+          echo "  Docker の中(合計): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+          exit $rc
+      - name: 持ち主を戻す
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .ci "$RUNNER_TEMP/out" 2>/dev/null || true
+      - name: Library を次の回のために残す
+        if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles(format('.ci/cluster-{0}/ProjectSettings/ProjectSettings.asset', matrix.p)) != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .ci/cluster-${{ matrix.p }}/Library
+            .ci/cluster-${{ matrix.p }}/ProjectSettings
+            .ci/cluster-${{ matrix.p }}/Packages/packages-lock.json
+          key: cluster-lib-6000.2.6f2-${{ matrix.p }}-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/cluster/**') }}
+      - name: 時間をまとめる
+        if: always()
+        run: |
+          set +e
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"
+          { echo "GitHub の機械(cluster-check ${{ matrix.p }}、回 ${{ github.run_number }}、${{ github.sha }})"
+            cat "$RUNNER_TEMP/host_times.txt" 2>/dev/null; cat "$O/ci_times.txt" 2>/dev/null
+            echo "  ジョブ全体(始め〜ここ): $(( $(date +%s) - $(cat "$RUNNER_TEMP/t_start") )) 秒"
+          } > "$O/times.txt"
+          { echo '```'; cat "$O/times.txt"; echo; cat "$O/status.txt" 2>/dev/null; echo; cat "$O/cluster_report.txt" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat "$O/times.txt"; cat "$O/cluster_report.txt" 2>/dev/null
+      - name: 成果物(組み立てた物も。7日で消える)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cluster-check-${{ matrix.p }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: 結果を docs/debug/ci に push(組み立てた物は入れない)
+        if: always()
+        run: |
+          O="$RUNNER_TEMP/out"; [ -f "$O/times.txt" ] || exit 0
+          D="docs/debug/ci/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-cluster-${{ matrix.p }}-r${{ github.run_number }}"
+          mkdir -p "$D"
+          for f in cluster_report.txt times.txt status.txt unity_tail.txt unity_prepare_tail.txt license_try.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done
+          echo "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) cluster-check ${{ matrix.p }} r${{ github.run_number }} $(echo ${{ github.sha }} | cut -c1-7) 結果=$(head -c 80 "$O/status.txt" 2>/dev/null | tr '\n' ' ') → $D" >> docs/debug/ci/runs.log
+          git config user.name "cluster-check (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D" docs/debug/ci/runs.log
+          git commit -q -m "cluster に上げる前の確かめ ${{ matrix.p }} r${{ github.run_number }}($(cat "$O/status.txt" 2>/dev/null | head -c 60))" || exit 0
+          # 食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(selftest 7t)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

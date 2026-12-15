@@ -1,0 +1,46 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+ok
+動く物(周期あり) {"kiosk":3,"jelly":779,"armi":4,"other":4,"sign":1,"whale":8,"manta":6} 周期なし(止めたまま) {"jelly":376,"const":1,"lift":2,"other":14}
+並べた形 fish:387個(周期なし 0) other:256個(周期なし 161) other:256個(周期なし 238) other:46個(周期なし 0) other:46個(周期なし 0) other:46個(周期なし 0) 頂点が動く形 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 other:4点 周期なし other:4点 周期なし other:4点 周期なし other:4点 周期なし 模様のずれ 13
+記録の大きさ(gzip): anim.json.gz 15.59MB  scene_raw.json.gz 1.12MB  progs.json.gz 0.00MB
+かかった時間: {"読み込み":"0.0秒","形・材質の書き出し":"195.1秒","動きの記録":"13.3秒"} ページの中: {"探す":"0.8秒","記録":"8.2秒","周期":"1.4秒","頂点":"0.5秒"}
+geos 7034 mats 1285 texs 85 draws 22871 lights 29 progs 21 warn []
+ok 21
+動かす物: armi → 4 個 形 119 個
+ok 7034 1285 22871
+-rw-r--r-- 1 runner runner 16352146 Dec 13 23:34 /tmp/sh/out/anim.json.gz
+-rw-r--r-- 1 runner runner  1115334 Dec 13 23:34 Assets/SpaceHotel/Data/scene.json.gz
+ M Assets/SpaceHotel/Data/Tex/t70.png
+ M Assets/SpaceHotel/Data/Tex/t71.png
+ M Assets/SpaceHotel/Data/Tex/t72.png
+ M Assets/SpaceHotel/Data/Tex/t73.png
+ M Assets/SpaceHotel/Data/scene.json.gz
+ M Assets/SpaceHotel/Shaders/G0.shader
+ M Assets/SpaceHotel/Shaders/G1.shader
+ M Assets/SpaceHotel/Shaders/G10.shader
+ M Assets/SpaceHotel/Shaders/G11.shader
+ M Assets/SpaceHotel/Shaders/G12.shader
+ M Assets/SpaceHotel/Shaders/G13.shader
+ M Assets/SpaceHotel/Shaders/G14.shader
+ M Assets/SpaceHotel/Shaders/G15.shader
+ M Assets/SpaceHotel/Shaders/G16.shader
+ M Assets/SpaceHotel/Shaders/G17.shader
+ M Assets/SpaceHotel/Shaders/G18.shader
+ M Assets/SpaceHotel/Shaders/G19.shader
+ M Assets/SpaceHotel/Shaders/G2.shader
+ M Assets/SpaceHotel/Shaders/G20.shader
+ M Assets/SpaceHotel/Shaders/G3.shader

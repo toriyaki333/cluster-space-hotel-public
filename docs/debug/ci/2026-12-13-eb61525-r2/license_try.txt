@@ -1,0 +1,9 @@
+Trying to activate all seats ...
+Activation processed successfully.
+
+Seat ID: 15668354333975-UnityPersonal
+Status: [200] ASSIGN_SEAT
+
+
+Trying to update entitlement license file ...
+Successfully updated UnityEntitlementLicense.xml!

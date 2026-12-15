@@ -1,0 +1,10 @@
+# 見本(docs/handoff の preview/index.html)がシェーダーを差し替えている所の一覧と、Unity での扱い。
+# 書き出し(export.js)は材質の数値しか写せないので、差し替えは見落としやすい(v14 の太陽の誤りはこれ)。
+# tools/selftest/ref_patches.py が見本と照らし、一覧に無い差し替えがあると selftest が失敗する。
+# 形: 名前<TAB>差し替える所<TAB>Unity での扱い
+glassMat	emissivemap_fragment	グラスのふちを光らせる(fresnel)。v59: export.js が frs を書き出し、SpaceHotelStd.cginc の _Frs が同じ式(不透明度 mix(.12,.6,frs)・発光)
+liqMat	emissivemap_fragment	液体を少し自分で光らせる(色×0.12)。v59: export.js が liq=0.12 を書き出し、_LiqE が同じ式
+gM	emissivemap_fragment	グラスのふち(fresnel、別の場所)。v59: glassMat と同じ(_Frs)
+lM	emissivemap_fragment	液体の発光(別の場所)。v59: liqMat と同じ(_LiqE)
+n	opaque_fragment	外の壁の照らし直し(extLit)。Unity は ExtLit.shader で同じ式(太陽も含む)
+m	lights_fragment_begin	建物の中の材質から太陽を外す(nosun)。Unity は太陽を作らない(Builder の SUN 既定なし、v19)

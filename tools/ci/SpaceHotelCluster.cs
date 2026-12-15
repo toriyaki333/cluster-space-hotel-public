@@ -1,0 +1,179 @@
+// 宇宙ホテル: cluster に上げる前の確かめ(2026-12-15 [色]、指示 20261215071500063「クラスターへのアップロードまでやって欲しい」)。
+// GitHub の Unity(GameCI の Docker、Linux)で、Creator Kit(CCK 3.4.0)の入った CI 用のプロジェクトに写して使う(.github/workflows/cluster-check.yml)。
+//   Check: 新しいシーンに出現場所(SpawnPoint)と落ちた時の高さ(DespawnHeight)を置き → SpaceHotelBuilder.Build() →
+//          CCK の検査(VenueValidator.ValidateVenue)→ CCK の組み立て(AssetExporter.ExportCurrentSceneResource)を1つの向けだけ。
+//          上げはしない(トークンを使わない)。組み立てた物の大きさと検査の結果を cluster_report.txt に書く。
+// CCK の型はリフレクションで呼ぶ(tools/compile-check は CCK なしで tools/ci/*.cs をコンパイルするため)。
+// 出どころ: CCK 3.4.0 の Editor/Window/VenueUpload/UploadVenueViewModel.cs(ProcessAsync・TryExportAssets の順)、
+//   Editor/Validator/VenueValidator.cs(DespawnHeight はちょうど1つ・MainCamera の札のカメラは置けない)、
+//   https://docs.cluster.mu/creatorkit/en/installation/install-creatorkit (入れ方)
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace SpaceHotel
+{
+    public static class SpaceHotelCluster
+    {
+        public const float NEAR = .05f, FAR = 6000f;   // 見本のカメラ(script.js 27 行)。selftest の cluster_upload_guard が 3000(空の半径)より遠いかを見る
+        static Type T(string full) =>
+            AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(full, false)).FirstOrDefault(x => x != null);
+
+        // 物の数・描く回数・三角形の数(組み立てる前のシーンで数える。cluster の画面で実際に描く数は、見える物だけなので、これより少ない)
+        public static string Stats()
+        {
+            var sb = new StringBuilder();
+            var gos = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Length;
+            var mrs = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(r => r.enabled).ToArray();
+            var smrs = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None).Where(r => r.enabled).ToArray();
+            long tri = 0, vtx = 0; int draws = 0; var big = new System.Collections.Generic.List<(string, long)>();
+            foreach (var r in mrs)
+            {
+                var mf = r.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null) continue;
+                var m = mf.sharedMesh; long t = 0; for (int i = 0; i < m.subMeshCount; i++) t += m.GetIndexCount(i) / 3;
+                tri += t; vtx += m.vertexCount; draws += Math.Max(1, r.sharedMaterials.Length); big.Add((r.name, t));
+            }
+            int bones = 0;
+            foreach (var r in smrs)
+            {
+                var m = r.sharedMesh; if (m == null) continue; long t = 0; for (int i = 0; i < m.subMeshCount; i++) t += m.GetIndexCount(i) / 3;
+                tri += t; vtx += m.vertexCount; draws += 1; bones += r.bones.Length; big.Add((r.name + "(骨)", t));
+            }
+            var lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.enabled).ToArray();
+            var anims = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsSortMode.None).Length;
+            var cols = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Length;
+            sb.AppendLine($"物の数(実測、組み立て前のシーン): GameObject {gos} 個・形(MeshRenderer {mrs.Length}・骨の形 {smrs.Length}、骨 {bones})・描く回数の上限 {draws} 回(全部が見えた時、光の描き足しは別)・三角形 {tri:N0}・頂点 {vtx:N0}・光 {lights.Length}(点 {lights.Count(l => l.type == LightType.Point)}・スポット {lights.Count(l => l.type == LightType.Spot)})・Animator {anims}・当たり判定 {cols}");
+            sb.Append("  三角形の多い形(上位 8): " + string.Join(" / ", big.OrderByDescending(x => x.Item2).Take(8).Select(x => $"{x.Item1} {x.Item2:N0}")));
+            // 2026-12-15 [色] 指示 20261215121400074「太陽なのか？が変」: cluster の既定の描く範囲 1000 m でどの形が切れていたか(出現場所から、形の箱の近い所・遠い所)
+            var sp = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).FirstOrDefault(x => x.name == "SpawnPoint"); var c0 = sp != null ? sp.position : Vector3.zero;
+            var cut = new System.Collections.Generic.List<string>();
+            foreach (var r in mrs.Cast<Renderer>().Concat(smrs))
+            {
+                var b = r.bounds; float near = Mathf.Sqrt(b.SqrDistance(c0)), far = 0;
+                for (int i = 0; i < 8; i++) { var q = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z); far = Mathf.Max(far, Vector3.Distance(q, c0)); }
+                if (far > 1000) cut.Add($"{r.name}({r.sharedMaterial?.shader?.name}) {near:0}〜{far:0} m{(near > 1000 ? " 全部切れる" : " 一部切れる")}");
+            }
+            // 2026-12-15 [色] 指示 20261215121400073: 流れ星が動きとして入ったか(Animator・濃さの動き・長さ)
+            var met = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsSortMode.None).Where(a => a.name.Contains("_meteor")).ToArray();
+            int alpha = met.Count(a => a.runtimeAnimatorController != null && a.runtimeAnimatorController.animationClips.Any(c => AnimationUtility.GetCurveBindings(c).Any(b => b.propertyName == "material._Color.a")));
+            float mlen = met.Select(a => a.runtimeAnimatorController?.animationClips.FirstOrDefault()?.length ?? 0).DefaultIfEmpty(0).Max();
+            sb.Append($"\n  流れ星: Animator {met.Length}・濃さの動き {alpha}・長さ {mlen:0} 秒");
+            sb.Append($"\n  1000 m(cluster の既定)より先にかかる形 {cut.Count} 個(出現場所から、箱の近い所〜遠い所): " + string.Join(" / ", cut.Take(16)));
+            // 2026-12-15 [道具] 指示 20261215120000086: 空はスカイボックスにする(形にしない)。描く範囲 FAR を超える形が残っていないか
+            int beyond = mrs.Cast<Renderer>().Concat(smrs).Count(r => { var b = r.bounds; float f = 0; for (int i = 0; i < 8; i++) f = Mathf.Max(f, Vector3.Distance(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z), c0)); return f > FAR; });
+            sb.Append($"\n空: スカイボックス {(RenderSettings.skybox != null && RenderSettings.skybox.shader != null ? RenderSettings.skybox.shader.name : "なし")}・まわりの光 {RenderSettings.ambientMode}・描く範囲 {FAR:0} m を超える形 {beyond} 個");
+            return sb.ToString();
+        }
+
+        public static void Check()
+        {
+            var t0 = DateTime.Now; var rep = new StringBuilder(); string status = "ng";
+            var ss = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "宇宙ホテルSS");
+            var dir = Path.Combine(ss, "Unity_cluster"); Directory.CreateDirectory(dir);
+            var outDir = Environment.GetEnvironmentVariable("CI_OUT");
+            var plat = (Environment.GetEnvironmentVariable("CLUSTER_PLATFORM") ?? "windows").Trim().ToLowerInvariant();
+            var venueId = Environment.GetEnvironmentVariable("CLUSTER_VENUE_ID");
+            if (string.IsNullOrEmpty(venueId)) venueId = "spacehotelcheck";   // 確かめの回は仮の名前(上げないので登録しない)
+            rep.AppendLine($"cluster に上げる前の確かめ(上げない): 向け {plat} / 名前 {venueId} / Unity {Application.unityVersion}");
+            try
+            {
+                if (PlayerSettings.colorSpace != ColorSpace.Linear) throw new Exception("色空間が Linear ではない(Prepare が要る)");
+                var spT = T("ClusterVR.CreatorKit.World.Implements.SpawnPoints.SpawnPoint");
+                var dhT = T("ClusterVR.CreatorKit.World.Implements.DespawnHeights.DespawnHeight");
+                var vvT = T("ClusterVR.CreatorKit.Editor.Validator.VenueValidator");
+                var exT = T("ClusterVR.CreatorKit.Editor.Builder.AssetExporter");
+                var lcT = T("ClusterVR.CreatorKit.Editor.ProjectSettings.LayerCorrector");
+                if (spT == null || dhT == null || vvT == null || exT == null) throw new Exception("Creator Kit の型が見つからない(パッケージが入っていない)");
+
+                // 1. 新しい空のシーン(MainCamera の札のカメラが入らないように Empty)
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                new GameObject("SpawnPoint").AddComponent(spT);   // 種類は既定の Entrance。場所は Builder の PlaceSpawn が見本の出現 (0,0,-29) に動かす
+                var dh = new GameObject("DespawnHeight"); dh.AddComponent(dhT);
+                // 2026-12-15 [色] 指示 20261215121400073「星や流れ星はどこ行った」: cluster のカメラは既定で 1000 m までしか描かない
+                //   (https://docs.cluster.mu/creatorkit/en/world-components/world-runtime-setting の Far Plane 既定 1000)。
+                //   見本の空(星と太陽を描く球)は半径 3000(script.js 56 行)、遠くの星は 1309 m(1568 行)で、描かれていなかった。
+                //   見本のカメラと同じ近く .05・遠く 6000(script.js 27 行 PerspectiveCamera(64, …, .05, 6000))にする。近くは CCK の範囲 .01〜.1 の中
+                var wrT = T("ClusterVR.CreatorKit.World.Implements.WorldRuntimeSetting.WorldRuntimeSetting");
+                if (wrT == null) throw new Exception("WorldRuntimeSetting の型が見つからない");
+                var wr = new GameObject("WorldRuntimeSetting").AddComponent(wrT);
+                var so = new SerializedObject(wr);
+                so.FindProperty("useCustomClippingPlanes").boolValue = true;
+                so.FindProperty("nearPlane").floatValue = NEAR; so.FindProperty("farPlane").floatValue = FAR;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                rep.AppendLine($"カメラの描く範囲: {so.FindProperty("nearPlane").floatValue} m から {so.FindProperty("farPlane").floatValue} m(見本と同じ。cluster の既定は 1000 m まで)");
+                EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), SpaceHotelBuilder.SCENE_PATH);
+                var tb = DateTime.Now;
+                SpaceHotelBuilder.Build();
+                rep.AppendLine($"作る: {(DateTime.Now - tb).TotalSeconds:0} 秒");
+                if (GameObject.Find("SpaceHotel_1F") == null && UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Length == 0)
+                    throw new Exception("Builder が何も作らなかった");
+
+                // 2026-12-15 [色] BGM が入ったかを書く(指示 20261215081600066。バンドルを手元で開けないため、ここで数える)
+                foreach (var au in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                {
+                    var ai = au.clip != null ? AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(au.clip)) as AudioImporter : null;
+                    rep.AppendLine($"音: {au.gameObject.name} / {(au.clip != null ? au.clip.name + " " + au.clip.length.ToString("0.0") + " 秒" : "音なし")} / くり返し {au.loop} / 起動で鳴る {au.playOnAwake} / 2D {(au.spatialBlend == 0f)} / 音量 {au.volume:0.00} / 読み方 {(ai != null ? ai.defaultSampleSettings.loadType.ToString() : "?")}");
+                }
+                if (UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Length == 0) rep.AppendLine("音: なし");
+                rep.AppendLine(SpaceHotelBuilder.SeatReport);
+                rep.AppendLine(Stats());   // 2026-12-15 [色] 質問「ワールドのオブジェクト数はどれくらい」・指示 20261215121400077「重い」: 実測の数   // 2026-12-15 [2F〜7F] 座れる椅子の数(指示 20261215090800068)
+
+                // 2. 落ちた時の高さ: 建物(1000 m を超える空・地球は除く)の一番下から 20 m 下
+                var rs = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.bounds.size.magnitude <= 1000).ToArray();
+                float minY = rs.Length > 0 ? rs.Min(r => r.bounds.min.y) : 0;
+                dh.transform.position = new Vector3(0, minY - 20, 0);
+                rep.AppendLine($"落ちた時の高さ: {minY - 20:0.0} m(建物の一番下 {minY:0.0} m の 20 m 下。見当)");
+                lcT?.GetMethod("CorrectLayer", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+                EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+                EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+
+                // 3. CCK の検査(アップロードの画面と同じ ValidateVenue。ベータ機能は使わない)
+                var vargs = new object[] { false, null, null };
+                bool ok = (bool)vvT.GetMethod("ValidateVenue", BindingFlags.Public | BindingFlags.Static).Invoke(null, vargs);
+                var bad = vargs[2] as GameObject[];
+                rep.AppendLine($"CCK の検査: {(ok ? "通った" : "通らない")} {vargs[1]}");
+                if (!ok && bad != null && bad.Length > 0) rep.AppendLine("  引っかかった物: " + string.Join(", ", bad.Take(20).Select(g => g != null ? g.name : "?")));
+                if (!ok) throw new Exception("CCK の検査が通らない");
+
+                // 4. CCK の組み立て(この向けだけ。1つの Docker の Unity には1つの向けしか入っていない)
+                var te = DateTime.Now;
+                var info = exT.GetMethod("ExportCurrentSceneResource", BindingFlags.Public | BindingFlags.Static)
+                    .Invoke(null, new object[] { venueId, plat == "windows", plat == "mac", plat == "ios", plat == "android" });
+                rep.AppendLine($"組み立て: {(DateTime.Now - te).TotalSeconds:0} 秒");
+                var plats = (System.Collections.IEnumerable)info.GetType().GetField("PlatformInfos").GetValue(info);
+                long total = 0; int n = 0;
+                foreach (var p in plats)
+                {
+                    var main = p.GetType().GetField("MainSceneInfo").GetValue(p);
+                    var path = (string)main.GetType().GetField("BuiltAssetBundlePath").GetValue(main);
+                    var target = p.GetType().GetField("BuildTarget").GetValue(p);
+                    var len = File.Exists(path) ? new FileInfo(path).Length : -1;
+                    rep.AppendLine($"  {target}: {len / 1048576.0:0.0} MB({Path.GetFileName(path)})");
+                    if (len > 0)
+                    {
+                        total += len; n++;
+                        if (!string.IsNullOrEmpty(outDir)) { var bd = Path.Combine(outDir, "bundles", target.ToString()); Directory.CreateDirectory(bd); File.Copy(path, Path.Combine(bd, Path.GetFileName(path)), true); }
+                    }
+                }
+                if (n == 0) throw new Exception("組み立てた物が無い");
+                status = "ok";
+                rep.AppendLine($"合計 {total / 1048576.0:0.0} MB・{n} 個");
+            }
+            catch (Exception e)
+            {
+                var ie = e is TargetInvocationException && e.InnerException != null ? e.InnerException : e;
+                rep.AppendLine("止まった: " + ie.GetType().Name + ": " + ie.Message);
+                Debug.LogError("[宇宙ホテル cluster] " + ie);
+            }
+            rep.AppendLine($"全体: {(DateTime.Now - t0).TotalSeconds:0} 秒 / 結果: {status}");
+            File.WriteAllText(Path.Combine(dir, "cluster_report.txt"), rep.ToString(), Encoding.UTF8);
+            File.WriteAllText(Path.Combine(ss, "run_diag_done.txt"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} 終わり({status})");
+            Debug.Log("[宇宙ホテル cluster]\n" + rep);
+        }
+    }
+}

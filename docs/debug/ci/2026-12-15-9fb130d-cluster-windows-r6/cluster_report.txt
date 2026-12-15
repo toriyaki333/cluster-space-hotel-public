@@ -1,0 +1,10 @@
+﻿cluster に上げる前の確かめ(上げない): 向け windows / 名前 spacehotelcheck / Unity 6000.2.6f2
+作る: 153 秒
+音: BGM / bgm_loop 64.0 秒 / くり返し True / 起動で鳴る True / 2D True / 音量 1.00 / 読み方 Streaming
+座れる椅子: 274 席(Ridable Item 274・降りる所あり 273・CCK あり) / 1F dining 56 / 1F sofa 22 / 1F tub1 4 / 2F dining 116 / 7F bench 1 / 7F chair7 10 / 7F stool 11 / 7F tub7 54
+落ちた時の高さ: -230.0 m(建物の一番下 -210.0 m の 20 m 下。見当)
+CCK の検査: 通った 
+組み立て: 93 秒
+  StandaloneWindows: 26.4 MB(spacehotelcheck)
+合計 26.4 MB・1 個
+全体: 246 秒 / 結果: ok

@@ -1,0 +1,66 @@
+# 見本(three.js)のシーンを GitHub の機械で丸ごと書き出し直す(2026-12-14 [色]。動く物の時刻を 10 秒に止めて、見本の画と同じ時刻にするため)。
+# 手順は tools/export/README.md の「やり直す手順」と同じ。Unity も Muse も使わない。cluster へのアップロードもしない。
+# いつ動くか: export.js・make_site.py・gen_shaders.py・to_unity.py・この手順が main で変わった時と、Actions の画面の「Run workflow」。
+# 置く物: Assets/SpaceHotel/Data/scene.json.gz・geo.bin・Tex/*.png、Assets/SpaceHotel/Shaders/G*.shader。何が変わったかは docs/debug/export/export_log.txt に残す。
+# 使うのは GitHub が用意する GITHUB_TOKEN だけ(リポジトリに書き込む権限のみ)。トークンはどこにも書かない。
+#   GITHUB_TOKEN の push ではほかの手順(unity-diag 等)は動かないので、Unity の試しは別に diag.env を push して回す
+name: export-scene
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/export/export.js
+      - tools/export/make_site.py
+      - tools/export/gen_shaders.py
+      - tools/export/to_unity.py
+      - .github/workflows/export-scene.yml
+  workflow_dispatch:
+  # 2026-12-15 [道具] ワールドの流れ(world-pipeline.yml)から呼ぶ。ref は組み立てる版(空なら今まで通り)
+  workflow_call:
+    inputs:
+      ref: { type: string, required: false, default: '' }
+permissions:
+  contents: write
+concurrency: { group: export-scene, cancel-in-progress: true }
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: playwright
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: export
+        run: |
+          set -o pipefail
+          mkdir -p docs/debug/export
+          { python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+            mkdir -p /tmp/sh/out/tex && node tools/export/export.js
+            python3 tools/export/gen_shaders.py /tmp/sh/out/progs.json Assets/SpaceHotel/Shaders
+            python3 tools/export/to_unity.py /tmp/sh/out/scene.json Assets/SpaceHotel/Data/scene.json.gz
+            rm -f Assets/SpaceHotel/Data/Tex/*.png && cp /tmp/sh/out/geo.bin Assets/SpaceHotel/Data/ && cp /tmp/sh/out/tex/*.png Assets/SpaceHotel/Data/Tex/
+          } 2>&1 | tee /tmp/export.log
+      # 2026-12-15 [色]: 書き出した素の記録(動きの記録 anim.json.gz と scene.json)を 3 日残す。to_unity.py を直した時に手元で同じ物から試せるように(失敗した時も残す)
+      - name: keep raw
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-raw
+          path: |
+            /tmp/sh/out/anim.json.gz
+            /tmp/sh/out/scene.json
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: push
+        run: |
+          { echo "書き出し: $(date -u +%FT%TZ) コミット ${GITHUB_SHA}"; cat /tmp/export.log; echo "--- 変わったファイル"; git status --short; git diff --stat | tail -3; } > docs/debug/export/export_log.txt
+          git config user.name "export-scene (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Assets/SpaceHotel/Data Assets/SpaceHotel/Shaders docs/debug/export
+          git commit -q -m "見本を時刻 10 秒で書き出し直した(scene.json.gz・geo.bin・G*.shader、GitHub Actions)" || exit 0
+          # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで rebase が途中で止まり、残りの回も「unmerged files」で止まって結果が消えたのに、段は成功になった)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash && git push -q; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

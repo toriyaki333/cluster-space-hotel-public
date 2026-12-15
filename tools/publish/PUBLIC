@@ -1,0 +1,1 @@
+公開用のリポジトリの印。selftest と tools/hooks/pre-commit が privacy_guard --public を通し、cluster-upload は上げない。

@@ -1,0 +1,80 @@
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ClusterVR.CreatorKit.Editor.Api.RPC.UploadVenueService/<UploadAssetBundlesAsync>d__28:MoveNext () (at ./Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Editor/Api/RPC/UploadVenueService.cs:225)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:InvokeMoveNext (object)
+System.Threading.ExecutionContext:RunInternal (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:Run ()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction (object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback (System.Threading.ContextCallback,object,System.Threading.Tasks.Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run (System.Threading.Tasks.Task,bool)
+System.Threading.Tasks.Task:FinishContinuations ()
+System.Threading.Tasks.Task:FinishStageThree ()
+System.Threading.Tasks.Task`1<ClusterVR.CreatorKit.Editor.Api.Venue.AssetUploadPolicy>:TrySetResult (ClusterVR.CreatorKit.Editor.Api.Venue.AssetUploadPolicy)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1<ClusterVR.CreatorKit.Editor.Api.Venue.AssetUploadPolicy>:SetResult (ClusterVR.CreatorKit.Editor.Api.Venue.AssetUploadPolicy)
+ClusterVR.CreatorKit.Editor.Api.RPC.UploadAssetService/<UploadAsync>d__2:MoveNext () (at ./Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Editor/Api/RPC/UploadAssetService.cs:34)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:InvokeMoveNext (object)
+System.Threading.ExecutionContext:RunInternal (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:Run ()
+System.Threading.Tasks.AwaitTaskContinuation:InvokeAction (object)
+System.Threading.Tasks.AwaitTaskContinuation:RunCallback (System.Threading.ContextCallback,object,System.Threading.Tasks.Task&)
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation:Run (System.Threading.Tasks.Task,bool)
+System.Threading.Tasks.Task:FinishContinuations ()
+System.Threading.Tasks.Task:FinishStageThree ()
+System.Threading.Tasks.Task`1<System.Threading.Tasks.VoidTaskResult>:TrySetResult (System.Threading.Tasks.VoidTaskResult)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1<System.Threading.Tasks.VoidTaskResult>:SetResult (System.Threading.Tasks.VoidTaskResult)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1<System.Threading.Tasks.VoidTaskResult>:SetResult (System.Threading.Tasks.Task`1<System.Threading.Tasks.VoidTaskResult>)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:SetResult ()
+ClusterVR.CreatorKit.Editor.Api.RPC.UploadAssetService/<UploadAsync>d__4:MoveNext () (at ./Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Editor/Api/RPC/UploadAssetService.cs:78)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:InvokeMoveNext (object)
+System.Threading.ExecutionContext:RunInternal (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:Run ()
+System.Threading.Tasks.SynchronizationContextAwaitTaskContinuation/<>c:<.cctor>b__7_0 (object)
+UnityEngine.UnitySynchronizationContext/WorkRequest:Invoke () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnitySynchronizationContext.cs:156)
+UnityEngine.UnitySynchronizationContext:Exec () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnitySynchronizationContext.cs:84)
+UnityEngine.UnitySynchronizationContext:ExecuteTasks () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnitySynchronizationContext.cs:110)
+
+(Filename: ./Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Editor/Api/RPC/UploadVenueService.cs Line: 225)
+
+[宇宙ホテル cluster]
+cluster: 登録したワールドに上げる(非公開のまま)
+  StandaloneWindows: 26.3 MB
+  StandaloneOSX: 26.2 MB
+  iOS: 24.4 MB
+  Android: 24.7 MB
+上げる先: 「宇宙ホテル(試し)」(この回に登録した物)
+止まった: AggregateException: One or more errors occurred. (StatusCode:400, Error[Code: , Message: , Detail: venue thumbnail is required, Title: bad_request, Type: venue])
+全体: 193 秒 / 結果: ng
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelClusterUpload:End (string,System.Exception) (at Assets/Editor/SpaceHotelClusterUpload.cs:77)
+SpaceHotel.SpaceHotelClusterUpload/<>c__DisplayClass9_0:<Wait>b__0 () (at Assets/Editor/SpaceHotelClusterUpload.cs:57)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:384)
+
+(Filename: Assets/Editor/SpaceHotelClusterUpload.cs Line: 77)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 46
+[Package Manager] Server process was shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797298390634,"processId":4859,"allocatedMemory":11392839,"memoryLabels":[{"Default":23545},{"Permanent":16192},{"Thread":1084616},{"Manager":16458},{"VertexData":8},{"Geometry":408},{"VFX":-104},{"Texture":296},{"Shader":83903},{"Material":24},{"GfxDevice":37016},{"Animation":456},{"Audio":4032},{"FontEngine":320},{"Physics":2050},{"Serialization":520},{"Input":26752},{"JobScheduler":112344},{"TextLib":160},{"Mono":32},{"ScriptingNativeRuntime":155096},{"BaseObject":1622776},{"Resource":1032},{"Renderer":2928},{"Transform":4678},{"File":832},{"WebCam":80},{"Culling":32},{"Terrain":11298},{"Wind":24},{"String":10432},{"DynamicArray":108423},{"HashMap":381992},{"Utility":2657784},{"PoolAlloc":1760},{"AI":40},{"TypeTree":5005},{"ScriptManager":512},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":112},{"GI":7416},{"Director":8208},{"CloudService":6608},{"WebRequest":6891},{"VR":45874},{"SceneManager":528},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":9897},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57552},{"StaticSafetyDebugInfo":278528},{"Analytics":384},{"Hierarchy":832},{"CoreStats":12424},{"Identifiers":12384},{"Gui":88},{"EditorUtility":116350},{"VersionControl":4},{"Undo":979},{"AssetDatabase":4399588},{"EditorGi":328},{"UnityConnect":25184},{"Upm":1744},{"DrivenProperties":72},{"LocalIPC":147},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3650},{"Licensing":1096},{"AssetReference":32},{"IPCStream":32}]}

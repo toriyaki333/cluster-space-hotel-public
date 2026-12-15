@@ -1,0 +1,80 @@
+    17: 今 0.96/16/3  F6 0.95/25/6  F7 0.95/17/4
+    18: 今 0.98/2/4  F6 0.96/34/14  F7 0.97/21/9
+    19: 今 0.99/15/15  F6 1.00/3/7  F7 0.99/12/11
+    20: 今 0.97/4/1  F6 0.96/2/1  F7 0.96/3/0
+    21: 今 0.92/12/1  F6 0.94/13/2  F7 0.94/11/1
+    22: 今 0.99/2/1  F6 1.00/3/0  F7 0.99/1/1
+    23: 今 0.99/2/0  F6 0.99/1/0  F7 0.99/3/1
+    24: 今 0.99/1/0  F6 0.99/3/1  F7 0.99/2/1
+    25: 今 1.00/8/3  F6 1.00/15/2  F7 1.00/10/0
+    26: 今 0.98/11/3  F6 0.96/5/0  F7 0.96/8/2
+    27: 今 0.98/13/3  F6 0.97/5/2  F7 0.97/7/1
+    28: 今 0.97/11/2  F6 0.97/11/2  F7 0.97/9/1
+    29: 今 0.97/10/2  F6 0.97/16/3  F7 0.97/10/0
+にじみの組ごとの4項目(式は上の4項目の表と同じ):
+| 組 | 場所 | 階 | 形 | 色 | 明るさ | 物 |
+| F6 | 03 | 2F | 形 0.889 | 色 6.8 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 03 | 2F | 形 0.887 | 色 10.8 | 明るさ +6.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 04 | 4F | 形 0.957 | 色 15.6 | 明るさ -14.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 04 | 4F | 形 0.958 | 色 9.5 | 明るさ -8.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 13 | 7F | 形 0.909 | 色 15.6 | 明るさ -14.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 13 | 7F | 形 0.912 | 色 14.1 | 明るさ -12.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 14 | 2F | 形 0.976 | 色 14.6 | 明るさ -12.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 14 | 2F | 形 0.976 | 色 14.5 | 明るさ -12.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 17 | 4F | 形 0.907 | 色 9.0 | 明るさ -6.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 17 | 4F | 形 0.908 | 色 7.2 | 明るさ -4.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 18 | 2F | 形 0.911 | 色 11.6 | 明るさ -11.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 18 | 2F | 形 0.915 | 色 8.1 | 明るさ -7.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 19 | 2F | 形 0.971 | 色 5.3 | 明るさ +0.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 19 | 2F | 形 0.966 | 色 6.9 | 明るさ +3.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 20 | 3F | 形 0.908 | 色 2.1 | 明るさ -0.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 20 | 3F | 形 0.911 | 色 2.7 | 明るさ +0.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 21 | 3F | 形 0.916 | 色 5.2 | 明るさ -1.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 21 | 3F | 形 0.913 | 色 5.1 | 明るさ -1.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 22 | 7F | 形 0.958 | 色 1.6 | 明るさ -0.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 22 | 7F | 形 0.956 | 色 1.7 | 明るさ -0.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 23 | 7F | 形 0.919 | 色 2.1 | 明るさ +0.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 23 | 7F | 形 0.917 | 色 2.4 | 明るさ +0.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 24 | 7F | 形 0.962 | 色 1.6 | 明るさ -0.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 24 | 7F | 形 0.962 | 色 1.8 | 明るさ -0.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 25 | 7F | 形 0.945 | 色 5.0 | 明るさ -2.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 25 | 7F | 形 0.941 | 色 3.5 | 明るさ 0.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 26 | 5F | 形 0.920 | 色 4.8 | 明るさ -1.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 26 | 5F | 形 0.919 | 色 4.8 | 明るさ +0.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 27 | 5F | 形 0.935 | 色 5.0 | 明るさ -2.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 27 | 5F | 形 0.933 | 色 5.2 | 明るさ +0.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 28 | 6F | 形 0.935 | 色 6.3 | 明るさ -4.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 28 | 6F | 形 0.931 | 色 6.3 | 明るさ -2.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 29 | 6F | 形 0.925 | 色 7.6 | 明るさ -5.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 29 | 6F | 形 0.922 | 色 7.2 | 明るさ -3.7 | 物 ずれ(0,0)・違うマス 0/32 |
+  F6 の平均: 形 0.932・色 7.1・明るさ -4.6・違うマス 0.0
+  F7 の平均: 形 0.931・色 6.6・明るさ -2.4・違うマス 0.0
+合計: 330.0 秒(撮る 32.1 秒・17 枚)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelFloors:Write (System.Text.StringBuilder) (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:594)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:383)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelFloors.cs Line: 594)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

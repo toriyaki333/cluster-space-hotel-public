@@ -1,0 +1,80 @@
+  03 天球儀: 輪郭 0.611・明暗 0.839 / 見本 RGB[45,59,105] 9/36/143 / Unity RGB[21,29,72] 1/8/90 / 27.5 秒
+  19 2Fクラゲの水槽: 輪郭 0.871・明暗 0.976 / 見本 RGB[45,61,133] 4/31/166 / Unity RGB[32,43,97] 0/17/121 / 15.6 秒
+[3F] 輪郭の平均 0.859・明暗の平均 0.858(1/1 か所に見本)
+  21 客室の扉: 輪郭 0.859・明暗 0.858 / 見本 RGB[7,7,67] 2/7/18 / Unity RGB[2,2,31] 1/2/4 / 8.4 秒
+[4F] 輪郭の平均 0.708・明暗の平均 0.768(2/2 か所に見本)
+  04 吹き抜けの星座: 輪郭 0.764・明暗 0.779 / 見本 RGB[51,62,120] 16/40/148 / Unity RGB[16,20,54] 1/3/48 / 10.7 秒
+  17 吹き抜けのバルコニー: 輪郭 0.651・明暗 0.756 / 見本 RGB[20,29,83] 4/14/81 / Unity RGB[12,19,62] 1/4/60 / 25.5 秒
+[5F] 輪郭の平均 0.729・明暗の平均 0.871(2/2 か所に見本)
+  26 5F吹き抜けのバルコニー: 輪郭 0.737・明暗 0.874 / 見本 RGB[25,35,91] 3/15/100 / Unity RGB[16,23,72] 1/4/81 / 20.8 秒
+  27 5F吹き抜けの向かい側: 輪郭 0.720・明暗 0.868 / 見本 RGB[28,39,97] 5/21/106 / Unity RGB[16,24,71] 1/4/82 / 19.3 秒
+[6F] 輪郭の平均 0.795・明暗の平均 0.915(2/2 か所に見本)
+  28 6F吹き抜けのバルコニー: 輪郭 0.817・明暗 0.926 / 見本 RGB[31,42,110] 3/23/110 / Unity RGB[18,29,91] 1/9/86 / 17.4 秒
+  29 6F吹き抜けの向かい側: 輪郭 0.774・明暗 0.903 / 見本 RGB[37,44,108] 4/24/115 / Unity RGB[18,28,87] 1/5/86 / 15.3 秒
+[7F] 輪郭の平均 0.907・明暗の平均 0.978(2/2 か所に見本)
+  22 7Fソファ席: 輪郭 0.925・明暗 0.986 / 見本 RGB[9,20,60] 1/6/53 / Unity RGB[6,16,49] 0/2/41 / 11.0 秒
+  25 7F展望ラウンジ: 輪郭 0.889・明暗 0.971 / 見本 RGB[38,68,148] 7/55/152 / Unity RGB[28,48,110] 0/36/119 / 1.5 秒
+4項目の表(形=輪郭の相関[1 が同じ]・色=4×3 マスの平均RGBの差[0 が同じ]・明るさ=平均の明るさの差 Unity−見本[0 が同じ]・物=輪郭が一番合うずれ(画素)と輪郭の量が2倍以上違うマス[0/32 が同じ]):
+| 場所 | 階 | 名前 | 形 | 色 | 明るさ | 物 |
+| 03 | 2F | 天球儀 | 形 0.611 | 色 29.2 | 明るさ -29.3 | 物 ずれ(0,0)・違うマス 12/32 |
+| 04 | 4F | 吹き抜けの星座 | 形 0.764 | 色 47.7 | 明るさ -41.7 | 物 ずれ(0,0)・違うマス 16/32 |
+| 11 | 1F | 1F受付 | 形 0.792 | 色 6.0 | 明るさ -2.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| 17 | 4F | 吹き抜けのバルコニー | 形 0.651 | 色 13.4 | 明るさ -9.8 | 物 ずれ(0,0)・違うマス 2/32 |
+| 19 | 2F | 2Fクラゲの水槽 | 形 0.871 | 色 22.4 | 明るさ -18.7 | 物 ずれ(0,0)・違うマス 2/32 |
+| 21 | 3F | 客室の扉 | 形 0.859 | 色 15.2 | 明るさ -7.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| 22 | 7F | 7Fソファ席 | 形 0.925 | 色 6.0 | 明るさ -4.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| 25 | 7F | 7F展望ラウンジ | 形 0.889 | 色 22.6 | 明るさ -19.0 | 物 ずれ(0,0)・違うマス 1/32 |
+| 26 | 5F | 5F吹き抜けのバルコニー | 形 0.737 | 色 13.5 | 明るさ -11.8 | 物 ずれ(0,0)・違うマス 3/32 |
+| 27 | 5F | 5F吹き抜けの向かい側 | 形 0.720 | 色 17.7 | 明るさ -15.4 | 物 ずれ(0,0)・違うマス 4/32 |
+| 28 | 6F | 6F吹き抜けのバルコニー | 形 0.817 | 色 15.0 | 明るさ -13.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| 29 | 6F | 6F吹き抜けの向かい側 | 形 0.774 | 色 18.5 | 明るさ -17.1 | 物 ずれ(0,0)・違うマス 1/32 |
+にじみの組ごと(見本のある場所の平均。輪郭・明暗は大きいほど、色の差・明るさの差は小さいほど見本に近い):
+  今: 明暗 0.889・輪郭 0.784・平均の色の差(R+G+B) 55.9・明るさの中央値の差 15.0・12 枚・1枚 15.3 秒
+  t5弱: 明暗 0.901・輪郭 0.789・平均の色の差(R+G+B) 42.3・明るさの中央値の差 10.7・12 枚・1枚 14.8 秒
+  t5同: 明暗 0.907・輪郭 0.788・平均の色の差(R+G+B) 32.6・明るさの中央値の差 8.7・12 枚・1枚 14.9 秒
+  t5強: 明暗 0.907・輪郭 0.778・平均の色の差(R+G+B) 30.2・明るさの中央値の差 8.7・12 枚・1枚 15.0 秒
+  t3弱: 明暗 0.902・輪郭 0.778・平均の色の差(R+G+B) 28.7・明るさの中央値の差 8.1・12 枚・1枚 15.1 秒
+  t3同: 明暗 0.901・輪郭 0.766・平均の色の差(R+G+B) 43.3・明るさの中央値の差 13.9・12 枚・1枚 14.9 秒
+  t3強: 明暗 0.893・輪郭 0.740・平均の色の差(R+G+B) 78.0・明るさの中央値の差 27.1・12 枚・1枚 15.0 秒
+  場所ごと(組: 明暗/色の差/中央値の差): 
+    03: 今 0.84/88/28  t5弱 0.84/71/23  t5同 0.83/59/20  t5強 0.81/37/13  t3弱 0.83/41/14  t3同 0.81/19/5  t3強 0.79/37/11
+    04: 今 0.78/143/37  t5弱 0.84/121/31  t5同 0.87/101/26  t5強 0.90/65/17  t3弱 0.85/102/26  t3同 0.88/71/17  t3強 0.89/19/3
+    11: 今 0.93/10/5  t5弱 0.94/34/8  t5同 0.93/61/18  t5強 0.92/104/33  t3弱 0.93/71/24  t3同 0.92/116/42  t3強 0.91/184/70
+    17: 今 0.76/38/9  t5弱 0.76/23/5  t5同 0.77/12/2  t5強 0.76/10/4  t3弱 0.77/3/2  t3同 0.77/26/9  t3強 0.75/70/23
+    19: 今 0.98/67/14  t5弱 0.98/36/2  t5同 0.98/14/6  t5強 0.98/22/21  t3弱 0.98/16/17  t3同 0.98/54/36  t3強 0.97/121/66
+    21: 今 0.86/46/5  t5弱 0.86/44/5  t5同 0.86/43/4  t5強 0.86/41/4  t3弱 0.86/43/4  t3同 0.85/41/4  t3強 0.84/37/4
+    22: 今 0.99/18/4  t5弱 0.99/15/3  t5同 0.99/12/1  t5強 0.99/8/0  t3弱 0.99/7/0  t3同 0.98/2/3  t3強 0.96/12/6
+    25: 今 0.97/68/19  t5弱 0.98/44/12  t5同 0.99/26/7  t5強 0.99/24/0  t3弱 0.99/19/4  t3同 0.99/28/7  t3強 0.97/75/25
+    26: 今 0.87/40/11  t5弱 0.89/22/6  t5同 0.90/7/2  t5強 0.90/18/6  t3弱 0.89/9/1  t3同 0.89/40/11  t3強 0.88/92/28
+    27: 今 0.87/53/17  t5弱 0.89/33/11  t5同 0.90/18/6  t5強 0.90/9/2  t3弱 0.89/2/2  t3同 0.90/33/9  t3強 0.89/89/28
+    28: 今 0.93/45/15  t5弱 0.93/27/9  t5同 0.94/15/5  t5強 0.94/12/3  t3弱 0.94/15/2  t3同 0.94/50/14  t3強 0.94/105/34
+    29: 今 0.90/56/18  t5弱 0.92/37/13  t5同 0.93/24/8  t5強 0.93/13/0  t3弱 0.92/15/2  t3同 0.92/40/10  t3強 0.92/96/29
+合計: 1352.7 秒(撮る 183.9 秒・12 枚)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelFloors:Write (System.Text.StringBuilder) (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:346)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:274)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelFloors.cs Line: 346)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

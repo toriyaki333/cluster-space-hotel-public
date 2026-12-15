@@ -1,0 +1,9 @@
+#!/bin/sh
+# 2026-12-14 [2F〜7F]: 食い違いの印(<<<<<<< ======= >>>>>>>)が残ったファイルを commit させない。
+# 取り込みが失敗したのを見ずに git add して commit した(4288caf・534bbee・08:2x の 008a9c5)のを、commit の時点で止める。
+# 入れ方: git config core.hooksPath tools/hooks(clone ごとに1回)
+bad=$(git diff --cached --name-only --diff-filter=ACM | while read f; do
+  [ -f "$f" ] && git show ":$f" | grep -qE '^(<<<<<<< |>>>>>>> |=======$)' && echo "$f"; done)
+if [ -n "$bad" ]; then echo "commit しない: 食い違いの印が残っている: $bad(直してから git add し直す)"; exit 1; fi
+# 2026-12-15 指示 20261215141000092: 公開用のリポジトリ(tools/publish/PUBLIC がある)では、使用量・呼び名・URL・cluster の ID が入る commit を止める
+if [ -f tools/publish/PUBLIC ]; then python3 -I tools/selftest/privacy_guard.py . --public || { echo "commit しない: 公開用に入れない物がある(上の行)"; exit 1; }; fi

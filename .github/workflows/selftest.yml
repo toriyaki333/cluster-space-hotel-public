@@ -1,0 +1,28 @@
+# Muse に渡す仕組みの自己テスト(2026-12-13)。tools/ か Editor の C# が main で変わるたびに動く。
+# 偽の Unity で run.sh・keep_unity.sh をわざと失敗させて止まるかを確かめ、C# は mcs でざっと型を調べる。
+# 失敗したら赤くなる(Muse には渡さない)。使うのは GitHub の用意する読み取りだけの権限
+name: selftest
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/**
+      - Assets/SpaceHotel/Editor/**
+      - .github/workflows/selftest.yml
+      - docs/ref-patches.txt
+      - docs/muse-*.md
+      - docs/handoff/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }   # 記録の確かめ(7h)で1つ前のコミットと比べる
+      - name: mcs
+        run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh
+      - name: selftest
+        run: sh tools/selftest/selftest.sh

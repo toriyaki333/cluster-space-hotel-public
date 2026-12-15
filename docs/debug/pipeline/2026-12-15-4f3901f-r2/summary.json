@@ -1,0 +1,15 @@
+{
+ "run": "2",
+ "sha": "4f3901fcda871b2081c263b986e372744e65d29d",
+ "ok": true,
+ "results": {
+  "ref": "skipped",
+  "export": "skipped",
+  "bgm": "skipped",
+  "check": "skipped",
+  "floors": "skipped"
+ },
+ "cluster": {},
+ "views": {},
+ "look": []
+}

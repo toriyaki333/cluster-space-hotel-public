@@ -1,0 +1,380 @@
+#!/bin/sh
+# 宇宙ホテル: Muse に渡す仕組み(tools/muse/run.sh・keep_unity.sh)を、偽の Unity でわざと失敗させて確かめる(2026-12-13)。
+# 本物の Unity も Muse の機械も使わない。どこでも 30〜60 秒で終わる。1つでも失敗なら終わりのコードが 1。
+# 使い方: sh tools/selftest/selftest.sh   (GitHub Actions でも毎回動く: .github/workflows/selftest.yml)
+# 確かめること: 同時に Unity は1つまで / 残っていれば起こさない / 3回すぐ閉じたら止まる / 2つ目の keep_unity は止まる /
+#   時間の行が出る / 全体は数字が出るまで / push は裏 / 変わっていなければ取り込みは問い合わせ1回
+set -u
+REPO=$(cd "$(dirname "$0")/../.." && pwd)
+W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
+export HOME="$W" GIT_AUTHOR_NAME=selftest GIT_AUTHOR_EMAIL=selftest@example.invalid GIT_COMMITTER_NAME=selftest GIT_COMMITTER_EMAIL=selftest@example.invalid
+export SPACEHOTEL_SS="$W/ss" FAKE_LOG="$W/fake.log" UNITY_BIN="$FAKE"
+P="$W/proj"; mkdir -p "$P/Assets/SpaceHotel/Editor" "$W/ss"; : > "$FAKE_LOG"
+echo "// dummy" > "$P/Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs"
+# 偽のリポジトリ(run.sh と最小の Assets)と、push 先の空のリポジトリ
+git init -q --bare "$W/remote.git"; git -C "$W/remote.git" symbolic-ref HEAD refs/heads/main
+R="$W/repo"; mkdir -p "$R/tools/muse" "$R/Assets/SpaceHotel/Editor" "$R/Assets/SpaceHotel/Data"
+cp "$REPO/tools/muse/run.sh" "$REPO/tools/muse/keep_unity.sh" "$R/tools/muse/"
+echo "// dummy" > "$R/Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs"; echo v1 > "$R/Assets/SpaceHotel/Data/source_version.txt"
+git -C "$R" init -q -b main; git -C "$R" add -A; git -C "$R" commit -q -m seed
+git -C "$R" remote add origin "$W/remote.git"; git -C "$R" push -q -u origin main
+PASS=0; FAIL=0
+ok() { PASS=$((PASS+1)); echo "  合格: $1"; }
+ng() { FAIL=$((FAIL+1)); echo "  失敗: $1"; }
+chk() { if eval "$2"; then ok "$1"; else ng "$1"; fi; }
+starts() { grep -c '^start' "$FAKE_LOG"; }
+maxc() { sed -n 's/.*count=//p' "$FAKE_LOG" | sort -n | tail -1; }
+leftovers() { pgrep -f -- "-projectPath $P" | wc -l; }
+cleanup() { pkill -f -- "-projectPath $P" 2>/dev/null; sleep .3; }
+runsh() { (cd "$R" && UNITY_PROJECT=${1-$P} timeout 60 sh tools/muse/run.sh v0 A) > "$W/out.txt" 2>&1; echo $?; }
+t0=$(date +%s.%N)
+
+echo "1. run.sh の守り"
+chk "UNITY_PROJECT が無ければ起こさない" '[ "$(runsh "")" != 0 ] && [ "$(starts)" = 0 ]'
+
+FAKE_MODE=hang "$FAKE" -batchmode -projectPath "$P" >/dev/null 2>&1 & sleep .5
+: > "$FAKE_LOG"
+chk "同じプロジェクトの Unity が残っていれば起こさない" '[ "$(runsh)" != 0 ] && [ "$(starts)" = 0 ] && grep -q "残っています" "$W/out.txt"'
+cleanup
+
+echo "2. run.sh の普通の1回(偽の Unity が撮って閉じる)"
+: > "$FAKE_LOG"; rc=$(runsh)
+chk "終わりのコードが 0" '[ "$rc" = 0 ]'
+chk "Unity を起こしたのは1回" '[ "$(starts)" = 1 ]'
+chk "同時に Unity は1つまで" '[ "$(maxc)" -le 1 ]'
+chk "時間の行が出る" 'grep -q "^時間" "$W/out.txt"'
+chk "全体は取り込み〜数字まで(push を含まない)" 'grep -q "全体(取り込み〜数字)" "$W/out.txt" && grep -q "push は裏で" "$W/out.txt"'
+i=0; while [ $i -lt 30 ] && ! grep -q "^push:" "$W/ss/push.log" 2>/dev/null; do sleep .5; i=$((i+1)); done
+chk "裏の push が終わり、数字と画像が push 先にある" 'git -C "$W/remote.git" ls-tree -r --name-only main | grep -q "docs/debug/.*-v0/diag_report.txt" && git -C "$W/remote.git" ls-tree -r --name-only main | grep -q "docs/debug/.*-v0/04_A.jpg"'
+chk "push のあと印(lock)が残らない" '[ ! -d "$R/.git/spacehotel_push.lock" ]'
+
+echo "3. 変わっていない時の取り込み"
+: > "$FAKE_LOG"; t=$(date +%s.%N); rc=$(runsh); tp=$(sed -n 's/^SPACEHOTEL_T_PULL=//p' "$W/ss/run_diag.txt")
+chk "2回目も 0・取り込み ${tp} 秒(3秒未満。ここは手元の偽の push 先なので速さの目安だけ)" '[ "$rc" = 0 ] && awk -v x="$tp" "BEGIN{exit !(x<3)}"'
+i=0; while [ $i -lt 30 ] && [ -d "$R/.git/spacehotel_push.lock" ]; do sleep .5; i=$((i+1)); done
+
+echo "3b. 作る段(約32秒)を起こすか"
+bd() { mkdir -p "$R/$(dirname "$1")"; echo "// $2" > "$R/$1"; git -C "$R" add -A; git -C "$R" commit -q -m "$1"; git -C "$R" push -q origin main; runsh >/dev/null; i=0; while [ $i -lt 30 ] && [ -d "$R/.git/spacehotel_push.lock" ]; do sleep .5; i=$((i+1)); done; sed -n 's/^BUILD=//p' "$W/ss/run_diag.txt"; }
+chk "Mirror.shader だけ変わった回は作らない" '[ "$(bd Assets/SpaceHotel/Shaders/Mirror.shader a)" = 0 ]'
+chk "ほかのシェーダーが変わった回は作る" '[ "$(bd Assets/SpaceHotel/Shaders/G1.shader b)" = 1 ]'
+chk "前と同じ中身で push する物が無くても、印(lock)が残らない(残ると次の回が30秒待つ)" '[ ! -d "$R/.git/spacehotel_push.lock" ]'
+
+echo "4. run.sh: 閉じたのに別の物を残す Unity"
+: > "$FAKE_LOG"; rc=$(FAKE_MODE=detach runsh)
+chk "終わりの印が無いので止まり、残りを知らせる" '[ "$rc" != 0 ] && grep -q "残っています" "$W/out.txt"'
+rc=$(runsh)
+chk "次の回は残りがあるので起こさない(起こしたのは合わせて1回)" '[ "$rc" != 0 ] && [ "$(starts)" = 1 ]'
+cleanup
+
+echo "5. keep_unity.sh(今は止めてある。わざと失敗させて止まるかだけ確かめる)"
+kp() { (cd "$R" && KEEP_UNITY_FORCE=1 UNITY_PROJECT=$P KEEP_POLL=.2 KEEP_GAP=.2 timeout 40 sh tools/muse/keep_unity.sh) > "$W/keep$1.txt" 2>&1; echo $?; }
+chk "KEEP_UNITY_FORCE が無ければ動かない" '(cd "$R" && UNITY_PROJECT=$P sh tools/muse/keep_unity.sh) >/dev/null 2>&1; [ $? != 0 ]'
+: > "$FAKE_LOG"; rc=$(FAKE_MODE=early kp a)
+chk "すぐ閉じるのが3回続くと止まる(起こしたのは3回)" '[ "$rc" = 1 ] && [ "$(starts)" = 3 ] && grep -q "3回続いた" "$W/keepa.txt"'
+chk "その間も同時に Unity は1つまで" '[ "$(maxc)" -le 1 ]'
+: > "$FAKE_LOG"; rc=$(FAKE_MODE=detach kp b)
+chk "閉じたのに別の物が残ると、開き直さずに止まる(起こしたのは1回)" '[ "$rc" = 1 ] && [ "$(starts)" = 1 ]'
+cleanup
+: > "$FAKE_LOG"; FAKE_MODE=hang kp c >/dev/null & sleep 2
+rc=$(FAKE_MODE=hang kp d)
+chk "2つ目の keep_unity.sh は止まる(Unity は1つのまま)" '[ "$rc" = 1 ] && grep -q "もう動いています" "$W/keepd.txt" && [ "$(starts)" = 1 ]'
+pkill -f "keep_unity_run" 2>/dev/null; cleanup; wait 2>/dev/null
+
+echo "6. 見本のシェーダー差し替え(v19: 太陽を外す差し替えを見落として v14〜v18 の床に白い筋。一覧に無い差し替えがあれば失敗)"
+chk "見本の差し替えが全部 docs/ref-patches.txt に書いてある" 'python3 -I "$REPO/tools/selftest/ref_patches.py" "$REPO" > "$W/patch.txt" 2>&1'
+cat "$W/patch.txt"
+mkdir -p "$W/pt/docs/handoff" "$W/pt/tools/selftest"; cp "$REPO/docs/handoff/SpaceHotel_handoff.zip" "$W/pt/docs/handoff/"; grep -v "^m	" "$REPO/docs/ref-patches.txt" > "$W/pt/docs/ref-patches.txt"
+chk "わざと1行消すと失敗する(太陽を外す差し替えが無い一覧)" '! python3 -I "$REPO/tools/selftest/ref_patches.py" "$W/pt" > "$W/patch2.txt" 2>&1 && grep -q "一覧に無い: m" "$W/patch2.txt"'
+
+echo "7. 試しは GameCI だけで回し、Muse は使わない(2026-12-13 ユーザー「もうミューズつかいたくない」。結果は main の push で docs/debug/ci/ に届く)"
+chk "tools/ci/diag.env に今の版があり、Muse 向けの新しい版が無い" 'python3 -I "$REPO/tools/selftest/ci_trial.py" "$REPO" > "$W/ct.txt" 2>&1'
+cat "$W/ct.txt"
+mkdir -p "$W/ct/docs" "$W/ct/tools/ci"; printf '# Muse は使わない\n**版: v28**\n' > "$W/ct/docs/muse-debug.md"; printf 'SPACEHOTEL_DIAG=U\n' > "$W/ct/tools/ci/diag.env"
+chk "わざと diag.env の版を無くすと失敗する" '! python3 -I "$REPO/tools/selftest/ci_trial.py" "$W/ct" > "$W/ct2.txt" 2>&1 && grep -q "版: vNN" "$W/ct2.txt"'
+printf '# 版: v29\nSPACEHOTEL_DIAG=U\n' > "$W/ct/tools/ci/diag.env"; printf '# 版\n' > "$W/ct/docs/muse-batch-v29.md"
+chk "わざと Muse 向けの v29 を作ると失敗する" '! python3 -I "$REPO/tools/selftest/ci_trial.py" "$W/ct" > "$W/ct3.txt" 2>&1 && grep -q "muse-batch-v29" "$W/ct3.txt"'
+rm "$W/ct/docs/muse-batch-v29.md"
+chk "Muse 向けの新しい版が無ければ通る" 'python3 -I "$REPO/tools/selftest/ci_trial.py" "$W/ct" > "$W/ct4.txt" 2>&1'
+
+echo "7h. いつ何をしたかの記録 docs/worklog.md(2026-12-13 ユーザー「いつ何したかのログはとっててね」。Assets/・tools/ を変えたら1行足す、追記だけ)"
+chk "Assets/ か tools/ を変えたら docs/worklog.md に行が増えている・形どおり" 'python3 -I "$REPO/tools/selftest/worklog_check.py" "$REPO" > "$W/wl.txt" 2>&1'
+cat "$W/wl.txt"
+WL="$W/wl"; mkdir -p "$WL/docs" "$WL/tools"; git -C "$WL" init -q; git -C "$WL" config user.email t@t; git -C "$WL" config user.name t
+printf -- '- 2026-12-13 20:00 [試し] 始め\n' > "$WL/docs/worklog.md"; echo a > "$WL/tools/a"; git -C "$WL" add -A; git -C "$WL" commit -qm 1
+echo b > "$WL/tools/a"; git -C "$WL" commit -qam 2
+chk "わざと記録なしで tools/ を変えると失敗する" '! python3 -I "$REPO/tools/selftest/worklog_check.py" "$WL" > "$W/wl2.txt" 2>&1 && grep -q "行が増えていない" "$W/wl2.txt"'
+printf -- '- 2026-12-13 20:05 [試し] a を b に\n' >> "$WL/docs/worklog.md"; echo c > "$WL/tools/a"; git -C "$WL" commit -qam 3
+chk "記録を1行足せば通る" 'python3 -I "$REPO/tools/selftest/worklog_check.py" "$WL" > "$W/wl3.txt" 2>&1'
+printf -- '- 2026-12-13 20:09 [試し] 書き換えた\n' > "$WL/docs/worklog.md"; git -C "$WL" commit -qam 4
+chk "わざと前の行を消すと失敗する(追記だけ)" '! python3 -I "$REPO/tools/selftest/worklog_check.py" "$WL" > "$W/wl4.txt" 2>&1 && grep -q "追記だけ" "$W/wl4.txt"'
+printf -- '<<<<<<< HEAD\n- 2026-12-13 20:10 [試し] 片方\n=======\n- 2026-12-13 20:11 [試し] もう片方\n>>>>>>> origin/main\n' >> "$WL/docs/worklog.md"
+chk "わざと取り込みの食い違いの印を残すと失敗する(2026-12-13 4288caf)" '! python3 -I "$REPO/tools/selftest/worklog_check.py" "$WL" > "$W/wl5.txt" 2>&1 && grep -q "食い違いの印" "$W/wl5.txt"'
+
+echo "7i. 見本との比べは4項目(形・色・明るさ・物)の列がそろう(2026-12-13 ユーザー「比べるのは何 ひかりかただけ？」「うっかりやん」)"
+chk "SpaceHotelFloors.cs と docs/debug/floors の報告に4項目の表がそろう" 'python3 -I "$REPO/tools/selftest/compare4_check.py" "$REPO" > "$W/c4.txt" 2>&1'
+cat "$W/c4.txt"
+C4="$W/c4"; mkdir -p "$C4/Assets/SpaceHotel/Editor" "$C4/docs/debug/floors/2099-01-01-x-r1"; cp "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs" "$C4/Assets/SpaceHotel/Editor/"
+printf '4項目の表\n| 場所 | 階 | 名前 | 形 | 色 | 明るさ | 物 |\n| 03 | 2F | 天球儀 | 形 0.611 | 色 23.1 | 明るさ -18.2 | 物 ずれ(0,5)・違うマス 3/32 |\n' > "$C4/docs/debug/floors/2099-01-01-x-r1/floors_report.txt"
+chk "4列そろった報告なら通る" 'python3 -I "$REPO/tools/selftest/compare4_check.py" "$C4" > "$W/c42.txt" 2>&1'
+sed -i 's/ 物 ずれ(0,5)・違うマス 3\/32 |/|/; s/ 明るさ | 物 |/ 明るさ |/' "$C4/docs/debug/floors/2099-01-01-x-r1/floors_report.txt"
+chk "わざと報告の「物」の列を消すと失敗する" '! python3 -I "$REPO/tools/selftest/compare4_check.py" "$C4" > "$W/c43.txt" 2>&1 && grep -q "4項目の表が無い" "$W/c43.txt"'
+sed -i 's/色 {s.c4.color:0.0} | //' "$C4/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs"
+chk "わざと SpaceHotelFloors.cs の「色」の列を消すと失敗する" '! python3 -I "$REPO/tools/selftest/compare4_check.py" "$C4" > "$W/c44.txt" 2>&1 && grep -q "「色」の列が無い" "$W/c44.txt"'
+
+echo "7j. 後処理(PostProcessVolume)を探す所は全体か場所ごとかを選ぶ(2026-12-13 2F〜7F の場所ごとの後処理を足して、Diag が違う方を拾い v35 の1回目が止まった)"
+chk "Assets の C# に後処理を1つだけ取る探し方が無い" 'python3 -I "$REPO/tools/selftest/volume_pick_check.py" "$REPO" > "$W/vp.txt" 2>&1'
+VP="$W/vp"; mkdir -p "$VP/Assets"; printf 'class A{ void F(){ var v = Object.FindObjectOfType<UnityEngine.Rendering.PostProcessing.PostProcessVolume>(); } }\n' > "$VP/Assets/A.cs"
+chk "わざと FindObjectOfType<PostProcessVolume>() を書くと失敗する" '! python3 -I "$REPO/tools/selftest/volume_pick_check.py" "$VP" > "$W/vp2.txt" 2>&1 && grep -q "1つだけ取る" "$W/vp2.txt"'
+
+echo "7m. 2F〜7F の撮る的は 16bit 小数が既定(2026-12-14 [2F〜7F] ARGB32 の的で明るさが 1 で切れ、r12〜r18 のにじみの試しが本番と違う条件だった)"
+chk "SpaceHotelFloors.cs の撮る的が既定で ARGBHalf" 'grep -q "rt32 ? RenderTextureFormat.ARGB32 : RenderTextureFormat.ARGBHalf" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs"'
+sed 's/rt32 ? RenderTextureFormat.ARGB32 : RenderTextureFormat.ARGBHalf/RenderTextureFormat.ARGB32/' "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs" > "$W/rt.cs"
+chk "わざと的を ARGB32 だけにすると失敗する" '! grep -q "rt32 ? RenderTextureFormat.ARGB32 : RenderTextureFormat.ARGBHalf" "$W/rt.cs"'
+
+echo "7o. ほかの試しも書くフォルダを丸ごと消さない(2026-12-14 [2F〜7F] shoot-extra.yml が docs/ref/extra を rm -rf して失敗のまま push し、light_contrib・walk_heights・5F/6F の見本が消えた b85a1ad)"
+chk "workflow の rm -rf docs/… に、ほかの workflow が書いていない" 'python3 -I "$REPO/tools/selftest/shared_dirs.py" "$REPO" > "$W/sd.txt" 2>&1'
+cat "$W/sd.txt"
+mkdir -p "$W/sd/.github/workflows" && cp "$REPO"/.github/workflows/*.yml "$W/sd/.github/workflows/" && printf 'steps:\n  - run: rm -rf docs/ref/extra && echo\n' > "$W/sd/.github/workflows/zz.yml"
+chk "わざと docs/ref/extra を丸ごと消す workflow を足すと失敗する" '! python3 -I "$REPO/tools/selftest/shared_dirs.py" "$W/sd" > "$W/sd2.txt" 2>&1 && grep -q "丸ごと消す" "$W/sd2.txt"'
+
+echo "7s. 作業場を書き換える workflow は pull に --autostash を付ける(2026-12-14 [2F〜7F] r40: 書き出し直しで Assets/ が変わったままで pull が止まり、結果が push されなかった)"
+chk "Assets/ を書き換える workflow の git pull --rebase に --autostash がある" 'python3 -I "$REPO/tools/selftest/dirty_pull.py" "$REPO" > "$W/dp.txt" 2>&1'
+cat "$W/dp.txt"
+mkdir -p "$W/dp/.github/workflows" && printf 'steps:\n  - run: cp a Assets/b\n  - run: git pull -q --rebase origin x\n' > "$W/dp/.github/workflows/zz.yml"
+chk "わざと --autostash の無い pull を足すと失敗する" '! python3 -I "$REPO/tools/selftest/dirty_pull.py" "$W/dp" > "$W/dp2.txt" 2>&1'
+
+echo "7t. 取り込んで push する繰り返しは、食い違ったら戻し、push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで結果が消えたのに unity-diag は成功になった)"
+chk "workflow の push の繰り返しに rebase --abort と失敗の終わりがあり、記録は merge=union" 'python3 -I "$REPO/tools/selftest/push_loops.py" "$REPO" > "$W/pl.txt" 2>&1'
+cat "$W/pl.txt"
+mkdir -p "$W/pl/.github/workflows" && cp "$REPO/.gitattributes" "$W/pl/" && printf 'steps:\n  - run: |\n      for i in 1 2 3 4; do git pull -q --rebase origin x && git push -q origin HEAD:x && break; sleep 3; done\n' > "$W/pl/.github/workflows/zz.yml"
+chk "わざと元の繰り返し(r59 の形)に戻すと失敗する" '! python3 -I "$REPO/tools/selftest/push_loops.py" "$W/pl" > "$W/pl2.txt" 2>&1'
+
+echo "7u. 数え上げる見積もりは、上位の物を名前付きで、桁外れの物を外して書き出す(2026-12-15 [色] v69: 空と地球まで数えて面積 1 億 m2 超を出した)"
+chk "見積もりの関数が上位と桁外れを書き出す" 'python3 -I "$REPO/tools/selftest/est_top.py" "$REPO" > "$W/et.txt" 2>&1'
+cat "$W/et.txt"
+mkdir -p "$W/et/Assets/SpaceHotel/Editor" && printf '        static string X()\n        {\n            var s = "見積もり: 面積";\n            return s;\n        }\n' > "$W/et/Assets/SpaceHotel/Editor/Z.cs"
+chk "わざと上位も桁外れも書かない見積もり(v69 の形)を置くと失敗する" '! python3 -I "$REPO/tools/selftest/est_top.py" "$W/et" > "$W/et2.txt" 2>&1'
+
+echo "7v. 場所ごとの設定(箱・範囲の後処理)の決めごとには、範囲に入る撮る場所を全部並べて場所ごとの数字を書く(2026-12-15 [色] v71: r07・r08 だけで強さ 9 を決め、r06 などを見ていなかった)"
+chk "look-decisions の範囲の決めごとに範囲内の場所と数字がある" 'python3 -I "$REPO/tools/selftest/range_views.py" "$REPO" > "$W/rv.txt" 2>&1'
+cat "$W/rv.txt"
+mkdir -p "$W/rv/docs" && printf -- '- 2026-12-15 07:00 [試し] バーの箱: 1F r07・r08 の明るさで 9 → あり / 2F〜7F 外 → なし / 決め: 置く\n' > "$W/rv/docs/look-decisions.md"
+chk "わざと範囲内の場所の無い箱の決めごと(v71 の形)を書くと失敗する" '! python3 -I "$REPO/tools/selftest/range_views.py" "$W/rv" > "$W/rv2.txt" 2>&1'
+
+echo "7w. workflow の Python が numpy などを使うなら、同じ workflow で入れ、-I で呼ばない(2026-12-15 [色] render-bgm: 手元でだけ試して1回目、python3 -I で pip の numpy が見えず2回目が止まった)"
+chk "workflow の Python の入れ忘れ・-I が無い" 'python3 -I "$REPO/tools/selftest/workflow_py_libs.py" "$REPO" > "$W/wp.txt" 2>&1'
+cat "$W/wp.txt"
+mkdir -p "$W/wp/.github/workflows" "$W/wp/tools/x" && printf 'import sys, numpy as np\n' > "$W/wp/tools/x/a.py" && printf 'jobs:\n  a:\n    steps:\n      - run: python3 -I tools/x/a.py\n' > "$W/wp/.github/workflows/a.yml"
+chk "わざと numpy を入れずに -I で呼ぶ workflow(render-bgm 1回目の形)を書くと失敗する" '! python3 -I "$REPO/tools/selftest/workflow_py_libs.py" "$W/wp" > "$W/wp2.txt" 2>&1 && grep -q "入れていない" "$W/wp2.txt" && grep -q "python3 -I" "$W/wp2.txt"'
+
+echo "7x. 「入れた・入った」は確かめた結果が出てから書く(2026-12-15 [色] BGM を足しただけで「入れた」と書き、実は GitHub の Unity に写っていなかった)"
+chk "worklog の「入れた・入った・置いた」の行に「確かめ:」と結果がある" 'python3 -I "$REPO/tools/selftest/claim_check.py" "$REPO" > "$W/cc.txt" 2>&1'
+cat "$W/cc.txt"
+mkdir -p "$W/cc/docs" && printf -- '- 2026-12-15 09:30 [試し] Builder に BGM を入れた\n' > "$W/cc/docs/worklog.md"
+chk "わざと確かめなしで「入れた」と書くと失敗する" '! python3 -I "$REPO/tools/selftest/claim_check.py" "$W/cc" > "$W/cc2.txt" 2>&1'
+printf -- '- 2026-12-15 09:30 [試し] BGM が入った 確かめ: docs/debug/ci/x/cluster_report.txt の「音: BGM」1 行\n' > "$W/cc/docs/worklog.md"
+chk "確かめと結果の場所があれば通る" 'python3 -I "$REPO/tools/selftest/claim_check.py" "$W/cc" > "$W/cc3.txt" 2>&1'
+
+echo "7y. Unity を docker run する job は先に場所を空ける(2026-12-15 [色] cluster-upload r2 の登録が残り 73 MB で止まった)"
+chk "Unity を docker run する job に「場所を空ける」段がある" 'python3 -I "$REPO/tools/selftest/disk_free.py" "$REPO" > "$W/df.txt" 2>&1'
+cat "$W/df.txt"
+mkdir -p "$W/df/.github/workflows" && printf 'env: { I: unityci/editor:x }\njobs:\n  a:\n    steps:\n      - run: docker run x\n' > "$W/df/.github/workflows/a.yml"
+chk "わざと場所を空けない job を書くと失敗する" '! python3 -I "$REPO/tools/selftest/disk_free.py" "$W/df" > "$W/df2.txt" 2>&1'
+
+echo "7p. 無料枠の記録(リポジトリの外 /mnt/project-files/space-hotel/credit-log.md。2026-12-14 ユーザー「無料枠が使えるのか使えないのか判断しながらかいはつしてくれる？」。額が増えないのに進め、5時間枠を使い切った)"
+chk "外の無料枠の記録があり(GitHub の機械では見ない)、行が形どおり・増えていない「後」に止めたがある" 'python3 -I "$REPO/tools/selftest/credit_log.py" "$REPO" > "$W/cl.txt" 2>&1'
+cat "$W/cl.txt"
+mkdir -p "$W/cl/docs" && printf -- '- 2026-12-14 06:20 [試し] 前 $100 週10%% a\n- 2026-12-14 06:30 [試し] 後 $100 週11%% b\n' > "$W/cl/docs/credit-log.md"
+chk "わざと額が増えず週%% が上がった「後」を止めずに書くと失敗する" '! python3 -I "$REPO/tools/selftest/credit_log.py" "$W/cl" > "$W/cl2.txt" 2>&1 && grep -q "プランに付いている" "$W/cl2.txt"'
+printf -- '- 2026-12-14 06:20 [試し] 前 $100 週10%% a\n- 2026-12-14 06:30 [試し] 後 $100 b\n' > "$W/cl/docs/credit-log.md"
+chk "わざと額が増えない「後」に週%% を書かないと失敗する" '! python3 -I "$REPO/tools/selftest/credit_log.py" "$W/cl" > "$W/cl4.txt" 2>&1 && grep -q "週% を書いていない" "$W/cl4.txt"'
+printf -- '- 2026-12-14 06:20 [試し] 前 $100 週10%% a\n- 2026-12-14 06:30 [試し] 後 $100 週10%% b\n' > "$W/cl/docs/credit-log.md"
+chk "額が増えなくても週%% が同じなら止めない(06:55 の間違った止め)" 'python3 -I "$REPO/tools/selftest/credit_log.py" "$W/cl" > "$W/cl5.txt" 2>&1'
+chk "決まりに「線に届きそうなら止める」と書いていない(2026-12-15 [2F〜7F] 67 ドルで早すぎる止め)" '! grep -n "届きそうなら止め\|届きそうなら、手の前に止め" "$REPO/CLAUDE.md" "$REPO/tools/selftest/credit_log.py"'
+printf -- '- 2026/12/14 [試し] 266\n' > "$W/cl/docs/credit-log.md"
+chk "わざと形の違う行を書くと失敗する" '! python3 -I "$REPO/tools/selftest/credit_log.py" "$W/cl" > "$W/cl3.txt" 2>&1 && grep -q "形が違う" "$W/cl3.txt"'
+
+echo "7q. 見た目の設定を決めた記録 docs/look-decisions.md に階ごとの結果があり、階で向きが逆なら見本のコードの行がある(2026-12-14 霧を 29 か所の平均 1 つで全体なしに決めたミス。見本は 1F だけ霧)"
+chk "docs/look-decisions.md の各行に階ごとの「→」が2つ以上・決め:・逆なら見本の行" 'python3 -I "$REPO/tools/selftest/look_decisions.py" "$REPO" > "$W/ld.txt" 2>&1'
+cat "$W/ld.txt"
+mkdir -p "$W/ld/docs" && printf -- '- 2026-12-14 07:00 [試し] 霧: 1F あり 5.1・なし 6.3 → あり / 2F〜7F あり 7.5・なし 6.4 → なし / 決め: 平均でなし\n' > "$W/ld/docs/look-decisions.md"
+chk "わざと階で逆なのに見本の行なしで決めると失敗する" '! python3 -I "$REPO/tools/selftest/look_decisions.py" "$W/ld" > "$W/ld2.txt" 2>&1 && grep -q "見本のコードの行" "$W/ld2.txt"'
+
+echo "7r. worklog のミス・間違いの行に、なぜ・記録・仕組み・やり直しがある(2026-12-14 指示 20261214070500061「聞いてなくてもこたえて」)"
+chk "docs/worklog.md の 07:05 からのミスの行に4つそろう" 'python3 -I "$REPO/tools/selftest/mistake_lines.py" "$REPO" > "$W/ml.txt" 2>&1'
+cat "$W/ml.txt"
+mkdir -p "$W/ml/docs" && printf -- '- 2026-12-14 07:10 [試し] 霧を全体で切ったのはミス\n' > "$W/ml/docs/worklog.md"
+chk "わざと4つの無いミスの行を書くと失敗する" '! python3 -I "$REPO/tools/selftest/mistake_lines.py" "$W/ml" > "$W/ml2.txt" 2>&1 && grep -q "やり直し が無い" "$W/ml2.txt"'
+
+echo "7b. 短い試しの種類の数がそろい、頭の文字が重ならない(2026-12-13 v24 準備で S と X が重なりかけた。重なると別の試しが撮られる)"
+chk "SpaceHotelDiag.cs の names・offs・ons の数が同じで、頭の文字が重ならない" 'python3 -I "$REPO/tools/selftest/diag_variants.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelDiag.cs" > "$W/dv.txt" 2>&1'
+cat "$W/dv.txt"
+sed 's/"U_設定どおり/"S_設定どおり/' "$REPO/Assets/SpaceHotel/Editor/SpaceHotelDiag.cs" > "$W/dv.cs"
+chk "わざと頭の文字を重ねると失敗する" '! python3 -I "$REPO/tools/selftest/diag_variants.py" "$W/dv.cs" > "$W/dv2.txt" 2>&1 && grep -q "重なる頭の文字 \[" "$W/dv2.txt"'
+
+echo "7k. SPACEHOTEL_SET を書いたら撮る物に U を入れる(2026-12-13 v40 r27 で SET=hdrcheck=1・DIAG=A にし、確かめが走らなかった)"
+chk "diag.env の SET があれば DIAG に U がある" 'python3 -I "$REPO/tools/selftest/set_needs_u.py" "$REPO/tools/ci/diag.env" > "$W/su.txt" 2>&1'
+printf 'SPACEHOTEL_DIAG=A\nSPACEHOTEL_SET=hdrcheck=1\n' > "$W/su.env"
+chk "わざと SET あり・DIAG=A にすると失敗する" '! python3 -I "$REPO/tools/selftest/set_needs_u.py" "$W/su.env" > "$W/su2.txt" 2>&1 && grep -q "U が無い" "$W/su2.txt"'
+printf 'SPACEHOTEL_DIAG=Aa\nSPACEHOTEL_SETS=pp=Bloom.intensity=0|pp=Bloom.intensity=0\n' > "$W/su3.env"
+chk "わざと SETS が2つ・DIAG=Aa にすると失敗する(v57)" '! python3 -I "$REPO/tools/selftest/set_needs_u.py" "$W/su3.env" > "$W/su4.txt" 2>&1 && grep -q "そろっていない" "$W/su4.txt"'
+
+echo "7l. Diag が書き出す物は unity_diag.sh と workflow の両方が届ける(2026-12-13 v43 r31 で HDR を書き出したが unity_diag.sh が .jpg しか写さず、1回むだにした)"
+chk "Diag の書き出す物を、unity_diag.sh と unity-diag.yml が両方とも写す" 'python3 -I "$REPO/tools/selftest/outputs_delivered.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelDiag.cs" "$REPO/tools/ci/unity_diag.sh" "$REPO/.github/workflows/unity-diag.yml" > "$W/od.txt" 2>&1'
+grep -v "_hdr.f16.gz" "$REPO/tools/ci/unity_diag.sh" > "$W/od.sh"
+chk "わざと unity_diag.sh から HDR を写す行を抜くと失敗する" '! python3 -I "$REPO/tools/selftest/outputs_delivered.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelDiag.cs" "$W/od.sh" "$REPO/.github/workflows/unity-diag.yml" > "$W/od2.txt" 2>&1 && grep -q "届けていない" "$W/od2.txt"'
+
+echo "7n. GitHub の Unity の試しは本番(Builder の既定)と同じ見た目の設定で回す(2026-12-14 [色] v50・v51: diag.env の FALLOFF=1 で本番に無い形を測り続け、近くの光が効かない形ににじみを合わせていた)"
+chk "tools/ci の env に、理由なしの見た目の違う切り替え(SUN・FALLOFF=1)が無い" 'python3 -I "$REPO/tools/selftest/same_as_prod.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" "$REPO"/tools/ci/*.env > "$W/sp.txt" 2>&1'
+printf 'SPACEHOTEL_FALLOFF=1\n' > "$W/sp.env"
+chk "わざと FALLOFF=1 を理由なしで書くと失敗する" '! python3 -I "$REPO/tools/selftest/same_as_prod.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" "$W/sp.env" > "$W/sp2.txt" 2>&1 && grep -q "本番と違う設定" "$W/sp2.txt"'
+printf 'SPACEHOTEL_CELL=8\n' > "$W/sp4.env"
+chk "わざと CELL=8 を理由なしで書くと失敗する(2026-12-14 v67: v12 から diag.env に残り、本番の既定 0 と違う形で撮っていた)" '! python3 -I "$REPO/tools/selftest/same_as_prod.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" "$W/sp4.env" > "$W/sp5.txt" 2>&1 && grep -q "本番と違う設定" "$W/sp5.txt"'
+printf '# 本番と違う設定: 試しのため\nSPACEHOTEL_FALLOFF=1\n' > "$W/sp3.env"
+chk "理由の行があれば通る" 'python3 -I "$REPO/tools/selftest/same_as_prod.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" "$W/sp3.env" > "$W/sp4.txt" 2>&1'
+
+echo "7c. 新しい版の前に調べた URL がある(2026-12-13: v19〜v23 で床の反射を自己流で試し、cluster の公式資料とネットを見ていなかった)"
+chk "v24 からの版に、cluster の公式資料とネットの「調べた所:」URL がある" 'python3 -I "$REPO/tools/selftest/research_urls.py" "$REPO" > "$W/ru.txt" 2>&1'
+cat "$W/ru.txt"
+mkdir -p "$W/ru/docs"; printf '# 今\n**版: v99**\n結果は docs/debug に push\n' > "$W/ru/docs/muse-debug.md"
+chk "わざと「調べた所:」を無くすと失敗する" '! python3 -I "$REPO/tools/selftest/research_urls.py" "$W/ru" > "$W/ru2.txt" 2>&1 && grep -q "調べた所:」の行が無い" "$W/ru2.txt"'
+printf '# 今\n**版: v99**\n- 調べた所: https://example.com/a\n' > "$W/ru/docs/muse-debug.md"
+chk "わざと cluster の公式資料の URL を無くすと失敗する" '! python3 -I "$REPO/tools/selftest/research_urls.py" "$W/ru" > "$W/ru3.txt" 2>&1 && grep -q "cluster の公式資料" "$W/ru3.txt"'
+
+echo "7d. 自作の式を変える版は、先に公式の形で試した版を書く(2026-12-13 v24: 公式の作り方を見つけたのに自作の鏡の式を直した)"
+chk "v26 からの版で、自作の .shader を変えるなら「公式の形で試した版:」の行がある" 'python3 -I "$REPO/tools/selftest/official_first.py" "$REPO" > "$W/of.txt" 2>&1'
+cat "$W/of.txt"
+mkdir -p "$W/of/docs"; printf '# 今\n**版: v99**\n変わったファイル:\n- `Assets/SpaceHotel/Shaders/Mirror.shader`\ngit が使えない時は\n結果は docs/debug に push\n' > "$W/of/docs/muse-debug.md"
+chk "わざと行を無くして自作の式を変えると失敗する" '! python3 -I "$REPO/tools/selftest/official_first.py" "$W/of" > "$W/of2.txt" 2>&1 && grep -q "公式の形で試した版" "$W/of2.txt"'
+printf '# 今\n**版: v99**\n変わったファイル:\n- `Assets/SpaceHotel/Shaders/Mirror.shader`\ngit が使えない時は\n- 公式の形で試した版: v26(Standard でも黒)\n' > "$W/of/docs/muse-debug.md"
+chk "行があれば通る" 'python3 -I "$REPO/tools/selftest/official_first.py" "$W/of" > "$W/of3.txt" 2>&1'
+
+echo "7e. 進み具合は docs/progress.md から数える(2026-12-13: 見本は7階なのに「建物は済・半分」と記憶で答えた)"
+chk "見本の階の数と表の階の行の数、全体の割合が合う" 'python3 -I "$REPO/tools/selftest/progress_floors.py" "$REPO" > "$W/pf.txt" 2>&1'
+cat "$W/pf.txt"
+mkdir -p "$W/pf/docs"; grep -v "^| 7F" "$REPO/docs/progress.md" > "$W/pf/docs/progress.md"
+chk "わざと 7F の行を消すと失敗する" '! python3 -I "$REPO/tools/selftest/progress_floors.py" "$W/pf" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > "$W/pf2.txt" 2>&1 && grep -q "階の数が合わない" "$W/pf2.txt"'
+sed 's/全体: [0-9]*%/全体: 50%/' "$REPO/docs/progress.md" > "$W/pf/docs/progress.md"
+chk "わざと全体を 50% にすると失敗する" '! python3 -I "$REPO/tools/selftest/progress_floors.py" "$W/pf" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > "$W/pf3.txt" 2>&1 && grep -q "全体の割合が表と合わない" "$W/pf3.txt"'
+
+echo "7f. 試しの値には出どころを書く(2026-12-13: v27 で床の金属感を当てずっぽう3通りで撮ろうとした)"
+chk "v27 からの版で、SPACEHOTEL_SET の値ごとに「値の出どころ:」(URL か index.html NNN行)がある" 'python3 -I "$REPO/tools/selftest/value_sources.py" "$REPO" > "$W/vs.txt" 2>&1'
+cat "$W/vs.txt"
+mkdir -p "$W/vs/docs"; printf '# 今\n**版: v99**\nSPACEHOTEL_SET=sun=0;mat=Floor_Mirror:_Metallic=0.5\n' > "$W/vs/docs/muse-debug.md"
+chk "わざと出どころを無くすと失敗する" '! python3 -I "$REPO/tools/selftest/value_sources.py" "$W/vs" > "$W/vs2.txt" 2>&1 && grep -q "値の出どころ" "$W/vs2.txt"'
+printf '# 今\n**版: v99**\nSPACEHOTEL_SET=sun=0;mat=Floor_Mirror:_Metallic=0.5\n- 値の出どころ: mat=Floor_Mirror:_Metallic=0.5 ← index.html 278行\n' > "$W/vs/docs/muse-debug.md"
+chk "出どころがあれば通る" 'python3 -I "$REPO/tools/selftest/value_sources.py" "$W/vs" > "$W/vs3.txt" 2>&1'
+printf '# 今\n**版: v99**\nSPACEHOTEL_SET=sun=0;mat=Floor_Mirror:_Metallic=0.5\n- 値の出どころ: mat=Floor_Mirror:_Metallic=0.5 ← たぶんこのくらい\n' > "$W/vs/docs/muse-debug.md"
+chk "わざと URL も行番号も無い出どころにすると失敗する" '! python3 -I "$REPO/tools/selftest/value_sources.py" "$W/vs" > "$W/vs4.txt" 2>&1'
+
+echo "7g. GitHub の Unity(tools/ci/unity_diag.sh。偽の Unity と偽のライセンスで)"
+CW="$W/ci"; mkdir -p "$CW"
+ci() { # $1=名前 残りは環境変数。結果のコードを返す
+  n=$1; shift; rm -rf "$CW/out$n"; mkdir -p "$CW/out$n" "$CW/ss$n"
+  env -u UNITY_EMAIL -u UNITY_PASSWORD -u UNITY_LICENSE -u CI_MANIFEST -u CI_EXTRA_CS -u CI_RESULT -u CI_REPORT -u CI_OK_GREP -u CI_UNITY_TIMEOUT -u CI_BUILD_TARGET -u CI_METHOD -u CI_NO_QUIT HOME="$CW/home" CI_REPO="$REPO" CI_PROJECT="$CW/proj" CI_OUT="$CW/out$n" \
+    UNITY_CMD="$REPO/tools/selftest/fake_ci_unity.sh" LIC_CMD="$REPO/tools/selftest/fake_lic.sh" CI_SKIP_APT=1 SPACEHOTEL_SS="$CW/ss$n" "$@" \
+    sh "$REPO/tools/ci/unity_diag.sh" > "$CW/log$n.txt" 2>&1; echo $?
+}
+chk "Unity を回すワークフローは全部 queue: max で、組は2つまで(1席は同時に2台まで)" 'python3 -I "$REPO/tools/selftest/unity_groups.py" "$REPO" > "$CW/ug.txt" 2>&1'
+cat "$CW/ug.txt"
+mkdir -p "$CW/wf/.github/workflows"; for n in a b c; do printf 'env: { IMAGE: unityci/editor:x }\nconcurrency: { group: u%s, cancel-in-progress: false, queue: max }\n' $n > "$CW/wf/.github/workflows/$n.yml"; done
+chk "わざと組を3つにすると失敗する" '! python3 -I "$REPO/tools/selftest/unity_groups.py" "$CW/wf" > "$CW/ug2.txt" 2>&1 && grep -q "組が 3 個" "$CW/ug2.txt"'
+rm "$CW/wf/.github/workflows/c.yml"; printf 'env: { IMAGE: unityci/editor:x }\nconcurrency: { group: ub, cancel-in-progress: false }\n' > "$CW/wf/.github/workflows/b.yml"
+chk "わざと queue: max を無くすと失敗する" '! python3 -I "$REPO/tools/selftest/unity_groups.py" "$CW/wf" > "$CW/ug3.txt" 2>&1 && grep -q "queue: max が無い: b.yml" "$CW/ug3.txt"'
+SEC="UNITY_EMAIL=ci-user@example.invalid UNITY_PASSWORD=Pw-Secret-123"
+: > "$FAKE_LOG"
+chk "秘密が無ければ Unity を起こさずに止まる" '[ "$(ci a)" = 3 ] && [ ! -s "$FAKE_LOG" ] && grep -q "秘密がありません" "$CW/outa/status.txt"'
+rc=$(eval ci b $SEC)
+chk "普通の1回: 撮った物・時間・設定を置き、ライセンスを返す" '[ "$rc" = 0 ] && [ -f "$CW/outb/diag_report.txt" ] && [ -f "$CW/outb/04_A.jpg" ] && grep -q "Unity で撮る" "$CW/outb/ci_times.txt" && grep -q "返した" "$CW/outb/ci_times.txt" && grep -q -- "-returnlicense" "$FAKE_LOG"'
+chk "Assets/SpaceHotel の下のフォルダ(Built・Cache を除く)は全部 Unity のプロジェクトに写る(2026-12-15 [色] Audio が写らず曲が入らなかった)" 'for m in $(cd "$REPO/Assets/SpaceHotel" && ls -d */ | tr -d /); do case "$m" in Built|Cache) continue;; esac; [ -d "$CW/proj/Assets/SpaceHotel/$m" ] || { echo "写らない: $m"; exit 1; }; done'
+chk "撮る物は tools/ci/diag.env のとおり(FAST・VIEWS・DIAG・SET)" 'grep -qx "SPACEHOTEL_FAST=1" "$CW/outb/run_diag.txt" && grep -qx "$(grep "^SPACEHOTEL_VIEWS=" "$REPO/tools/ci/diag.env")" "$CW/outb/run_diag.txt" && grep -qx "$(grep "^SPACEHOTEL_DIAG=" "$REPO/tools/ci/diag.env")" "$CW/outb/run_diag.txt" && { S=$(grep "^SPACEHOTEL_SET=." "$REPO/tools/ci/diag.env"); [ -z "$S" ] || grep -qxF "$S" "$CW/outb/run_diag.txt"; }'
+chk "結果のどこにもパスワードとメールが残らない(Unity がログに書いても消す)" '! grep -rqF "Pw-Secret-123" "$CW/outb" && ! grep -rqF "ci-user@example.invalid" "$CW/outb" && [ -f "$CW/outb/unity_tail.txt" ]'
+chk "初回だけ色空間の準備をする(1回目で1回)" '[ "$(grep -c "SpaceHotelCi.Prepare" "$FAKE_LOG")" = 1 ]'
+rc=$(eval ci c $SEC CI_DIAG=MZ)
+chk "2回目は準備を省く・この回だけ撮る物を変えられる" '[ "$rc" = 0 ] && [ "$(grep -c "SpaceHotelCi.Prepare" "$FAKE_LOG")" = 1 ] && grep -qx "SPACEHOTEL_DIAG=MZ" "$CW/outc/run_diag.txt"'
+: > "$FAKE_LOG"; rc=$(eval ci d $SEC FAKE_MODE=fail)
+chk "Unity が撮れずに閉じても止まり、ライセンスは返す" '[ "$rc" = 6 ] && grep -q -- "-returnlicense" "$FAKE_LOG"'
+: > "$FAKE_LOG"; rc=$(eval ci e $SEC FAKE_LIC=bad)
+chk "ライセンスが取れなければ Unity を起こさない(失敗の文からもメールを消す)" '[ "$rc" = 4 ] && [ ! -s "$FAKE_LOG" ] && [ -f "$CW/oute/license_try.txt" ] && ! grep -rqF "ci-user@example.invalid" "$CW/oute"'
+: > "$FAKE_LOG"; rc=$(eval ci f $SEC CI_METHOD=SpaceHotel.SpaceHotelFloors.RunCi CI_RESULT=Unity_floors CI_REPORT=floors_report.txt)
+chk "階ごとの比べの入口でも回り、報告と画像を置く(unity-floors.yml)" '[ "$rc" = 0 ] && grep -q "SpaceHotelFloors.RunCi" "$FAKE_LOG" && [ -f "$CW/outf/floors_report.txt" ] && [ -f "$CW/outf/03_2F_a.jpg" ] && grep -qx ok "$CW/outf/status.txt"'
+: > "$FAKE_LOG"; rc=$(eval ci g $SEC CI_MANIFEST=tools/ci/cluster/manifest.json CI_EXTRA_CS=tools/ci/SpaceHotelCluster.cs CI_BUILD_TARGET=Win CI_METHOD=SpaceHotel.SpaceHotelCluster.Check CI_RESULT=Unity_cluster CI_REPORT=cluster_report.txt "CI_OK_GREP='結果: ok'" CLUSTER_PLATFORM=windows)
+chk "cluster の確かめ: CCK 入りの manifest・足す .cs・-buildTarget で回る(cluster-check.yml)" '[ "$rc" = 0 ] && grep -q "mu.cluster.cluster-creator-kit" "$CW/proj/Packages/manifest.json" && [ -f "$CW/proj/Assets/Editor/SpaceHotelCluster.cs" ] && grep -q -- "-buildTarget Win" "$FAKE_LOG" && grep -qx ok "$CW/outg/status.txt"'
+rc=$(eval ci h $SEC CI_MANIFEST=tools/ci/cluster/manifest.json CI_EXTRA_CS=tools/ci/SpaceHotelCluster.cs CI_METHOD=SpaceHotel.SpaceHotelCluster.Check CI_RESULT=Unity_cluster CI_REPORT=cluster_report.txt "CI_OK_GREP='結果: ok'" FAKE_MODE=ng)
+chk "cluster の確かめ: 報告が ok でなければ失敗(7)にする" '[ "$rc" = 7 ] && grep -q "^ng" "$CW/outh/status.txt"'
+chk "cluster の確かめの workflow は run.env か手で押した時だけ回り、cluster のトークンを読まない(上げない)" '[ "$(sed -n "/^ *push:/,/^ *workflow_dispatch:/p" "$REPO/.github/workflows/cluster-check.yml" | grep -c "paths: \[tools/cluster/run.env\]")" = 1 ] && grep -q "^PLATFORMS=" "$REPO/tools/cluster/run.env" && ! grep -q "CLUSTER_ACCESS_TOKEN" "$REPO/.github/workflows/cluster-check.yml" "$REPO/tools/ci/SpaceHotelCluster.cs" && ! grep -q "UploadVenueService\|PostRegisterNewVenue" "$REPO/tools/ci/SpaceHotelCluster.cs"'
+: > "$FAKE_LOG"; rc=$(eval ci i $SEC CLUSTER_ACCESS_TOKEN=Cl-Tok-98765 CI_NO_QUIT=1 CI_MANIFEST=tools/ci/cluster/manifest.json "CI_EXTRA_CS='tools/ci/SpaceHotelCluster.cs tools/ci/SpaceHotelClusterUpload.cs'" CI_METHOD=SpaceHotel.SpaceHotelClusterUpload.Register CI_RESULT=Unity_cluster CI_REPORT=cluster_report.txt)
+chk "cluster の登録: -quit なしで起こし、cluster のトークンは結果のどこにも残さない" '[ "$rc" = 0 ] && grep "ClusterUpload.Register" "$FAKE_LOG" | grep -qv -- " -quit " && ! grep -rqF "Cl-Tok-98765" "$CW/outi" && [ -f "$CW/outi/cluster_ids.txt" ]'
+chk "cluster に上げる所: 決めた CCK の関数だけ・本番の上げ・upload.env の push だけ・UPLOAD=1 には「上げて」の指示の行" 'python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$REPO"'
+CG="$W/cg"; mkdir -p "$CG/tools/ci" "$CG/tools/cluster" "$CG/.github/workflows"; cp "$REPO/tools/ci/SpaceHotelClusterUpload.cs" "$CG/tools/ci/"; cp "$REPO/.github/workflows/cluster-upload.yml" "$CG/.github/workflows/"; cp "$REPO/tools/cluster/thumbnail.jpg" "$CG/tools/cluster/"; printf '# 指示: (まだ無い)\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"
+chk "わざと「上げて」の指示なしで UPLOAD=1 にすると失敗する" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
+printf '# 指示: 20261215090000070 「上げて」\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"; sed -i "s/\"GetGroupVenues\"/\"PatchVenue\"/" "$CG/tools/ci/SpaceHotelClusterUpload.cs"
+chk "わざと公開の設定などを変える関数(PatchVenue)を呼ぶと失敗する" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
+cp "$REPO/tools/ci/SpaceHotelClusterUpload.cs" "$CG/tools/ci/"; sed -i 's/Prop(venue, "Name"), Prop(venue, "Description"), urls/"別の名前", Prop(venue, "Description"), urls/' "$CG/tools/ci/SpaceHotelClusterUpload.cs"
+chk "わざとサムネイルを付ける時にワールドの名前を変えると失敗する" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
+printf '# 指示: 20261215090000070 「上げて」\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"; sed -i 's/if (has) {/if (true) {/; s/PatchVenueSettingService/XPatch/g' "$CG/tools/ci/SpaceHotelClusterUpload.cs"
+chk "わざとサムネイルを確かめずに上げると失敗する(CCK の上げる前の前提、2026-12-15 r3)" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
+cp "$REPO/tools/ci/SpaceHotelClusterUpload.cs" "$CG/tools/ci/"; printf '# 指示: 20261215090000070 「上げて」\nREUSE_RUN=1\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"
+chk "わざと上げ直し(REUSE_RUN)に REUSE_SHA・VENUE・GROUP を書かないと失敗する" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
+printf '# 指示: 20261215090000070 「上げて」\nVENUE=venue_xxxx_not_ours\nGROUP=group_x\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"
+chk "わざとこの手順で登録していないワールド(VENUE)に上げると失敗する(既存のワールドは触らない、2026-12-15 指示 00070)" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
+
+chk "cluster のカメラの描く範囲が見本(script.js のカメラ)以上(2026-12-15 星・太陽が消えた、指示 00073)" 'python3 -I "$REPO/tools/selftest/cluster_camera_guard.py" "$REPO"'
+CC="$W/cc"; mkdir -p "$CC/tools/ci" "$CC/docs/handoff"; cp "$REPO/docs/handoff/SpaceHotel_handoff.zip" "$CC/docs/handoff/"; sed 's/FAR = 6000f/FAR = 1000f/' "$REPO/tools/ci/SpaceHotelCluster.cs" > "$CC/tools/ci/SpaceHotelCluster.cs"
+chk "わざと描く範囲を cluster の既定 1000 m にすると失敗する" '! python3 -I "$REPO/tools/selftest/cluster_camera_guard.py" "$CC" > /dev/null'
+
+chk "空はスカイボックス・far の外に形を置かない(2026-12-15 指示 00086)" 'python3 -I "$REPO/tools/selftest/sky_guard.py" "$REPO"'
+SG="$W/sg"; mkdir -p "$SG/Assets/SpaceHotel/Editor"; cp -r "$REPO/tools" "$REPO/CLAUDE.md" "$SG/"; cp "$REPO"/Assets/SpaceHotel/Editor/*.cs "$SG/Assets/SpaceHotel/Editor/"; sed -i 's/if (!NOSKYBOX) SkyToSkybox(root);/\/\/ 空は形のまま/' "$SG/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"
+chk "わざと空を形のまま置くと失敗する" '! python3 -I "$REPO/tools/selftest/sky_guard.py" "$SG" > /dev/null'
+
+# 2026-12-15 [道具] 指示 20261215122900083: くり返す作業は流れ(world-pipeline)に入れてから。要約は 60 行まで・欠けた行と悪くなった所を拾う
+chk "ブラウザ・Unity の手順は流れから呼ばれるか「流れの外」に理由付き・CLAUDE.md に決まり" 'python3 -I "$REPO/tools/selftest/pipeline_first.py" "$REPO"'
+WP="$W/wp2"; mkdir -p "$WP/.github/workflows"; cp "$REPO"/.github/workflows/*.yml "$WP/.github/workflows/"; cp "$REPO/CLAUDE.md" "$WP/"; printf 'jobs:\n  a:\n    steps:\n      - run: npx playwright install\n' > "$WP/.github/workflows/new-shoot.yml"
+chk "わざと流れに入れないブラウザの手順を足すと失敗する" '! python3 -I "$REPO/tools/selftest/pipeline_first.py" "$WP" > /dev/null'
+GI="$W/gi"; mkdir -p "$GI"; cp -r "$REPO/.github" "$REPO/CLAUDE.md" "$GI/"; grep -v "^!docs/debug/pipeline/runs.log" "$REPO/.gitignore" > "$GI/.gitignore"; git -C "$GI" init -q
+chk "わざと要約の記録 runs.log を .gitignore で外すと失敗する(world-pipeline 回1 の形)" '! python3 -I "$REPO/tools/selftest/pipeline_first.py" "$GI" > /dev/null'
+# 2026-12-15 [道具] 指示 20261215125900090: 公開してよいのはワールドの話だけ。クレジット額・プランの使用率・呼び名・claude.ai の URL はリポジトリに入れない
+#   (額の記録はリポジトリの外の CREDIT_LOG)。公開用の写し(tools/publish/snapshot.py)は cluster の ID も置き換え、--public で確かめる
+chk "リポジトリにクレジット額・使用率・呼び名・claude.ai の URL が無い" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" > "$W/pg.txt" || { cat "$W/pg.txt"; false; }'
+PG="$W/pg"; mkdir -p "$PG/docs"; git -C "$PG" init -q; printf 'ok\n' > "$PG/docs/a.md"; git -C "$PG" add -A
+chk "写しの見張り: 何も無ければ通る" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PG" > /dev/null'
+printf '\343\202\223\343\201\212\343\201\225\343\202\223\n' > "$PG/docs/b.md"; git -C "$PG" add -A
+chk "わざと呼び名を資料に書くと失敗する" '! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PG" > /dev/null'
+rm "$PG/docs/b.md"; printf '前 %s465 週%s47\n' '$' '' > "$PG/docs/b.md"; git -C "$PG" add -A
+chk "わざとクレジット額を資料に書くと失敗する" '! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PG" > /dev/null'
+git -C "$PG" rm -q -f docs/b.md; printf 'x\n' > "$PG/docs/credit-log.md"; git -C "$PG" add -A
+chk "わざと docs/credit-log.md をリポジトリに入れると失敗する" '! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PG" > /dev/null'
+PP="$W/pp"; mkdir -p "$PP"; printf 'VENUE=venue_%s\n' "$(printf '%032d' 7 | tr 0 e)" > "$PP/upload.env"
+chk "公開用の写しで、わざと cluster の ID を残すと失敗する(--public)" '! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PP" --public > /dev/null'
+chk "作業用(非公開)では cluster の ID は見ない(上げる道に要る)" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PP" > /dev/null'
+# 2026-12-15 指示 20261215141000092: 公開用のリポジトリ(印 tools/publish/PUBLIC)では cluster の ID も見る。上げるのは止まる。写しは回せる形(workflows を残す)で、最初の push は [skip ci]
+if [ -f "$REPO/tools/publish/PUBLIC" ]; then chk "公開用: cluster の ID も無い(--public)" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" --public > /dev/null'; fi
+chk "公開用のリポジトリでは cluster-upload が上げない" 'grep -q "tools/publish/PUBLIC ] ||" "$REPO/.github/workflows/cluster-upload.yml"'
+chk "pre-commit が公開用で見張りを通す" 'grep -q "privacy_guard.py . --public" "$REPO/tools/hooks/pre-commit"'
+chk "写しは workflows を残し、印を置き、最初の push は [skip ci]" 'grep -q "PUBLIC" "$REPO/tools/publish/snapshot.py" && grep -q "skip ci" "$REPO/tools/publish/snapshot.py" && ! grep -q "shutil.move(wf" "$REPO/tools/publish/snapshot.py"'
+# 2026-12-15 [道具] 指示 20261215125900089「品質下げずに軽量化」: 場所ごとの重さが要約に出る(数字の目標を決めて削るため)
+WG="$W/wg"; mkdir -p "$WG/tools/world" "$WG/docs/debug/floors/2026-12-15-abcdef1-r9"; cp "$REPO/tools/world/world.env" "$WG/tools/world/"; echo ok > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/status.txt"
+printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n重さ(全 1 か所): 描く回数 平均 50・最大 50 / 三角形(光の描き足し込み) 平均 1.00M・最大 1.00M(01) / 光の描き足し 平均 3\nまとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 90・最大 90 / 三角形 平均 4.00M・最大 4.00M(01) / まとめた光の描き足し 平均 40\n' > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"
+python3 -I "$REPO/tools/world/summary.py" "$WG" --sha abcdef1 --run 9 --results '{"floors":"success"}' --out "$WG/o" > /dev/null 2>&1
+chk "要約に場所ごとの重さ(描く回数・三角形)の行が出る" 'grep -q "^重さ(見本と比べた全部の場所): 描く回数 平均 50" "$WG/o/summary.md"'
+# 2026-12-15 [道具] 回4: summary.py の「まとめる前」の行で引数の名前 o を上書きし、要約の段が止まった。報告に出る行は全部ここの見本の報告にも入れて通す
+chk "要約に光をまとめる前の重さの行が出る(回4 の要約の段の止まり)" 'grep -q "^  まとめる前の形なら(光ごとに描き足す): 描く回数 平均 90" "$WG/o/summary.md"'
+chk "比べの段(SpaceHotelFloors)が場所ごとの重さを数えて報告に書く" 'grep -q "static Weight Measure(Camera cam)" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs" && grep -q "重さ(全 {ws.Count} か所)" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs"'
+SM="$W/sm"; mkdir -p "$SM/tools/world" "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9" "$SM/docs/debug/floors/2026-12-15-abcdef1-r9"; cp "$REPO/tools/world/world.env" "$SM/tools/world/"
+printf 'CCK の検査: 通った\n座れる椅子: 3 席\n合計 20.0 MB・1 個\n空: スカイボックス SpaceHotel/G0Sky・まわりの光 Trilight・描く範囲 6000 m を超える形 0 個\n全体: 1 秒 / 結果: ok\n' > "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9/cluster_report.txt"; echo ok > "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9/status.txt"
+printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n' > "$SM/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"; echo ok > "$SM/docs/debug/floors/2026-12-15-abcdef1-r9/status.txt"
+python3 -I "$REPO/tools/world/summary.py" "$SM" --sha abcdef1 --run 9 --results '{"check":"success","floors":"success"}' --out "$SM/o" > /dev/null 2>&1
+chk "要約: 60 行まで・BGM の行が無い組み立てを ng にして見る所に出す" '[ "$(wc -l < "$SM/o/summary.md")" -le 60 ] && head -1 "$SM/o/summary.md" | grep -q ": ng$" && grep -q "無い行 ^音: BGM" "$SM/o/summary.md" && grep -q "| 1F | 1 | 0.900 | 4.0 |" "$SM/o/summary.md"'
+chk "要約に空(スカイボックス)の行が出る" 'grep -q "^  空: スカイボックス SpaceHotel/G0Sky" "$SM/o/summary.md"'
+
+echo "8. 後片付け"
+# 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
+B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"
+chk "床の映り込みの撮る点は見本の座標を RefPos で変換して置く(×1.3・z 反転)" 'sed -n "/static void BuildMirrorProbe/,/rp.resolution/p" "$B" | grep -q "var cap = RefPos(" && grep -q "RefPos(float x, float y, float z) => new Vector3(x \* HK, y, -z \* HK)" "$B"'
+chk "偽の Unity が残っていない" '[ "$(leftovers)" = 0 ]'
+rm -f /tmp/keep_unity_run.??????; [ -n "${KEEP_W:-}" ] || rm -rf "$W"
+el=$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.0f", b-a}')
+# 2026-12-13: 合格でも 58 秒かかっていて、印が外れず毎回 30 秒待つ不具合を隠していた。いつもは約 17 秒なので 45 秒を超えたら失敗にする
+chk "自己テスト全体が 45 秒以内(${el} 秒。長いのは待ちが隠れている印)" '[ "$el" -le 45 ]'
+echo "自己テスト: 合格 $PASS・失敗 $FAIL($(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.0f", b-a}') 秒)"
+[ "$FAIL" = 0 ]

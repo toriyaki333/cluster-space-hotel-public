@@ -1,0 +1,80 @@
+  20: にじみC → 平均 14.0 マス 8 5 18 24 10 8 22 41 4 2 14 27 / そのまま マス 9 7 29 34 14 9 28 63 5 2 16 33
+  21: にじみC → 平均 7.2 マス 6 9 10 8 6 12 16 13 4 8 13 9 / そのまま マス 7 11 18 11 6 15 19 21 4 8 18 10
+  22: にじみC → 平均 19.4 マス 42 42 37 26 23 19 19 25 2 2 2 2 / そのまま マス 49 49 38 27 25 21 23 29 2 2 2 2
+  23: にじみC → 平均 23.4 マス 44 35 30 81 18 14 30 31 3 4 5 4 / そのまま マス 45 39 39 93 21 16 33 35 3 4 5 5
+  24: にじみC → 平均 19.9 マス 69 39 33 36 26 15 8 9 3 4 3 4 / そのまま マス 71 40 34 36 33 18 10 9 3 4 4 4
+  25: にじみC → 平均 57.7 マス 58 146 54 41 91 97 73 56 36 17 14 23 / そのまま マス 63 156 58 44 112 115 88 68 51 29 26 34
+  26: にじみC → 平均 27.9 マス 57 78 52 19 23 23 23 6 21 26 18 6 / そのまま マス 68 89 64 44 29 29 29 10 26 34 22 7
+  27: にじみC → 平均 29.5 マス 53 69 43 19 23 34 19 6 20 36 40 6 / そのまま マス 58 79 54 45 33 48 27 11 27 48 59 10
+  28: にじみC → 平均 38.1 マス 75 87 69 22 47 54 45 7 22 21 22 8 / そのまま マス 82 96 72 33 55 61 49 9 25 29 28 13
+  29: にじみC → 平均 34.5 マス 70 77 73 18 44 51 32 7 19 21 16 8 / そのまま マス 74 94 82 30 48 59 37 10 31 29 19 14
+にじみの組ごと(見本のある場所の平均。輪郭・明暗は大きいほど、色の差・明るさの差は小さいほど見本に近い):
+  今: 明暗 0.972・輪郭 0.932・平均の色の差(R+G+B) 13.5・明るさの中央値の差 4.7・17 枚・1枚 3.4 秒
+  C: 明暗 0.920・輪郭 0.870・平均の色の差(R+G+B) 37.1・明るさの中央値の差 14.0・17 枚・1枚 2.9 秒
+  場所ごと(組: 明暗/色の差/中央値の差): 
+    03: 今 0.98/21/1  C 0.92/70/31
+    04: 今 0.97/49/18  C 0.73/141/38
+    13: 今 0.97/13/14  C 0.92/45/25
+    14: 今 0.99/9/4  C 0.99/11/4
+    17: 今 0.94/20/7  C 0.89/52/15
+    18: 今 0.95/22/12  C 0.82/83/36
+    19: 今 1.00/16/7  C 0.99/31/12
+    20: 今 0.96/4/1  C 0.92/20/4
+    21: 今 0.94/7/1  C 0.90/15/2
+    22: 今 1.00/6/1  C 0.99/5/4
+    23: 今 0.99/9/0  C 0.98/4/1
+    24: 今 0.99/5/1  C 0.99/1/2
+    25: 今 1.00/7/2  C 0.97/33/11
+    26: 今 0.96/8/1  C 0.87/27/10
+    27: 今 0.97/7/3  C 0.89/40/15
+    28: 今 0.97/13/3  C 0.94/21/14
+    29: 今 0.97/14/4  C 0.93/31/15
+にじみの組ごとの4項目(式は上の4項目の表と同じ):
+| 組 | 場所 | 階 | 形 | 色 | 明るさ | 物 |
+| C | 03 | 2F | 形 0.774 | 色 23.3 | 明るさ -24.0 | 物 ずれ(0,0)・違うマス 22/32 |
+| C | 04 | 4F | 形 0.791 | 色 47.1 | 明るさ -43.0 | 物 ずれ(0,0)・違うマス 16/32 |
+| C | 13 | 7F | 形 0.839 | 色 16.7 | 明るさ -15.6 | 物 ずれ(0,0)・違うマス 4/32 |
+| C | 14 | 2F | 形 0.978 | 色 5.3 | 明るさ -3.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| C | 17 | 4F | 形 0.830 | 色 17.4 | 明るさ -13.8 | 物 ずれ(0,0)・違うマス 8/32 |
+| C | 18 | 2F | 形 0.728 | 色 27.6 | 明るさ -30.0 | 物 ずれ(0,0)・違うマス 13/32 |
+| C | 19 | 2F | 形 0.928 | 色 10.3 | 明るさ -10.9 | 物 ずれ(0,0)・違うマス 2/32 |
+| C | 20 | 3F | 形 0.830 | 色 6.9 | 明るさ -5.9 | 物 ずれ(0,0)・違うマス 3/32 |
+| C | 21 | 3F | 形 0.894 | 色 5.0 | 明るさ -4.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| C | 22 | 7F | 形 0.952 | 色 1.9 | 明るさ -1.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| C | 23 | 7F | 形 0.901 | 色 2.8 | 明るさ -1.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| C | 24 | 7F | 形 0.959 | 色 2.0 | 明るさ -0.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| C | 25 | 7F | 形 0.876 | 色 11.8 | 明るさ -9.3 | 物 ずれ(0,0)・違うマス 7/32 |
+| C | 26 | 5F | 形 0.844 | 色 9.2 | 明るさ -8.0 | 物 ずれ(0,0)・違うマス 3/32 |
+| C | 27 | 5F | 形 0.861 | 色 13.9 | 明るさ -11.5 | 物 ずれ(0,0)・違うマス 5/32 |
+| C | 28 | 6F | 形 0.912 | 色 7.5 | 明るさ -7.2 | 物 ずれ(0,0)・違うマス 1/32 |
+| C | 29 | 6F | 形 0.893 | 色 11.3 | 明るさ -10.4 | 物 ずれ(0,0)・違うマス 1/32 |
+  C の平均: 形 0.870・色 12.9・明るさ -11.8・違うマス 5.0
+合計: 265.4 秒(撮る 57.5 秒・17 枚)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelFloors:Write (System.Text.StringBuilder) (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:634)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:401)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelFloors.cs Line: 634)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

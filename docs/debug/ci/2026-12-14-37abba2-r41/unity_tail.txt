@@ -1,0 +1,80 @@
+Start importing Assets/SpaceHotel/Built/m924_stdT_1016.mat using Guid(1f882952e71954145a57bd6306d1bfd8) (NativeFormatImporter) -> (artifact id: 'd7948824caf8c5466ec074a323b10465') in 0.004286331 seconds
+Start importing Assets/SpaceHotel/Built/m899_std_972.mat using Guid(1f6e29c5c69d4948ab54f82bf55aff5b) (NativeFormatImporter) -> (artifact id: '2968343a693f359989386f4231c75651') in 0.000709798 seconds
+Start importing Assets/SpaceHotel/Built/m780_std_853.mat using Guid(2f8e6aafcc606ce8ca2949b0051147a2) (NativeFormatImporter) -> (artifact id: 'ecd36bad1928515f26e412fbb316816c') in 0.002704022 seconds
+Start importing Assets/SpaceHotel/Built/m188_std_256.mat using Guid(3f5431e61f5e33517a3735ecd6fcc0c5) (NativeFormatImporter) -> (artifact id: 'd35513527a3364b01008893542fb1097') in 0.000703429 seconds
+Start importing Assets/SpaceHotel/Built/m736_std_809.mat using Guid(3fb5cf8e7c7888b4eba52d110fa6cc9f) (NativeFormatImporter) -> (artifact id: 'd77c4ed8f46545944af948dca9623730') in 0.00258215 seconds
+Start importing Assets/SpaceHotel/Built/m1014_std_1136.mat using Guid(3fabb156c124e1c58a039d0631d0ebe4) (NativeFormatImporter) -> (artifact id: 'ba539f7d65789894102ac0fbb0e7282f') in 0.000563601 seconds
+Start importing Assets/SpaceHotel/Built/m783_std_856.mat using Guid(4f269ae2eca28be879448ab24d662733) (NativeFormatImporter) -> (artifact id: '5ed2fb0318b3d61399ba9f76b4c83d4a') in 0.000551602 seconds
+Start importing Assets/SpaceHotel/Built/m996_std_1118.mat using Guid(4fc6e4a611cb684d49b149aeb9260376) (NativeFormatImporter) -> (artifact id: '91f8c593da38a3d2c8edebfcb840ab4a') in 0.002591795 seconds
+Start importing Assets/SpaceHotel/Built/m551_std_624.mat using Guid(5ff3ade193bde7fbabd3d71f6482330b) (NativeFormatImporter) -> (artifact id: 'dcf541128f8aff04eadc185edd3e25ae') in 0.000696589 seconds
+Start importing Assets/SpaceHotel/Built/m846_std_919.mat using Guid(5ff41268a527b9101bd25ad18cf71071) (NativeFormatImporter) -> (artifact id: '5fb25ebe80026627a4b46885ad961c71') in 0.002711403 seconds
+Start importing Assets/SpaceHotel/Built/m193_std_261.mat using Guid(7fc1c55ec46039bf7b0e32df1027d04b) (NativeFormatImporter) -> (artifact id: 'f1a388fc5c4d1edbdb266e0fd6389663') in 0.000584261 seconds
+Start importing Assets/SpaceHotel/Built/m927_stdT_1031.mat using Guid(7fb97e81a47c53660a53b7eaa70e5a64) (NativeFormatImporter) -> (artifact id: '33c20e37dab385bfb84355bf0dd22aee') in 0.00317858 seconds
+Start importing Assets/SpaceHotel/Built/m850_std_923.mat using Guid(7ffcd52fba78fd3dd8ef0c0931ec56f8) (NativeFormatImporter) -> (artifact id: 'f1daef52e969e91fdd7ef64b545770cd') in 0.000606665 seconds
+Start importing Assets/SpaceHotel/Built/m560_std_633.mat using Guid(7f5e2f15df491c23fa5d3e98230d00c0) (NativeFormatImporter) -> (artifact id: '14164ea445ac5c48cbfe2783d14ab120') in 0.002579927 seconds
+Start importing Assets/SpaceHotel/Built/m804_std_877.mat using Guid(7f1f3e4a4ecdccd9ea6f0e06e50cbc39) (NativeFormatImporter) -> (artifact id: 'ae49a9e3f233b980aa98fea70a474f01') in 0.00069762 seconds
+Start importing Assets/SpaceHotel/Built/m514_std_587.mat using Guid(8f842eb3e11f21712a6d01571f02226f) (NativeFormatImporter) -> (artifact id: '95726fce7ba2221f8dc65885f8a55fe6') in 0.000560336 seconds
+Start importing Assets/SpaceHotel/Built/m382_stdT_455.mat using Guid(9fa9d79a232bda8d7a17c4ec0b02049b) (NativeFormatImporter) -> (artifact id: 'd0ed05b773f66c9d529242cf74ca14c2') in 0.004586169 seconds
+Start importing Assets/SpaceHotel/Built/m578_std_651.mat using Guid(afc1b33d1e365204fad61c81471dadc2) (NativeFormatImporter) -> (artifact id: 'e9c4f7700c5d976dd9a30cfa9611d8f3') in 0.000612173 seconds
+Start importing Assets/SpaceHotel/Built/m615_std_688.mat using Guid(af847a7263fc712af829e91177a0e98d) (NativeFormatImporter) -> (artifact id: '50d9c6efe91ded45432149065a62c4d3') in 0.002621098 seconds
+Start importing Assets/SpaceHotel/Built/m110_std_113.mat using Guid(af7c8afbf2b642c66a0c1757678d91bf) (NativeFormatImporter) -> (artifact id: '22bfc3d39bdc883dee31cba74c23e217') in 0.000732422 seconds
+Start importing Assets/SpaceHotel/Built/m558_std_631.mat using Guid(bf446a3d7ce9afca19ae62da153b0c02) (NativeFormatImporter) -> (artifact id: '2535c29c39143724cc1f638c8e59c4b5') in 0.000602178 seconds
+Start importing Assets/SpaceHotel/Built/m106_std_109.mat using Guid(bff84e2d95b8244d08a6723db55222f9) (NativeFormatImporter) -> (artifact id: 'f5cb2c0027ed02b0ca0f26a14745f200') in 0.00073779 seconds
+Start importing Assets/SpaceHotel/Built/m545_stdT_618.mat using Guid(cf9d1370e512cae91af2c9248bc8d413) (NativeFormatImporter) -> (artifact id: '004556aaae726cb3fa20bdec73a58ec8') in 0.00240058 seconds
+Start importing Assets/SpaceHotel/Built/m1006_std_1128.mat using Guid(efe4322ddfce948a88db0ac855a5bead) (NativeFormatImporter) -> (artifact id: 'eb9ac3a06edc2060188e0978d1d1c63d') in 0.000717219 seconds
+Start importing Assets/SpaceHotel/Built/m577_std_650.mat using Guid(ef4cdb1e64d6f2503a667fada3ffd6fd) (NativeFormatImporter) -> (artifact id: '315a10c442d0fe30b1ffe6b78e982884') in 0.000711992 seconds
+Start importing Assets/SpaceHotel/Built/m789_std_862.mat using Guid(efdd32b20a06f4d63b262a2003e4196e) (NativeFormatImporter) -> (artifact id: 'cedd4f09383639929d48d5d2c571f88c') in 0.000606344 seconds
+Start importing Assets/SpaceHotel/Built/m922_stdT_1006.mat using Guid(ff20acdc9f58ea5cd96b98a187e19cd3) (NativeFormatImporter) -> (artifact id: 'fa981fe5b9850f69e6482eadda16f618') in 0.000595699 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9a0aacd42d0517affa480b385da0e00e): Total: 0.674 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=404 (actual=404, local cache=0, cache server=0)
+		Asset DB Process Time: managed=10 ms, native=599 ms
+		Asset DB Callback time: managed=53 ms, native=9 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=113, non-scripts=1732
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 407
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 0.001ms
+	ApplyChangesToAssetFolders: 0.060ms
+	Scan: 23.900ms
+	OnSourceAssetsModified: 0.001ms
+	CategorizeAssetsWithTransientArtifact: 0.085ms
+	ProcessAssetsWithTransientArtifactChanges: 0.004ms
+	CategorizeAssets: 0.865ms
+	ImportOutOfDateAssets: 579.266ms (-36.083ms without children)
+		ImportManagerImport: 576.254ms (68.252ms without children)
+			ImportInProcess: 506.407ms
+			UpdateCategorizedAssets: 1.596ms
+		ReloadNativeAssets: 1.043ms
+		UnloadImportedAssets: 1.350ms
+		ReloadImportedAssets: 36.201ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.249ms
+		InitializingProgressBar: 0.005ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.246ms
+	PostProcessAllAssets: 56.939ms
+	Hotreload: 6.829ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.055ms
+	UnloadStreamsBegin: 0.602ms
+	PersistCurrentRevisions: 0.056ms
+	UnloadStreamsEnd: 1.095ms
+	Untracked: 4.387ms
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

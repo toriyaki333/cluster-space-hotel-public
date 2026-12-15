@@ -1,0 +1,9 @@
+GitHub の機械(Linux、CI 回 2、eb6152510139d7487923b440e0a300d4ff25efdf)
+Library: 無し(初回)
+  Docker を取る(裏で): 167 秒
+  Docker を待った(取り出し・Library の後): 163 秒
+  Docker の中(合計): 17 秒
+  Mesa を入れる: 5.3 秒
+  プロジェクトを組む: 0.2 秒
+  全体(Docker の中): 9.4 秒
+  ジョブ全体(始め〜ここ): 185 秒

@@ -1,0 +1,9 @@
+﻿cluster に上げる前の確かめ(上げない): 向け windows / 名前 venue#69c466cc0da8 / Unity 6000.2.6f2
+作る: 155 秒
+音: BGM / bgm_loop 64.0 秒 / くり返し True / 起動で鳴る True / 2D True / 音量 1.00 / 読み方 Streaming
+落ちた時の高さ: -230.0 m(建物の一番下 -210.0 m の 20 m 下。見当)
+CCK の検査: 通った 
+組み立て: 94 秒
+  StandaloneWindows: 26.3 MB(venue#69c466cc0da8)
+合計 26.3 MB・1 個
+全体: 250 秒 / 結果: ok

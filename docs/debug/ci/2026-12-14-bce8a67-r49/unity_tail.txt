@@ -1,0 +1,80 @@
+
+    設定: lightdump=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[21,36,98] 明るさ10/50/90%=8/19/89 暗41% 暖0.2% 青61% 光5.5%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[16,36,116] 明るさ10/50/90%=7/19/120 暗32% 暖0.0% 青86% 光3.4%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[29,43,104] 明るさ10/50/90%=9/22/134 暗33% 暖0.3% 青64% 光7.1%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+    ↑ そのままと全く同じ数字: 外したつもりの物が効いていない(この行は原因の判断に使わない)
+  r15 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差1325  全体[26,34,86]  床[21,36,98] [16,36,116] [29,43,104]
+    2. U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため)  差1325  全体[26,34,86]  床[21,36,98] [16,36,116] [29,43,104]
+r16(AU): 見本 docs/ref/16_エレベーター.jpg
+  A_そのまま: RGB[20,34,97] 明るさ10/50/90%=3/19/89 暗46% 暖0.1% 青56% 光2.5%  4.9 秒
+    光(カメラ (-3.90, 1.70, 0.00) から範囲+5m 以内、近い順):
+      PointLight_15 Point 位置 (0.00, 2.70, 0.00) 距離 4.0 範囲 22.000 強さ 0.07 色 RGBA(0.282, 0.753, 1.000, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_19 Point 位置 (0.00, 14.50, 0.00) 距離 13.4 範囲 26.000 強さ 1.02 色 RGBA(1.000, 0.941, 0.847, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_11 Point 位置 (-22.00, 7.00, 0.00) 距離 18.9 範囲 24.000 強さ 2.14 色 RGBA(0.541, 0.518, 1.000, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_10 Point 位置 (0.00, 26.00, 0.00) 距離 24.6 範囲 60.000 強さ 1.49 色 RGBA(0.435, 0.549, 1.000, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_9 Point 位置 (0.00, 8.00, 25.00) 距離 26.1 範囲 24.000 強さ 2.41 色 RGBA(1.000, 0.690, 0.376, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_17 Point 位置 (0.00, 16.60, -22.00) 距離 26.9 範囲 30.000 強さ 2.15 色 RGBA(0.416, 0.659, 1.000, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_18 Point 位置 (0.00, 16.60, 22.00) 距離 26.9 範囲 30.000 強さ 2.15 色 RGBA(0.416, 0.659, 1.000, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_8 Point 位置 (0.00, 8.00, -27.00) 距離 28.0 範囲 26.000 強さ 2.61 色 RGBA(1.000, 0.753, 0.439, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+    一度に描く光の上限 32・描き方 Forward
+    前 1.0m の物 m106_0_0_0_0_std: 大きさ (87.88, 51.60, 87.88) 材質 m106_std_109 シェーダー SpaceHotel/Std _Falloff 0 色 RGBA(0.878, 0.698, 0.353, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 m118_0_0_0_0_std: 大きさ (88.79, 49.61, 88.79) 材質 m118_std_121 シェーダー SpaceHotel/Std _Falloff 0 色 RGBA(0.914, 0.933, 0.965, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 t108_0_4_0_stdT: 大きさ (88.53, 49.50, 88.53) 材質 m108_stdT_111 シェーダー SpaceHotel/StdT _Falloff 0 色 RGBA(0.659, 0.831, 1.000, 0.060) 層 0 光プローブ Off
+    前 1.0m の物 g0_gen: 大きさ (6000.00, 6000.00, 6000.00) 材質 m0_gen_0 シェーダー SpaceHotel/G0 _Falloff -1 色 - 層 0 光プローブ Off
+    前 1.0m の物 m103_0_0_0_0_basic: 大きさ (86.61, 10.53, 77.34) 材質 m103_basic_106 シェーダー SpaceHotel/Basic _Falloff -1 色 RGBA(0.626, 1.044, 1.597, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 m30_0_0_0_0_basic: 大きさ (100.16, 21.52, 118.03) 材質 m30_basic_33 シェーダー SpaceHotel/Basic _Falloff -1 色 RGBA(1.489, 1.460, 1.401, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 m10_0_0_0_0_basic: 大きさ (160.54, 37.64, 134.67) 材質 m10_basic_13 シェーダー SpaceHotel/Basic _Falloff -1 色 RGBA(0.527, 0.461, 1.022, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 g5_gen: 大きさ (2322.18, 1000.00, 2770.27) 材質 m3_gen_5 シェーダー SpaceHotel/G3 _Falloff -1 色 - 層 0 光プローブ Off
+    前 1.0m の物 m149_0_0_0_0_std: 大きさ (12.50, 3.10, 12.40) 材質 m149_std_217 シェーダー SpaceHotel/Std _Falloff 0 色 RGBA(0.875, 0.910, 0.961, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 g3938_gen: 大きさ (41.07, 10.50, 78.07) 材質 m125_gen_193 シェーダー SpaceHotel/G11 _Falloff -1 色 - 層 0 光プローブ Off
+    前 1.0m の物 m12_0_0_0_0_basic: 大きさ (172.22, 52.90, 145.58) 材質 m12_basic_15 シェーダー SpaceHotel/Basic _Falloff -1 色 RGBA(0.735, 1.339, 1.544, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 m149_0_-1_0_-1_std: 大きさ (5.87, 3.10, 6.91) 材質 m149_std_217 シェーダー SpaceHotel/Std _Falloff 0 色 RGBA(0.875, 0.910, 0.961, 1.000) 層 0 光プローブ Off
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[20,34,97] 明るさ10/50/90%=3/19/89 暗46% 暖0.1% 青56% 光2.5%  5.2 秒
+
+    設定: lightdump=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[8,26,94] 明るさ10/50/90%=5/19/45 暗41% 暖0.0% 青66% 光2.1%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[27,35,123] 明るさ10/50/90%=4/33/81 暗29% 暖0.0% 青74% 光0.6%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[21,33,98] 明るさ10/50/90%=5/19/73 暗42% 暖0.0% 青67% 光2.2%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+    ↑ そのままと全く同じ数字: 外したつもりの物が効いていない(この行は原因の判断に使わない)
+  r16 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差1296  全体[20,34,97]  床[8,26,94] [27,35,123] [21,33,98]
+    2. U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため)  差1296  全体[20,34,97]  床[8,26,94] [27,35,123] [21,33,98]
+  (撮った物の合計: 128.7 秒)
+合計: 128.7 秒 / 終わり 20:14:56
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:119)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 119)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

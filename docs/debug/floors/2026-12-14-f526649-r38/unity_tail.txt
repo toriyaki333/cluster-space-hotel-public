@@ -1,0 +1,80 @@
+  18 2F結晶の天井: 輪郭 0.908・明暗 0.954 / 見本 RGB[59,90,166] 24/77/177 / Unity RGB[46,82,167] 22/65/164 / 0.4 秒
+  19 2Fクラゲの水槽: 輪郭 0.975・明暗 0.997 / 見本 RGB[45,62,134] 4/32/167 / Unity RGB[49,65,142] 5/39/170 / 1.0 秒
+[3F] 輪郭の平均 0.913・明暗の平均 0.952(2/2 か所に見本)
+  20 客室フロア: 輪郭 0.905・明暗 0.961 / 見本 RGB[14,18,55] 1/6/45 / Unity RGB[13,17,58] 1/6/44 / 2.3 秒
+  21 客室の扉: 輪郭 0.920・明暗 0.943 / 見本 RGB[7,7,67] 2/7/18 / Unity RGB[5,6,63] 2/6/14 / 0.5 秒
+[4F] 輪郭の平均 0.930・明暗の平均 0.957(2/2 か所に見本)
+  04 吹き抜けの星座: 輪郭 0.956・明暗 0.973 / 見本 RGB[52,62,122] 16/41/150 / Unity RGB[35,46,107] 10/23/121 / 1.1 秒
+  17 吹き抜けのバルコニー: 輪郭 0.903・明暗 0.942 / 見本 RGB[23,35,95] 5/19/95 / Unity RGB[18,29,86] 3/12/86 / 2.4 秒
+[5F] 輪郭の平均 0.927・明暗の平均 0.963(2/2 か所に見本)
+  26 5F吹き抜けのバルコニー: 輪郭 0.920・明暗 0.957 / 見本 RGB[24,34,90] 3/13/103 / Unity RGB[22,34,96] 3/12/109 / 2.2 秒
+  27 5F吹き抜けの向かい側: 輪郭 0.934・明暗 0.970 / 見本 RGB[27,39,98] 5/18/113 / Unity RGB[25,38,102] 4/15/116 / 1.9 秒
+[6F] 輪郭の平均 0.933・明暗の平均 0.965(2/2 か所に見本)
+  28 6F吹き抜けのバルコニー: 輪郭 0.937・明暗 0.965 / 見本 RGB[32,43,110] 3/22/115 / Unity RGB[27,42,117] 2/19/115 / 1.8 秒
+  29 6F吹き抜けの向かい側: 輪郭 0.928・明暗 0.965 / 見本 RGB[35,42,105] 3/20/113 / Unity RGB[28,39,110] 3/16/108 / 1.5 秒
+[7F] 輪郭の平均 0.938・明暗の平均 0.988(5/5 か所に見本)
+  13 窓の外のホテル棟: 輪郭 0.906・明暗 0.967 / 見本 RGB[78,105,186] 33/91/196 / Unity RGB[74,98,184] 30/77/187 / 0.4 秒
+  22 7Fソファ席: 輪郭 0.959・明暗 0.995 / 見本 RGB[9,20,61] 1/6/53 / Unity RGB[8,21,65] 0/5/57 / 2.0 秒
+  23 7Fピアノのステージ: 輪郭 0.921・明暗 0.986 / 見本 RGB[16,23,70] 1/4/68 / Unity RGB[17,25,76] 1/5/74 / 1.6 秒
+  24 7F二段の展望フロア: 輪郭 0.963・明暗 0.995 / 見本 RGB[10,20,57] 1/4/51 / Unity RGB[11,21,60] 1/3/55 / 2.2 秒
+  25 7F展望ラウンジ: 輪郭 0.939・明暗 0.995 / 見本 RGB[38,67,148] 7/55/152 / Unity RGB[43,69,148] 4/57/161 / 0.6 秒
+4項目の表(形=輪郭の相関[1 が同じ]・色=4×3 マスの平均RGBの差[0 が同じ]・明るさ=平均の明るさの差 Unity−見本[0 が同じ]・物=輪郭が一番合うずれ(画素)と輪郭の量が2倍以上違うマス[0/32 が同じ]):
+| 場所 | 階 | 名前 | 形 | 色 | 明るさ | 物 |
+| 01 | 1F | ロビー入口から | 形 0.935 | 色 4.5 | 明るさ -0.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| 02 | 1F | 入口の廊下 | 形 0.915 | 色 4.5 | 明るさ -2.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| 03 | 2F | 天球儀 | 形 0.886 | 色 8.2 | 明るさ +2.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| 04 | 4F | 吹き抜けの星座 | 形 0.956 | 色 16.4 | 明るさ -16.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| 05 | 1F | 1F水槽バー | 形 0.955 | 色 6.1 | 明るさ +1.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| 06 | 1F | バーの天井のクラゲ | 形 0.983 | 色 4.5 | 明るさ -0.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| 07 | 1F | バーのお酒の棚 | 形 0.948 | 色 10.5 | 明るさ -5.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| 08 | 1F | バーのケーキと飲み物 | 形 0.766 | 色 9.4 | 明るさ -8.4 | 物 ずれ(0,0)・違うマス 5/32 |
+| 09 | 1F | 1F窓ぎわのくぼみ席 | 形 0.925 | 色 4.4 | 明るさ +1.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| 10 | 1F | 1F青のラウンジ | 形 0.951 | 色 1.7 | 明るさ +1.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| 11 | 1F | 1F受付 | 形 0.968 | 色 4.4 | 明るさ +2.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| 12 | 1F | 1F売店 | 形 0.967 | 色 4.1 | 明るさ +0.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| 13 | 7F | 窓の外のホテル棟 | 形 0.906 | 色 10.9 | 明るさ -5.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| 14 | 2F | 外の棟のバルコニー | 形 0.978 | 色 5.1 | 明るさ -3.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| 15 | 1F | 吹き抜けを見上げる | 形 0.944 | 色 3.2 | 明るさ -2.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| 16 | 1F | エレベーター | 形 0.927 | 色 6.1 | 明るさ -4.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| 17 | 4F | 吹き抜けのバルコニー | 形 0.903 | 色 8.4 | 明るさ -5.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| 18 | 2F | 2F結晶の天井 | 形 0.908 | 色 10.4 | 明るさ -8.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| 19 | 2F | 2Fクラゲの水槽 | 形 0.975 | 色 5.6 | 明るさ +3.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| 20 | 3F | 客室フロア | 形 0.905 | 色 2.6 | 明るさ -0.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| 21 | 3F | 客室の扉 | 形 0.920 | 色 3.9 | 明るさ -1.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| 22 | 7F | 7Fソファ席 | 形 0.959 | 色 2.4 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| 23 | 7F | 7Fピアノのステージ | 形 0.921 | 色 3.3 | 明るさ +2.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| 24 | 7F | 7F二段の展望フロア | 形 0.963 | 色 2.2 | 明るさ +1.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| 25 | 7F | 7F展望ラウンジ | 形 0.939 | 色 5.1 | 明るさ +2.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| 26 | 5F | 5F吹き抜けのバルコニー | 形 0.920 | 色 6.2 | 明るさ +0.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| 27 | 5F | 5F吹き抜けの向かい側 | 形 0.934 | 色 5.8 | 明るさ -0.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| 28 | 6F | 6F吹き抜けのバルコニー | 形 0.937 | 色 6.1 | 明るさ -1.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| 29 | 6F | 6F吹き抜けの向かい側 | 形 0.928 | 色 6.9 | 明るさ -3.2 | 物 ずれ(0,0)・違うマス 0/32 |
+合計: 164.3 秒(撮る 71.1 秒・29 枚)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelFloors:Write (System.Text.StringBuilder) (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:634)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:401)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelFloors.cs Line: 634)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

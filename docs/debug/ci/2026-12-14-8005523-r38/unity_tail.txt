@@ -1,0 +1,80 @@
+  箱 MirrorProbe: 形 Custom・焼いた画 MirrorProbe_Linear_v35・今使う画 MirrorProbe_Linear_v35・箱に合わせる True・中心 (-3.43, 3.00, 0.00)・大きさ (81.55, 24.00, 88.40)・強さ 1
+  Floor_Mirror が受ける箱: 1 個 MirrorProbe 1.00・受け方 BlendProbes・床の大きさ (88.92, 0.00, 88.92)(0 個なら空の既定の映り込み=黒)
+  既定の映り込み: Custom・Env
+周辺減光: あり
+後処理: あり、にじみ: あり
+カメラの的: ARGBHalf(SPACEHOTEL_RT=half で 16bit 小数)・allowHDR True
+撮る物: ALDU(SPACEHOTEL_DIAG で全部の場所を同じ物に)。800×450。明るさは 0〜255、暗=16未満、暖=赤〜黄、光=200超(シャンデリアなど)の割合
+r09(ALDU): 見本 docs/ref/09_1F窓ぎわのくぼみ席.jpg
+  A_そのまま: RGB[13,27,68] 明るさ10/50/90%=2/13/70 暗53% 暖0.3% 青44% 光0.6%  3.9 秒
+  D_光なし: RGB[12,24,54] 明るさ10/50/90%=1/8/69 暗62% 暖0.6% 青27% 光0.6%  0.7 秒
+  L_近くの光(12m以内)なし: RGB[13,27,68] 明るさ10/50/90%=2/13/70 暗54% 暖0.3% 青44% 光0.6%  1.2 秒
+    消した光: Point (0.00, 8.00, -27.00) 強さ17.51 色RGBA(1.000, 0.753, 0.439, 1.000) / Point (0.00, 1.40, -29.00) 強さ1.91 色RGBA(0.478, 0.502, 1.000, 1.000)
+    床の左(映り込みの強さ 1): RGB[10,21,70] 明るさ10/50/90%=8/22/32 暗38% 暖0.4% 青60% 光0.4%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[2,12,37] 明るさ10/50/90%=2/4/13 暗90% 暖0.1% 青11% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[1,9,32] 明るさ10/50/90%=2/3/8 暗92% 暖0.1% 青11% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+    光(カメラ (1.30, 1.70, -28.99) から範囲+5m 以内、近い順):
+      PointLight_14 Point 位置 (0.00, 1.40, -29.00) 距離 1.3 範囲 16.016 強さ 1.91 色 RGBA(0.478, 0.502, 1.000, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_8 Point 位置 (0.00, 8.00, -27.00) 距離 6.7 範囲 26.015 強さ 17.51 色 RGBA(1.000, 0.753, 0.439, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_17 Point 位置 (0.00, 16.60, -22.00) 距離 16.5 範囲 30.016 強さ 22.28 色 RGBA(0.416, 0.659, 1.000, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+      PointLight_10 Point 位置 (0.00, 26.00, 0.00) 距離 37.8 範囲 60.015 強さ 35.01 色 RGBA(0.435, 0.549, 1.000, 1.000) 有効 True/True 描き方 ForcePixel マスク -1 重要 Realtime
+    一度に描く光の上限 32・描き方 Forward
+    前 1.0m の物 t108_0_4_0_stdT: 大きさ (88.53, 49.50, 88.53) 材質 m108_stdT_111 シェーダー SpaceHotel/StdT _Falloff 1 色 RGBA(0.659, 0.831, 1.000, 0.060) 層 0 光プローブ Off
+    前 1.0m の物 m103_0_0_0_0_basic: 大きさ (86.61, 10.53, 77.34) 材質 m103_basic_106 シェーダー SpaceHotel/Basic _Falloff -1 色 RGBA(0.626, 1.044, 1.597, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 g2_gen: 大きさ (1233.84, 1233.84, 1233.84) 材質 m2_gen_2 シェーダー SpaceHotel/G2 _Falloff -1 色 - 層 0 光プローブ Off
+    前 1.0m の物 m106_0_0_0_0_std: 大きさ (87.88, 51.60, 87.88) 材質 m106_std_109 シェーダー SpaceHotel/Std _Falloff 1 色 RGBA(0.878, 0.698, 0.353, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 m118_0_0_0_0_std: 大きさ (88.79, 49.61, 88.79) 材質 m118_std_121 シェーダー SpaceHotel/Std _Falloff 1 色 RGBA(0.914, 0.933, 0.965, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 m30_0_0_0_0_basic: 大きさ (100.16, 21.52, 118.03) 材質 m30_basic_33 シェーダー SpaceHotel/Basic _Falloff -1 色 RGBA(1.489, 1.460, 1.401, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 m10_0_0_0_0_basic: 大きさ (160.54, 37.64, 134.67) 材質 m10_basic_13 シェーダー SpaceHotel/Basic _Falloff -1 色 RGBA(0.527, 0.461, 1.022, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 m12_0_0_0_0_basic: 大きさ (172.22, 52.90, 145.58) 材質 m12_basic_15 シェーダー SpaceHotel/Basic _Falloff -1 色 RGBA(0.735, 1.339, 1.544, 1.000) 層 0 光プローブ Off
+    前 1.0m の物 g0_gen: 大きさ (6000.00, 6000.00, 6000.00) 材質 m0_gen_0 シェーダー SpaceHotel/G0 _Falloff -1 色 - 層 0 光プローブ Off
+    前 1.0m の物 g5_gen: 大きさ (2322.18, 1000.00, 2770.27) 材質 m3_gen_5 シェーダー SpaceHotel/G3 _Falloff -1 色 - 層 0 光プローブ Off
+    前 2.0m の物 m1057_0_0_0_-4_std: 大きさ (3.09, 1.02, 3.09) 材質 m1057_std_1179 シェーダー SpaceHotel/Std _Falloff 1 色 RGBA(0.082, 0.090, 0.149, 1.000) 層 0 光プローブ Off
+  U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため): RGB[13,27,68] 明るさ10/50/90%=2/13/70 暗54% 暖0.3% 青44% 光0.6%  1.6 秒
+
+    設定: lightdump=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[10,21,70] 明るさ10/50/90%=8/22/32 暗38% 暖0.4% 青60% 光0.4%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[2,12,37] 明るさ10/50/90%=2/4/13 暗90% 暖0.1% 青11% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[1,9,32] 明るさ10/50/90%=2/3/8 暗92% 暖0.1% 青11% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  r09 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. D_光なし  差1152  全体[12,24,54]  床[10,15,37] [1,11,28] [1,8,24]
+    2. A_そのまま  差1179  全体[13,27,68]  床[10,21,70] [2,12,37] [1,9,32]
+    3. L_近くの光(12m以内)なし  差1179  全体[13,27,68]  床[10,21,70] [2,12,37] [1,9,32]
+    4. U_設定どおり(SPACEHOTEL_SET。C# を変えずに試すため)  差1179  全体[13,27,68]  床[10,21,70] [2,12,37] [1,9,32]
+  (撮った物の合計: 8.3 秒)
+合計: 8.4 秒 / 終わり 17:19:21
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:116)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 116)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

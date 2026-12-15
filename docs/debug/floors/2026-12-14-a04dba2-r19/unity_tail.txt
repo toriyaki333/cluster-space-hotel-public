@@ -1,0 +1,80 @@
+4項目の表(形=輪郭の相関[1 が同じ]・色=4×3 マスの平均RGBの差[0 が同じ]・明るさ=平均の明るさの差 Unity−見本[0 が同じ]・物=輪郭が一番合うずれ(画素)と輪郭の量が2倍以上違うマス[0/32 が同じ]):
+| 場所 | 階 | 名前 | 形 | 色 | 明るさ | 物 |
+| 03 | 2F | 天球儀 | 形 0.626 | 色 21.8 | 明るさ +13.1 | 物 ずれ(0,0)・違うマス 1/32 |
+| 04 | 4F | 吹き抜けの星座 | 形 0.730 | 色 58.0 | 明るさ +58.6 | 物 ずれ(0,0)・違うマス 12/32 |
+| 13 | 7F | 窓の外のホテル棟 | 形 0.839 | 色 22.0 | 明るさ +19.9 | 物 ずれ(0,0)・違うマス 1/32 |
+| 14 | 2F | 外の棟のバルコニー | 形 0.524 | 色 22.8 | 明るさ -4.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| 17 | 4F | 吹き抜けのバルコニー | 形 0.599 | 色 32.0 | 明るさ +28.1 | 物 ずれ(0,0)・違うマス 8/32 |
+| 25 | 7F | 7F展望ラウンジ | 形 0.776 | 色 29.4 | 明るさ +29.3 | 物 ずれ(0,0)・違うマス 6/32 |
+にじみの組ごと(見本のある場所の平均。輪郭・明暗は大きいほど、色の差・明るさの差は小さいほど見本に近い):
+  今: 明暗 0.796・輪郭 0.682・平均の色の差(R+G+B) 80.6・明るさの中央値の差 26.8・6 枚・1枚 4.1 秒
+  I17t78: 明暗 0.796・輪郭 0.682・平均の色の差(R+G+B) 80.6・明るさの中央値の差 26.8・6 枚・1枚 2.7 秒
+  I4.5t78: 明暗 0.841・輪郭 0.754・平均の色の差(R+G+B) 41.4・明るさの中央値の差 14.8・6 枚・1枚 2.8 秒
+  I7t82k0: 明暗 0.845・輪郭 0.756・平均の色の差(R+G+B) 25.9・明るさの中央値の差 10.4・6 枚・1枚 2.7 秒
+  I6t82: 明暗 0.845・輪郭 0.757・平均の色の差(R+G+B) 33.1・明るさの中央値の差 12.4・6 枚・1枚 2.7 秒
+  場所ごと(組: 明暗/色の差/中央値の差): 
+    03: 今 0.82/54/16  I17t78 0.82/54/16  I4.5t78 0.87/62/21  I7t82k0 0.87/49/17  I6t82 0.87/55/19
+    04: 今 0.96/174/62  I17t78 0.96/174/62  I4.5t78 0.96/70/21  I7t82k0 0.97/27/10  I6t82 0.97/46/15
+    13: 今 0.92/63/21  I17t78 0.92/63/21  I4.5t78 0.95/19/11  I7t82k0 0.95/11/8  I6t82 0.95/15/10
+    14: 今 0.46/9/12  I17t78 0.46/9/12  I4.5t78 0.51/52/24  I7t82k0 0.51/50/23  I6t82 0.51/52/24
+    17: 今 0.68/96/26  I17t78 0.68/96/26  I4.5t78 0.78/15/4  I7t82k0 0.77/3/0  I6t82 0.78/8/2
+    25: 今 0.95/88/23  I17t78 0.95/88/23  I4.5t78 0.99/31/8  I7t82k0 0.99/15/4  I6t82 0.99/23/5
+にじみの組ごとの4項目(式は上の4項目の表と同じ):
+| 組 | 場所 | 階 | 形 | 色 | 明るさ | 物 |
+| I17t78 | 03 | 2F | 形 0.626 | 色 21.8 | 明るさ +13.1 | 物 ずれ(0,0)・違うマス 1/32 |
+| I4.5t78 | 03 | 2F | 形 0.647 | 色 20.7 | 明るさ -22.3 | 物 ずれ(0,0)・違うマス 4/32 |
+| I6t82 | 03 | 2F | 形 0.651 | 色 18.6 | 明るさ -20.3 | 物 ずれ(0,0)・違うマス 2/32 |
+| I7t82k0 | 03 | 2F | 形 0.652 | 色 17.1 | 明るさ -18.4 | 物 ずれ(0,0)・違うマス 2/32 |
+| I17t78 | 04 | 4F | 形 0.730 | 色 58.0 | 明るさ +58.6 | 物 ずれ(0,0)・違うマス 12/32 |
+| I4.5t78 | 04 | 4F | 形 0.826 | 色 23.4 | 明るさ -21.0 | 物 ずれ(0,0)・違うマス 1/32 |
+| I6t82 | 04 | 4F | 形 0.831 | 色 15.9 | 明るさ -13.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| I7t82k0 | 04 | 4F | 形 0.831 | 色 11.1 | 明るさ -7.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| I17t78 | 13 | 7F | 形 0.839 | 色 22.0 | 明るさ +19.9 | 物 ずれ(0,0)・違うマス 1/32 |
+| I4.5t78 | 13 | 7F | 形 0.877 | 色 13.7 | 明るさ -7.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| I6t82 | 13 | 7F | 形 0.886 | 色 13.2 | 明るさ -5.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| I7t82k0 | 13 | 7F | 形 0.890 | 色 13.1 | 明るさ -4.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| I17t78 | 14 | 2F | 形 0.524 | 色 22.8 | 明るさ -4.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| I4.5t78 | 14 | 2F | 形 0.567 | 色 21.2 | 明るさ -19.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| I6t82 | 14 | 2F | 形 0.566 | 色 21.1 | 明るさ -19.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| I7t82k0 | 14 | 2F | 形 0.564 | 色 20.9 | 明るさ -18.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| I17t78 | 17 | 4F | 形 0.599 | 色 32.0 | 明るさ +28.1 | 物 ずれ(0,0)・違うマス 8/32 |
+| I4.5t78 | 17 | 4F | 形 0.667 | 色 8.7 | 明るさ -4.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| I6t82 | 17 | 4F | 形 0.665 | 色 7.9 | 明るさ -2.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| I7t82k0 | 17 | 4F | 形 0.663 | 色 7.7 | 明るさ -0.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| I17t78 | 25 | 7F | 形 0.776 | 色 29.4 | 明るさ +29.3 | 物 ずれ(0,0)・違うマス 6/32 |
+| I4.5t78 | 25 | 7F | 形 0.940 | 色 10.2 | 明るさ -8.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| I6t82 | 25 | 7F | 形 0.942 | 色 7.5 | 明るさ -6.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| I7t82k0 | 25 | 7F | 形 0.939 | 色 5.2 | 明るさ -4.3 | 物 ずれ(0,0)・違うマス 0/32 |
+  I17t78 の平均: 形 0.682・色 31.0・明るさ +24.2・違うマス 4.7
+  I4.5t78 の平均: 形 0.754・色 16.3・明るさ -13.7・違うマス 0.8
+  I7t82k0 の平均: 形 0.756・色 12.5・明るさ -9.0・違うマス 0.3
+  I6t82 の平均: 形 0.757・色 14.0・明るさ -11.2・違うマス 0.3
+合計: 440.8 秒(撮る 24.6 秒・6 枚)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelFloors:Write (System.Text.StringBuilder) (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:562)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:358)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelFloors.cs Line: 562)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

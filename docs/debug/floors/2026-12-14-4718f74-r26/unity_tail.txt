@@ -1,0 +1,80 @@
+| F6 | 04 | 4F | 形 0.853 | 色 15.6 | 明るさ -12.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 04 | 4F | 形 0.854 | 色 10.6 | 明るさ -6.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 04 | 4F | 形 0.854 | 色 6.6 | 明るさ -0.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 13 | 7F | 形 0.892 | 色 9.5 | 明るさ +4.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 13 | 7F | 形 0.895 | 色 10.3 | 明るさ +6.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 13 | 7F | 形 0.896 | 色 11.4 | 明るさ +8.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 14 | 2F | 形 0.603 | 色 16.5 | 明るさ -2.4 | 物 ずれ(0,0)・違うマス 1/32 |
+| F7 | 14 | 2F | 形 0.600 | 色 16.8 | 明るさ -1.5 | 物 ずれ(0,0)・違うマス 1/32 |
+| F8 | 14 | 2F | 形 0.598 | 色 17.1 | 明るさ -0.5 | 物 ずれ(0,0)・違うマス 1/32 |
+| F6 | 17 | 4F | 形 0.669 | 色 7.9 | 明るさ +0.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 17 | 4F | 形 0.666 | 色 8.0 | 明るさ +2.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 17 | 4F | 形 0.662 | 色 9.0 | 明るさ +5.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 18 | 2F | 形 0.824 | 色 15.6 | 明るさ -12.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 18 | 2F | 形 0.823 | 色 14.0 | 明るさ -8.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 18 | 2F | 形 0.820 | 色 12.9 | 明るさ -4.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 19 | 2F | 形 0.894 | 色 8.9 | 明るさ -1.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 19 | 2F | 形 0.887 | 色 9.6 | 明るさ +1.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 19 | 2F | 形 0.879 | 色 10.8 | 明るさ +4.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 20 | 3F | 形 0.810 | 色 5.2 | 明るさ +0.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 20 | 3F | 形 0.810 | 色 5.7 | 明るさ +1.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 20 | 3F | 形 0.808 | 色 6.5 | 明るさ +2.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 21 | 3F | 形 0.880 | 色 12.8 | 明るさ -5.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 21 | 3F | 形 0.879 | 色 12.3 | 明るさ -5.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 21 | 3F | 形 0.877 | 色 11.9 | 明るさ -4.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 22 | 7F | 形 0.938 | 色 2.0 | 明るさ -0.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 22 | 7F | 形 0.936 | 色 2.0 | 明るさ -0.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 22 | 7F | 形 0.934 | 色 2.2 | 明るさ +0.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 23 | 7F | 形 0.916 | 色 2.2 | 明るさ -0.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 23 | 7F | 形 0.914 | 色 2.4 | 明るさ +0.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 23 | 7F | 形 0.911 | 色 2.8 | 明るさ +1.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 24 | 7F | 形 0.937 | 色 3.6 | 明るさ -3.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 24 | 7F | 形 0.938 | 色 3.5 | 明るさ -2.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 24 | 7F | 形 0.938 | 色 3.4 | 明るさ -2.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 25 | 7F | 形 0.946 | 色 6.1 | 明るさ -5.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 25 | 7F | 形 0.942 | 色 3.6 | 明るさ -2.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 25 | 7F | 形 0.934 | 色 2.7 | 明るさ 0.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 26 | 5F | 形 0.848 | 色 5.1 | 明るさ -1.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 26 | 5F | 形 0.848 | 色 5.0 | 明るさ +0.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 26 | 5F | 形 0.847 | 色 5.7 | 明るさ +3.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 27 | 5F | 形 0.811 | 色 6.7 | 明るさ -3.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 27 | 5F | 形 0.810 | 色 6.0 | 明るさ -1.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 27 | 5F | 形 0.807 | 色 5.9 | 明るさ +2.0 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 28 | 6F | 形 0.862 | 色 6.8 | 明るさ -5.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 28 | 6F | 形 0.861 | 色 6.3 | 明るさ -4.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 28 | 6F | 形 0.859 | 色 6.0 | 明るさ -2.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| F6 | 29 | 6F | 形 0.817 | 色 9.9 | 明るさ -8.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| F7 | 29 | 6F | 形 0.814 | 色 9.0 | 明るさ -7.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| F8 | 29 | 6F | 形 0.810 | 色 8.2 | 明るさ -5.4 | 物 ずれ(0,0)・違うマス 0/32 |
+  F6 の平均: 形 0.834・色 8.7・明るさ -4.1・違うマス 0.1
+  F7 の平均: 形 0.833・色 8.1・明るさ -2.0・違うマス 0.1
+  F8 の平均: 形 0.830・色 7.9・明るさ +0.2・違うマス 0.1
+合計: 341.6 秒(撮る 33.5 秒・17 枚)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelFloors:Write (System.Text.StringBuilder) (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:587)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:378)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelFloors.cs Line: 587)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

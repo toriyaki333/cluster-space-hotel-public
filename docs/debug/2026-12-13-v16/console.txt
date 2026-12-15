@@ -1,0 +1,31 @@
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD initialized on nosound output
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+Shader 'VRM/Universal Render Pipeline/MToon': fallback shader 'Hidden/Universal Render Pipeline/FallbackError' not found
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+WARNING: Shader If subshaders removal was intentional, you may have forgotten turning Fallback off?
+WARNING: Shader Unsupported: 'VRM/Universal Render Pipeline/MToon' - All subshaders removed
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Handshaking with LicensingClient:
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully updated license, isAsync: False, time: 0.21
+[Licensing::IpcConnector] Channel LicenseClient-root doesn't exist
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-root" at "2026-12-13T09:23:12.729659Z"
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-root-notifications" at "2026-12-13T09:23:13.556935Z"
+[Licensing::Module] Connected to LicensingClient (PId: 17906, launch time: 0.00, total connection time: 1.69s)
+[Licensing::Module] Error: 'com.unity.editor.headless' was not found.
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Module] Licensing Background thread has ended after 2.26s
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.86s, validation: 0.83s, handshake: 0.00s)
+[Licensing::Module] Successfully launched the LicensingClient (PId: 17906)
+[Licensing::Module] Trying to connect to existing licensing client channel...

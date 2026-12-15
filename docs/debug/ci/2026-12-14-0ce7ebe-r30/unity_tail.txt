@@ -1,0 +1,80 @@
+      PostProcessing/Runtime/Effects/Bloom.cs:166: int iterations = Mathf.Clamp(logs_i, 1, k_MaxPyramidSize);
+      PostProcessing/Runtime/Effects/Bloom.cs:167: float sampleScale = 0.5f + logs - logs_i;
+      PostProcessing/Runtime/Effects/Bloom.cs:168: sheet.properties.SetFloat(ShaderIDs.SampleScale, sampleScale);
+      PostProcessing/Runtime/Effects/Bloom.cs:182: for (int i = 0; i < iterations; i++)
+      PostProcessing/Runtime/Effects/Bloom.cs:196: tw_stereo = Mathf.Max(tw_stereo, 1);
+      PostProcessing/Runtime/Effects/Bloom.cs:197: th = Mathf.Max(th / 2, 1);
+      PostProcessing/Runtime/Effects/Bloom.cs:201: int lastUp = m_Pyramid[iterations - 1].down;
+      PostProcessing/Runtime/Effects/Bloom.cs:202: for (int i = iterations - 2; i >= 0; i--)
+      PostProcessing/Runtime/Effects/Bloom.cs:207: cmd.BlitFullscreenTriangle(lastUp, mipUp, sheet, (int)Pass.UpsampleTent + qualityOffset);
+      PostProcessing/Runtime/Effects/Bloom.cs:212: float intensity = RuntimeUtilities.Exp2(settings.intensity.value / 10f) - 1f;
+      PostProcessing/Runtime/Effects/Bloom.cs:213: var shaderSettings = new Vector4(sampleScale, intensity, settings.dirtIntensity.value, iterations);
+      PostProcessing/Runtime/Effects/Bloom.cs:222: sheet.properties.SetVector(ShaderIDs.ColorIntensity, new Vector4(linearColor.r, linearColor.g, linearColor.b, intensity));
+      PostProcessing/Runtime/Effects/Bloom.cs:261: for (int i = 0; i < iterations; i++)
+      PostProcessing/Shaders/Builtins/Bloom.shader:10: TEXTURE2D_SAMPLER2D(_BloomTex, sampler_BloomTex);
+      PostProcessing/Shaders/Builtins/Bloom.shader:61: half4 Combine(half4 bloom, float2 uv)
+      PostProcessing/Shaders/Builtins/Bloom.shader:63: half4 color = SAMPLE_TEXTURE2D(_BloomTex, sampler_BloomTex, uv);
+      PostProcessing/Shaders/Builtins/Bloom.shader:67: half4 FragUpsampleTent(VaryingsDefault i) : SV_Target
+      PostProcessing/Shaders/Builtins/Bloom.shader:69: half4 bloom = UpsampleTent(TEXTURE2D_PARAM(_MainTex, sampler_MainTex), i.texcoord, UnityStereoAdjustedTexelSize(_MainTex_TexelSize).xy, _SampleScale);
+      PostProcessing/Shaders/Builtins/Bloom.shader:70: return Combine(bloom, i.texcoordStereo);
+      PostProcessing/Shaders/Builtins/Bloom.shader:73: half4 FragUpsampleBox(VaryingsDefault i) : SV_Target
+      PostProcessing/Shaders/Builtins/Bloom.shader:75: half4 bloom = UpsampleBox(TEXTURE2D_PARAM(_MainTex, sampler_MainTex), i.texcoord, UnityStereoAdjustedTexelSize(_MainTex_TexelSize).xy, _SampleScale);
+      PostProcessing/Shaders/Builtins/Bloom.shader:76: return Combine(bloom, i.texcoordStereo);
+      PostProcessing/Shaders/Builtins/Bloom.shader:90: half4 bloom = UpsampleTent(TEXTURE2D_PARAM(_MainTex, sampler_MainTex), i.texcoord, UnityStereoAdjustedTexelSize(_MainTex_TexelSize).xy, _SampleScale);
+      PostProcessing/Shaders/Builtins/Bloom.shader:91: return half4(bloom.rgb * _ColorIntensity.w * _ColorIntensity.rgb, 1.0);
+      PostProcessing/Shaders/Builtins/Bloom.shader:96: half4 bloom = UpsampleBox(TEXTURE2D_PARAM(_MainTex, sampler_MainTex), i.texcoord, UnityStereoAdjustedTexelSize(_MainTex_TexelSize).xy, _SampleScale);
+      PostProcessing/Shaders/Builtins/Bloom.shader:97: return half4(bloom.rgb * _ColorIntensity.w * _ColorIntensity.rgb, 1.0);
+      PostProcessing/Shaders/Builtins/Bloom.shader:156: #pragma fragment FragUpsampleTent
+      PostProcessing/Shaders/Builtins/Bloom.shader:167: #pragma fragment FragUpsampleBox
+      PostProcessing/Shaders/Sampling.hlsl:57: half4 UpsampleTent(TEXTURE2D_ARGS(tex, samplerTex), float2 uv, float2 texelSize, float4 sampleScale)
+      PostProcessing/Shaders/Sampling.hlsl:59: float4 d = texelSize.xyxy * float4(1.0, 1.0, -1.0, 0.0) * sampleScale;
+      PostProcessing/Shaders/Sampling.hlsl:78: half4 UpsampleBox(TEXTURE2D_ARGS(tex, samplerTex), float2 uv, float2 texelSize, float4 sampleScale)
+      PostProcessing/Shaders/Sampling.hlsl:80: float4 d = texelSize.xyxy * float4(-1.0, -1.0, 1.0, 1.0) * (sampleScale * 0.5);
+      PostProcessing/Shaders/Builtins/Uber.shader:35: TEXTURE2D_SAMPLER2D(_BloomTex, sampler_BloomTex);
+      PostProcessing/Shaders/Builtins/Uber.shader:37: float4 _BloomTex_TexelSize;
+      PostProcessing/Shaders/Builtins/Uber.shader:39: half3 _Bloom_Settings; // x: sampleScale, y: intensity, z: dirt intensity
+      PostProcessing/Shaders/Builtins/Uber.shader:64: half4 _Vignette_Settings; // x: intensity, y: smoothness, z: roundness, w: rounded
+      PostProcessing/Shaders/Builtins/Uber.shader:71: half2 _Grain_Params1; // x: lum_contrib, y: intensity
+      PostProcessing/Shaders/Builtins/Uber.shader:151: half4 bloom = UpsampleTent(TEXTURE2D_PARAM(_BloomTex, sampler_BloomTex), uvDistorted, _BloomTex_TexelSize.xy, _Bloom_Settings.x);
+      PostProcessing/Shaders/Builtins/Uber.shader:153: half4 bloom = UpsampleBox(TEXTURE2D_PARAM(_BloomTex, sampler_BloomTex), uvDistorted, _BloomTex_TexelSize.xy, _Bloom_Settings.x);
+      PostProcessing/Shaders/Builtins/Uber.shader:163: bloom *= _Bloom_Settings.y;
+      PostProcessing/Shaders/Builtins/Uber.shader:164: dirt *= _Bloom_Settings.z;
+      PostProcessing/Shaders/Builtins/Uber.shader:165: color += bloom * half4(_Bloom_Color, 1.0);
+    設定: src=1→1 個(0 個の物は効いていない)
+    床の左(映り込みの強さ 1): RGB[20,26,67] 明るさ10/50/90%=13/24/42 暗35% 暖2.6% 青29% 光0.4%
+      見本: RGB[3,6,33] 明るさ10/50/90%=2/4/16 暗90% 暖0.3% 青14% 光0.0%
+    床の中(映り込みの強さ 1): RGB[6,15,69] 明るさ10/50/90%=8/17/22 暗47% 暖0.6% 青63% 光0.0%
+      見本: RGB[19,24,92] 明るさ10/50/90%=4/16/71 暗50% 暖0.0% 青60% 光0.0%
+    床の右(映り込みの強さ 1): RGB[9,17,78] 明るさ10/50/90%=10/16/33 暗45% 暖0.9% 青67% 光0.0%
+      見本: RGB[2,5,31] 明るさ10/50/90%=3/4/12 暗94% 暖0.2% 青14% 光0.0%
+  (撮った物の合計: 22.3 秒)
+合計: 22.4 秒 / 終わり 15:29:58
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:106)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 106)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

@@ -1,0 +1,1 @@
+色空間を Linear にできませんでした(unity_prepare_tail.txt)

@@ -1,0 +1,80 @@
+  a_設定1: RGB[36,57,141] 明るさ10/50/90%=9/48/124 暗19% 暖0.2% 青80% 光2.2%  12.1 秒
+    設定: barbloom=9→1 個(0 個の物は効いていない)
+  r05 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差1810  全体[36,57,141]  床[48,57,159] [59,78,192] [50,61,166]
+    2. a_設定1  差1810  全体[36,57,141]  床[48,57,159] [59,78,192] [50,61,166]
+r06(Aa): 見本 docs/ref/06_バーの天井のクラゲ.jpg
+  A_そのまま: RGB[50,96,178] 明るさ10/50/90%=14/67/215 暗11% 暖0.0% 青82% 光11.5%  3.3 秒
+  a_設定1: RGB[68,121,208] 明るさ10/50/90%=29/101/243 暗4% 暖0.0% 青84% 光15.2%  2.5 秒
+    設定: barbloom=9→1 個(0 個の物は効いていない)
+  r06 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差2100  全体[50,96,178]  床[41,86,189] [101,133,212] [47,95,199]
+    2. a_設定1  差2467  全体[68,121,208]  床[59,113,221] [130,169,242] [69,126,231]
+r07(Aa): 見本 docs/ref/07_バーのお酒の棚.jpg
+  A_そのまま: RGB[34,63,136] 明るさ10/50/90%=2/42/152 暗31% 暖0.3% 青62% 光6.6%  2.0 秒
+  a_設定1: RGB[44,77,152] 明るさ10/50/90%=6/59/184 暗22% 暖0.3% 青68% 光8.5%  2.1 秒
+    設定: barbloom=9→1 個(0 個の物は効いていない)
+  r07 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差1297  全体[34,63,136]  床[26,38,96] [17,25,55] [28,39,92]
+    2. a_設定1  差1321  全体[44,77,152]  床[27,42,106] [18,28,66] [29,42,101]
+r08(Aa): 見本 docs/ref/08_バーのケーキと飲み物.jpg
+  A_そのまま: RGB[23,52,117] 明るさ10/50/90%=3/18/125 暗41% 暖0.2% 青69% 光2.7%  1.1 秒
+  a_設定1: RGB[29,60,126] 明るさ10/50/90%=6/25/140 暗25% 暖0.2% 青71% 光3.4%  1.1 秒
+    設定: barbloom=9→1 個(0 個の物は効いていない)
+  r08 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差2079  全体[23,52,117]  床[44,110,180] [56,132,199] [43,98,162]
+    2. a_設定1  差2225  全体[29,60,126]  床[57,121,189] [73,146,210] [54,109,171]
+r09(Aa): 見本 docs/ref/09_1F窓ぎわのくぼみ席.jpg
+  A_そのまま: RGB[49,51,95] 明るさ10/50/90%=16/39/125 暗10% 暖0.2% 青51% 光0.6%  2.7 秒
+  a_設定1: RGB[49,51,95] 明るさ10/50/90%=16/39/125 暗10% 暖0.2% 青51% 光0.6%  2.8 秒
+    設定: barbloom=9→1 個(0 個の物は効いていない)
+    ↑ そのままと全く同じ数字: 外したつもりの物が効いていない(この行は原因の判断に使わない)
+  r09 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差1580  全体[49,51,95]  床[99,96,156] [39,29,63] [34,24,54]
+    2. a_設定1  差1580  全体[49,51,95]  床[99,96,156] [39,29,63] [34,24,54]
+r15(Aa): 見本 docs/ref/15_吹き抜けを見上げる.jpg
+  A_そのまま: RGB[27,35,88] 明るさ10/50/90%=6/17/98 暗47% 暖0.4% 青46% 光3.3%  3.5 秒
+  a_設定1: RGB[27,35,88] 明るさ10/50/90%=6/17/98 暗47% 暖0.4% 青46% 光3.3%  3.4 秒
+    設定: barbloom=9→1 個(0 個の物は効いていない)
+    ↑ そのままと全く同じ数字: 外したつもりの物が効いていない(この行は原因の判断に使わない)
+  r15 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. a_設定1  差1347  全体[27,35,88]  床[22,38,101] [16,38,119] [30,45,107]
+    2. A_そのまま  差1348  全体[27,35,88]  床[22,38,101] [16,38,120] [30,45,107]
+r16(Aa): 見本 docs/ref/16_エレベーター.jpg
+  A_そのまま: RGB[20,35,99] 明るさ10/50/90%=3/20/91 暗44% 暖0.1% 青57% 光2.5%  6.0 秒
+  a_設定1: RGB[25,44,118] 明るさ10/50/90%=6/29/105 暗33% 暖0.1% 青66% 光2.7%  5.9 秒
+    設定: barbloom=9→1 個(0 個の物は効いていない)
+  r16 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 ?・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差1310  全体[20,35,99]  床[9,27,97] [27,36,125] [21,34,101]
+    2. a_設定1  差1460  全体[25,44,118]  床[13,42,126] [31,42,140] [26,48,127]
+  (撮った物の合計: 141.6 秒)
+合計: 141.6 秒 / 終わり 22:22:01
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:119)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 119)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

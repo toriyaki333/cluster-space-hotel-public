@@ -1,0 +1,4 @@
+宇宙ホテル 1F チェック 2026-12-13 05:37
+後処理: スクショに掛けた
+スクショ: 8 枚 → /home/hatch/workspace/unity-test/home/Desktop/宇宙ホテルSS/Unity_1F
+床・重なりの確認: 飛ばした(SPACEHOTEL_NOCHECK=1)

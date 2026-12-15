@@ -1,0 +1,42 @@
+# 見本の歩ける床の高さを格子で書き出す(2026-12-13、7階までのスレッド。各階の当たり判定を Unity で確かめるため)。Unity は使わない。
+# tools/export/walk_heights.js が docs/ref/extra/walk_heights.json を置いて push する。
+# 使うのは GitHub が用意する GITHUB_TOKEN だけ(このリポジトリへの書き込みのみ)
+name: walk-heights
+on:
+  push:
+    branches: [main, claude/project-thread-234rox]
+    paths:
+      - tools/export/walk_heights.js
+      - .github/workflows/walk-heights.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: walk-heights-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: playwright
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: site
+        run: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+      - name: heights
+        run: |
+          set -o pipefail
+          node tools/export/walk_heights.js docs/ref/extra/walk_heights.json 2>&1 | tee /tmp/walk.log
+      - name: push
+        if: always()
+        run: |
+          git config user.name "walk-heights (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ref/extra/walk_heights.json
+          git commit -q -m "見本の歩ける床の高さを書き出した(docs/ref/extra/walk_heights.json、GitHub Actions)" || exit 0
+          # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで rebase が途中で止まり、残りの回も「unmerged files」で止まって結果が消えたのに、段は成功になった)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

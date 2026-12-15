@@ -1,0 +1,60 @@
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/PlayerLocalUI/PlayerLocalUI.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/PlayerLocalUI/SafeArea.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/RankingScreenViews/LowRankerCell.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/RankingScreenViews/RankingScreenCell.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/RankingScreenViews/RankingScreenView.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Scene/SubScene.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Scene/SubSceneSubstitutes.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/SpawnPoints/SpawnPoint.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Speaker/Speaker.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/TextView/TextView.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/UrlTexture/UrlRawImage.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/UrlTexture/UrlTexture.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/WarpPortal/PlayerEnterWarpPortal.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/WorldGate/WorldGate.cs"
+"Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/WorldRuntimeSetting/WorldRuntimeSetting.cs"
+-langversion:9.0
+/deterministic
+/optimize+
+/debug:portable
+/nologo
+/RuntimeMetadataVersion:v4.0.30319
+/nowarn:0169
+/nowarn:0649
+/nowarn:0282
+/nowarn:1701
+/nowarn:1702
+-nowarn:0649
+/utf8output
+/preferreduilang:en-US
+-warn:0
+/additionalfile:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.World.Implements.UnityAdditionalFile.txt"
+##### Custom Environment Variables
+DOTNET_MULTILEVEL_LOOKUP=0
+##### ExitCode
+1
+##### Output
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(581,34): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(581,55): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(582,35): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(582,56): error CS0103: The name 'XRSettings' does not exist in the current context
+*** Tundra build failed (59.37 seconds), 618 items updated, 672 evaluated
+## Script Compilation Error for: Csc Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.World.Implements.dll (+2 others)
+## CmdLine: "/opt/unity/Editor/Data/NetCoreRuntime/dotnet" exec "/opt/unity/Editor/Data/DotNetSdkRoslyn/csc.dll" /nostdlib /noconfig /shared "@Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.World.Implements.rsp" "@Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.World.Implements.rsp2"
+## Output:
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(581,34): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(581,55): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(582,35): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(582,56): error CS0103: The name 'XRSettings' does not exist in the current context
+��=
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(581,34): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(581,55): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(582,35): error CS0103: The name 'XRSettings' does not exist in the current context
+Library/PackageCache/mu.cluster.cluster-creator-kit@63216d9c905b/Runtime/World/Implements/Mirror/Mirror.cs(582,56): error CS0103: The name 'XRSettings' does not exist in the current context
+Total cache size 9985232
+AssetDatabase: script compilation time: 61.422377s
+Total cache size after purge 9985232, took 00:00:00.1164197
+Scripts have compiler errors.
+
+SDL leaked 2 allocations

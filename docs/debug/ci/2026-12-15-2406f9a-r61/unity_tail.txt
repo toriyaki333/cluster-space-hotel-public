@@ -1,0 +1,80 @@
+  t2.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t8.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t9.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t15.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t16.png 4096×2048 BC7 透けなし 計算11.18MB Unity22.37MB
+  t52.png 4096×320 RGBA32 透けなし 計算6.99MB Unity13.98MB
+  t30.png 2048×2048 BC7 透けなし 計算5.59MB Unity11.19MB
+  t39.png 4096×512 BC7 透けあり 計算2.80MB Unity5.59MB
+  t40.png 4096×512 BC7 透けあり 計算2.80MB Unity5.59MB
+形: 1748 個 頂点 2,826,262 Unity 329.4MB。大きい順5:
+  m106_0_std 頂点375,508 44.44MB
+  m518_0_basic 頂点177,744 18.49MB
+  m369_0_std 頂点148,440 17.08MB
+  m371_0_basic 頂点126,945 16.06MB
+  m517_0_std 頂点150,696 15.67MB
+描く物: 1748 個
+  (大きさを数えた時間: 0.0 秒)
+05_1F売店: カメラ (3.90,1.80,7.15) 向き (0.67,-0.02,0.75)
+  当たり判定(真ん中の線、近い順): なし
+  見た目(真ん中の線にかかる箱、近い順): m103_0_basic[m103_basic_106] 0.0m / m1051_0_std[m1051_std_1173] 0.0m / m30_0_basic[m30_basic_33] 0.0m / g3943_gen[m127_gen_195] 0.0m / m157_0_basic[m157_basic_225] 0.0m / m1057_0_std[m1057_std_1179] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / m1058_0_std[m1058_std_1180] 0.0m
+06_1F青のラウンジ: カメラ (-23.79,1.60,-18.59) 向き (-0.78,-0.18,-0.60)
+  当たり判定(真ん中の線、近い順): Floor_Mirror 8.9m / m129_0_std 14.5m
+  見た目(真ん中の線にかかる箱、近い順): m103_0_basic[m103_basic_106] 0.0m / m1051_0_std[m1051_std_1173] 0.0m / m157_0_basic[m157_basic_225] 0.0m / m1057_0_std[m1057_std_1179] 0.0m / t108_0_4_0_stdT[m108_stdT_111] 0.0m / m1058_0_std[m1058_std_1180] 0.0m / g3938_gen[m125_gen_193] 0.0m / m118_0_std[m118_std_121] 0.0m
+18_入口の廊下: カメラ (0.00,1.70,39.78) 向き (0.00,0.02,1.00)
+  当たり判定(真ん中の線、近い順): なし
+  見た目(真ん中の線にかかる箱、近い順): m103_0_basic[m103_basic_106] 0.0m / m8_0_ext[m8_ext_11] 0.0m / m30_0_basic[m30_basic_33] 0.0m / m157_0_basic[m157_basic_225] 0.0m / t13_0_0_0_ext[m13_ext_16] 0.0m / g1041_gen[m75_gen_78] 0.0m / m78_0_ext[m78_ext_81] 0.0m / m77_2_points[m77_points_80] 0.0m
+  (前の物を調べた時間: 0.0 秒)
+光: 26 個(点 25・スポット 1・向き 0)、一度に描く光の数の上限 32
+映り込みの箱: 1 個
+  箱 MirrorProbe: 形 Custom・焼いた画 MirrorProbe_Linear_v35・今使う画 MirrorProbe_Linear_v35・箱に合わせる True・中心 (-3.43, 3.00, 0.00)・大きさ (81.55, 24.00, 88.40)・強さ 1
+  Floor_Mirror が受ける箱: 1 個 MirrorProbe 1.00・受け方 BlendProbes・床の大きさ (88.92, 0.00, 88.92)(0 個なら空の既定の映り込み=黒)
+  既定の映り込み: Custom・Env
+周辺減光: あり
+後処理: あり、にじみ: あり
+カメラの的: ARGBHalf(SPACEHOTEL_RT=half で 16bit 小数)・allowHDR True
+撮る物: Aa(SPACEHOTEL_DIAG で全部の場所を同じ物に)。800×450。明るさは 0〜255、暗=16未満、暖=赤〜黄、光=200超(シャンデリアなど)の割合
+04(Aa): 見本 RGB[25,51,95] 明るさ10/50/90%=3/17/160 暗49% 暖0.1% 青52% 光2.3%
+  A_そのまま: RGB[20,49,97] 明るさ10/50/90%=3/15/154 暗51% 暖0.1% 青53% 光0.9%  5.4 秒
+  a_設定1: RGB[20,49,97] 明るさ10/50/90%=3/15/154 暗52% 暖0.1% 青53% 光0.9%  3.0 秒
+    焼き込みの見積もり: 描く物 1748 個・三角形 2703414・面積 134621779 m2・点光源 26 個・光で描き足す回数(物×届く光) 7516
+      1m あたり 1 画素: 175.0 M 画素・1024 角 167 枚・約 166.9 MB(1 画素 1 バイト)
+      1m あたり 2 画素: 700.0 M 画素・1024 角 668 枚・約 667.6 MB(1 画素 1 バイト)
+      1m あたり 5 画素: 4375.2 M 画素・1024 角 4173 枚・約 4172.5 MB(1 画素 1 バイト)
+      1m あたり 10 画素: 17500.8 M 画素・1024 角 16691 枚・約 16690.1 MB(1 画素 1 バイト)
+      光ごとの描き足す物の数: PointLight_10=1696 PointLight_19=777 PointLight_18=743 PointLight_17=718 PointLight_13=556 PointLight_11=546 PointLight_15=406 PointLight_9=375 PointLight_8=332 PointLight_16=195 PointLight_12=164 PointLight_14=118
+    設定: bakeest=1→1 個(0 個の物は効いていない)
+  04 見本に近い順(差: 全体と床3か所の RGB の差の合計 + 中央値の差。見本 [25,51,95]・床 [3,6,33] [19,24,92] [2,5,31]):
+    1. A_そのまま  差53  全体[20,49,97]  床[3,8,38] [22,30,103] [3,6,36]
+    2. a_設定1  差53  全体[20,49,97]  床[3,8,38] [22,30,103] [3,6,36]
+  (撮った物の合計: 9.3 秒)
+合計: 9.3 秒 / 終わり 22:00:29
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelDiag:Run () (at Assets/SpaceHotel/Editor/SpaceHotelDiag.cs:119)
+SpaceHotel.SpaceHotelTrigger:Process (string,string,double) (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:100)
+SpaceHotel.SpaceHotelTrigger:RunNow () (at Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs:52)
+SpaceHotel.SpaceHotelCi:Run () (at Assets/Editor/SpaceHotelCi.cs:40)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelDiag.cs Line: 119)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

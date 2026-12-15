@@ -1,0 +1,45 @@
+# 見本に撮る場所が無い階(5F・6F)を、見本から撮る(2026-12-13、7階までのスレッド)。Unity も Muse も使わない。
+# tools/export/shoot_extra.js が docs/ref/extra/ に jpg と version.txt を置いて push する(docs/ref の 01〜25 は触らない)。
+# 使うのは GitHub が用意する GITHUB_TOKEN だけ(このリポジトリへの書き込みのみ)
+name: shoot-extra
+on:
+  push:
+    branches: [main, claude/project-thread-234rox]
+    paths:
+      - tools/export/shoot_extra.js
+      - .github/workflows/shoot-extra.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: shoot-extra-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: playwright
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: site
+        run: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+      - name: shoot
+        run: |
+          set -o pipefail
+          # 2026-12-14: 一度 /tmp に撮り、うまくいった時だけ jpg と version.txt を上書きする。docs/ref/extra は light_contrib・walk_heights も書くので丸ごと消さない
+          #   (前は rm -rf してから撮り、失敗しても always() で push して b85a1ad でほかの物まで消えた。selftest 7o)
+          node tools/export/shoot_extra.js /tmp/extra_out docs/handoff/SpaceHotel_handoff.zip 2>&1 | tee /tmp/shoot.log
+          mkdir -p docs/ref/extra && cp /tmp/extra_out/*.jpg /tmp/extra_out/version.txt docs/ref/extra/
+      - name: push
+        run: |
+          cp /tmp/shoot.log docs/ref/extra/shoot_log.txt
+          git config user.name "shoot-extra (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ref/extra
+          git commit -q -m "見本を 5F・6F の場所から撮った(docs/ref/extra、GitHub Actions)" || exit 0
+          # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで rebase が途中で止まり、残りの回も「unmerged files」で止まって結果が消えたのに、段は成功になった)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

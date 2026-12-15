@@ -1,0 +1,8 @@
+# 追記だけの記録は、両方のスレッド・GitHub Actions が同時に末尾へ足すので、取り込みで両方の行を残す(git の組み込みの union)。
+# 2026-12-15 [色] r59: docs/debug/ci/runs.log が食い違い、unity-diag の結果が push されずに消えた
+docs/debug/ci/runs.log merge=union
+docs/debug/floors/runs.log merge=union
+docs/worklog.md merge=union
+
+# ワールドの流れの記録も同じく両方残す(2026-12-15 [道具])
+docs/debug/pipeline/runs.log merge=union
