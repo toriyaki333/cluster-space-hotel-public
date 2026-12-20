@@ -489,6 +489,16 @@ chk "採否: 上げる大きさ(Windows MB)が 2% より増えた回は捨てる
 chk "採否: 「増えてよい:指示番号」がある時は大きさの増え 42→45 MB を許して採る・上限 +15% を越えたら捨てる" 'JUDGE_GROW=20261220185500154 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/g.txt" && grep -q "許した(指示 20261220185500154)" "$CM/g.txt" && sed "s/45.0/50.0/" "$CM/a/summary.json" > "$CM/c.json" && ! JUDGE_GROW=20261220185500154 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/c.json" "$CM/b/summary.json" > /dev/null'
 QG=$(mktemp -d); printf '%s\n' '待ち claude/x windows ref,export,check,floors # 2F ソファ 増えてよい:20261220185500154' > "$QG/q.txt"
 chk "予約表: 行の「増えてよい:指示番号」を grow に出す" 'python3 -I "$REPO/tools/world/queue.py" pick "$QG/q.txt" | grep -q "^grow=20261220185500154$"'
+# 2026-12-20 指示 20261220200900156: make_site.py が見本に写すファイル(os.path.join(R, '...'))を変えても seats.yml が走らず、席の表が古いまま残った。写す物は全部 seats.yml の paths に要る
+chk "席の表: make_site.py が見本に写すファイルは全部 seats.yml の paths にある(変えたら席の表を作り直す)" 'python3 - "$REPO" <<"PY"
+import re, sys, fnmatch, os
+R = sys.argv[1]; ms = open(os.path.join(R, "tools/export/make_site.py"), encoding="utf-8").read()
+yml = open(os.path.join(R, ".github/workflows/seats.yml"), encoding="utf-8").read()
+pats = re.findall(r"^      - (\S+)", yml.split("paths:")[1].split("workflow_dispatch")[0], re.M)
+srcs = re.findall(r"os\.path\.join\(R, .((?:tools|docs)/[^\x27\x22]+).\)", ms)
+bad = [f for f in srcs if not any(fnmatch.fnmatch(f, p) or fnmatch.fnmatch(f + "/x", p) for p in pats)]
+sys.exit(1 if bad else 0)
+PY'
 # 2026-12-20 指示 20261220200900156: 減らした形を Unity で測るだけの回。「試しだけ:指示番号」の行は採っても main に入れない
 QS=$(mktemp -d); printf '%s\n' '待ち claude/x windows ref,export,check,floors # 7F 椅子減らし 試しだけ:20261220200900156' > "$QS/q.txt"
 chk "予約表: 行の「試しだけ:指示番号」を trial に出し、world-queue はその時 main に取り込まない" 'python3 -I "$REPO/tools/world/queue.py" pick "$QS/q.txt" | grep -q "^trial=20261220200900156$" && grep -q "needs.pick.outputs.trial" "$REPO/.github/workflows/world-queue.yml" && grep -q "trial: \${{ steps.p.outputs.trial }}" "$REPO/.github/workflows/world-queue.yml"'

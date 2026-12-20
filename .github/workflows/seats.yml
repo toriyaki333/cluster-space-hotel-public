@@ -10,6 +10,11 @@ on:
       - tools/export/seats.js
       - tools/export/lift_buttons.js
       - tools/export/make_site.py
+      # make_site.py が見本に写す物(2026-12-20 指示 00156: 7F の減らす椅子の一覧だけ変えた push で席の表が作り直されず、候補の seats.json が古いまま残った。selftest が写す物の抜けを見張る)
+      - tools/export/sofa2f.js
+      - tools/export/armchair7f.js
+      - tools/export/chairs7f_skip.json
+      - docs/models/**
       - .github/workflows/seats.yml
   workflow_dispatch:
 permissions:
