@@ -437,3 +437,4 @@
 - 2026-12-21 06:42 [予約表/バッチ化] 指示 00158: cluster の「宇宙ホテル(試し)」に非公開のまま上げた(main 6369490、74cf34b 入り、Win 51.7・Mac 52.1・iOS 50.0・Android 50.7 MB)。cluster で開けたかは未確かめ。確かめ: docs/debug/ci/2026-12-21-6369490-cluster-upload-r4/cluster_report.txt(結果: ok)
 - 2026-12-21 08:19 [予約表/バッチ化] 指示 00162: 柵(金の手すり)の端どうしが 12 cm〜3 m 離れている所を見本から洗い出す tools/export/rails.js を作り、席の表と同じ seats.yml の回で docs/ref/extra/rails_gaps.json に出すようにした。確かめ: 未確かめ(seats.yml の回を待つ)
 - 2026-12-21 08:22 [予約表/バッチ化] 指示 00163・00164: ピアノの曲の候補を Wikimedia Commons から取り、録音の権利を Commons の API で確かめ(パブリックドメイン・CC0・CC BY だけ)、聞く用の 75 秒の ogg を docs/bgm/candidates に置く bgm-candidates.yml を作った。確かめ: 未確かめ(回を待つ)
+- 2026-12-21 08:24 [予約表/バッチ化] 指示 00160・00162: 見本を横に 1.3 倍に広げる所で、カゴを大きさを保つ物に(半径 1.72→1.32 m、ガラスの筒 1.62 m の内側)、エレベーターへの短い手すりを広げた後の座標で長さを決め、バルコニーを建物と一緒に広げるようにした(make_site.py)。確かめ: 未確かめ(seats.yml の rails_gaps.json と予約表の回を待つ)
