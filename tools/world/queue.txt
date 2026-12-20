@@ -24,4 +24,4 @@ ng claude/project-thread-66ongx windows check,floors # 00127・00128・00130 上
 ng claude/project-thread-66ongx windows check,floors # 00133 エレベーターのボタンの送る先を Owner に(r17 で Player と分かった)・ふさがった降りる所を空いた所へ・席のクリックの線を4つの向きから / 捨てる: docs/debug/pipeline/2026-12-20-625a544-r18/judge.txt・実測 7 分・Actions 15 分
 済 claude/project-thread-66ongx windows check,floors # 00133 ふさがった降りる所 44 席を空いた所へ・席のクリックの線を4つの向きから・送る先の名前と画面の名前を報告に(r18 は Owner の名前が無く止まった。値 2 に戻して積み直し) / main に入れた: docs/debug/pipeline/2026-12-20-6e3c320-r19・実測 8 分・Actions 19 分
 済 claude/project-thread-66ongx windows check,floors # 00139・00140・00138 全部の席(292)を座れるように・エレベーターは扉で上へ・下へ(1F の 1 番は 7F・7F の 0 番は 1F へ直行)・行き先ボタンの押す仕掛けを外す・ボタンと席の設定を並べる / main に入れた: docs/debug/pipeline/2026-12-20-d12be4a-r20・実測 9 分・Actions 18 分
-待ち claude/project-thread-66ongx windows check,floors # 00135 絵の上限 4096→2048(上げる大きさ 42 MB を 26 MB へ近づける、f618c5b)
+回し中 claude/project-thread-66ongx windows check,floors # 00135 絵の上限 4096→2048(上げる大きさ 42 MB を 26 MB へ近づける、f618c5b)
