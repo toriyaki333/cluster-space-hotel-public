@@ -5,6 +5,7 @@
 // 使い方: make_site.py のあと、モデルを /tmp/sh/site/models/<名前>/<名前>_1k.gltf に置いて node tools/models/add_model.js 設定.json 出力フォルダ
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const CFG=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),OUT=process.argv[3];fs.mkdirSync(OUT,{recursive:true});
+for(const it of [...(CFG.swap||[]),...(CFG.add||[])])if(it.find&&it.find.box)it.find.cyl=it.find.box;   // 箱で探す設定(指示 00159)
 const root='/tmp/sh/site';
 const types={'.js':'text/javascript','.json':'application/json','.gltf':'model/gltf+json','.bin':'application/octet-stream','.jpg':'image/jpeg','.png':'image/png'};
 const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':types[path.extname(p)]||'text/html'});r.end(d)})}).listen(8127);
@@ -53,7 +54,8 @@ for(const it of CFG.add||[]){k++;const tag=`${String(k).padStart(2,'0')}_${it.la
 // 高さは床の downTo m 下(既定 1.5)から upTo m 上(既定 4)まで数える: 7F は二段の展望フロアで、下の段(床 48.4)にも家具がある(r11・r12 で椅子 10 のうち 4 しか見つからなかった。seats.json の chair7 は y 48.8 に 6 席)
 // 入れ替え(swap): 今ある家具を形(円柱の半径・高さ)で見つけ、同じ場所・同じ向き・同じ数のままモデルに替える(2026-12-20 指示 20261220175600149「7階の椅子と机は？」「あのままではあかんでしょ」)。
 //   元の家具は隠すだけ(消さない)。色・柄・形・大きさはモデルのまま。数が設定の expect と違えば撮らずに止まる
-const cylIs=(gm,c)=>gm&&gm.type==='CylinderGeometry'&&['radiusTop','radiusBottom','height'].every((k,i)=>Math.abs(gm.parameters[k]-c[i])<.005);
+// 2026-12-21 指示 20261221081600159: 見本の食卓の椅子は箱(座面 .46×.05×.46)なので、find.box も同じ並び(幅・高さ・奥行き)で照らす
+const cylIs=(gm,c)=>gm&&((gm.type==='CylinderGeometry'&&['radiusTop','radiusBottom','height'].every((k,i)=>Math.abs(gm.parameters[k]-c[i])<.005))||(gm.type==='BoxGeometry'&&['width','height','depth'].every((k,i)=>Math.abs(gm.parameters[k]-c[i])<.005)));
 // 置き換えの家具は、見本のその場所の物の形と同じ種類から選ぶ(00149 の直し「ソファっぽくないとだめだぞ」: 1人掛けの布張りの椅子の所に木の食卓椅子・バーの椅子を候補にした)。
 //   swap の1つずつに shapeMatch(見本の形 → 候補の形)が無ければ撮らずに止まる
 if(CFG.swap&&!CFG.variants){const SW=CFG.swap;for(const it of SW)if(!it.shapeMatch||!it.shapeMatch.includes('見本')||!it.shapeMatch.includes('→'))throw new Error(`${it.label}: shapeMatch(見本の形 → 候補の形)が無い`);
@@ -77,7 +79,7 @@ if(CFG.swap&&!CFG.variants){const SW=CFG.swap;for(const it of SW)if(!it.shapeMat
       return {all:units.map(u=>[u.p.x,u.p.y,u.p.z]),n:units.length,hidden:hid.length,tri:Math.round(tri),oldTri:Math.round(oldTri),imgs:imgs.size,src:(g.parser.json.images||[]).length,off:+off.toFixed(2),at:units[0]&&[units[0].p.x,y0,units[0].p.z].map(v=>+v.toFixed(2))}},[it,cylIs.toString()]);
     console.log('入れ替え',it.label,JSON.stringify({...r,all:undefined}));
     // 座る所の記録(seats.json、見本から作った物)と、見つけた家具の場所を照らす。違えば足りない席の場所と高さを出して止まる(r11・r12: 下の段を見当で探し直して2回むだにした)
-    if(it.seatKind){const SJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../../Assets/SpaceHotel/Data/seats.json'),'utf8')).seats.filter(x=>x.k===it.seatKind);
+    if(it.seatKind){const SJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../../Assets/SpaceHotel/Data/seats.json'),'utf8')).seats.filter(x=>x.k===it.seatKind&&(!it.seatFloor||x.f===it.seatFloor));
       const miss=SJ.filter(x=>!r.all.some(p=>Math.hypot(p[0]-x.c[0],p[2]-x.c[2])<.3));if(miss.length||SJ.length!==r.n)throw new Error(`${it.label}: seats.json の ${it.seatKind} ${SJ.length} 席に対し見つけた ${r.n}・見つからない席 ${miss.slice(0,6).map(x=>x.c.map(v=>v.toFixed(1)).join(',')).join(' / ')}`)}
     if(r.n!==it.expect)throw new Error(`${it.label}: 見つけた数 ${r.n} が決めた数 ${it.expect} と違う`);
     if(r.imgs<r.src)throw new Error(`${it.label}: 元の絵 ${r.src} 枚のうち ${r.imgs} 枚しか使っていない(絵を外さない、指示 20261220174500145)`);
@@ -95,7 +97,7 @@ if(CFG.variants){const SW=CFG.swap,Y=CFG.floorY;
     for(const it of SW){const units=[];S.scene.traverse(m=>{if(!m.isMesh||!cylIs(m.geometry,it.find.cyl))return;const p=new T.Vector3();m.getWorldPosition(p);if(p.y<Y-(it.downTo||1.5)||p.y>Y+(it.upTo||4))return;
       const g=m.parent;const q=new T.Vector3();g.getWorldPosition(q);const e=new T.Euler().setFromQuaternion(g.getWorldQuaternion(new T.Quaternion()),'YXZ');units.push({g,p:q,ry:e.y})});out.push(units)}
     window.__VU=out;return out.map(us=>us.map(u=>[u.p.x,u.p.y,u.p.z]))},[SW,Y,cylIs.toString()]);
-  SW.forEach((it,i)=>{if(it.seatKind){const SJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../../Assets/SpaceHotel/Data/seats.json'),'utf8')).seats.filter(x=>x.k===it.seatKind);
+  SW.forEach((it,i)=>{if(it.seatKind){const SJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../../Assets/SpaceHotel/Data/seats.json'),'utf8')).seats.filter(x=>x.k===it.seatKind&&(!it.seatFloor||x.f===it.seatFloor));
     const miss=SJ.filter(x=>!U[i].some(p=>Math.hypot(p[0]-x.c[0],p[2]-x.c[2])<.3));if(miss.length||SJ.length!==U[i].length)throw new Error(`${it.label}: seats.json の ${SJ.length} 席に対し見つけた ${U[i].length}`)}
     if(U[i].length!==it.expect)throw new Error(`${it.label}: 見つけた数 ${U[i].length} が決めた数 ${it.expect} と違う`)});
   const view=CFG.view||'7F 展望ラウンジ';
@@ -103,7 +105,7 @@ if(CFG.variants){const SW=CFG.swap,Y=CFG.floorY;
   const t0=await floorTri(),i0=await shots('00_今の見本');
   await pg.evaluate(()=>{for(const us of window.__VU)for(const u of us)u.g.traverse(o=>{if(o.isMesh)o.visible=false})});
   const tHid=await floorTri();const seatN=U.reduce((a,u)=>a+u.length,0);
-  lines.push(`7F(床 ${Y} m の前後)の三角形(見本の数): 今 ${t0}・椅子 ${seatN} 脚を外すと ${tHid}・座れる所 ${seatN}(seats.json と場所を照らした)`);
+  lines.push(`床 ${Y} m の前後の三角形(見本の数): 今 ${t0}・椅子 ${seatN} 脚を外すと ${tHid}・座れる所 ${seatN}(seats.json と場所を照らした)`);
   lines.push(`今の見本の近くの画: 描く回数 ${i0.map(x=>x.calls).join('・')}・画に写る三角形 ${i0.map(x=>x.tri).join('・')}(ブラウザの数、${SW.map(x=>x.label).join('・')} の順)`);
   for(const [vi,va] of CFG.variants.entries()){
     const r=await pg.evaluate(async ([va,cylS])=>{const S=window.__S,T=S.THREE;const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
@@ -118,6 +120,6 @@ if(CFG.variants){const SW=CFG.swap,Y=CFG.floorY;
     if(r.imgs<r.src)throw new Error(`${va.label}: 元の絵 ${r.src} 枚のうち ${r.imgs} 枚しか使っていない`);
     if(r.off>.6)throw new Error(`${va.label}: 置いた物が元の場所から ${r.off} m ずれている`);
     await frames();const t1=await floorTri(),inf=await shots(`${String(vi+1).padStart(2,'0')}_${va.label}`);
-    lines.push(`${va.title}: 1脚 三角形 ${r.tri}・${r.n} 脚・7F の三角形 ${t0}→${t1}(${t1-t0>=0?'+':''}${t1-t0})・近くの画の描く回数 ${i0.map(x=>x.calls).join('・')}→${inf.map(x=>x.calls).join('・')}・絵 ${r.imgs} 枚(元 ${r.src} 枚)`);
+    lines.push(`${va.title}: 1脚 三角形 ${r.tri}・${r.n} 脚・その階の三角形 ${t0}→${t1}(${t1-t0>=0?'+':''}${t1-t0})・近くの画の描く回数 ${i0.map(x=>x.calls).join('・')}→${inf.map(x=>x.calls).join('・')}・絵 ${r.imgs} 枚(元 ${r.src} 枚)`);
     await pg.evaluate(()=>{for(const o of window.__VP)window.__S.scene.remove(o)})}}
 const line=`足して置く試し(${CFG.name}):\n`+lines.map(l=>'- '+l).join('\n');console.log(line);fs.writeFileSync(path.join(OUT,'report.txt'),line+'\n');await b.close();srv.close()})().catch(e=>{console.log('止まった:',e&&e.stack||e);process.exit(1)});

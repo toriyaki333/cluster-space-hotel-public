@@ -1,0 +1,42 @@
+{
+ "name": "2F の食卓の椅子をアセットにする候補(指示 20261221081600159)",
+ "_出どころ": "本人「2階の椅子がまだチープ」「アセット使ってほしい」(cluster の現地調査、写真 IMG_5528)。見本 script.js 749〜751 行の食卓の椅子(座面の箱 .46×.05×.46・まっすぐな背・4本脚、2F に 116 脚)。候補は Poly Haven(CC0、https://polyhaven.com/license)の、食卓で座る形の椅子: dining_chair_02(食卓の椅子)・GreenChair_01(布張りでひじ掛けつき、ArmChair と並べて 7F の時に三角形 4213)・modern_arm_chair_01(布張りのひじ掛け椅子、三角形 8916)。色・柄・絵は配布元のまま(指示 00145)。本人が選ぶまで main の見本には入れない",
+ "floorY": 12,
+ "variants": [
+  {
+   "label": "DiningChair02",
+   "title": "Dining Chair 02",
+   "model": "models/dining_chair_02/dining_chair_02_1k.gltf"
+  },
+  {
+   "label": "GreenChair01",
+   "title": "Green Chair 01",
+   "model": "models/GreenChair_01/GreenChair_01_1k.gltf"
+  },
+  {
+   "label": "ModernArmChair01",
+   "title": "Modern Arm Chair 01",
+   "model": "models/modern_arm_chair_01/modern_arm_chair_01_1k.gltf"
+  }
+ ],
+ "swap": [
+  {
+   "label": "食卓の椅子",
+   "floorY": 12,
+   "find": {
+    "box": [
+     0.46,
+     0.05,
+     0.46
+    ],
+    "group": true
+   },
+   "expect": 116,
+   "seats": true,
+   "seatKind": "dining",
+   "seatFloor": 2,
+   "shapeMatch": "見本: 1人掛けの食卓の椅子・まっすぐな背・4本脚 → 候補: 食卓で座る1人掛けの椅子"
+  }
+ ],
+ "view": "クラゲの水槽"
+}

@@ -438,3 +438,4 @@
 - 2026-12-21 08:19 [予約表/バッチ化] 指示 00162: 柵(金の手すり)の端どうしが 12 cm〜3 m 離れている所を見本から洗い出す tools/export/rails.js を作り、席の表と同じ seats.yml の回で docs/ref/extra/rails_gaps.json に出すようにした。確かめ: 未確かめ(seats.yml の回を待つ)
 - 2026-12-21 08:22 [予約表/バッチ化] 指示 00163・00164: ピアノの曲の候補を Wikimedia Commons から取り、録音の権利を Commons の API で確かめ(パブリックドメイン・CC0・CC BY だけ)、聞く用の 75 秒の ogg を docs/bgm/candidates に置く bgm-candidates.yml を作った。確かめ: 未確かめ(回を待つ)
 - 2026-12-21 08:32 [予約表/バッチ化] 指示 00160・00162: 手すりのすき間が候補で 0 になった(docs/ref/extra/rails_gaps.json、端 144)。カゴと手すりの直しを予約表に積んだ(cluster には上げない)。確かめ: 候補の rails_gaps.json すき間 0、Unity は未確かめ(予約表の回を待つ)
+- 2026-12-21 08:34 [予約表/バッチ化] 指示 00159: 2F の食卓の椅子 116 脚を Poly Haven の椅子 3 つ(Dining Chair 02・Green Chair 01・Modern Arm Chair 01)に置き換えて撮る試し tools/models/2f_dining.json を足した(add_model.js が箱の形と階ごとの席でも探せるように)。確かめ: 未確かめ(try-model の回を待つ)
