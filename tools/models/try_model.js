@@ -25,7 +25,7 @@ const found=await pg.evaluate(C=>{const {scene,THREE}=window.__S;scene.updateMat
   scene.traverse(m=>{if(!m.isMesh||!m.material||Array.isArray(m.material))return;const hx=m.material.color&&m.material.color.getHex();if(!C.remove.colors.includes(hx))return;
     const bb=new THREE.Box3().setFromObject(m),ct=bb.getCenter(new THREE.Vector3());if(ct.y<C.remove.y[0]||ct.y>C.remove.y[1])return;
     if(Math.hypot(m.position.x-C.remove.near[0],m.position.z-C.remove.near[1])>C.remove.r)return;hits.push(m)});
-  if(!hits.length)return {n:0};const c=hits[0].position.clone();c.y=C.remove.y[0];
+  if(!hits.length)return {n:0};const ub=new THREE.Box3();for(const m of hits)ub.expandByObject(m);const c=ub.getCenter(new THREE.Vector3());c.y=C.remove.y[0];   // 的の真ん中=外した形をまとめた箱の真ん中(r3: 形の position は真ん中ではなく、4台が水槽の手前に輪になった)
   const seats=hits.filter(m=>{const s=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());return Math.abs(s.y-C.seatH)<.05});
   const dirs=seats.map(m=>{const o=new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()).sub(c);o.y=0;return o.normalize()});
   let tri=0;for(const m of hits){const g=m.geometry;tri+=(g.index?g.index.count:g.attributes.position.count)/3}
