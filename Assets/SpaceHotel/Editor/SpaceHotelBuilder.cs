@@ -1093,10 +1093,12 @@ namespace SpaceHotel
         static bool LIFTBTN => Environment.GetEnvironmentVariable("SPACEHOTEL_LIFTBTN") == "1";   // 1 なら前の形(小さい行き先ボタンも押せる)
         static readonly int[] STOPS = { 0, 1, 2, 6 };   // エレベーターが止まる階(見本 script.js の STOPS、0 始まり)
         public static int DoorTo(int l, int f)
-        {   // 扉を押した時の行き先(2026-12-20 指示 00140): 0 番は上へ・1 番は下へ。1F は 2 機とも上へ、7F は 2 機とも下へ。止まらない階なら -1
-            int i = Array.IndexOf(STOPS, f); if (i < 0) return -1;
-            bool up = i == 0 || (i != STOPS.Length - 1 && l == 0);
-            return up ? STOPS[i + 1] : STOPS[i - 1];
+        {   // 扉を押した時の行き先(2026-12-20 指示 00140「1階　最上階はそれぞれ片方の扉を　最上階、一回　に行くボタンとする」):
+            //   0 番は上へ・1 番は下へ。1F は 0 番が 2F・1 番が 7F へ直行。7F は 1 番が 3F(1 つ下の止まる階)・0 番が 1F へ直行。止まらない階なら -1
+            int i = Array.IndexOf(STOPS, f); if (i < 0) return -1; int last = STOPS.Length - 1;
+            if (i == 0) return l == 0 ? STOPS[1] : STOPS[last];
+            if (i == last) return l == 1 ? STOPS[last - 1] : STOPS[0];
+            return l == 0 ? STOPS[i + 1] : STOPS[i - 1];
         }
         static void BuildLiftButtons(Transform root)
         {
@@ -1127,7 +1129,7 @@ namespace SpaceHotel
                 go.AddComponent<BoxCollider>().size = new Vector3(k.s[0], k.s[1], k.s[2]); nBlk++;
                 // 2026-12-20 指示 20261220160300140「上へ　下へ」「扉を押したら移動で」「1階は2機とも上へいく」: 見た目は変えず、扉そのものを押す所にする。
                 //   扉の見えない壁の前(乗り場の側 = n)に薄い押す箱を重ね、押すと 1 つ上・1 つ下の止まる階(1F・2F・3F・7F、見本の STOPS)の同じ機の前へワープ。
-                //   エレベーター 0 = 上へ、1 = 下へ。1F は 2 機とも上へ、7F は 2 機とも下へ(7F の 1 つ下の止まる階は 3F。4F〜6F の客室の階には乗り場が無い)
+                //   エレベーター 0 = 上へ、1 = 下へ。1F は 1 番が 7F へ直行、7F は 0 番が 1F へ直行(DoorTo。7F の 1 つ下の止まる階は 3F。4F〜6F の客室の階には乗り場が無い)
                 if (trigT == null || warpT == null) continue;
                 int to = DoorTo(k.l, k.f); if (to < 0) continue;
                 var db = new GameObject($"LiftDoor_L{k.l}_{k.f + 1}F_to{to + 1}F"); db.transform.SetParent(top.transform, false);
@@ -1138,7 +1140,7 @@ namespace SpaceHotel
                 {
                     if (c == null || c.GetType().FullName != "ClusterVR.CreatorKit.Item.Implements.Item") continue;
                     var si = new SerializedObject(c);
-                    si.FindProperty("itemName").stringValue = $"エレベーター {(to > k.f ? "上へ" : "下へ")}({to + 1}F)";
+                    si.FindProperty("itemName").stringValue = $"エレベーター {(Math.Abs(Array.IndexOf(STOPS, to) - Array.IndexOf(STOPS, k.f)) > 1 ? "直行" : to > k.f ? "上へ" : "下へ")}({to + 1}F)";
                     si.FindProperty("id.value").ulongValue = 0x4C44000000000000UL + (ulong)(k.l * 16 + k.f + 1);
                     si.ApplyModifiedPropertiesWithoutUndo();
                 }
@@ -1177,7 +1179,7 @@ namespace SpaceHotel
                 e.FindPropertyRelative("type").intValue = 0;     // ParameterType.Signal
                 st.ApplyModifiedPropertiesWithoutUndo(); nTrig++;
             }
-            LiftReport = $"エレベーターのボタン: {L.btns.Length} 個(押せる Item {nTrig})・押せる扉 {nDoor}(0 番 上へ・1 番 下へ、1F は上へ・7F は下へ)・行き先 {L.warps.Length} か所(ワープ {nWarp})・扉の見えない壁 {nBlk}・CCK {(trigT != null && warpT != null ? "あり" : "なし")}";
+            LiftReport = $"エレベーターのボタン: {L.btns.Length} 個(押せる Item {nTrig})・押せる扉 {nDoor}(0 番 上へ・1 番 下へ、1F の 1 番は 7F へ・7F の 0 番は 1F へ直行)・行き先 {L.warps.Length} か所(ワープ {nWarp})・扉の見えない壁 {nBlk}・CCK {(trigT != null && warpT != null ? "あり" : "なし")}";
             Debug.Log("[宇宙ホテル] " + LiftReport);
         }
 

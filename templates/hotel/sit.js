@@ -15,7 +15,7 @@
   hud.style.cssText = 'position:fixed;left:8px;bottom:8px;padding:4px 8px;background:#0008;color:#fff;font:13px sans-serif;border-radius:4px;z-index:9';
   document.body.appendChild(hud);
   const say = t => hud.textContent = t;
-  say(`座れる席 ${seats.length}・エレベーターは扉をクリック(0 番 上へ・1 番 下へ、1F は上へ・7F は下へ)`);
+  say(`座れる席 ${seats.length}・エレベーターは扉をクリック(0 番 上へ・1 番 下へ、1F と 7F の片方は直行)`);
   // 画面の点 → 歩きの座標(x・z は HK で割る)の光線
   function ray(e) {
     const r = renderer.domElement.getBoundingClientRect();
@@ -65,7 +65,7 @@
     say(`座った: ${q.f}F ${q.k}(もう一度クリックか W/A/S/D で降りる)`);
   }
   const STOPS = [0, 1, 2, 6];
-  function doorTo(l, f) { const i = STOPS.indexOf(f); if (i < 0) return -1; const up = i === 0 || (i !== STOPS.length - 1 && l === 0); return up ? STOPS[i + 1] : STOPS[i - 1]; }
+  function doorTo(l, f) { const i = STOPS.indexOf(f), last = STOPS.length - 1; if (i < 0) return -1; if (i === 0) return l === 0 ? STOPS[1] : STOPS[last]; if (i === last) return l === 1 ? STOPS[last - 1] : STOPS[0]; return l === 0 ? STOPS[i + 1] : STOPS[i - 1]; }   // Builder.DoorTo と同じ(1F の 1 番は 7F・7F の 0 番は 1F へ直行)
   function door(k, to) {
     const w = L.warps.find(x => x.l === k.l && x.t === to);
     if (!w) { say(`行き先が無い扉: エレベーター${k.l} ${k.f + 1}F`); return false; }
