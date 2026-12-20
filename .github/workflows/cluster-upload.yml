@@ -49,15 +49,24 @@ jobs:
           E: ${{ secrets.UNITY_EMAIL }}
           PW: ${{ secrets.UNITY_PASSWORD }}
           TK: ${{ secrets.CLUSTER_ACCESS_TOKEN }}
+          CV: ${{ secrets.CLUSTER_VENUE }}
+          CG: ${{ secrets.CLUSTER_GROUP }}
         run: |
           grep -qx 'UPLOAD=1' tools/cluster/upload.env || { echo "UPLOAD=1 ではないので上げない"; exit 0; }
-          # 2026-12-15 指示 20261215141000092: 公開用のリポジトリ(tools/publish/PUBLIC がある)では上げない。上げるには cluster の ID が要り、ID は公開しない
-          [ ! -f tools/publish/PUBLIC ] || { echo "::error::公開用のリポジトリでは上げない(cluster の ID を公開しないため。上げるのは作業用の非公開リポジトリから)"; exit 1; }
+          # 2026-12-15 指示 20261215141000092: cluster の ID は公開しない。2026-12-20 指示 20261220120500117「あげてみて」(非公開側の Actions が月の上限で止まった):
+          #   公開用のリポジトリ(tools/publish/PUBLIC がある)では、ID をファイルに置かず Secrets の CLUSTER_VENUE・CLUSTER_GROUP から読み、前に登録したワールドにだけ上げる(新しく登録しない)。
+          #   結果のファイルに出た ID は、push の前に sha256 の頭に置き換える
+          if [ -f tools/publish/PUBLIC ]; then
+            [ -n "$CV" ] && [ -n "$CG" ] || { echo "::error::公開用では Secrets の CLUSTER_VENUE・CLUSTER_GROUP(前に上げたワールドの ID)が要る"; exit 1; }
+          fi
           grep -q '^# 指示: 20[0-9]\{15\}' tools/cluster/upload.env || { echo "::error::指示の行が無い"; exit 1; }
           [ -n "$E" ] && [ -n "$PW" ] || { echo "::error::Unity のライセンスの秘密が無い"; exit 1; }
           [ -n "$TK" ] || { echo "::error::cluster のトークン(Secrets の CLUSTER_ACCESS_TOKEN)が無い"; exit 1; }
           v() { sed -n "s/^$1=//p" tools/cluster/upload.env; }
-          if [ -n "$(v REUSE_RUN)" ]; then
+          if [ -f tools/publish/PUBLIC ]; then
+            echo "venue=secret" >> "$GITHUB_OUTPUT"; echo "group=secret" >> "$GITHUB_OUTPUT"
+            echo "公開用: Secrets のワールドに、組み立て直して上げる(登録はしない)"
+          elif [ -n "$(v REUSE_RUN)" ]; then
             [ -n "$(v REUSE_SHA)" ] && [ -n "$(v VENUE)" ] && [ -n "$(v GROUP)" ] || { echo "::error::上げ直しに REUSE_SHA・VENUE・GROUP が無い"; exit 1; }
             git diff --quiet "$(v REUSE_SHA)" HEAD -- Assets/SpaceHotel tools/ci/cluster || { echo "::error::$(v REUSE_SHA) から建物が変わったので、前の組み立ては使えない"; exit 1; }
             echo "reuse=$(v REUSE_RUN)" >> "$GITHUB_OUTPUT"; echo "venue=$(v VENUE)" >> "$GITHUB_OUTPUT"; echo "group=$(v GROUP)" >> "$GITHUB_OUTPUT"
@@ -144,7 +153,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           CLUSTER_PLATFORM: ${{ matrix.p }}
-          CLUSTER_VENUE_ID: ${{ needs.register.outputs.venue || needs.gate.outputs.venue }}
+          CLUSTER_VENUE_ID: ${{ needs.gate.outputs.venue == 'secret' && secrets.CLUSTER_VENUE || (needs.register.outputs.venue || needs.gate.outputs.venue) }}
           CI_BUILD_TARGET: ${{ matrix.bt }}
           CI_PROJECT: /work/.ci/cluster-${{ matrix.p }}
           CI_METHOD: SpaceHotel.SpaceHotelCluster.Check
@@ -204,8 +213,8 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           CLUSTER_ACCESS_TOKEN: ${{ secrets.CLUSTER_ACCESS_TOKEN }}
-          CLUSTER_VENUE_ID: ${{ needs.register.outputs.venue || needs.gate.outputs.venue }}
-          CLUSTER_GROUP_ID: ${{ needs.register.outputs.group || needs.gate.outputs.group }}
+          CLUSTER_VENUE_ID: ${{ needs.gate.outputs.venue == 'secret' && secrets.CLUSTER_VENUE || (needs.register.outputs.venue || needs.gate.outputs.venue) }}
+          CLUSTER_GROUP_ID: ${{ needs.gate.outputs.group == 'secret' && secrets.CLUSTER_GROUP || (needs.register.outputs.group || needs.gate.outputs.group) }}
           CLUSTER_BUNDLES_DIR: /work/.ci/upl
           CLUSTER_THUMBNAIL: /work/tools/cluster/thumbnail.jpg
           CI_PROJECT: /work/.ci/cluster-base
@@ -221,11 +230,16 @@ jobs:
           echo $? > "$RUNNER_TEMP/rc"
       - name: 結果を docs/debug/ci に push
         if: always()
+        env:
+          CV: ${{ secrets.CLUSTER_VENUE }}
+          CG: ${{ secrets.CLUSTER_GROUP }}
         run: |
           sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/out" 2>/dev/null; O="$RUNNER_TEMP/out"
           D="docs/debug/ci/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-cluster-upload-r${{ github.run_number }}"
           mkdir -p "$D"; for f in cluster_report.txt status.txt unity_tail.txt ci_times.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done; cp .ci/rep/build_*.txt "$D/" 2>/dev/null || true
           echo "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) cluster-upload r${{ github.run_number }} $(echo ${{ github.sha }} | cut -c1-7) 結果=$(head -c 80 "$O/status.txt" 2>/dev/null | tr '\n' ' ') → $D" >> docs/debug/ci/runs.log
+          # 公開用: 結果のファイルに出た cluster の ID を sha256 の頭に置き換えてから push する(ID は公開しない)
+          if [ -f tools/publish/PUBLIC ]; then python3 -I tools/cluster/mask_ids.py "$D" "$CV" "$CG"; fi
           git config user.name "cluster-upload (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$D" docs/debug/ci/runs.log; git commit -q -m "cluster に上げた回 r${{ github.run_number }}($(head -c 60 "$O/status.txt" 2>/dev/null))" || exit 0

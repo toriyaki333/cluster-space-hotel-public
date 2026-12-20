@@ -349,7 +349,10 @@ chk "公開用の写しで、わざと cluster の ID を残すと失敗する(-
 chk "作業用(非公開)では cluster の ID は見ない(上げる道に要る)" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PP" > /dev/null'
 # 2026-12-15 指示 20261215141000092: 公開用のリポジトリ(印 tools/publish/PUBLIC)では cluster の ID も見る。上げるのは止まる。写しは回せる形(workflows を残す)で、最初の push は [skip ci]
 if [ -f "$REPO/tools/publish/PUBLIC" ]; then chk "公開用: cluster の ID も無い(--public)" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" --public > /dev/null'; fi
-chk "公開用のリポジトリでは cluster-upload が上げない" 'grep -q "tools/publish/PUBLIC ] ||" "$REPO/.github/workflows/cluster-upload.yml"'
+# 2026-12-20 指示 20261220120500117: 公開用でも上げる。ID はファイルに置かず Secrets から、結果の ID は push の前に置き換える
+chk "公開用の cluster-upload は ID を Secrets から読み、結果の ID を置き換える" 'grep -q "secrets.CLUSTER_VENUE" "$REPO/.github/workflows/cluster-upload.yml" && grep -q "mask_ids.py" "$REPO/.github/workflows/cluster-upload.yml"'
+MI="$W/mi"; mkdir -p "$MI"; printf 'venue_abc123 group_xyz\n' > "$MI/r.txt"; python3 -I "$REPO/tools/cluster/mask_ids.py" "$MI" venue_abc123 group_xyz
+chk "mask_ids.py が ID を残さない" '! grep -q "venue_abc123\|group_xyz" "$MI/r.txt" && grep -q "venue#" "$MI/r.txt"'
 chk "pre-commit が公開用で見張りを通す" 'grep -q "privacy_guard.py . --public" "$REPO/tools/hooks/pre-commit"'
 chk "写しは workflows を残し、印を置き、最初の push は [skip ci]" 'grep -q "PUBLIC" "$REPO/tools/publish/snapshot.py" && grep -q "skip ci" "$REPO/tools/publish/snapshot.py" && ! grep -q "shutil.move(wf" "$REPO/tools/publish/snapshot.py"'
 # 2026-12-15 指示 20261215141000094(ユーザー「送り込みと洗い直しに時間がかかるのは仕方ないことで、改善できないの？」): 確かめ済みの中身は洗い直さない・差だけ送る・過去の回の画は送らない
