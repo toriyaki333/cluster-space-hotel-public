@@ -20,8 +20,6 @@ for (const p of place) {   // 置き場の表: 部品の名前・位置・向き
 }
 const go = v => { camera.position.set(...v.pos); camera.lookAt(...v.look); };
 const bar = document.getElementById('v');
-// 置いた物ごとの視点を place.json の行から自動で作る(2026-12-20 指示 00125: ブラウザの無いミューズくんでも、撮った画で置いた物を見られる)。名前は「p行番号_部品」
-place.forEach((p, i) => views.push({ name: `p${String(i + 1).padStart(2, '0')}_${p.part}`, pos: [p.pos[0] + 2.2, (p.pos[1] || 0) + 1.5, p.pos[2] + 2.2], look: [p.pos[0], (p.pos[1] || 0) + .6, p.pos[2]] }));
 for (const v of views) { const b = document.createElement('button'); b.dataset.n = v.name; b.textContent = v.name; b.onclick = () => go(v); bar.appendChild(b); }
 go(views[0]);
 // 歩く(2026-12-20 指示 20261220123800125): WASD か矢印で進む、マウスか指でドラッグして向きを変える。撮影(window.__T がある時)は動かさない
