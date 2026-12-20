@@ -330,7 +330,6 @@
 - 2026-12-20 12:35 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-20-c97cdaa-r10。確かめ: docs/debug/pipeline/2026-12-20-c97cdaa-r10/judge.txt
 - 2026-12-20 12:38 [予約表] 指示 20261220120400116: 色だけ違う材質を1つにまとめ色を頂点に(Builder の MERGECOL、既定で使う。scene.json では m の組 1013 → 139 の見当)。指示 00121: 雛形を撮る template-shot.yml。確かめ: 未確かめ(予約表と template-shot)
 - 2026-12-20 12:40 [予約表] 指示 20261220123800125: 雛形を歩ける形に(WASD・ドラッグ)、置いた物ごとの視点を place.json から自動で作り撮る、template-shot が同じ push で GitHub Pages に載せる(Pages の Source を GitHub Actions にするのはユーザー)、ミューズくん向けの手順 docs/muse-place.md。確かめ: 未確かめ(template-shot の結果待ち)
-- 2026-12-20 12:41 [予約表] 指示 20261220120400116: 色だけ違う材質を1つにまとめ、色を頂点に(Builder の MERGECOL、既定で使う。scene.json の数えで m の組 1013 → 139)。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-20 12:41 [予約表] 予約表: 00116 の材質をまとめる直しを積んだ
 - 2026-12-20 12:42 [予約表] 指示 20261220123800125 の変更: ミューズくんはクラウドブラウザで Pages を開けるので、置いた物ごとの自動の視点は外し、手順を「place.json に1行→保存→ページを開く」に。確かめ: 未確かめ
 - 2026-12-20 12:52 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 17 分・Claude 0 回・docs/debug/pipeline/2026-12-20-6d2744f-r11。確かめ: docs/debug/pipeline/2026-12-20-6d2744f-r11/judge.txt

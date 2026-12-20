@@ -76,5 +76,3 @@ namespace UnityEngine { public partial class Material { public Vector4 GetVector
 namespace UnityEditor { public partial class SerializedProperty{ public int intValue; public int arraySize; public SerializedProperty GetArrayElementAtIndex(int i)=>null; public SerializedProperty FindPropertyRelative(string n)=>null; } }
 // 2026-12-20 指示 20261220120400116: 描く回数の内訳(一番上の親ごと)。Transform.root は ScriptReference の UnityEngine.Transform
 namespace UnityEngine { public partial class Transform{ public Transform root => this; } }
-// 2026-12-20 指示 20261220120400116: 色だけ違う材質をまとめる(Builder.ColMergeMat)。Material(Material) は ScriptReference の UnityEngine.Material の写しの作り方
-namespace UnityEngine { public partial class Material { public Material(Material source) : this((Shader)null) {} } }
