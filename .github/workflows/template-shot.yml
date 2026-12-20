@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     # 2026-12-20 指示 20261220134100129: 宇宙ホテルのブラウザ版(座る・ワープを試せる形)も同じ Pages の /hotel/ に載せる
-    paths: [templates/preview/**, templates/hotel/**, tools/export/make_pages_hotel.py, tools/export/test_hotel_sit.js, Assets/SpaceHotel/Data/seats.json, Assets/SpaceHotel/Data/lift_buttons.json, .github/workflows/template-shot.yml]
+    paths: [templates/preview/**, templates/hotel/**, tools/export/make_pages_hotel.py, tools/export/test_hotel_sit.js, Assets/SpaceHotel/Data/seats.json, Assets/SpaceHotel/Data/lift_buttons.json, Assets/SpaceHotel/Data/seats_on.json, .github/workflows/template-shot.yml]
   workflow_dispatch:
 permissions:
   contents: write

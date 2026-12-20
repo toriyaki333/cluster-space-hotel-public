@@ -441,6 +441,16 @@ chk "採否: 比べた場所が相手より少ない回は捨てる" '! python3 
 # 2026-12-20 指示 20261220134100129「ブラウザでテストしたい」: 宇宙ホテルのブラウザ版に座る・ワープの仕掛けが入り、文法が通り、自動の試しが template-shot で回る
 chk "ブラウザ版の宇宙ホテル: 歩きの中身を出し、座る・ワープの仕掛けと席の表が入る" 'python3 "$REPO/tools/export/make_site.py" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > /dev/null && (cd "$REPO" && python3 tools/export/make_pages_hotel.py "$W/hotel" > /dev/null) && grep -q "window.__W=" "$W/hotel/script.js" && grep -q "if(window.__SIT)" "$W/hotel/script.js" && grep -q "sit.js" "$W/hotel/index.html" && node --check "$W/hotel/sit.js" && [ -s "$W/hotel/seats.json" ] && grep -q "test_hotel_sit.js" "$REPO/.github/workflows/template-shot.yml"'
 
+# 2026-12-20 指示 20261220142800131「通ったら上げて」: 予約表の行の段 upload で、main に入った後に上げる段を呼ぶ。upload.env が変わった時だけ・ブラウザ版も載せ直す
+QU="$W/qu.txt"; printf '待ち claude/a windows check,floors,upload # x\n' > "$QU"
+chk "予約表: 段 upload を受け付け、main に入った後に cluster-upload とブラウザ版を呼ぶ(upload.env が変わった時だけ上げる)" 'python3 -I "$REPO/tools/world/queue.py" pick "$QU" | grep -q "steps=,check,floors,upload," && grep -q "cluster-upload.yml/dispatches" "$REPO/.github/workflows/world-queue.yml" && grep -q "grep -qx \"tools/cluster/upload.env\"" "$REPO/.github/workflows/world-queue.yml" && grep -q "template-shot.yml/dispatches" "$REPO/.github/workflows/world-queue.yml" && grep -q "workflow_dispatch:" "$REPO/.github/workflows/cluster-upload.yml"'
+
+# 2026-12-20 コーディネーター(ミス1 の仕組みを確かめる): わざと「中身を入れる前に使う変数」(r14 と同じ形)を入れると、mcs は通り Roslyn の段で止まる。dotnet の無い所(手元)は飛ばした旨を出す
+RS="$W/rs"; mkdir -p "$RS/tools" "$RS/Assets/SpaceHotel"; cp -r "$REPO/tools/compile-check" "$REPO/tools/ci" "$RS/tools/"; cp -r "$REPO/Assets/SpaceHotel/Editor" "$RS/Assets/SpaceHotel/"
+printf 'public static class BadWhy { static bool S(out string w){w="";return true;} public static string F(object to){ if (to != null && S(out var why)) return "ok"; else return (to == null ? "x" : why); } }\n' > "$RS/tools/ci/BadWhy.cs"
+sh "$RS/tools/compile-check/check.sh" > "$RS/o.txt" 2>&1; echo "  わざと入れた未代入: $(grep -E "Roslyn|CS0165" "$RS/o.txt" | head -2 | tr '\n' ' ')"
+chk "わざと未代入の変数を使うと、Roslyn の段で止まる(dotnet の無い所は飛ばす)" 'if command -v dotnet >/dev/null 2>&1; then grep -q "CS0165" "$RS/o.txt" && grep -q "Roslyn(Unity と同じ)で止まった" "$RS/o.txt"; else grep -q "dotnet が無いので飛ばした" "$RS/o.txt"; fi'
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"

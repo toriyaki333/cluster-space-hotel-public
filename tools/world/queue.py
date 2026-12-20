@@ -9,7 +9,7 @@ import re, sys
 A = sys.argv[1:]; F = A[1]
 L = open(F, encoding="utf-8").read().splitlines()
 ROW = re.compile(r"^(待ち|回し中|済|ng) +(\S+) +(\S+)((?: +[a-z,]+)?)(.*)$")
-STEPS = {"ref", "export", "bgm", "check", "floors"}
+STEPS = {"ref", "export", "bgm", "check", "floors", "upload"}   # upload: 2026-12-20 指示 00131。採って main に入れた後、候補が upload.env に「# 指示:」の行を足していれば cluster へ上げる
 def save(): open(F, "w", encoding="utf-8").write("\n".join(L) + "\n")
 if A[0] == "pick":
     for i, l in enumerate(L):

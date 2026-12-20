@@ -29,8 +29,12 @@ if "CLUSTER_THUMBNAIL: /work/tools/cluster/thumbnail.jpg" not in wf or "-e CLUST
 if not (R / "tools/cluster/thumbnail.jpg").exists():
     bad.append("tools/cluster/thumbnail.jpg が無い")
 on = re.search(r"^on:\n((?:  .*\n)+)", wf, re.M)
-if not on or [x.strip() for x in on.group(1).strip().splitlines()] != ["push:", "branches: [main]", "paths: [tools/cluster/upload.env]"]:
-    bad.append("cluster-upload.yml が upload.env の push 以外でも動く")
+# 2026-12-20 指示 20261220142800131: 予約表からの呼び出し(workflow_dispatch)も許す。ただし、その取り込みで upload.env が変わった時だけ上げる確かめが gate にあること
+ol = [x.strip() for x in on.group(1).strip().splitlines() if not x.strip().startswith("#")] if on else []
+if ol[:3] != ["push:", "branches: [main]", "paths: [tools/cluster/upload.env]"] or any(x not in ("workflow_dispatch:", "inputs:") and not x.startswith("merge:") for x in ol[3:]):
+    bad.append("cluster-upload.yml が upload.env の push(と予約表からの呼び出し)以外でも動く")
+if "workflow_dispatch:" in ol and 'git diff --name-only "$M^1" "$M"' not in wf:
+    bad.append("予約表からの呼び出しで、取り込みで upload.env が変わったかを確かめていない")
 env = (R / "tools/cluster/upload.env").read_text(encoding="utf-8")
 if re.search(r"^UPLOAD=1$", env, re.M) and not re.search(r"^# 指示: 20\d{15} .*上げて", env, re.M):
     bad.append("UPLOAD=1 なのに「# 指示: 番号 …上げて…」の行が無い")

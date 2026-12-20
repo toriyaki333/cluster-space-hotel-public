@@ -18,6 +18,11 @@ on:
   push:
     branches: [main]
     paths: [tools/cluster/upload.env]
+  # 2026-12-20 指示 20261220142800131: 予約表(world-queue)が、upload.env の「# 指示:」の行が入った候補を main に取り込んだ時に呼ぶ(GITHUB_TOKEN の push はこの workflow を起こさないため)。
+  #   上げるかは今まで通り gate が upload.env(UPLOAD=1・指示の行)で決める
+  workflow_dispatch:
+    inputs:
+      merge: { description: '予約表が main に入れた取り込みの commit(この commit で upload.env が変わった時だけ上げる)', required: true, type: string }
 permissions:
   contents: write
   actions: read
@@ -53,6 +58,11 @@ jobs:
           CG: ${{ secrets.CLUSTER_GROUP }}
         run: |
           grep -qx 'UPLOAD=1' tools/cluster/upload.env || { echo "UPLOAD=1 ではないので上げない"; exit 0; }
+          # 2026-12-20 指示 20261220142800131: 予約表から呼ばれた時は、その取り込み(merge)で upload.env が変わった時だけ上げる(古い「上げて」の行で上げ直さない)
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            M="${{ inputs.merge }}"
+            git diff --name-only "$M^1" "$M" 2>/dev/null | grep -qx tools/cluster/upload.env || { echo "取り込み $M で upload.env が変わっていないので上げない"; exit 0; }
+          fi
           # 2026-12-15 指示 20261215141000092: cluster の ID は公開しない。2026-12-20 指示 20261220120500117「あげてみて」(非公開側の Actions が月の上限で止まった):
           #   公開用のリポジトリ(tools/publish/PUBLIC がある)では、ID をファイルに置かず Secrets の CLUSTER_VENUE・CLUSTER_GROUP から読み、前に登録したワールドにだけ上げる(新しく登録しない)。
           #   結果のファイルに出た ID は、push の前に sha256 の頭に置き換える
