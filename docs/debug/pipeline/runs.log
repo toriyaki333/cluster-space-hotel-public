@@ -11,3 +11,4 @@
 2026-12-20 12:50(JST) world-pipeline r11 6d2744f 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-6d2744f-r11
 2026-12-20 13:08(JST) world-pipeline r12 2d1968b 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-2d1968b-r12
 2026-12-20 13:27(JST) world-pipeline r13 0d144e2 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-0d144e2-r13
+2026-12-20 14:09(JST) world-pipeline r14 c9bf88f 結果=ng 見る所=2 → docs/debug/pipeline/2026-12-20-c9bf88f-r14
