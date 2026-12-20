@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.ur
 (async()=>{const t0=Date.now();
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:320,height:180}});pg.on('pageerror',e=>console.log('E:',e.message));
-await pg.goto('http://localhost:8126/#high');
+await pg.goto('http://localhost:8126/#high',{waitUntil:'domcontentloaded',timeout:180000});
 await pg.waitForFunction(()=>window.__S&&window.__heights,null,{timeout:180000});
 const pts=await pg.evaluate(()=>{const o=[];for(let x=-40;x<=40;x++)for(let z=-40;z<=40;z++){const h=window.__heights(x,z);if(h&&h.length)o.push({x,z,h:h.map(v=>Math.round(v*1000)/1000)})}return o});
 fs.writeFileSync(OUT,JSON.stringify({step:1,pts}));

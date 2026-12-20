@@ -5,7 +5,7 @@ const root='/tmp/sh/site',OUT='/tmp/sh/out';
 const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':({'.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream','.gltf':'model/gltf+json','.ogg':'audio/ogg'})[path.extname(p)]||'text/html'});r.end(d)})}).listen(8123);
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:1280,height:720}});pg.setDefaultTimeout(180000);pg.setDefaultNavigationTimeout(180000);pg.on('pageerror',e=>console.log('E:',e.message));pg.on('console',m=>{const t=m.text();if(t.startsWith('X:'))console.log(t)});
-await pg.addInitScript(()=>{window.__T=10});await pg.goto('http://localhost:8123/#high');
+await pg.addInitScript(()=>{window.__T=10});await pg.goto('http://localhost:8123/#high',{waitUntil:'domcontentloaded',timeout:180000});
 await pg.waitForFunction(()=>window.__S,null,{timeout:180000});await pg.waitForTimeout(1500);
 // 2026-12-13: 見本の毎コマの動きを止めてから書き出す(この後の動きの記録が、書き出した瞬間とつながるため)
 const tm={};let tt=Date.now();const lap=n=>{tm[n]=((Date.now()-tt)/1000).toFixed(1)+'秒';tt=Date.now()};lap('読み込み');

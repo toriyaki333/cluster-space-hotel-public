@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.ur
 (async()=>{const t0=Date.now();const lap=s=>console.log(`${s}: ${((Date.now()-t0)/1000).toFixed(1)} 秒`);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1});pg.on('pageerror',e=>console.log('E:',e.message));
-await pg.goto('http://localhost:8126/#high');
+await pg.goto('http://localhost:8126/#high',{waitUntil:'domcontentloaded',timeout:180000});
 await pg.waitForFunction(()=>window.__S,null,{timeout:180000});lap('見本を開いた');
 await pg.addStyleTag({content:'*{visibility:hidden!important} canvas{visibility:visible!important}'});
 // docs/ref/11 と同じ場所(ボタンの 11 番目)

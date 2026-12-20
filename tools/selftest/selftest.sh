@@ -499,6 +499,9 @@ srcs = re.findall(r"os\.path\.join\(R, .((?:tools|docs)/[^\x27\x22]+).\)", ms)
 bad = [f for f in srcs if not any(fnmatch.fnmatch(f, p) or fnmatch.fnmatch(f + "/x", p) for p in pats)]
 sys.exit(1 if bad else 0)
 PY'
+# 2026-12-20 指示 20261220223700157: 見本を開く page.goto が既定の 30 秒・「load」待ちで止まり、予約表 r27 の見本の撮り直しが落ちた(2026-12-14 shoot_extra と同じ形、その時は1つだけ直した)。
+#   見本の用意ができた合図は window.__S なので、goto は domcontentloaded と長い timeout にする。道具の全部の goto を見張る
+chk "見本を開く page.goto は全部 timeout を書く(既定の 30 秒で止めない)" '! grep -n "\.goto(" "$REPO"/tools/export/*.js "$REPO"/tools/models/*.js | grep -v "timeout"'
 # 2026-12-20 指示 20261220223700157: 本人が見て決めた上げる大きさは「大きさ上限:NNMB」で許す
 chk "採否: 「大きさ上限」がある時は本人の決めた MB まで許し(42→45 を上限 46 で採る)、越えたら捨てる(上限 44)" 'JUDGE_GROW=20261220223700157 JUDGE_GROW_MB=46 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/g1.txt" && ! JUDGE_GROW=20261220223700157 JUDGE_GROW_MB=44 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/g2.txt" && grep -q "上限 44.0 MB" "$CM/g2.txt"'
 QM=$(mktemp -d); printf '%s\n' '待ち claude/x windows check,floors # 7F 増えてよい:20261220223700157 大きさ上限:52MB' > "$QM/q.txt"
