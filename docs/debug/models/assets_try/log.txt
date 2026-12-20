@@ -1,8 +1,6 @@
-止まった: page.evaluate: TypeError: Cannot read properties of null (reading 'matrixWorld')
-    at Sprite.raycast (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:31729:43)
-    at intersectObject (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:51046:10)
-    at intersectObject (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:51056:4)
-    at Raycaster.intersectObjects (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:51024:4)
-    at eval (eval at evaluate (:377:30), <anonymous>:11:79)
-    at async <anonymous>:388:23
-    at /home/runner/work/cluster-space-hotel-public/cluster-space-hotel-public/tools/models/add_model.js:26:20
+2F_ラウンジチェア {"ok":true,"at":[-3.5,12.01,-24.06],"shift":0.07,"size":[1.56,1.17,1.54],"tri":6148,"imgs":3,"src":3,"tried":[]}
+2F_アームチェア {"ok":true,"at":[3.5,12.01,-24.06],"shift":0.03,"size":[1.13,1.07,1.14],"tri":5626,"imgs":3,"src":3,"tried":[]}
+1F_受付の台 {"ok":true,"at":[21.68,0.01,-12.89],"shift":0.04,"size":[1.65,0.95,1.19],"tri":7566,"imgs":3,"src":3,"tried":[]}
+入れ替え 椅子 {"n":4,"hidden":8,"tri":5626,"oldTri":368,"imgs":3,"src":3,"off":0.03,"at":[17.9,49.5,26.85]}
+止まった: Error: 椅子: 見つけた数 4 が決めた数 10 と違う
+    at /home/runner/work/cluster-space-hotel-public/cluster-space-hotel-public/tools/models/add_model.js:77:30
