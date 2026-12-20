@@ -387,6 +387,12 @@ chk "予約表: 実測を自動で書く" 'grep -q "minutes.py . --run" "$REPO/.
 # 2026-12-20 [予約表]: 回5 windows は場所を空ける rm と Docker を取るのを同時に始め、残り 5.6G で層を広げられず止まった。消し終えてから取る形を見張る
 chk "Docker を取る手順は、場所を空けてから取る(別々の nohup にしない)" '! grep -l "nohup sudo rm -rf" "$REPO"/.github/workflows/*.yml | xargs -r grep -l "docker pull" | grep -q .'
 chk "CLAUDE.md にコマンドの出力は RTK を通す決まり・根本原因の決まり" 'grep -q "RTK を通す" "$REPO/CLAUDE.md" && grep -q "根本原因" "$REPO/CLAUDE.md"'
+chk "座れる席の数が決めた数(274・1F sofa 22 など)で、seats.js のソファの間隔が見本のクッションと同じ(2026-12-15 輪切りを変えて 22 → 43 席、指示 00072)" 'python3 -I "$REPO/tools/selftest/seat_count.py" "$REPO"'
+SC="$W/sc"; mkdir -p "$SC/Assets/SpaceHotel/Data" "$SC/tools/export"; cp "$REPO/tools/export/make_site.py" "$SC/tools/export/"
+sed 's/i+=28)/i+=14)/' "$REPO/tools/export/seats.js" > "$SC/tools/export/seats.js"; cp "$REPO/Assets/SpaceHotel/Data/seats.json" "$SC/Assets/SpaceHotel/Data/"
+chk "わざと seats.js のソファを 14 枚ごとのままにすると失敗する" '! python3 -I "$REPO/tools/selftest/seat_count.py" "$SC" > /dev/null'
+cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"
+chk "わざと席を 295 にすると失敗する" '! python3 -I "$REPO/tools/selftest/seat_count.py" "$SC" > /dev/null'
 
 # 2026-12-20 指示 20261220110700114: 候補のブランチで呼ばれた組み立て・比べの結果が、候補の commit ごと main へ rebase されて食い違い、届かなかった。
 #   main と食い違う候補の上から push_result.sh を本当に動かし、main に結果だけが入るかを見る

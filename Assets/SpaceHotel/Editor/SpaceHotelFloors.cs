@@ -190,6 +190,7 @@ namespace SpaceHotel
                 r.AppendLine($"2F〜 の後処理を足した: {UPPER_NAME}_{UpperStamp()}");
             }
             r.AppendLine($"シーン: Builder {stamp}(前のシーン {was})、用意 {(DateTime.Now - tb).TotalSeconds:0.0} 秒、形 {root.GetComponentsInChildren<Renderer>(true).Length} 個");
+            r.AppendLine(SpaceHotelBuilder.LiftReport);   // 2026-12-15 [2F〜7F] エレベーターのボタン・扉の壁の数(指示 20261215121400076)
             r.AppendLine($"環境: FAST={Env("SPACEHOTEL_FAST")} FALLOFF={Env("SPACEHOTEL_FALLOFF")} CELL={Env("SPACEHOTEL_CELL")} SUN={Env("SPACEHOTEL_SUN")} / 描く物 {SystemInfo.graphicsDeviceName} / CPU {SystemInfo.processorCount} 個");
 
             string refDir = Environment.GetEnvironmentVariable("SPACEHOTEL_REF_DIR") ?? "";

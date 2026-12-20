@@ -64,7 +64,9 @@ import math, os
 anims = []
 AP = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'anim.json.gz')
 # 2026-12-15 [色] 指示 20261215113800070「魚が動いてない」: 海の生き物(魚の群れ・水槽の小魚・クラゲ・クジラ・エイ)も動かす
-ON = set((sys.argv[3] if len(sys.argv) > 3 else 'armi,fish,aqf,jelly,whale,manta,meteor').split(','))
+# 2026-12-15 [2F〜7F] 指示 20261215121400071「看板の表示、動かなくなっている」: 入口の看板の輪の回転(sign、見本 script.js 826・1685 行)も動かす
+#   指示 20261215121400075「カゴはアニメーションで動くはず」: エレベーター2台(カゴ・乗り場の扉・階の針、lift0・lift1、見本 1649・1677 行)も動かす
+ON = set((sys.argv[3] if len(sys.argv) > 3 else 'armi,fish,aqf,jelly,whale,manta,meteor,sign,lift0,lift1').split(','))
 # 骨でまとめる群れ(Builder が群れと材質ごとに1つの SkinnedMeshRenderer にし、群れごとに Animator 1つで動かす。
 #   1匹ずつ形と Animator を作ると、描く回数と Animator が千を超えて重いため)
 SKIN = {'fish', 'aqf', 'jelly', 'whale', 'manta'}
@@ -303,6 +305,15 @@ if os.path.exists(AP):
         print(f"並べた形 {e['grp']} {e['n']}個: 周期あり {len(ok)}・周期(秒) 最小 {min(ok)*e['dt'] if ok else 0:.1f} 最大 {max(ok)*e['dt'] if ok else 0:.1f} 種類 {len(set(ok))} 記録の点 {sum(x+1 for x in ok)}")
     print('記録の長さ', round(A['L'], 1), '秒・刻み', round(D, 4), '秒')
 for x in draws: x.setdefault('an', -1)
+# 2026-12-15 [2F〜7F] 指示 20261215121400071: 見本の模様のずれ(看板の文字・矢印、ticker・売店の LED など。script.js 1685 行で毎こま offset を足す)を、
+#   画像ごとの速さ(1秒あたりの uv のずれ)として渡す。Builder が材質の _MainTexScroll などに入れ、シェーダーが時間でずらす(Animator は使わない)
+if os.path.exists(AP):
+    nsc = 0
+    for sc in A.get('scroll', []):
+        if sc['lin'] and 0 <= sc['tex'] < len(texs) and (sc['sp'][0] or sc['sp'][1]):
+            texs[sc['tex']]['scr'] = [sc['sp'][0], sc['sp'][1]]; nsc += 1
+    kinds = _co.Counter(m['kind'] for m in mats for k in ('map', 'emap', 'amap') if m[k] >= 0 and 'scr' in texs[m[k]])
+    print(f'模様のずれ: 画像 {nsc} 枚・材質の種類 {dict(kinds)}(直線でない物 {sum(1 for sc in A.get("scroll", []) if not sc["lin"])} 枚は動かさない)')
 U = dict(geos=geos, mats=mats, draws=draws, texs=texs, lights=lights, fogCol=d['fog']['color'], fogD=.016, anim=anims)
 with gzip.open(out, 'wt') as f: json.dump(U, f, separators=(',', ':'))
 print('ok', len(geos), len(mats), len(draws))

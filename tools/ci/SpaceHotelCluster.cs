@@ -121,6 +121,7 @@ namespace SpaceHotel
                 }
                 if (UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Length == 0) rep.AppendLine("音: なし");
                 rep.AppendLine(SpaceHotelBuilder.SeatReport);
+                rep.AppendLine(SpaceHotelBuilder.LiftReport);
                 rep.AppendLine(Stats());   // 2026-12-15 [色] 質問「ワールドのオブジェクト数はどれくらい」・指示 20261215121400077「重い」: 実測の数   // 2026-12-15 [2F〜7F] 座れる椅子の数(指示 20261215090800068)
 
                 // 2. 落ちた時の高さ: 建物(1000 m を超える空・地球は除く)の一番下から 20 m 下

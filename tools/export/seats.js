@@ -66,11 +66,11 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatri
     const top=c0.clone();top.y+=3;ray.set(top,new THREE.Vector3(0,-1,0));const hit=ray.intersectObject(m,false)[0];if(!hit)continue;
     const pa=m.parent;let to;if(pa&&pa.isGroup&&pa.children.length>2)to=new THREE.Vector3().setFromMatrixPosition(pa.matrixWorld);else to=new THREE.Vector3(0,0,0);
     add(k,ms,hit.point,to.sub(hit.point),pts(ms))}}
-  // 3. 長いソファ(背中のクッションごとに1席)
+  // 3. 長いソファ(背中のクッションごとに1席)。2026-12-15 指示 20261215121400072 で見本の輪切りを 4 cm にしたので、クッション(make_site.py の i%28===14)と同じ 28 枚ごと
   for(const m of allM){const mt=m.material;if(Array.isArray(mt)||!mt.color||mt.color.getHex()!==0xcfd2e2||!m.geometry.index)continue;const p=m.geometry.attributes.position;if(p.count%10)continue;
     const NR=p.count/10,V=i=>new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);
-    for(let i=7;i<NR;i+=14){const P2=V(i*10+2),P3=V(i*10+3);const S=P2.clone().add(P3).multiplyScalar(.5);const vs=[];
-      for(let j=Math.max(0,i-7);j<Math.min(NR,i+7);j++)for(let k=0;k<10;k++)vs.push(V(j*10+k));add('sofa',[m],S,P2.clone().sub(P3),vs)}}
+    for(let i=14;i<NR;i+=28){const P2=V(i*10+2),P3=V(i*10+3);const S=P2.clone().add(P3).multiplyScalar(.5);const vs=[];
+      for(let j=Math.max(0,i-14);j<Math.min(NR,i+14);j++)for(let k=0;k<10;k++)vs.push(V(j*10+k));add('sofa',[m],S,P2.clone().sub(P3),vs)}}
   const count={};for(const q of seats){const key=q.f+'F '+q.k;count[key]=(count[key]||0)+1}
   return {seats,count,noexit:seats.filter(q=>!q.e.length).length}});
 fs.writeFileSync(OUT,JSON.stringify(res));
