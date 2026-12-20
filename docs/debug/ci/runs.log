@@ -83,3 +83,4 @@
 2026-12-20 14:02(JST) r3 6185a0b 版? 結果=ok  全体=303秒 Docker=63秒 Unity=93.7秒 画=0枚 → docs/debug/ci/2026-12-20-6185a0b-r3
 2026-12-20 14:09(JST) cluster-check windows r14 c9bf88f 結果=終わりの印か cluster_report.txt がありません(unity_tail.txt)  → docs/debug/ci/2026-12-20-c9bf88f-cluster-windows-r14
 2026-12-20 14:46(JST) cluster-check windows r16 f314e79 結果=ok  → docs/debug/ci/2026-12-20-f314e79-cluster-windows-r16
+2026-12-20 15:10(JST) cluster-upload r3 9029067 結果=ok  → docs/debug/ci/2026-12-20-9029067-cluster-upload-r3

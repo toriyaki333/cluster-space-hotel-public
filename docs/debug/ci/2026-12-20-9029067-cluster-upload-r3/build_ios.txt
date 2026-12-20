@@ -1,0 +1,19 @@
+﻿cluster に上げる前の確かめ(上げない): 向け ios / 名前 venue#69c466cc0da8 / Unity 6000.2.6f2
+カメラの描く範囲: 0.05 m から 6000 m(見本と同じ。cluster の既定は 1000 m まで)
+作る: 37 秒
+音: BGM / bgm_loop 64.0 秒 / くり返し True / 起動で鳴る True / 2D True / 音量 1.00 / 読み方 Streaming
+座れる椅子: 104 席(表 274 のうち seats_on.json で外した 170・Ridable Item 104・降りる所あり 104・CCK あり) / 1F dining 56 / 1F sofa 22 / 1F tub1 4 / 7F bench 1 / 7F chair7 10 / 7F stool 11
+エレベーターのボタン: 24 個(押せる Item 24)・行き先 8 か所(ワープ 8)・扉の見えない壁 14・CCK あり
+動きの確かめ(Play しない): 席 104(座るギミック Ridable Item・Item 104・当たり判定 104・一緒に付けられない物 0・降りられる 78・降りる所なし 0・足元がだめ 26) / ボタン 24(行き先あり 24) / ワープ 8(着く所よし 8) / 動く物 Animator 58(動きあり 58) / 出現場所 1(立てる 1) / だめ 26
+  だめな所(先頭 12): Seat_7F_stool_249(ふさがり c63_0_std) / Seat_7F_stool_240(ふさがり c63_0_std) / Seat_7F_stool_245(ふさがり c63_0_std) / Seat_7F_chair7_126(ふさがり c79_0_std) / Seat_7F_stool_244(ふさがり c63_0_std) / Seat_7F_stool_246(ふさがり c63_0_std) / Seat_1F_tub1_002(ふさがり c62_0_std) / Seat_7F_chair7_120(ふさがり c79_0_std) / Seat_7F_chair7_125(ふさがり c79_0_std) / Seat_1F_tub1_000(ふさがり c62_0_std) / Seat_7F_chair7_127(ふさがり c79_0_std) / Seat_7F_stool_242(ふさがり c63_0_std)
+物の数(実測、組み立て前のシーン): GameObject 6673 個・形(MeshRenderer 1047・骨の形 10、骨 1301)・描く回数の上限 1057 回(全部が見えた時、光の描き足しは別)・三角形 2,723,941・頂点 2,835,469・光 1(点 0・スポット 1)・Animator 58・当たり判定 216
+  三角形の多い形(上位 8): c1_0_basic 650,333 / c29_0_std 349,592 / s_jelly_m221_0_basic(骨) 146,300 / c64_0_std 118,032 / c69_0_std 67,584 / c4_0_ext 65,616 / c37_0_std 55,680 / c70_0_std 50,232
+  流れ星: Animator 4・濃さの動き 4・長さ 120 秒
+  1000 m(cluster の既定)より先にかかる形 7 個(出現場所から、箱の近い所〜遠い所): g6_gen(SpaceHotel/G3) 976〜1650 m 一部切れる / g5_gen(SpaceHotel/G3) 0〜2444 m 一部切れる / g3_gen(SpaceHotel/G3) 281〜2239 m 一部切れる / g2_gen(SpaceHotel/G2) 61〜1798 m 一部切れる / g4_gen(SpaceHotel/G3) 273〜2527 m 一部切れる / g1124_gen(SpaceHotel/G6) 1102〜1590 m 全部切れる / g1_gen(SpaceHotel/G1) 96〜1740 m 一部切れる
+空: スカイボックス SpaceHotel/G0Sky・まわりの光 Trilight・描く範囲 6000 m を超える形 0 個
+落ちた時の高さ: -230.0 m(建物の一番下 -210.0 m の 20 m 下。見当)
+CCK の検査: 通った 
+組み立て: 96 秒
+  iOS: 40.0 MB(venue#69c466cc0da8)
+合計 40.0 MB・1 個
+全体: 133 秒 / 結果: ok
