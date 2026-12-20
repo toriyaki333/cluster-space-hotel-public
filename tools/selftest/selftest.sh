@@ -489,6 +489,9 @@ chk "採否: 上げる大きさ(Windows MB)が 2% より増えた回は捨てる
 chk "採否: 「増えてよい:指示番号」がある時は大きさの増え 42→45 MB を許して採る・上限 +15% を越えたら捨てる" 'JUDGE_GROW=20261220185500154 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/g.txt" && grep -q "許した(指示 20261220185500154)" "$CM/g.txt" && sed "s/45.0/50.0/" "$CM/a/summary.json" > "$CM/c.json" && ! JUDGE_GROW=20261220185500154 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/c.json" "$CM/b/summary.json" > /dev/null'
 QG=$(mktemp -d); printf '%s\n' '待ち claude/x windows ref,export,check,floors # 2F ソファ 増えてよい:20261220185500154' > "$QG/q.txt"
 chk "予約表: 行の「増えてよい:指示番号」を grow に出す" 'python3 -I "$REPO/tools/world/queue.py" pick "$QG/q.txt" | grep -q "^grow=20261220185500154$"'
+# 2026-12-20 指示 20261220200900156: 減らした形を Unity で測るだけの回。「試しだけ:指示番号」の行は採っても main に入れない
+QS=$(mktemp -d); printf '%s\n' '待ち claude/x windows ref,export,check,floors # 7F 椅子減らし 試しだけ:20261220200900156' > "$QS/q.txt"
+chk "予約表: 行の「試しだけ:指示番号」を trial に出し、world-queue はその時 main に取り込まない" 'python3 -I "$REPO/tools/world/queue.py" pick "$QS/q.txt" | grep -q "^trial=20261220200900156$" && grep -q "needs.pick.outputs.trial" "$REPO/.github/workflows/world-queue.yml" && grep -q "trial: \${{ steps.p.outputs.trial }}" "$REPO/.github/workflows/world-queue.yml"'
 
 # 2026-12-20 指示 20261220150500133: CCK の仕掛けの値は、列挙の名前と画面の表示名・選べる名前の一覧を報告に出してから原因と言う
 chk "上げる前の確かめが、ボタンの送る先の画面の名前と選べる名前を出す" 'grep -q "enumDisplayNames\[tp.enumValueIndex\]" "$REPO/tools/ci/SpaceHotelCluster.cs" && grep -q "選べる名前" "$REPO/tools/ci/SpaceHotelCluster.cs"'

@@ -403,3 +403,4 @@
 - 2026-12-20 19:18 [バッチ化] 指示 00155: ワールドに入れる ArmChair 01 を配布元のまま docs/models/ArmChair_01/original に置く段(tools/models/keep.txt)を try-model に足した。済んだ 7F の試しの設定は done/ へ(確かめ: 未確かめ)
 - 2026-12-20 19:25 [バッチ化] 予約表に 00154・00155 を積んだ(見本の撮り直し・書き出し・組み立て・比べ、本人が決めた重さの増えを許す印つき、cluster には上げない)(確かめ: 未確かめ、予約表の結果待ち)
 - 2026-12-20 19:48 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 21 分・Actions 33 分・Claude 0 回・docs/debug/pipeline/2026-12-20-3c9810f-r22。確かめ: docs/debug/pipeline/2026-12-20-3c9810f-r22/judge.txt
+- 2026-12-20 20:13 [予約表/バッチ化] 指示 00156: 予約表の行に「試しだけ:指示番号」を足すと、Unity で組み立てて測るが main に入れない形を足した(queue.py の trial・world-queue)。確かめ: selftest の「試しだけ」の行

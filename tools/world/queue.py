@@ -20,7 +20,8 @@ if A[0] == "pick":
                 L[i] = f"ng {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)} / 行の形が違う"; save(); continue
             L[i] = f"回し中 {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)}"; save()
             gw = re.search(r"増えてよい:(20\d{15})", m.group(5))   # 2026-12-20 指示 00154: 本人が決めた重さの増え(judge.py の JUDGE_GROW)
-            print(f"found=1\nbranch={m.group(2)}\nplatforms={m.group(3)}\nsteps=,{st},\ngrow={gw.group(1) if gw else ''}"); sys.exit(0)
+            tr = re.search(r"試しだけ:(20\d{15})", m.group(5))   # 2026-12-20 指示 00156: 測るだけで main に入れない(採否は出すが取り込まない)
+            print(f"found=1\nbranch={m.group(2)}\nplatforms={m.group(3)}\nsteps=,{st},\ngrow={gw.group(1) if gw else ''}\ntrial={tr.group(1) if tr else ''}"); sys.exit(0)
     print("found=0"); sys.exit(0)
 if A[0] == "mark":
     br, st, note = A[2], A[3], " ".join(A[4:])

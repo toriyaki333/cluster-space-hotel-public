@@ -30,6 +30,7 @@ jobs:
       platforms: ${{ steps.p.outputs.platforms }}
       steps: ${{ steps.p.outputs.steps }}
       grow: ${{ steps.p.outputs.grow }}
+      trial: ${{ steps.p.outputs.trial }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: main, fetch-depth: 0 }
@@ -101,7 +102,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$D" docs/debug/pipeline/runs.log; git commit -q -m "予約表 r${{ github.run_number }} の要約($B: $V)"
           S=ng; N="$V: $D/judge.txt"
-          if [ "$V" = 採る ]; then
+          if [ -n "${{ needs.pick.outputs.trial }}" ]; then S=済; N="試しだけ(指示 ${{ needs.pick.outputs.trial }}、main に入れない・判定は $V): $D"   # 2026-12-20 指示 00156
+          elif [ "$V" = 採る ]; then
             H=$(git rev-parse HEAD)
             # 2026-12-20 指示 20261220110700114: 回っている間に main 側の手順(seats など)が書き出しの記録を書くと食い違い、採ったのに入らなかった。
             #   候補は回し始めに main を取り込み済みなので、その後の食い違いは書き出しの記録だけ。候補の側(この回で作った物)を取る
@@ -119,7 +121,7 @@ jobs:
           echo "$S $B: $N" >> "$GITHUB_STEP_SUMMARY"
           # 2026-12-20 指示 20261220142800131「通ったら上げて」・00132「上げるまでの流れも最適化」: GITHUB_TOKEN の push は他の workflow を起こさないので、
           #   main に入った後の段をここから呼ぶ。上げるのは、行の段に upload があり、取り込みで tools/cluster/upload.env が変わった(候補に「# 指示:」の行がある)時だけ
-          if [ "$S" = 済 ]; then
+          if [ "$S" = 済 ] && [ -z "${{ needs.pick.outputs.trial }}" ]; then   # 試しだけの回は main が変わらないので後の段も呼ばない
             CH=$(git diff --name-only "$H" HEAD)
             if echo "$STEPS" | grep -q ",upload,"; then
               if echo "$CH" | grep -qx "tools/cluster/upload.env"; then MG=$(git log --merges --format=%H -1 --grep "予約表から取り込み: $B"); gh api -X POST "repos/${{ github.repository }}/actions/workflows/cluster-upload.yml/dispatches" -f ref=main -f "inputs[merge]=$MG" && echo "cluster へ上げる段を呼んだ" >> "$GITHUB_STEP_SUMMARY"
