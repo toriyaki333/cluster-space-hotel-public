@@ -53,7 +53,7 @@
     if (window.__SIT) { getOff(); return; }
     const R = ray(e); let best = null;
     for (const q of seats) { const t = hitBox(R, q.c, q.z, q.fw); if (t != null && (!best || t < best.t)) best = { t, q }; }
-    for (const b of L.btns) { const t = hitBox(R, b.c, [.18, .13, .06], [b.n[0], b.n[2]]); if (t != null && (!best || t < best.t)) best = { t, b }; }
+    for (const b of L.btns) { const t = hitBox(R, b.c, b.s ? [b.s[0], b.s[1], .1] : [.18, .13, .06], [b.n[0], b.n[2]]);   // 2026-12-20 指示 00137: 押す所はボタンの見た目と同じ大きさ if (t != null && (!best || t < best.t)) best = { t, b }; }
     if (!best) return;
     if (dist(R, best.t) > REACH) { say(`遠い(${dist(R, best.t).toFixed(1)} m)。近づいてクリック`); return; }
     if (best.q) sit(best.q); else press(best.b);

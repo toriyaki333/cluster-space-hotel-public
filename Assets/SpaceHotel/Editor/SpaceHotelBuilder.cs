@@ -1082,7 +1082,7 @@ namespace SpaceHotel
         // Item の ID は 0x4C49… + 番号で決める(上げ直しても同じ ID。椅子は 0x5348…)。
         [Serializable] class LiftBtnList { public LiftBtn[] btns; public LiftWarp[] warps; public LiftBlock[] blocks; }
         [Serializable] class LiftBlock { public int l, f; public float[] c, n, s; }
-        [Serializable] class LiftBtn { public int l, f, t; public float[] c, r, u, n; }
+        [Serializable] class LiftBtn { public int l, f, t; public float[] c, r, u, n, s; }   // s: 押す所の大きさ[横,縦](2026-12-20 指示 00137、無ければ前の .18×.13)
         [Serializable] class LiftWarp { public int l, t; public float[] p, fw; }
         public static string LiftReport = "エレベーターのボタン: 作っていない";
         static Type FindCck(string name)
@@ -1123,7 +1123,7 @@ namespace SpaceHotel
                 var b = L.btns[i];
                 var go = new GameObject($"LiftBtn_L{b.l}_{b.f + 1}F_to{b.t + 1}F"); go.transform.SetParent(top.transform, false);
                 go.transform.SetPositionAndRotation(Fz(new Vector3(b.c[0], b.c[1], b.c[2])), Quaternion.LookRotation(Fz(new Vector3(b.n[0], b.n[1], b.n[2])), Fz(new Vector3(b.u[0], b.u[1], b.u[2]))));
-                var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(.18f, .13f, .14f); bc.center = new Vector3(0, 0, .04f);
+                var bc = go.AddComponent<BoxCollider>(); bc.size = b.s != null && b.s.Length == 2 ? new Vector3(b.s[0], b.s[1], .14f) : new Vector3(.18f, .13f, .14f); bc.center = new Vector3(0, 0, .04f);   // 2026-12-20 指示 00137: 見た目のボタン(28 cm 角)と同じ大きさ
                 // 2026-12-20 指示 20261220150500133「エレベーターも使えないじゃないか」: 押す箱を前(+Z = 板の外向き n)へ 11 cm 出す。
                 //   前は箱の厚み 6 cm が板の中心にあり、板の形(建物の当たり判定)と重なってクリックが板に当たっていた見当(SpaceHotelCluster の「クリックの線」で確かめる)
                 if (trigT == null) continue;
