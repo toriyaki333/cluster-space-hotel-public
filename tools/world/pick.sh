@@ -28,7 +28,15 @@ fi
 if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   W=$(mktemp -d); rmdir "$W"
   git fetch -q origin "$B" && git worktree add -q --detach "$W" FETCH_HEAD
-  if git -C "$W" merge -q --no-edit origin/main -m "予約表: main を取り込む [skip ci]"; then git -C "$W" push -q origin "HEAD:refs/heads/$B" || echo "候補への取り込みは push できなかった(main 側で workflow が変わった時は Actions の権限で断られる)。候補のまま組み、採った時の main への取り込みで合わせる"
+  # 2026-12-20 指示 20261220223700157: main で道具を直すと main でも書き出し・席の表が走り、その出力(Assets/SpaceHotel/Data・docs/debug/export・docs/ref)が
+  #   候補の同じ出力と食い違って ng になった(2回)。出力だけの食い違いは候補の側を取る(候補の見本から作った物。段に ref・export があれば回の中で作り直す)。
+  #   ほかのファイルが1つでも食い違えば今までどおり ng
+  GEN='^(Assets/SpaceHotel/Data/|docs/debug/export/|docs/ref/)'
+  mg() { git -C "$W" merge -q --no-edit origin/main -m "予約表: main を取り込む [skip ci]" && return 0
+    U=$(git -C "$W" diff --name-only --diff-filter=U); [ -n "$U" ] && ! echo "$U" | grep -qvE "$GEN" || return 1
+    echo "$U" | while read -r f; do git -C "$W" checkout -q --ours -- "$f" && git -C "$W" add -- "$f"; done
+    git -C "$W" commit -q --no-edit -m "予約表: main を取り込む(書き出しの出力の食い違いは候補の側) [skip ci]"; }
+  if mg; then git -C "$W" push -q origin "HEAD:refs/heads/$B" || echo "候補への取り込みは push できなかった(main 側で workflow が変わった時は Actions の権限で断られる)。候補のまま組み、採った時の main への取り込みで合わせる"
   else git -C "$W" merge --abort; python3 -I tools/world/queue.py mark "$Q" "$B" ng main と食い違い、候補のブランチで取り込みを直す; echo "found=0" >> "$OUT"; fi
   git worktree remove --force "$W"
 fi
