@@ -357,3 +357,4 @@
 - 2026-12-20 14:35 [予約表] 00131 候補に upload.env の指示の行(通ったら上げて)と回8 を足した
 - 2026-12-20 14:37 [予約表] 予約表: 00127〜00131 を段 upload つきで積み直した
 - 2026-12-20 14:38 [予約表] 00132 流れの見直しと減らし方を docs/saving.md に書き、README の頭からたどれるようにした(額は書かない)
+- 2026-12-20 14:48 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-20-f314e79-r16。確かめ: docs/debug/pipeline/2026-12-20-f314e79-r16/judge.txt

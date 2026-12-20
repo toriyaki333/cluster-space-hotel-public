@@ -19,4 +19,4 @@ ng claude/project-thread-66ongx windows export,check,floors # 00071 看板・000
 済 claude/project-thread-66ongx windows check,floors # 00126 色でまとめた形を 8 m の升目ごとに分ける(三角形を減らす。見た目は採否の4項目で見る) / main に入れた: docs/debug/pipeline/2026-12-20-0d144e2-r13・実測 10 分・Actions 19 分
 ng claude/project-thread-66ongx windows check,floors # 00127 上げる前の動きの確かめ(席の降りる所・ボタンとワープ・動く物・出現場所)を足す(見た目は変えない) / 捨てる: docs/debug/pipeline/2026-12-20-c9bf88f-r14/judge.txt・実測 33 分・Actions 18 分
 ng claude/project-thread-66ongx windows check,floors # 00127・00128・00130 上げる前の動きの確かめ(座るギミック・降りる所・ボタンとワープ・動く物)と、座れる席を案2 の 104 席に(r14 の止まりを直して積み直し) / 候補が workflow のファイルを変えている(Actions からは push できない)。Claude が workflow の変更を先に main に入れ、候補に main を取り込んでから積み直す
-回し中 claude/project-thread-66ongx windows check,floors,upload # 00127・00128・00130・00131 動きの確かめ・104 席・ピアノの長椅子。通ったら「宇宙ホテル(試し)」に非公開のまま上げる(r15 は workflow の違いで止まった、積み直し)
+済 claude/project-thread-66ongx windows check,floors,upload # 00127・00128・00130・00131 動きの確かめ・104 席・ピアノの長椅子。通ったら「宇宙ホテル(試し)」に非公開のまま上げる(r15 は workflow の違いで止まった、積み直し) / main に入れた: docs/debug/pipeline/2026-12-20-f314e79-r16・実測 8 分・Actions 18 分
