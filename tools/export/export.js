@@ -2,7 +2,7 @@
 // 2026-12-14 [2F〜7F]: ページの待ちは 180 秒まで(r39 で Unity の Docker(約5GB)を裏で取りながら書き出したら、読み込みが既定の 30 秒を超えて止まった)
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib');
 const root='/tmp/sh/site',OUT='/tmp/sh/out';
-const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':p.endsWith('.js')?'text/javascript':'text/html'});r.end(d)})}).listen(8123);
+const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':({'.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream','.gltf':'model/gltf+json','.ogg':'audio/ogg'})[path.extname(p)]||'text/html'});r.end(d)})}).listen(8123);
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:1280,height:720}});pg.setDefaultTimeout(180000);pg.setDefaultNavigationTimeout(180000);pg.on('pageerror',e=>console.log('E:',e.message));pg.on('console',m=>{const t=m.text();if(t.startsWith('X:'))console.log(t)});
 await pg.addInitScript(()=>{window.__T=10});await pg.goto('http://localhost:8123/#high',{waitUntil:'domcontentloaded',timeout:180000});
@@ -24,6 +24,10 @@ const res=await pg.evaluate(()=>{const {scene,THREE}=__S;scene.updateMatrixWorld
  const T=t=>{if(!t)return -1;if(tid.has(t.uuid))return tid.get(t.uuid);let url=null;const im=t.image;
    try{if(im&&(im instanceof HTMLCanvasElement))url=im.toDataURL('image/png');else if(im&&im.width&&!im.data){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);url=c.toDataURL('image/png')}
      else if(im&&im.data){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');const d=x.createImageData(im.width,im.height);const s=im.data;for(let i=0;i<im.width*im.height;i++){const k=s.length===im.width*im.height*4?4:(s.length===im.width*im.height*3?3:1);d.data[i*4]=s[i*k];d.data[i*4+1]=s[i*k+(k>1?1:0)];d.data[i*4+2]=s[i*k+(k>1?2:0)];d.data[i*4+3]=k===4?s[i*4+3]:255}x.putImageData(d,0,0);url=c.toDataURL('image/png');if(t.flipY===false)warn.add('datatex-noflip')}}catch(e){warn.add('tex:'+e.message)}
+   // 2026-12-20 指示 20261220185500154: glTF の絵(Poly Haven のモデル)は flipY=false で、画像の上が uv の 0。Unity は画像の上が uv の 1 なので、上下を返して書き出す
+   //   (見本の絵は flipY を変えていない=true なので変わらない。データの絵は前のまま datatex-noflip で知らせる)
+   if(url&&t.flipY===false&&!(im&&im.data)){const f=document.createElement('canvas');f.width=im.width;f.height=im.height;const g=f.getContext('2d');
+     g.translate(0,im.height);g.scale(1,-1);g.drawImage(im instanceof HTMLCanvasElement?im:(()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return c})(),0,0);url=f.toDataURL('image/png');warn.add('flipY-false-flipped')}
    if(!url){warn.add('tex-missing:'+t.type);tid.set(t.uuid,-1);return -1}
    const id=texs.length;tid.set(t.uuid,id);(window.__TEXU||(window.__TEXU=[]))[id]=t;texs.push({id,png:url.split(',')[1],w:im.width,h:im.height,wrapS:t.wrapS===THREE.RepeatWrapping?'repeat':(t.wrapS===THREE.MirroredRepeatWrapping?'mirror':'clamp'),wrapT:t.wrapT===THREE.RepeatWrapping?'repeat':(t.wrapT===THREE.MirroredRepeatWrapping?'mirror':'clamp'),
      rep:[t.repeat.x,t.repeat.y],ofs:[t.offset.x,t.offset.y],rot:t.rotation,flipY:t.flipY,srgb:t.colorSpace==='srgb',mip:t.generateMipmaps});return id};
@@ -37,12 +41,13 @@ const res=await pg.evaluate(()=>{const {scene,THREE}=__S;scene.updateMatrixWorld
  const P=m=>{const k=m.vertexShader+'\u0000'+m.fragmentShader;if(pid.has(k))return pid.get(k);const id=progs.length;pid.set(k,id);progs.push({vs:m.vertexShader,fs:m.fragmentShader,defines:m.defines||{}});return id};
  const M=m=>{if(mid.has(m.uuid))return mid.get(m.uuid);const e={type:m.type,name:m.name,color:C(m.color),opacity:m.opacity,transparent:m.transparent,blending:m.blending,side:m.side,depthWrite:m.depthWrite,depthTest:m.depthTest,alphaTest:m.alphaTest,vertexColors:m.vertexColors,fog:!!m.fog,toneMapped:m.toneMapped,colorWrite:m.colorWrite,
    premult:m.premultipliedAlpha,polyOfs:m.polygonOffset?[m.polygonOffsetFactor,m.polygonOffsetUnits]:null};
-   if(m.isMeshStandardMaterial){Object.assign(e,{rough:m.roughness,metal:m.metalness,emissive:C(m.emissive),ei:m.emissiveIntensity,envI:m.envMapIntensity,map:T(m.map),emap:T(m.emissiveMap),amap:T(m.alphaMap),flat:m.flatShading});
+   if(m.isMeshStandardMaterial){Object.assign(e,{rough:m.roughness,metal:m.metalness,emissive:C(m.emissive),ei:m.emissiveIntensity,envI:m.envMapIntensity,map:T(m.map),emap:T(m.emissiveMap),amap:T(m.alphaMap),flat:m.flatShading,
+       nmap:T(m.normalMap),ns:m.normalMap?[m.normalScale.x,m.normalScale.y]:null,rmap:T(m.roughnessMap),mmap:T(m.metalnessMap)});   // 2026-12-20 指示 00154: 凹凸の絵・粗さの絵(緑)・金属の絵(青)も書き出す(前は名前を知らせるだけで、Unity で絵が落ちていた)
      let ck='';try{ck=m.customProgramCacheKey()}catch(_){}e.ext=ck.includes('extLit');e.nosun=ck.includes('nosun');
      // v59: 見本の差し替え(onBeforeCompile)のうち、瓶・グラスのふち(frs)と液体の発光(色×係数)を写す。式は preview/script.js 710・712・1336・1338 行
      //   見本は後で nosun の差し替えで包み直す(script.js 1732 行、前の差し替えは閉じた中)ので、関数の文字ではなく、差し替えを試しの文に掛けた結果を読む
      let ob='';try{const sh={fragmentShader:'#include <emissivemap_fragment>\n#include <lights_fragment_begin>\n#include <opaque_fragment>',vertexShader:'',uniforms:{}};m.onBeforeCompile(sh,null);ob=sh.fragmentShader}catch(_){}e.frs=ob.includes('float frs=pow(');const lq=ob.match(/totalEmissiveRadiance\+=diffuseColor\.rgb\*([\d.]+);/);e.liq=lq?+lq[1]:0;
-     for(const s of['normalMap','roughnessMap','metalnessMap','aoMap','lightMap','bumpMap','displacementMap','envMap'])if(m[s])warn.add('std-'+s);
+     for(const s of['aoMap','lightMap','bumpMap','displacementMap','envMap'])if(m[s])warn.add('std-'+s);
      if(m.isMeshPhysicalMaterial){e.phys={transmission:m.transmission,ior:m.ior,clearcoat:m.clearcoat,thickness:m.thickness,sheen:m.sheen,iridescence:m.iridescence}}}
    else if(m.isMeshBasicMaterial||m.isLineBasicMaterial){e.map=T(m.map);e.amap=T(m.alphaMap);if(m.envMap)warn.add('basic-env')}
    else if(m.isPointsMaterial){e.map=T(m.map);e.amap=T(m.alphaMap);e.size=m.size;e.att=m.sizeAttenuation}

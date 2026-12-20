@@ -6,11 +6,11 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const src='/tmp/sh/site',root='/tmp/sh/site_bar',OUT=process.argv[2]||'/tmp/bar_parts',W=800,H=450;
 fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(root,{recursive:true});
 // v64: 5F・6F(26〜29)は見本にボタンが無いので、shoot_extra.js と同じ「歩きの位置と向きを決める関数」(window.__goto、中身はボタンの onclick と同じ)をコピーに1つ足す
-fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
+fs.cpSync(src,root,{recursive:true});fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
 {let s=fs.readFileSync(path.join(src,'script.js'),'utf8');const a='window.__S={';if(!s.includes(a))throw new Error('make_site.py の印が無い');
  fs.writeFileSync(path.join(root,'script.js'),s.replace(a,"window.__goto=(p,y,pt)=>{mode='walk';pos.set(...p);feet=p[1]-1.7;yaw=y;pitch=pt};"+a));}
 const P=Math.PI,GOTO={'26':[[-3,34.5+1.7,-16.2],P-.15,.12],'27':[[3,34.5+1.7,16.2],-.15,.12],'28':[[-3,42+1.7,-16.2],P-.15,.12],'29':[[3,42+1.7,16.2],-.15,.12]};   // shoot_extra.js 18・19 行と同じ値
-const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':p.endsWith('.js')?'text/javascript':'text/html'});r.end(d)})}).listen(8126);
+const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':({'.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream','.gltf':'model/gltf+json','.ogg':'audio/ogg'})[path.extname(p)]||'text/html'});r.end(d)})}).listen(8126);
 (async()=>{const t0=Date.now();const lap=s=>console.log(`${s}: ${((Date.now()-t0)/1000).toFixed(1)} 秒`);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1});pg.on('pageerror',e=>console.log('E:',e.message));

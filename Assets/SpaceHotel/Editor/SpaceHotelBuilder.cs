@@ -28,7 +28,7 @@ namespace SpaceHotel
         // ---- 書き出しの形(tools/export/to_unity.py と同じ項目) ----
         [Serializable] class Geo { public int pos, vn, nor, uv, col, colS, ex, idx, inum; }
         [Serializable] class Uni { public string n; public float[] v; public int tex; }
-        [Serializable] class Mat { public string kind; public int prog; public float[] col, emi; public float metal, smooth, envI, frs, liq; public int map, emap, amap; public float alphaTest; public int blend, side, zw, zt, vcol; public float size; public int att; public float rot; public Uni[] u; public int nofog; }   // nofog = 1: 見本の fog:false(無い時は 0 = 霧あり)
+        [Serializable] class Mat { public string kind; public int prog; public float[] col, emi; public float metal, smooth, envI, frs, liq; public int map, emap, amap; public int nmap = -1, rmap = -1, mmap = -1; public float[] ns; public float alphaTest; public int blend, side, zw, zt, vcol; public float size; public int att; public float rot; public Uni[] u; public int nofog; }   // nofog = 1: 見本の fog:false(無い時は 0 = 霧あり)
         [Serializable] class Draw { public int k, g, m; public float[] M; public int s, c, ro; public float[] ic; public int ext; public float[] ctr, tint; public int an = -1; }
         [Serializable] class Tex { public string file, wrapS, wrapT; public float[] rep, ofs, scr; public int srgb; }   // scr: 模様のずれの速さ(2026-12-15 [2F〜7F] 看板)
         [Serializable] class Lit { public string type; public float[] col; public float i; public float[] p; public float dist, decay; public float[] t; public float angle, pen; public float[] gnd; }
@@ -183,13 +183,16 @@ namespace SpaceHotel
             var m = S.mats[mi];
             string key = mi + "|" + d.k;
             if (m.kind != "gen" && MatCache.TryGetValue(key, out var cached)) return cached;
-            string sh = m.kind == "std" ? "SpaceHotel/Std" : m.kind == "stdT" ? "SpaceHotel/StdT" : m.kind == "stdA" ? "SpaceHotel/StdA" : m.kind == "ext" ? "SpaceHotel/ExtLit"
+            string sh = m.kind == "std" && (m.nmap >= 0 || m.rmap >= 0 || m.mmap >= 0) ? "SpaceHotel/StdN" : m.kind == "std" ? "SpaceHotel/Std" : m.kind == "stdT" ? "SpaceHotel/StdT" : m.kind == "stdA" ? "SpaceHotel/StdA" : m.kind == "ext" ? "SpaceHotel/ExtLit"
                 : m.kind == "points" ? "SpaceHotel/Points" : m.kind == "sprite" ? "SpaceHotel/Sprite" : m.kind == "gen" ? "SpaceHotel/G" + m.prog : "SpaceHotel/Basic";
             var shader = Shader.Find(sh);
             if (shader == null) { Debug.LogError("[宇宙ホテル] シェーダーが見つかりません: " + sh); shader = Shader.Find("Unlit/Color"); }
             var mt = new Material(shader) { name = $"m{mi}_{m.kind}" };
             mt.SetColor("_Color", Lin(m.col, m.col[3]));
             SetTex(mt, "_MainTex", m.map); SetTex(mt, "_EmisTex", m.emap); SetTex(mt, "_AlphaTex", m.amap);
+            // 2026-12-20 指示 20261220185500154: 凹凸の絵・粗さの絵(緑)・金属の絵(青)。見本(three.js)と同じく、粗さ = roughness × 絵の緑、金属 = metalness × 絵の青、凹凸は normalScale を掛ける
+            if (mt.HasProperty("_BumpMap")) { SetTex(mt, "_BumpMap", m.nmap); SetTex(mt, "_RoughTex", m.rmap); SetTex(mt, "_MetalTex", m.mmap);
+                var ns = m.ns != null && m.ns.Length >= 2 ? m.ns : new float[] { 1, 1 }; mt.SetVector("_BumpScale", new Vector4(ns[0], ns[1], m.nmap >= 0 ? 1 : 0, 0)); }
             mt.SetFloat("_Cutoff", m.alphaTest);
             mt.SetFloat("_Falloff", FALLOFF ? 1 : 0);
             mt.SetFloat("_Src", m.blend == 0 ? (float)BlendMode.One : (float)BlendMode.SrcAlpha);
@@ -357,6 +360,9 @@ namespace SpaceHotel
         static bool NOSKYBOX => Environment.GetEnvironmentVariable("SPACEHOTEL_NOSKYBOX") == "1";   // 1 なら前の形(半径 3000 の空の形を置く)
         static bool NOFOLD => Environment.GetEnvironmentVariable("SPACEHOTEL_NOFOLD") == "1";   // 1 なら前の形(Unity の点光源 25 個、光ごとに描き足す)
         // 2026-12-13 v12 候補: 光を受ける物を分ける升目の大きさ(m)。0 なら今までどおり材質ごとに1つ
+        // 2026-12-20 指示 20261220200900156: 絵(凹凸)付きのモデル(7F の ArmChair 01・2F の Sofa 02)は 64 脚が1つの形にまとまり、箱が階全体になって
+        //   1F ロビーからも 7F の椅子を全部描いていた。モデルだけ 8m の升目ごとに分け、見えない升目を描かないようにする(見た目は同じ)。"0" で分けない
+        static float MODELCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_MODELCELL") ?? "8", out var c) ? c : 8;
         static float CELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_CELL") ?? "", out var c) ? c : 0;
         // 2026-12-20 指示 20261220120400116(軽量化の目標: 描く回数 最大 100、docs/weight-goals.md): 色だけ違う材質を1つにまとめ、色は頂点の色に入れる。
         //   予約表 r10 の内訳で、01 ロビーの描く回数 1042 のうち約 960 が「材質ごとに1つにまとめた形」だった(色だけ違う材質 1013 → 色を外すと 139)。
@@ -370,7 +376,7 @@ namespace SpaceHotel
         static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
         static bool ColMergeable(Mat m, Draw d) => MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 0
             && (m.kind == "basic" || m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext");
-        static string Sig(Mat m) => string.Join("|", m.kind, m.prog, m.map, m.emap, m.amap, m.alphaTest, m.blend, m.side, m.zw, m.zt, m.vcol, m.nofog,
+        static string Sig(Mat m) => string.Join("|", m.kind, m.prog, m.map, m.emap, m.amap, m.nmap, m.rmap, m.mmap, m.ns == null ? "" : string.Join(",", m.ns), m.alphaTest, m.blend, m.side, m.zw, m.zt, m.vcol, m.nofog,
             m.metal, m.smooth, m.envI, m.frs, m.liq, m.emi == null ? "" : string.Join(",", m.emi));
         static Material ColMergeMat(int mi, Draw d, string key)
         {   // まとめた形の材質 = その材質の写しで _Color だけ白(色は頂点に入る)
@@ -407,6 +413,11 @@ namespace SpaceHotel
                         // v14: 光を受けない不透明の物(basic)も升目に分ける(頂点の28%が部屋全体の1つの箱で、どこを向いても全部描いていたため。撮る時間を減らす)
                         Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
                         key = $"m{d.m}_{d.k}_{Mathf.FloorToInt(c.x / CELL)}_{Mathf.FloorToInt(c.y / CELL)}_{Mathf.FloorToInt(c.z / CELL)}";
+                    }
+                    else if (MODELCELL > 0 && d.k == 0 && m.blend == 0 && m.nmap >= 0)
+                    {   // 絵(凹凸)付きのモデルは升目ごと(MODELCELL、上の説明)
+                        Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
+                        key = $"n{d.m}_{Mathf.FloorToInt(c.x / MODELCELL)}_{Mathf.FloorToInt(c.y / MODELCELL)}_{Mathf.FloorToInt(c.z / MODELCELL)}";
                     }
                     else if (ColMergeable(m, d))
                     {   // 色だけ違う材質をまとめる(MERGECOL、上の説明)
@@ -458,6 +469,7 @@ namespace SpaceHotel
                 if (G.ex.Count == G.v.Count) mesh.SetUVs(4, G.ex);
                 mesh.SetIndices(G.idx.ToArray(), G.topo, 0);
                 mesh.RecalculateBounds();
+                if (G.mat != null && G.mat.HasProperty("_BumpMap")) mesh.RecalculateTangents();   // 凹凸の絵は形の接線が要る(指示 20261220185500154、ほかの形には足さない)
                 Renderer mr; GameObject go;
                 if (G.skin)
                 {
@@ -664,7 +676,7 @@ namespace SpaceHotel
         {
             var pts = new List<Light>(); foreach (var l in root.GetComponentsInChildren<Light>(true)) if (l.type == LightType.Point) pts.Add(l);
             if (pts.Count > 32) { Debug.LogError($"[宇宙ホテル] 点光源 {pts.Count} 個は枠 32 を超える。まとめずに Unity の光のまま"); return; }
-            var names = new HashSet<string> { "SpaceHotel/Std", "SpaceHotel/StdT", "SpaceHotel/StdA" };
+            var names = new HashSet<string> { "SpaceHotel/Std", "SpaceHotel/StdN", "SpaceHotel/StdT", "SpaceHotel/StdA" };
             var mats = new HashSet<Material>();
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
                 foreach (var m in r.sharedMaterials) if (m != null && m.shader != null && names.Contains(m.shader.name)) mats.Add(m);

@@ -1,4 +1,5 @@
 // 見本(three.js)の椅子・ソファの座る所を書き出す(2026-12-15 [2F〜7F]、指示 20261215090800068「椅子の当たり判定・座れるように」)。
+// 見本の作業場は丸ごと写す(後から読み込むモデル sofa2f.js・models/ も要る、2026-12-20 指示 00154。index.html と script.js だけだと __S が立たず止まった)
 // cluster では椅子ごとに Ridable Item(座る所 Seat・降りる所 Exit・使える範囲の Collider)を置く
 //   (https://docs.cluster.mu/creatorkit/en/item-components/ridable-item)。その置き場所を見本の形から決める(C# に手で写さない: CLAUDE.md)。
 // 見本の中身は変えず、make_site.py が作ったコピーに window.__heights=heights を1つ足すだけ(walk_heights.js と同じ)。
@@ -23,10 +24,10 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const src='/tmp/sh/site',root='/tmp/sh/site_seats',OUT=process.argv[2]||'Assets/SpaceHotel/Data/seats.json';
 fs.mkdirSync(root,{recursive:true});fs.mkdirSync(path.dirname(OUT),{recursive:true});
-fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
+fs.cpSync(src,root,{recursive:true});fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
 let s=fs.readFileSync(path.join(src,'script.js'),'utf8');const a='window.__S={';if(!s.includes(a))throw new Error('make_site.py の印が無い');
 s=s.replace(a,'window.__heights=heights;'+a);fs.writeFileSync(path.join(root,'script.js'),s);
-const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':p.endsWith('.js')?'text/javascript':'text/html'});r.end(d)})}).listen(8127);
+const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':({'.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream','.gltf':'model/gltf+json','.ogg':'audio/ogg'})[path.extname(p)]||'text/html'});r.end(d)})}).listen(8127);
 (async()=>{const t0=Date.now();
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:320,height:180}});pg.on('pageerror',e=>console.log('E:',e.message));
@@ -74,6 +75,13 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatri
     const NR=p.count/10,V=i=>new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);
     for(let i=14;i<NR;i+=28){const P2=V(i*10+2),P3=V(i*10+3);const S=P2.clone().add(P3).multiplyScalar(.5);const vs=[];
       for(let j=Math.max(0,i-14);j<Math.min(NR,i+14);j++)for(let k=0;k<10;k++)vs.push(V(j*10+k));add('sofa',[m],S,P2.clone().sub(P3),vs)}}
+  // 4. 後から読み込むモデル(2F 水槽まわりの Sofa 02 は tools/export/sofa2f.js、7F の ArmChair 01 は armchair7f.js)。席の1台(seatUnit)ごとに測る。席の場所と前の向きは userData.seats([x,床,z,前x,前z])、
+  //   座面は上から当てて探す。大きさと降りる所は、その1台の形だけで測る(2026-12-20 指示 20261220185500154)
+  scene.traverse(o=>{if(!o.userData||!o.userData.seats)return;const all=[];o.traverse(m=>{if(m.isMesh)all.push(m)});
+    for(const[x,fy,z,fx,fz]of o.userData.seats){ray.set(new THREE.Vector3(x,fy+1.5,z),new THREE.Vector3(0,-1,0));const hit=ray.intersectObjects(all,false)[0];if(!hit)continue;
+      let u=hit.object;while(u&&u!==o&&!u.userData.seatUnit)u=u.parent;const ms=[];(u||o).traverse(m=>{if(m.isMesh)ms.push(m)});ms.forEach(m=>inSeat.add(m));const F=new THREE.Vector3(fx,0,fz),Rr=new THREE.Vector3(fz,0,-fx),hw=o.userData.seatHalfW;
+      // 1台に席が2つある時(2F の Sofa 02)は、その席の横 ±hw m の点だけで大きさを測る(r22: 1台の幅全部を2席が使い、クリックがとなりの席に当たった)
+      const vs=pts(ms).filter(v=>!hw||Math.abs(v.clone().sub(hit.point).dot(Rr))<hw);add(o.userData.seatKind||'model',ms,hit.point,F,vs)}});
   const count={};for(const q of seats){const key=q.f+'F '+q.k;count[key]=(count[key]||0)+1}
   return {seats,count,noexit:seats.filter(q=>!q.e.length).length}});
 fs.writeFileSync(OUT,JSON.stringify(res));
