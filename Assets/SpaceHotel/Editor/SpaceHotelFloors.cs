@@ -138,8 +138,9 @@ namespace SpaceHotel
                 int nf = 0; var fm = r.sharedMaterials.FirstOrDefault(x => x != null && x.HasProperty("_SLP0"));
                 if (fm != null) for (int i = 0; i < 32; i++) { var P = fm.GetVector("_SLP" + i); if (P.w > 0 && r.bounds.SqrDistance(new Vector3(P.x, P.y, P.z)) < P.w * P.w) nf++; }
                 w.vis++; w.add += na; w.fold += nf; w.draws += nm + na; w.tri += t * (1 + na); w.triOld += t * (1 + na + nf);
-                // 2026-12-20 指示 20261220120400116「目標もきめてね」: 描く回数の内訳(一番上の親の名前ごと)。どこを削れば目標に届くかを数字で選ぶため
-                string top = r.transform.root.name; int cur; w.by.TryGetValue(top, out cur); w.by[top] = cur + nm + na;
+                // 2026-12-20 指示 20261220120400116「目標もきめてね」: 描く回数の内訳(一番上の1つ下の子の名前ごと、末尾の番号は外してまとめる)。どこを削れば目標に届くかを数字で選ぶため
+                var tt = r.transform; while (tt.parent != null && tt.parent.parent != null) tt = tt.parent;   // 一番上(SpaceHotel_1F など)の1つ下の子。一番上だけでは全部が1つにまとまった(予約表 r9)
+                string top = System.Text.RegularExpressions.Regex.Replace(tt.name, @"[\d_#().-]+$", ""); int cur; w.by.TryGetValue(top, out cur); w.by[top] = cur + nm + na;
             }
             var us = typeof(Editor).Assembly.GetType("UnityEditor.UnityStats");
             if (us != null)
