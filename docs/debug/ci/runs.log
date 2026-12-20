@@ -89,3 +89,4 @@
 2026-12-20 15:58(JST) cluster-check windows r19 6e3c320 結果=ok  → docs/debug/ci/2026-12-20-6e3c320-cluster-windows-r19
 2026-12-20 16:16(JST) cluster-check windows r20 d12be4a 結果=ok  → docs/debug/ci/2026-12-20-d12be4a-cluster-windows-r20
 2026-12-20 16:41(JST) cluster-check windows r21 28ed922 結果=ok  → docs/debug/ci/2026-12-20-28ed922-cluster-windows-r21
+2026-12-20 19:47(JST) cluster-check windows r22 3c9810f 結果=ok  → docs/debug/ci/2026-12-20-3c9810f-cluster-windows-r22
