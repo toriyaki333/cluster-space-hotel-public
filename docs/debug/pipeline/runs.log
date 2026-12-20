@@ -15,3 +15,4 @@
 2026-12-20 14:14(JST) 戻した r13 0d144e2(描く回数が増えたので main から 7029e6a を戻した c74a642) → docs/debug/pipeline/2026-12-20-0d144e2-r13
 2026-12-20 14:47(JST) world-pipeline r16 f314e79 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-f314e79-r16
 2026-12-20 15:31(JST) world-pipeline r17 3726ab3 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-3726ab3-r17
+2026-12-20 15:45(JST) world-pipeline r18 625a544 結果=ng 見る所=2 → docs/debug/pipeline/2026-12-20-625a544-r18
