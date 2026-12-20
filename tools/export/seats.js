@@ -26,7 +26,7 @@ fs.mkdirSync(root,{recursive:true});fs.mkdirSync(path.dirname(OUT),{recursive:tr
 fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
 let s=fs.readFileSync(path.join(src,'script.js'),'utf8');const a='window.__S={';if(!s.includes(a))throw new Error('make_site.py の印が無い');
 s=s.replace(a,'window.__heights=heights;'+a);fs.writeFileSync(path.join(root,'script.js'),s);
-const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':p.endsWith('.js')?'text/javascript':'text/html'});r.end(d)})}).listen(8127);
+const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':({'.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream','.gltf':'model/gltf+json','.ogg':'audio/ogg'})[path.extname(p)]||'text/html'});r.end(d)})}).listen(8127);
 (async()=>{const t0=Date.now();
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:320,height:180}});pg.on('pageerror',e=>console.log('E:',e.message));
@@ -74,6 +74,11 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatri
     const NR=p.count/10,V=i=>new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);
     for(let i=14;i<NR;i+=28){const P2=V(i*10+2),P3=V(i*10+3);const S=P2.clone().add(P3).multiplyScalar(.5);const vs=[];
       for(let j=Math.max(0,i-14);j<Math.min(NR,i+14);j++)for(let k=0;k<10;k++)vs.push(V(j*10+k));add('sofa',[m],S,P2.clone().sub(P3),vs)}}
+  // 4. 後から読み込むモデル(2F 水槽まわりの Sofa 02、tools/export/sofa2f.js)。席の場所と前の向きは userData.seats([x,床,z,前x,前z])、
+  //   座面は上から当てて探す。大きさと降りる所は、その1台の形だけで測る(2026-12-20 指示 20261220185500154)
+  scene.traverse(o=>{if(!o.userData||!o.userData.seats)return;const all=[];o.traverse(m=>{if(m.isMesh)all.push(m)});
+    for(const[x,fy,z,fx,fz]of o.userData.seats){ray.set(new THREE.Vector3(x,fy+1.5,z),new THREE.Vector3(0,-1,0));const hit=ray.intersectObjects(all,false)[0];if(!hit)continue;
+      const ms=hit.object.parent.children.filter(m=>m.isMesh);ms.forEach(m=>inSeat.add(m));add(o.userData.seatKind||'model',ms,hit.point,new THREE.Vector3(fx,0,fz),pts(ms))}});
   const count={};for(const q of seats){const key=q.f+'F '+q.k;count[key]=(count[key]||0)+1}
   return {seats,count,noexit:seats.filter(q=>!q.e.length).length}});
 fs.writeFileSync(OUT,JSON.stringify(res));

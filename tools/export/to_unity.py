@@ -10,7 +10,7 @@ for m in d['mats']:
     t = m['type']; tr = bool(m.get('transparent')); bl = m.get('blending', 1)
     blend = 0 if not tr else (2 if bl == 2 else 1)
     e = dict(kind='', prog=-1, col=(m.get('color') or [1, 1, 1]) + [m.get('opacity', 1)], emi=[0, 0, 0], metal=0., smooth=.5, envI=1.,
-             map=m.get('map', -1), emap=m.get('emap', -1), amap=m.get('amap', -1), alphaTest=m.get('alphaTest', 0) or 0, blend=blend,
+             map=m.get('map', -1), emap=m.get('emap', -1), amap=m.get('amap', -1), nmap=m.get('nmap', -1), rmap=m.get('rmap', -1), mmap=m.get('mmap', -1), ns=m.get('ns') or [1, 1], alphaTest=m.get('alphaTest', 0) or 0, blend=blend,
              side=m.get('side', 0), zw=1 if m.get('depthWrite', True) else 0, zt=1 if m.get('depthTest', True) else 0,
              vcol=1 if m.get('vertexColors') else 0, size=m.get('size', 1) or 1, att=1 if m.get('att', True) else 0, rot=m.get('rot', 0) or 0, u=[], nofog=0 if m.get('fog', 1) else 1)
     if t in ('MeshStandardMaterial', 'MeshPhysicalMaterial'):
@@ -314,6 +314,7 @@ if os.path.exists(AP):
             texs[sc['tex']]['scr'] = [sc['sp'][0], sc['sp'][1]]; nsc += 1
     kinds = _co.Counter(m['kind'] for m in mats for k in ('map', 'emap', 'amap') if m[k] >= 0 and 'scr' in texs[m[k]])
     print(f'模様のずれ: 画像 {nsc} 枚・材質の種類 {dict(kinds)}(直線でない物 {sum(1 for sc in A.get("scroll", []) if not sc["lin"])} 枚は動かさない)')
+print(f"凹凸・粗さ・金属の絵: 材質 {sum(1 for m in mats if max(m['nmap'], m['rmap'], m['mmap']) >= 0)} 個(指示 20261220185500154)")
 U = dict(geos=geos, mats=mats, draws=draws, texs=texs, lights=lights, fogCol=d['fog']['color'], fogD=.016, anim=anims)
 with gzip.open(out, 'wt') as f: json.dump(U, f, separators=(',', ':'))
 print('ok', len(geos), len(mats), len(draws))

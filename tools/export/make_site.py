@@ -8,7 +8,9 @@ assert a in s
 # 2026-12-13 動く物の記録用(claude/project-thread-9y6b9p から 2026-12-14 に取り込み): frame()・時計と、動く物の入れ物も出す(名前が無くても止まらないよう1つずつ try で拾う)
 G = ['frame', 'clock', 'ARMI', 'whales', 'mantas', 'JELLY', 'FISH', 'fishM', 'ship', 'station', 'CONST', 'rocksG', 'KIOSK', 'LIFTS', 'SIGNS', 'tickers', 'holos']
 grab = "window.__A={};for(const[k,f]of[" + ",".join(f"['{n}',()=>{n}]" for n in G) + "])try{window.__A[k]=f()}catch(e){};"
-s = s.replace(a, "$('lt').textContent='星を灯しています…';\nwindow.__S={scene,renderer,camera,composer,U,gradeP,THREE,HK,VIEWS,FL};" + grab + "\nrequestAnimationFrame(frame);")
+# 2026-12-20 指示 20261220185500154: 後から読み込むモデル(2F 水槽まわりの Sofa 02、tools/export/sofa2f.js)が置き終わってから window.__S を立てる。
+#   書き出し・見本の画・席の表など、__S を待つ道具はみな置いた後の見本を見る。読み込みに失敗したら __S は立たず、待つ道具が止まる(黙って抜けない)
+s = s.replace(a, "$('lt').textContent='星を灯しています…';\nPromise.all(window.__ML||[]).then(()=>{window.__S={scene,renderer,camera,composer,U,gradeP,THREE,HK,VIEWS,FL};" + grab + "}).catch(e=>console.error('X: モデルの読み込みに失敗 '+e));\nrequestAnimationFrame(frame);")
 # 動く物の時間を止める(2026-12-14 [色]): window.__T が決まっていれば、時刻をその値に固定し、こまの間の時間を 0 にする。
 # 見本の画(shoot_ref.js)と書き出し(export.js)が同じ時刻の動く物(魚・クラゲ・泡のシェーダー等)になるように。
 # 明るさ(gradeP.expo)と霧はゆっくり近づく作りなので、止めている間は行き先にすぐ合わせる。__T が無ければ今までどおり
@@ -41,6 +43,15 @@ for o, n in [("const NS=Math.round(span*r0/.08);", "const NS=Math.round(span*r0/
              ("if(i%40===20){const t=V(p.x+nx*1.15", "if(i%80===40){const t=V(p.x+nx*1.15")]:
     assert s.count(o) == 1, o
     s = s.replace(o, n)
+# 2026-12-20 指示 20261220185500154(本人「2F水槽まわりの Sofa 02 を Unity 版に反映してほしい」): 水槽まわりの arcBox 4 組(座面・背・金の縁、script.js 1283 行)を、
+#   Poly Haven の Sofa 02 を紫と金に染めて 33 度ずつ曲げた 8 台にする(tools/export/sofa2f.js)。当たり判定 obs(c.x,c.z,3.15,y) はそのまま
+o = "for(let k=0;k<4;k++){const a0=(k*90+12)*D2R,a1=(k*90+78)*D2R;for(const m of[arcBox(2,2.85,a0,a1,.42,velvet,y),arcBox(1.8,2.02,a0,a1,.95,velvet,y),arcBox(1.78,1.82,a0,a1,.03,goldM,y+.95)]){m.position.set(c.x,0,c.z);scene.add(m)}}"
+assert s.count(o) == 1, '2F 水槽まわりのソファの行が見本に無い'
+s = s.replace(o, "(window.__ML=window.__ML||[]).push(import('./sofa2f.js').then(M=>M.default({THREE,scene,c:{x:c.x*HK,z:c.z*HK},y})));")
+import shutil
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+shutil.copy(os.path.join(R, 'tools/export/sofa2f.js'), '/tmp/sh/site/sofa2f.js')
+shutil.copytree(os.path.join(R, 'docs/models/sofa_02/original'), '/tmp/sh/site/models/sofa_02', dirs_exist_ok=True)   # 配布元のままの glTF と絵(CC0)
 open('/tmp/sh/site/script.js', 'w').write(s)
 h = z.read('SpaceHotel_handoff/preview/index.html').decode()
 i = h.find('<script type="module">'); j = h.find('</script>', i)

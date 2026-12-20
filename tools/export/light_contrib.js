@@ -11,7 +11,7 @@ let s=fs.readFileSync(path.join(src,'script.js'),'utf8');const a='window.__S={';
 s=s.replace(a,"window.__U=U;window.__goto=(p,y,pt)=>{mode='walk';pos.set(...p);feet=p[1]-1.7;yaw=y;pitch=pt};"+a);fs.writeFileSync(path.join(root,'script.js'),s);
 // 場所は SpaceHotelFloors.cs の Views と同じ値(番号・歩きの位置・向き・見上げ)
 const VIEWS=[['03',[0,13.7,-15.6],P,.16],['13',[27.6,49.5+1.7,15.9],-2.09,-.02],['14',[28.4,12+1.7,13.8],-2.03,.12]];
-const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':p.endsWith('.js')?'text/javascript':'text/html'});r.end(d)})}).listen(8127);
+const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':({'.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream','.gltf':'model/gltf+json','.ogg':'audio/ogg'})[path.extname(p)]||'text/html'});r.end(d)})}).listen(8127);
 (async()=>{const t0=Date.now();const out=[];
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1});pg.on('pageerror',e=>console.log('E:',e.message));
