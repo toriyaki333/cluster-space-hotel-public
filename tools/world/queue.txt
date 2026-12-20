@@ -21,4 +21,4 @@ ng claude/project-thread-66ongx windows check,floors # 00127 上げる前の動�
 ng claude/project-thread-66ongx windows check,floors # 00127・00128・00130 上げる前の動きの確かめ(座るギミック・降りる所・ボタンとワープ・動く物)と、座れる席を案2 の 104 席に(r14 の止まりを直して積み直し) / 候補が workflow のファイルを変えている(Actions からは push できない)。Claude が workflow の変更を先に main に入れ、候補に main を取り込んでから積み直す
 済 claude/project-thread-66ongx windows check,floors,upload # 00127・00128・00130・00131 動きの確かめ・104 席・ピアノの長椅子。通ったら「宇宙ホテル(試し)」に非公開のまま上げる(r15 は workflow の違いで止まった、積み直し) / main に入れた: docs/debug/pipeline/2026-12-20-f314e79-r16・実測 8 分・Actions 18 分
 済 claude/project-thread-66ongx windows check,floors # 00133・00134 1F バーのスツール(122 席)・エレベーターのボタンの押す箱を前へ・クリックの線の確かめ・ブラウザ版はマウスで押す試し・BGM をスクリプトの曲に / main に入れた: docs/debug/pipeline/2026-12-20-3726ab3-r17・実測 7 分・Actions 16 分
-回し中 claude/project-thread-66ongx windows check,floors # 00133 エレベーターのボタンの送る先を Owner に(r17 で Player と分かった)・ふさがった降りる所を空いた所へ・席のクリックの線を4つの向きから
+ng claude/project-thread-66ongx windows check,floors # 00133 エレベーターのボタンの送る先を Owner に(r17 で Player と分かった)・ふさがった降りる所を空いた所へ・席のクリックの線を4つの向きから / 捨てる: docs/debug/pipeline/2026-12-20-625a544-r18/judge.txt・実測 7 分・Actions 15 分
