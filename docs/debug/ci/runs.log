@@ -87,3 +87,4 @@
 2026-12-20 15:30(JST) cluster-check windows r17 3726ab3 結果=ok  → docs/debug/ci/2026-12-20-3726ab3-cluster-windows-r17
 2026-12-20 15:44(JST) cluster-check windows r18 625a544 結果=ng(cluster_report.txt に「結果: ok」が無い)  → docs/debug/ci/2026-12-20-625a544-cluster-windows-r18
 2026-12-20 15:58(JST) cluster-check windows r19 6e3c320 結果=ok  → docs/debug/ci/2026-12-20-6e3c320-cluster-windows-r19
+2026-12-20 16:16(JST) cluster-check windows r20 d12be4a 結果=ok  → docs/debug/ci/2026-12-20-d12be4a-cluster-windows-r20

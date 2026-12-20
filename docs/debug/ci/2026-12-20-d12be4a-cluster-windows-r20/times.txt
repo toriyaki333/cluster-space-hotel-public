@@ -1,0 +1,13 @@
+GitHub の機械(cluster-check windows、回 20、d12be4abfbcbd1e11ccfa9d01ccd38f9b5b6a63b)
+  消した後の空き: 113G
+  Docker を取る(裏で): 160 秒
+  Docker を待った: 296 秒
+  Docker の中(合計): 154 秒
+  Mesa を入れる: 5.7 秒
+  プロジェクトを組む: 0.0 秒
+ライセンス: client
+  ライセンスを取る: 3.3 秒
+  Unity で撮る(起動・取り込み・作る・撮る): 133.4 秒
+ライセンス: 返した
+  全体(Docker の中): 145.4 秒
+  ジョブ全体(始め〜ここ): 461 秒
