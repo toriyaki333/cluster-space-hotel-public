@@ -5,7 +5,7 @@
 # 使い方: python3 -I tools/selftest/seat_count.py リポジトリ
 import json, os, re, sys, collections
 root = sys.argv[1]
-EXPECT = {'total': 274, '1F sofa': 22, '1F dining': 56, '2F dining': 116, '1F tub1': 4, '7F tub7': 54, '7F chair7': 10, '7F stool': 11, '7F bench': 1}
+EXPECT = {'total': 292, '1F stool': 18, '1F sofa': 22, '1F dining': 56, '2F dining': 116, '1F tub1': 4, '7F tub7': 54, '7F chair7': 10, '7F stool': 11, '7F bench': 1}   # 2026-12-20 指示 00133: 1F バーのスツール 18 を足した(274 → 292)
 bad = []
 p = os.path.join(root, 'Assets/SpaceHotel/Data/seats.json')
 if os.path.exists(p):

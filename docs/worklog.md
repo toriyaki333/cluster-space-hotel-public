@@ -360,3 +360,4 @@
 - 2026-12-20 14:48 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-20-f314e79-r16。確かめ: docs/debug/pipeline/2026-12-20-f314e79-r16/judge.txt
 - 2026-12-20 14:51 [予約表] 00132 額は非公開の muse-data(notes/space-hotel-credit.md、ブランチ claude/project-thread-66ongx)に置き、docs/saving.md には「非公開側にある」とだけ書いた。r16 の実測を表に足した
 - 2026-12-20 15:15 [予約表] 00133 1F の水槽バーのスツールを座る所の見分けに足した(seats.js)。seats.yml が seats.json を書き直す・未確かめ
+- 2026-12-20 15:21 [予約表] 00133 席の数の見張りを 292 席(1F バーのスツール 18)に直した。確かめ: seats_log の 292
