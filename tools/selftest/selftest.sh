@@ -398,6 +398,8 @@ PR="$W/pr"; mkdir -p "$PR"; git init -q --bare "$PR/o.git"; git clone -q "$PR/o.
 chk "push_result.sh: main と食い違う候補の上から、main に結果だけを置く" '[ "$(git -C "$PR/o.git" show main:a.txt)" = main2 ] && [ "$(git -C "$PR/o.git" show main:docs/r/x.txt)" = res ] && [ "$(git -C "$PR/o.git" show main:docs/log.txt)" = 1行 ] && [ "$(git -C "$PR/o.git" show cand:a.txt)" = cand ]'
 chk "組み立て・比べの結果の push は main の push_result.sh を取って使う(候補に無くても動く)" 'grep -q "git show FETCH_HEAD:tools/ci/push_result.sh" "$REPO/.github/workflows/cluster-check.yml" && grep -q "git show FETCH_HEAD:tools/ci/push_result.sh" "$REPO/.github/workflows/unity-floors.yml"'
 
+chk "予約表: 採った候補の取り込みは、回っている間の書き出しの記録の食い違いで止めない(-X theirs)" 'grep -q "git merge -q --no-ff -X theirs \"origin/\$B\"" "$REPO/.github/workflows/world-queue.yml"'
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"
