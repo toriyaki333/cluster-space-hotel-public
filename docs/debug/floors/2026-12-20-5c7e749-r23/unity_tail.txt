@@ -1,0 +1,80 @@
+| 12 | 1F | 1F売店 | 形 0.966 | 色 4.5 | 明るさ +0.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| 13 | 7F | 窓の外のホテル棟 | 形 0.833 | 色 11.0 | 明るさ -5.5 | 物 ずれ(0,0)・違うマス 1/32 |
+| 14 | 2F | 外の棟のバルコニー | 形 0.976 | 色 5.4 | 明るさ -3.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| 15 | 1F | 吹き抜けを見上げる | 形 0.943 | 色 2.9 | 明るさ -1.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| 16 | 1F | エレベーター | 形 0.928 | 色 5.7 | 明るさ -3.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| 17 | 4F | 吹き抜けのバルコニー | 形 0.906 | 色 8.1 | 明るさ -5.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| 18 | 2F | 2F結晶の天井 | 形 0.910 | 色 9.8 | 明るさ -7.7 | 物 ずれ(0,0)・違うマス 0/32 |
+| 19 | 2F | 2Fクラゲの水槽 | 形 0.969 | 色 6.0 | 明るさ +4.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| 20 | 3F | 客室フロア | 形 0.906 | 色 2.6 | 明るさ -0.2 | 物 ずれ(0,0)・違うマス 0/32 |
+| 21 | 3F | 客室の扉 | 形 0.920 | 色 3.9 | 明るさ -1.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| 22 | 7F | 7Fソファ席 | 形 0.951 | 色 2.4 | 明るさ +0.9 | 物 ずれ(0,0)・違うマス 0/32 |
+| 23 | 7F | 7Fピアノのステージ | 形 0.902 | 色 3.7 | 明るさ +2.4 | 物 ずれ(0,0)・違うマス 0/32 |
+| 24 | 7F | 7F二段の展望フロア | 形 0.957 | 色 2.2 | 明るさ +1.1 | 物 ずれ(0,0)・違うマス 0/32 |
+| 25 | 7F | 7F展望ラウンジ | 形 0.929 | 色 4.9 | 明るさ +2.3 | 物 ずれ(0,0)・違うマス 0/32 |
+| 26 | 5F | 5F吹き抜けのバルコニー | 形 0.920 | 色 6.3 | 明るさ +0.6 | 物 ずれ(0,0)・違うマス 0/32 |
+| 27 | 5F | 5F吹き抜けの向かい側 | 形 0.936 | 色 5.7 | 明るさ -0.5 | 物 ずれ(0,0)・違うマス 0/32 |
+| 28 | 6F | 6F吹き抜けのバルコニー | 形 0.937 | 色 6.2 | 明るさ -0.8 | 物 ずれ(0,0)・違うマス 0/32 |
+| 29 | 6F | 6F吹き抜けの向かい側 | 形 0.928 | 色 6.8 | 明るさ -2.9 | 物 ずれ(0,0)・違うマス 0/32 |
+重さ(全 29 か所): 描く回数 平均 236・最大 658 / 三角形(光の描き足し込み) 平均 2.17M・最大 2.80M(01) / 光の描き足し 平均 0
+まとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 878・最大 2156 / 三角形 平均 15.41M・最大 19.06M(01) / まとめた光の描き足し 平均 642
+描く回数の内訳(01 ロビー入口から、多い順): Moving 79・g4038_gen 1・t971_-3_3_-2_basic 1・t971_2_3_0_basic 1・m226_3_sprite 1・c68_0_basic 1・g3882_gen 1・c2_0_ext 1
+| 場所 | 名前 | 見える形 | 光の描き足し | まとめた光 | 描く回数 | 三角形 | UnityStats |
+| 01 | ロビー入口から | 658 | 0 | 1498 | 658 | 2.80M | 三角形 0・batches 0・SetPass 0 |
+| 02 | 入口の廊下 | 48 | 0 | 201 | 48 | 1.51M | 三角形 0・batches 0・SetPass 0 |
+| 03 | 天球儀 | 455 | 0 | 1093 | 455 | 2.72M | 三角形 0・batches 0・SetPass 0 |
+| 04 | 吹き抜けの星座 | 344 | 0 | 774 | 344 | 2.49M | 三角形 0・batches 0・SetPass 0 |
+| 05 | 1F水槽バー | 388 | 0 | 1149 | 388 | 2.23M | 三角形 0・batches 0・SetPass 0 |
+| 06 | バーの天井のクラゲ | 456 | 0 | 1078 | 456 | 2.61M | 三角形 0・batches 0・SetPass 0 |
+| 07 | バーのお酒の棚 | 316 | 0 | 1010 | 316 | 2.20M | 三角形 0・batches 0・SetPass 0 |
+| 08 | バーのケーキと飲み物 | 220 | 0 | 714 | 220 | 1.87M | 三角形 0・batches 0・SetPass 0 |
+| 09 | 1F窓ぎわのくぼみ席 | 48 | 0 | 226 | 48 | 1.58M | 三角形 0・batches 0・SetPass 0 |
+| 10 | 1F青のラウンジ | 53 | 0 | 280 | 53 | 1.61M | 三角形 0・batches 0・SetPass 0 |
+| 11 | 1F受付 | 91 | 0 | 314 | 91 | 1.70M | 三角形 0・batches 0・SetPass 0 |
+| 12 | 1F売店 | 175 | 0 | 541 | 175 | 1.77M | 三角形 0・batches 0・SetPass 0 |
+| 13 | 窓の外のホテル棟 | 45 | 0 | 237 | 45 | 2.03M | 三角形 0・batches 0・SetPass 0 |
+| 14 | 外の棟のバルコニー | 57 | 0 | 267 | 57 | 1.63M | 三角形 0・batches 0・SetPass 0 |
+| 15 | 吹き抜けを見上げる | 492 | 0 | 1186 | 492 | 2.59M | 三角形 0・batches 0・SetPass 0 |
+| 16 | エレベーター | 242 | 0 | 830 | 242 | 2.00M | 三角形 0・batches 0・SetPass 0 |
+| 17 | 吹き抜けのバルコニー | 483 | 0 | 1058 | 483 | 2.70M | 三角形 0・batches 0・SetPass 0 |
+| 18 | 2F結晶の天井 | 52 | 0 | 232 | 52 | 1.56M | 三角形 0・batches 0・SetPass 0 |
+| 19 | 2Fクラゲの水槽 | 92 | 0 | 366 | 92 | 1.68M | 三角形 0・batches 0・SetPass 0 |
+| 20 | 客室フロア | 249 | 0 | 629 | 249 | 2.38M | 三角形 0・batches 0・SetPass 0 |
+| 21 | 客室の扉 | 99 | 0 | 414 | 99 | 1.74M | 三角形 0・batches 0・SetPass 0 |
+| 22 | 7Fソファ席 | 76 | 0 | 395 | 76 | 2.37M | 三角形 0・batches 0・SetPass 0 |
+| 23 | 7Fピアノのステージ | 242 | 0 | 553 | 242 | 2.50M | 三角形 0・batches 0・SetPass 0 |
+| 24 | 7F二段の展望フロア | 77 | 0 | 407 | 77 | 2.31M | 三角形 0・batches 0・SetPass 0 |
+| 25 | 7F展望ラウンジ | 40 | 0 | 197 | 40 | 2.01M | 三角形 0・batches 0・SetPass 0 |
+| 26 | 5F吹き抜けのバルコニー | 435 | 0 | 915 | 435 | 2.63M | 三角形 0・batches 0・SetPass 0 |
+| 27 | 5F吹き抜けの向かい側 | 361 | 0 | 763 | 361 | 2.66M | 三角形 0・batches 0・SetPass 0 |
+| 28 | 6F吹き抜けのバルコニー | 323 | 0 | 726 | 323 | 2.56M | 三角形 0・batches 0・SetPass 0 |
+| 29 | 6F吹き抜けの向かい側 | 228 | 0 | 565 | 228 | 2.46M | 三角形 0・batches 0・SetPass 0 |
+合計: 117.1 秒(撮る 34.1 秒・29 枚)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelFloors:Write (System.Text.StringBuilder) (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:706)
+SpaceHotel.SpaceHotelFloors:Run () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:452)
+SpaceHotel.SpaceHotelFloors:RunCi () (at Assets/SpaceHotel/Editor/SpaceHotelFloors.cs:113)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelFloors.cs Line: 706)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations
