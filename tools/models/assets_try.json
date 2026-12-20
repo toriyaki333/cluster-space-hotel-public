@@ -79,7 +79,8 @@
    },
    "expect": 10,
    "seats": true,
-   "shapeMatch": "見本: 1人掛け・座面直径 0.72 m・まっすぐな背・ひじ掛けなし → ArmChair 01: 1人掛け・張りぐるみ・ひじ掛けあり"
+   "shapeMatch": "見本: 1人掛け・座面直径 0.72 m・まっすぐな背・ひじ掛けなし → ArmChair 01: 1人掛け・張りぐるみ・ひじ掛けあり",
+   "seatKind": "chair7"
   },
   {
    "label": "タブチェア",
@@ -96,7 +97,8 @@
    },
    "expect": 54,
    "seats": true,
-   "shapeMatch": "見本: 1人掛け・丸く囲む背・幅 0.92 m → ArmChair 01: 1人掛け・張りぐるみ・ひじ掛けで囲む"
+   "shapeMatch": "見本: 1人掛け・丸く囲む背・幅 0.92 m → ArmChair 01: 1人掛け・張りぐるみ・ひじ掛けで囲む",
+   "seatKind": "tub7"
   },
   {
    "label": "机",

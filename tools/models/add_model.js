@@ -73,8 +73,11 @@ if(CFG.swap){const SW=CFG.swap;for(const it of SW)if(!it.shapeMatch||!it.shapeMa
         const o=g.scene.clone(true);o.name='TRY_'+it.label;o.position.set(u.p.x,h?h.point.y:u.p.y,u.p.z);o.rotation.set(0,(it.find.group?u.ry:0)+(it.turn||0)*Math.PI/180,0);scene.add(o);placed.push(o)}
       scene.updateMatrixWorld(true);let off=0;placed.forEach((o,k)=>{const c=new T.Box3().setFromObject(o).getCenter(new T.Vector3());off=Math.max(off,Math.hypot(c.x-units[k].p.x,c.z-units[k].p.z))});
       window.__SW=window.__SW||[];window.__SW.push(units[0]&&[units[0].p.x,y0,units[0].p.z]);
-      return {n:units.length,hidden:hid.length,tri:Math.round(tri),oldTri:Math.round(oldTri),imgs:imgs.size,src:(g.parser.json.images||[]).length,off:+off.toFixed(2),at:units[0]&&[units[0].p.x,y0,units[0].p.z].map(v=>+v.toFixed(2))}},[it,cylIs.toString()]);
-    console.log('入れ替え',it.label,JSON.stringify(r));
+      return {all:units.map(u=>[u.p.x,u.p.y,u.p.z]),n:units.length,hidden:hid.length,tri:Math.round(tri),oldTri:Math.round(oldTri),imgs:imgs.size,src:(g.parser.json.images||[]).length,off:+off.toFixed(2),at:units[0]&&[units[0].p.x,y0,units[0].p.z].map(v=>+v.toFixed(2))}},[it,cylIs.toString()]);
+    console.log('入れ替え',it.label,JSON.stringify({...r,all:undefined}));
+    // 座る所の記録(seats.json、見本から作った物)と、見つけた家具の場所を照らす。違えば足りない席の場所と高さを出して止まる(r11・r12: 下の段を見当で探し直して2回むだにした)
+    if(it.seatKind){const SJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../../Assets/SpaceHotel/Data/seats.json'),'utf8')).seats.filter(x=>x.k===it.seatKind);
+      const miss=SJ.filter(x=>!r.all.some(p=>Math.hypot(p[0]-x.c[0],p[2]-x.c[2])<.3));if(miss.length||SJ.length!==r.n)throw new Error(`${it.label}: seats.json の ${it.seatKind} ${SJ.length} 席に対し見つけた ${r.n}・見つからない席 ${miss.slice(0,6).map(x=>x.c.map(v=>v.toFixed(1)).join(',')).join(' / ')}`)}
     if(r.n!==it.expect)throw new Error(`${it.label}: 見つけた数 ${r.n} が決めた数 ${it.expect} と違う`);
     if(r.imgs<r.src)throw new Error(`${it.label}: 元の絵 ${r.src} 枚のうち ${r.imgs} 枚しか使っていない(絵を外さない、指示 20261220174500145)`);
     if(r.off>.6)throw new Error(`${it.label}: 置いた物が元の場所から ${r.off} m ずれている`);
