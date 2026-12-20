@@ -57,5 +57,68 @@
     0
    ]
   }
+ ],
+ "_7F": "指示 20261220175600149・00149 の直し「ソファっぽくないとだめだぞ」: 7F の椅子は見本の形に一番近いソファっぽい物に替える。見本 script.js 1349 行の chair(1人掛け・座面の丸 直径 0.72 m・まっすぐな背・ひじ掛けなし、10 個)と 1358 行の tub(1人掛け・丸く囲む背・幅 0.92 m、54 個)。y=FL[6]=49.5。選んだ物: ArmChair_01(1人掛け・張りぐるみの座面・ひじ掛けあり、見本と同じ1人掛けで一番近い)。外した物: dining_chair_02・bar_chair_round_01(ソファっぽくない)、Sofa_01(幅 1.6 m)・sofa_03(幅 2.7 m)・sofa_02(幅 1.81 m)は複数人掛けで1人掛けの場所に入らない、chinese_sofa(幅 2.3 m・塗りの木だけで布張りが無い)、dining_table(rustic・ギンガムの布)、round_wooden_table_02(worn antique patina)。机は round_wooden_table_01(幅 1.4 m)を見本の丸机 ctable(直径 1.1 m)5 個に。タブチェアのまわりの小机 sideT(直径 0.84 m、まわり 0.95 m に椅子)は 1.4 m の机が入らないのでそのまま。バーのスツール 11 個もそのまま",
+ "swapViews": [
+  "7F 展望ラウンジ",
+  "7F ピアノのステージ"
+ ],
+ "swap": [
+  {
+   "label": "椅子",
+   "title": "ArmChair 01",
+   "model": "models/ArmChair_01/ArmChair_01_1k.gltf",
+   "floorY": 49.5,
+   "find": {
+    "cyl": [
+     0.36,
+     0.32,
+     0.45
+    ],
+    "group": true
+   },
+   "expect": 10,
+   "seats": true,
+   "shapeMatch": "見本: 1人掛け・座面直径 0.72 m・まっすぐな背・ひじ掛けなし → ArmChair 01: 1人掛け・張りぐるみ・ひじ掛けあり"
+  },
+  {
+   "label": "タブチェア",
+   "title": "ArmChair 01",
+   "model": "models/ArmChair_01/ArmChair_01_1k.gltf",
+   "floorY": 49.5,
+   "find": {
+    "cyl": [
+     0.42,
+     0.38,
+     0.42
+    ],
+    "group": true
+   },
+   "expect": 54,
+   "seats": true,
+   "shapeMatch": "見本: 1人掛け・丸く囲む背・幅 0.92 m → ArmChair 01: 1人掛け・張りぐるみ・ひじ掛けで囲む"
+  },
+  {
+   "label": "机",
+   "title": "Round Wooden Table 01",
+   "model": "models/round_wooden_table_01/round_wooden_table_01_1k.gltf",
+   "floorY": 49.5,
+   "find": {
+    "cyl": [
+     0.55,
+     0.55,
+     0.05
+    ],
+    "also": [
+     [
+      0.06,
+      0.18,
+      0.45
+     ]
+    ]
+   },
+   "expect": 5,
+   "shapeMatch": "見本: 丸い天板 直径 1.1 m・真ん中の1本脚 → Round Wooden Table 01: 丸い天板 幅 1.4 m・真ん中の脚"
+  }
  ]
 }

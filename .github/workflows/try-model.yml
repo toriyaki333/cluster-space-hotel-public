@@ -25,7 +25,7 @@ jobs:
           python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
           # Poly Haven の API(https://api.polyhaven.com/files/<名前>)から 1k の glTF と、それが使う絵と bin を取る(CC0、https://polyhaven.com/license)
           for f in tools/models/*.json; do
-            for m in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(x['model'].split('/')[1] for x in ([j] if 'model' in j else j['add'])))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
+            for m in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(x['model'].split('/')[1] for x in ([j] if 'model' in j else j.get('add',[])+j.get('swap',[]))))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
             [ -d "/tmp/sh/site/models/$m" ] && continue
             curl -sSfL "https://api.polyhaven.com/files/$m" -o /tmp/files.json
             python3 - "$m" <<'PY'

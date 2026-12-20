@@ -408,6 +408,9 @@ glb(d+'/few.glb',1);glb(d+'/ok.glb',4)" "$IG"
 chk "モデルの見張り: 元の絵 3 枚から 4 枚の glb は通る" 'python3 -I "$REPO/tools/models/image_guard.py" "$IG/a.gltf" "$IG/ok.glb" > /dev/null'
 chk "わざと元の絵 3 枚から 1 枚に減らした glb を出すと失敗する(r5 の形)" '! python3 -I "$REPO/tools/models/image_guard.py" "$IG/a.gltf" "$IG/few.glb" > /dev/null'
 chk "モデルを塗る道具は元の材質を写して絵を残す(新しい材質を作らない)・try-model が見張りを呼ぶ・CLAUDE.md に決まり" '! grep -q "new THREE.MeshStandardMaterial" "$REPO/tools/models/try_model.js" && grep -q "mt.clone()" "$REPO/tools/models/try_model.js" && grep -q "image_guard.py" "$REPO/.github/workflows/try-model.yml" && grep -q "元のテクスチャを本人に聞かずに外さない" "$REPO/CLAUDE.md"'
+chk "家具の入れ替えは見本と同じ種類から(設定の swap に shapeMatch・道具が見張る・CLAUDE.md に決まり)" 'python3 -I -c "import json,glob,sys;b=[(f,x.get(\"label\")) for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];print(b);sys.exit(1 if b else 0)" "$REPO" > /dev/null && grep -q "shapeMatch" "$REPO/tools/models/add_model.js" && grep -q "見本のその場所の物の形と同じ種類から選ぶ" "$REPO/CLAUDE.md"'
+SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
+chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"
 chk "わざと席を 295 にすると失敗する" '! python3 -I "$REPO/tools/selftest/seat_count.py" "$SC" > /dev/null'
 
