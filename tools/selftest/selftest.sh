@@ -424,6 +424,9 @@ im = Image.new('RGB', (800, 450), (20, 30, 90)); ImageDraw.Draw(im).rectangle([4
   chk "見本の比べ: 変えた1枚だけを変わった場所に出す(ref_compare.py)" 'grep -q "変わった場所 1・同じ 1" "$RC/docs/ref/compare.md" && grep -q "^| 02_b " "$RC/docs/ref/compare.md"'
 else chk "見本の比べ: numpy と Pillow が入らなかった(pip)" 'false'; fi
 
+# 2026-12-20 指示 20261220120600121: 見本の雛形(templates/preview)の表が読めて、部品が文法として通る
+chk "見本の雛形: rooms・place・views の表が読め、place の部品が parts.js にある" 'node -e "const f=require(\"fs\"),d=\"$REPO/templates/preview/\";const p=f.readFileSync(d+\"parts.js\",\"utf8\");for(const n of [\"rooms\",\"views\"])JSON.parse(f.readFileSync(d+n+\".json\"));for(const x of JSON.parse(f.readFileSync(d+\"place.json\")))if(!new RegExp(\"\\\\b\"+x.part+\":\").test(p))process.exit(1)" && node --check "$REPO/templates/preview/parts.js" && node --check "$REPO/templates/preview/world.js"'
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"

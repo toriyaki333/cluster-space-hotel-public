@@ -322,3 +322,4 @@
 - 2026-12-20 12:06 [予約表] 指示 20261220120500117「あげてみて」: 公開用から上げられるようにした(ID は Secrets の CLUSTER_VENUE・CLUSTER_GROUP、結果の ID は mask_ids.py で置き換え、新しい登録はしない)。upload.env を UPLOAD=1 に。確かめ: 未確かめ
 - 2026-12-20 12:10 [予約表] 予約表: 00116 の目標と内訳を測る候補を積んだ
 - 2026-12-20 12:12 [予約表] 指示 20261220120500118: 見本の撮り直し(shoot-ref)の後に ref_compare.py が前の撮影と4項目で比べ、変わった場所だけを docs/ref/compare.md に。要約にも出す(予約表では候補のブランチから読む)。Claude は見本をブラウザで見に行かない。確かめ: 手元で2枚の試し(変えた1枚だけ出た)・GitHub では未確かめ
+- 2026-12-20 12:14 [予約表] 指示 20261220120600121・00119: 見本の雛形 templates/preview(部品 parts.js・部屋 rooms.json・置き場 place.json・視点 views.json、撮影の約束は shoot_ref.js と同じ)。docs/world-pipeline.md に全工程の前と今の表。確かめ: 表と文法は selftest、ブラウザで撮るのは未確かめ
