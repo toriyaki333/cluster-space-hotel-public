@@ -1,0 +1,61 @@
+{
+ "name": "候補の家具3つ(Poly Haven CC0、色・形・絵は元のまま)",
+ "_出どころ": "指示 20261220175100148。モデル: https://polyhaven.com/a/mid_century_lounge_chair ・ https://polyhaven.com/a/ArmChair_01 ・ https://polyhaven.com/a/ClassicConsole_01(CC0、https://polyhaven.com/license)。置く所は見本のボタンの場所のカメラから前へ ahead m・横へ side m の候補を順に試し、今ある物と重ならない最初の所",
+ "add": [
+  {
+   "label": "2F_ラウンジチェア",
+   "title": "Mid Century Lounge Chair",
+   "model": "models/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+   "button": "クラゲの水槽",
+   "ahead": [
+    3,
+    4,
+    2.5,
+    5
+   ],
+   "side": [
+    -3.5,
+    3.5,
+    -4.5,
+    4.5
+   ]
+  },
+  {
+   "label": "2F_アームチェア",
+   "title": "ArmChair 01",
+   "model": "models/ArmChair_01/ArmChair_01_1k.gltf",
+   "button": "クラゲの水槽",
+   "ahead": [
+    3,
+    4,
+    2.5,
+    5
+   ],
+   "side": [
+    3.5,
+    -3.5,
+    4.5,
+    -4.5
+   ]
+  },
+  {
+   "label": "1F_受付の台",
+   "title": "Classic Console 01",
+   "model": "models/ClassicConsole_01/ClassicConsole_01_1k.gltf",
+   "button": "1F 受付",
+   "ahead": [
+    3,
+    4,
+    5,
+    2.5
+   ],
+   "side": [
+    -2.5,
+    2.5,
+    -3.5,
+    3.5,
+    0
+   ]
+  }
+ ]
+}

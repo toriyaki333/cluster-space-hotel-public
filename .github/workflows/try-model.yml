@@ -25,7 +25,7 @@ jobs:
           python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
           # Poly Haven の API(https://api.polyhaven.com/files/<名前>)から 1k の glTF と、それが使う絵と bin を取る(CC0、https://polyhaven.com/license)
           for f in tools/models/*.json; do
-            m=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['model'].split('/')[1])" "$f")
+            for m in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(x['model'].split('/')[1] for x in ([j] if 'model' in j else j['add'])))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
             [ -d "/tmp/sh/site/models/$m" ] && continue
             curl -sSfL "https://api.polyhaven.com/files/$m" -o /tmp/files.json
             python3 - "$m" <<'PY'
@@ -36,16 +36,19 @@ jobs:
               p=os.path.join(base,rel);os.makedirs(os.path.dirname(p),exist_ok=True);urllib.request.urlretrieve(v['url'],p)
           print(m,'取った',sum(os.path.getsize(os.path.join(dp,f)) for dp,_,fs in os.walk(base) for f in fs)//1024,'KB')
           PY
-          done
+          done; done
       - name: try
         run: |
           set -o pipefail; mkdir -p /tmp/try
-          for f in tools/models/*.json; do n=$(basename "$f" .json); node tools/models/try_model.js "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log"; done
+          for f in tools/models/*.json; do n=$(basename "$f" .json); T=try_model.js; grep -q '"add"' "$f" && T=add_model.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
+          [ ! -f /tmp/try/failed ] || { echo "::error::止まった設定: $(cat /tmp/try/failed)"; exit 1; }
       - name: Blender で開ける形にする(元のモデル・塗り直した版・曲げた版、指示 20261220171800144)
+        if: always()
         continue-on-error: true
         run: |
           set -e; mkdir -p /tmp/out
           for f in tools/models/*.json; do
+            grep -q '"add"' "$f" && continue   # 足して置く試しは画だけ(指示 20261220175100148)
             n=$(basename "$f" .json); m=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['model'].split('/')[1])" "$f"); O=/tmp/out/$m; mkdir -p "$O/original"
             cp -r /tmp/sh/site/models/$m/. "$O/original/"
             cp /tmp/try/$n/*.glb "$O/" 2>/dev/null || true

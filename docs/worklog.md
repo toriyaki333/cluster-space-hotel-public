@@ -390,3 +390,4 @@
 - 2026-12-20 17:20 [バッチ化] 指示 00144: Sofa 02(元・紫と金・曲げた)を Blender で開ける .blend と .glb にして docs/models/sofa_02/ に置く段を try-model に足した(確かめ: 未確かめ、try-model の結果待ち)
 - 2026-12-20 17:26 [バッチ化] try-model r7: glb 2つと元のモデルは docs/models/sofa_02 に入ったが .blend ができなかった。なぜ: apt の Blender 5.0.1 の glTF 読み込みが numpy を使い、入れていなかった。段は失敗を隠して成功になっていた。やり直し: python3-numpy を入れ、.blend の数が足りなければ段を失敗にする(確かめ: 未確かめ)
 - 2026-12-20 17:47 [バッチ化] ミス(指示 00145): Sofa 02 の塗った版・曲げた版で、本人に聞かずに元の色の絵(布の柄)・金属と粗さの絵・両面を外した。なぜ: 塗る時に新しい材質を作る書き方にし、元の絵を残すかを聞かずに暗くなるのを理由に外した。記録: claude.ai のメモリ。仕組み: CLAUDE.md の決まり・tools/models/image_guard.py・to_blend.py の絵の数の見張り・selftest(このコミット)。やり直し: 元の材質を写し、色の絵だけ柄の明暗を残して紫・金に染める(確かめ: 未確かめ、try-model の結果待ち)
+- 2026-12-20 17:54 [バッチ化] 指示 00148: 候補の家具3つ(Poly Haven の Mid Century Lounge Chair・ArmChair 01・Classic Console 01)を色・形・絵は元のままブラウザ版に足して撮る道具 tools/models/add_model.js を try-model に足した。置く所は重ならない候補を自動で選ぶ(確かめ: 未確かめ)
