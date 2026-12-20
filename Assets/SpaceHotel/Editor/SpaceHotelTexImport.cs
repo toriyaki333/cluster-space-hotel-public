@@ -41,7 +41,7 @@ namespace SpaceHotel
             // SpaceHotelBuilder.LoadTextures と同じ設定(変えたら両方を直す)
             imp.textureType = TextureImporterType.Default; imp.sRGBTexture = t.srgb == 1; imp.wrapModeU = Wrap(t.wrapS); imp.wrapModeV = Wrap(t.wrapT);
             imp.npotScale = TextureImporterNPOTScale.None; imp.mipmapEnabled = true; imp.anisoLevel = 8; imp.filterMode = FilterMode.Trilinear;
-            imp.maxTextureSize = 4096; imp.textureCompression = TextureImporterCompression.CompressedHQ; imp.alphaIsTransparency = false;
+            imp.maxTextureSize = SpaceHotelBuilder.TEXMAX; imp.textureCompression = TextureImporterCompression.CompressedHQ; imp.alphaIsTransparency = false;   // 2026-12-20 指示 00135: 上限は Builder の TEXMAX と同じ
         }
 
         // scene.json.gz が変わったら、次の読み込みで読み直す

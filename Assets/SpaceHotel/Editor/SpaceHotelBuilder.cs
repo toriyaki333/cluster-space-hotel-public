@@ -153,11 +153,11 @@ namespace SpaceHotel
                 var imp = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (imp == null) { Debug.LogWarning("[宇宙ホテル] 模様が見つかりません: " + path); continue; }
                 var wu = Wrap(t.wrapS); var wv = Wrap(t.wrapT); bool srgb = t.srgb == 1;
-                if (imp.sRGBTexture != srgb || imp.wrapModeU != wu || imp.wrapModeV != wv || imp.npotScale != TextureImporterNPOTScale.None || imp.anisoLevel != 8 || imp.maxTextureSize != 4096)
+                if (imp.sRGBTexture != srgb || imp.wrapModeU != wu || imp.wrapModeV != wv || imp.npotScale != TextureImporterNPOTScale.None || imp.anisoLevel != 8 || imp.maxTextureSize != TEXMAX)
                 {
                     imp.textureType = TextureImporterType.Default; imp.sRGBTexture = srgb; imp.wrapModeU = wu; imp.wrapModeV = wv;
                     imp.npotScale = TextureImporterNPOTScale.None; imp.mipmapEnabled = true; imp.anisoLevel = 8; imp.filterMode = FilterMode.Trilinear;
-                    imp.maxTextureSize = 4096; imp.textureCompression = TextureImporterCompression.CompressedHQ; imp.alphaIsTransparency = false;
+                    imp.maxTextureSize = TEXMAX; imp.textureCompression = TextureImporterCompression.CompressedHQ; imp.alphaIsTransparency = false;
                     imp.SaveAndReimport();
                 }
                 TEX[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -362,6 +362,9 @@ namespace SpaceHotel
         //   予約表 r10 の内訳で、01 ロビーの描く回数 1042 のうち約 960 が「材質ごとに1つにまとめた形」だった(色だけ違う材質 1013 → 色を外すと 139)。
         //   シェーダーは _Color×頂点の色(Basic.shader 34 行・SpaceHotelStd.cginc 51 行)なので、_Color を白にして色を頂点に移しても掛け算は同じ。
         //   頂点の色は Unity が色空間の変換をしない(SetColor の _Color は Lin()→変換で見本の値に戻る)ので、見本の値(m.col)をそのまま掛ける。既定で使う。0 で外す
+        // 2026-12-20 指示 20261220150800135「44Mバイトか、、」「まあそうだな」: 絵の一番長い辺の上限。4096×2048 の絵が 6 枚(t1・t2・t8・t9・t15・t16)あり、
+        //   上げる大きさ(Windows 42 MB)の多くを占める見当。2048 にして、見本との比べ(4項目)と上げる大きさを予約表で測る。SpaceHotelTexImport も同じ値を読む
+        public static int TEXMAX => int.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TEXMAX") ?? "", out var v) ? v : 2048;
         static bool MERGECOL => Environment.GetEnvironmentVariable("SPACEHOTEL_MERGECOL") != "0";
         static readonly Dictionary<string, int> ColSig = new Dictionary<string, int>();
         static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
