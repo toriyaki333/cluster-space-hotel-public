@@ -2,6 +2,11 @@
 
 cluster の「宇宙に浮かぶホテル」ワールドの制作用リポジトリ。
 
+## まず読む
+- [クレジットを限界まで減らす作り方](docs/saving.md) … 流れの図・Claude が入る回数と時間・どうやったら減らせるか
+- [ブラウザ版で座る・エレベーターを試す](docs/muse-place.md)(https://toriyaki333.github.io/cluster-space-hotel-public/hotel/)
+- [予約表の使い方](docs/world-pipeline.md)
+
 ## 環境(HORTUS DOME-07 と同じ)
 - Unity 6000.2.6f2
 - Cluster Creator Kit 3.4.0
