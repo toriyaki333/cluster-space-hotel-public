@@ -499,6 +499,12 @@ srcs = re.findall(r"os\.path\.join\(R, .((?:tools|docs)/[^\x27\x22]+).\)", ms)
 bad = [f for f in srcs if not any(fnmatch.fnmatch(f, p) or fnmatch.fnmatch(f + "/x", p) for p in pats)]
 sys.exit(1 if bad else 0)
 PY'
+# 2026-12-20 指示 20261220223700157: 本人が見て決めた上げる大きさは「大きさ上限:NNMB」で許す
+chk "採否: 「大きさ上限」がある時は本人の決めた MB まで許し(42→45 を上限 46 で採る)、越えたら捨てる(上限 44)" 'JUDGE_GROW=20261220223700157 JUDGE_GROW_MB=46 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/g1.txt" && ! JUDGE_GROW=20261220223700157 JUDGE_GROW_MB=44 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/g2.txt" && grep -q "上限 44.0 MB" "$CM/g2.txt"'
+QM=$(mktemp -d); printf '%s\n' '待ち claude/x windows check,floors # 7F 増えてよい:20261220223700157 大きさ上限:52MB' > "$QM/q.txt"
+chk "予約表: 「大きさ上限:NNMB」を growmb に出し、world-queue が JUDGE_GROW_MB に渡す" 'python3 -I "$REPO/tools/world/queue.py" pick "$QM/q.txt" | grep -q "^growmb=52$" && grep -q "JUDGE_GROW_MB=\"\${{ needs.pick.outputs.growmb }}\"" "$REPO/.github/workflows/world-queue.yml"'
+# 2026-12-20 指示 20261220223700157: main に入らなかった回(捨てた・試しだけ)が次の採否の比べる相手になっていた
+chk "採否の相手: main に入らなかった回は world-queue が runs.log に「戻した → その回」を書く" 'grep -q "戻した (main に入れていない" "$REPO/.github/workflows/world-queue.yml"'
 # 2026-12-20 指示 20261220200900156: 減らした形を Unity で測るだけの回。「試しだけ:指示番号」の行は採っても main に入れない
 QS=$(mktemp -d); printf '%s\n' '待ち claude/x windows ref,export,check,floors # 7F 椅子減らし 試しだけ:20261220200900156' > "$QS/q.txt"
 chk "予約表: 行の「試しだけ:指示番号」を trial に出し、world-queue はその時 main に取り込まない" 'python3 -I "$REPO/tools/world/queue.py" pick "$QS/q.txt" | grep -q "^trial=20261220200900156$" && grep -q "needs.pick.outputs.trial" "$REPO/.github/workflows/world-queue.yml" && grep -q "trial: \${{ steps.p.outputs.trial }}" "$REPO/.github/workflows/world-queue.yml"'

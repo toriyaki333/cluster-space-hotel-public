@@ -31,6 +31,7 @@ jobs:
       steps: ${{ steps.p.outputs.steps }}
       grow: ${{ steps.p.outputs.grow }}
       trial: ${{ steps.p.outputs.trial }}
+      growmb: ${{ steps.p.outputs.growmb }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: main, fetch-depth: 0 }
@@ -86,7 +87,7 @@ jobs:
           git pull -q --rebase origin main || true
           D="docs/debug/pipeline/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
           python3 -I tools/world/summary.py . --sha "${{ github.sha }}" --run "${{ github.run_number }}" --results "$RES" --out "$D"
-          set +e; JUDGE_GROW="${{ needs.pick.outputs.grow }}" python3 -I tools/world/judge.py . "$D/summary.json" > "$D/judge.txt"; set -e   # 増えてよい:指示番号(指示 00154)
+          set +e; JUDGE_GROW="${{ needs.pick.outputs.grow }}" JUDGE_GROW_MB="${{ needs.pick.outputs.growmb }}" python3 -I tools/world/judge.py . "$D/summary.json" > "$D/judge.txt"; set -e   # 増えてよい:指示番号(指示 00154)
           # 効果の実測(Claude が別に出さない): 始めからの時間・この回の Actions の分・月の残りの見当・Claude が入った回数
           ST=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .run_started_at)
           MIN=$(python3 -I -c "import sys,datetime as D;print(int((D.datetime.now(D.timezone.utc)-D.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'))).total_seconds()//60))" "$ST")
@@ -113,6 +114,9 @@ jobs:
               else grep "失敗:" /tmp/st.log; tail -n 20 /tmp/cc.log; tail -n 20 /tmp/st.log; git reset -q --hard "$H"; N="自己テストが通らず入れない: $D"; fi
             else git merge --abort; N="main と食い違い入れない: $D"; fi
           fi
+          # 2026-12-20 指示 20261220223700157: 捨てた回(r22)・試しだけの回(r23〜r26)も「結果=ok」のまま残り、次の採否の比べる相手になった(main に無い形と比べていた)。
+          #   main に入らなかった回は runs.log に「戻した → その回」を書き、judge.py が相手に選ばないようにする
+          if [ "$S" != 済 ] || [ -n "${{ needs.pick.outputs.trial }}" ]; then echo "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) 戻した (main に入れていない: $S) → $D" >> docs/debug/pipeline/runs.log; fi
           python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" "$S" "$N・$M"
           echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [予約表 Actions] $B: $S($V)・$M・Claude 0 回・$D。確かめ: $D/judge.txt" >> docs/worklog.md
           git commit -q -am "予約表: $B は $S [skip ci]"

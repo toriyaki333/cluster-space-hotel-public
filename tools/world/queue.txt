@@ -29,4 +29,4 @@ ng claude/project-thread-66ongx windows ref,export,check,floors # 00154・00155 
 済 claude/project-thread-66ongx windows ref,export,check,floors # 7F の椅子のうち坂に近い 27 脚を外した重さ(分けて描く直しなし) 試しだけ:20261220200900156 / 試しだけ(指示 20261220200900156、main に入れない・判定は 採る): docs/debug/pipeline/2026-12-20-5c7e749-r23・実測 18 分・Actions 29 分
 済 claude/project-thread-66ongx windows check,floors # 7F の椅子 27 脚を外した形に、絵付きのモデルを 8m の升目ごとに分けて描く直しを足した重さ 試しだけ:20261220200900156 / 試しだけ(指示 20261220200900156、main に入れない・判定は 採る): docs/debug/pipeline/2026-12-20-37d4a7c-r24・実測 8 分・Actions 18 分
 ng claude/project-thread-66ongx windows ref,export,check,floors # 7F の椅子 64 脚のまま、絵付きのモデルを 8m の升目ごとに分けて描く直しだけの重さ 試しだけ:20261220200900156 / main と食い違い、候補のブランチで取り込みを直す
-待ち claude/project-thread-66ongx windows ref,export,check,floors # 7F の椅子 64 脚のまま、絵付きのモデルを 8m の升目ごとに分けて描く直しだけの重さ(取り込みを直して積み直し) 試しだけ:20261220200900156
+済 claude/project-thread-66ongx windows ref,export,check,floors # 7F の椅子 64 脚のまま、絵付きのモデルを 8m の升目ごとに分けて描く直しだけの重さ(取り込みを直して積み直し) 試しだけ:20261220200900156 / 試しだけ(指示 20261220200900156、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-20-1b7e0c4-r26・実測 24 分・Actions 34 分

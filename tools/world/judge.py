@@ -51,7 +51,9 @@ if cw.get("draws_max") and bw.get("draws_max"):
         heavy(f"三角形 最大 {bw['tri_max']}M→{cw['tri_max']}M に増えた(目標は 0.95M 以下)", cw['tri_max'] / bw['tri_max'], 1.25)
 # 2026-12-20 指示 20261220150800135: 上げる大きさ(Windows の MB)が相手より 2% より増えたら捨てる(相手に数が無い時は見ない)
 cm, bm = ((c.get("cluster") or {}).get("windows") or {}).get("mb"), (((base or {}).get("cluster") or {}).get("windows") or {}).get("mb")
-if cm and bm and cm > bm * 1.02: heavy(f"上げる大きさ Windows {bm}→{cm} MB に増えた(目標は 26 MB 以下)", cm / bm, 1.15)
+# 2026-12-20 指示 20261220223700157: 本人が大きさの数(51.7 MB)を見て決めた時は、行のメモの「大きさ上限:NNMB」を JUDGE_GROW_MB に入れ、その MB までを許す(+15% の代わり)
+GMB = os.environ.get("JUDGE_GROW_MB", ""); GMB = float(GMB) if GROW and re.fullmatch(r"\d{1,3}(\.\d)?", GMB) else 0
+if cm and bm and cm > bm * 1.02: heavy(f"上げる大きさ Windows {bm}→{cm} MB に増えた(目標は 26 MB 以下)" + (f"・本人が見て決めた上限 {GMB} MB" if GMB else ""), cm / bm, (GMB / bm + 1e-9) if GMB else 1.15)
 # 2026-12-20 指示 20261220132600127: 動きの確かめ(席・ボタン・ワープ・動く物・出現場所)の「だめ」が相手より増えたら捨てる(相手に数が無い時は見ない)
 pn = lambda j: max([v.get("play_ng") for v in (j or {}).get("cluster", {}).values() if v.get("play_ng") is not None] or [-1])
 if pn(base) >= 0 and pn(c) > pn(base): why.append(f"動きの確かめの「だめ」が {pn(base)} → {pn(c)} に増えた")
