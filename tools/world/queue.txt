@@ -17,3 +17,4 @@ ng claude/project-thread-66ongx windows export,check,floors # 00071 看板・000
 済 claude/project-thread-66ongx windows check,floors # 00116 色だけ違う材質を1つにまとめる(描く回数を減らす。見た目は採否の4項目で見る) / main に入れた: docs/debug/pipeline/2026-12-20-6d2744f-r11・実測 8 分・Actions 17 分
 済 claude/project-thread-66ongx windows check,floors # 00116 色だけ違う材質を1つにまとめる(積み直し。見本の画を戻した後の 29 か所で比べる) / main に入れた: docs/debug/pipeline/2026-12-20-2d1968b-r12・実測 13 分・Actions 17 分
 済 claude/project-thread-66ongx windows check,floors # 00126 色でまとめた形を 8 m の升目ごとに分ける(三角形を減らす。見た目は採否の4項目で見る) / main に入れた: docs/debug/pipeline/2026-12-20-0d144e2-r13・実測 10 分・Actions 19 分
+待ち claude/project-thread-66ongx windows check,floors # 00127 上げる前の動きの確かめ(席の降りる所・ボタンとワープ・動く物・出現場所)を足す(見た目は変えない)
