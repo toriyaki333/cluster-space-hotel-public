@@ -368,3 +368,4 @@
 - 2026-12-20 15:32 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 7 分・Actions 16 分・Claude 0 回・docs/debug/pipeline/2026-12-20-3726ab3-r17。確かめ: docs/debug/pipeline/2026-12-20-3726ab3-r17/judge.txt
 - 2026-12-20 15:37 [予約表] 予約表: 00133 送る先 Owner を積んだ
 - 2026-12-20 15:45 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 7 分・Actions 15 分・Claude 0 回・docs/debug/pipeline/2026-12-20-625a544-r18。確かめ: docs/debug/pipeline/2026-12-20-625a544-r18/judge.txt
+- 2026-12-20 15:36 [予約表] 00133 エレベーターのボタンの送る先を Player(2)→Owner に(r17 の確かめで送る先が Player と分かった。資料では Player はプレイヤートリガーだけ)。ふさがった降りる所を空いた所へ動かす・席のクリックの線を4つの向きから・未確かめ

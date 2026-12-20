@@ -158,8 +158,11 @@ namespace SpaceHotel
             if (ridT != null) foreach (var r in UnityEngine.Object.FindObjectsByType(ridT, FindObjectsSortMode.None).Cast<Component>())
             {
                 cSeat++; var col = r.GetComponent<Collider>(); if (col == null) continue;
-                Vector3 to = col.bounds.center, eye = to + r.transform.forward * 1.2f + Vector3.up * .9f;
-                if (Click(eye, to, r.transform, out var hit)) cSeatOk++; else ng.Add($"{r.name}(クリックが {hit} に当たる)");
+                // 人は前・後ろ・左右のどこからでも押せる。どれか1つの向きから届けばよい(前が机の食堂の椅子など)
+                Vector3 to = col.bounds.center; string hit = ""; bool okc = false;
+                foreach (var dv in new[] { r.transform.forward, -r.transform.forward, r.transform.right, -r.transform.right })
+                    if (Click(to + dv * 1.2f + Vector3.up * .9f, to, r.transform, out hit)) { okc = true; break; }
+                if (okc) cSeatOk++; else ng.Add($"{r.name}(クリックがどの向きからも {hit} に当たる)");
             }
             sb.Append($" / クリックの線: ボタン {cBtn}(届く {cBtnOk})・席 {cSeat}(届く {cSeatOk})");
             sb.Append($" / 出現場所 {nSp}(立てる {spOk}) / だめ {ng.Count}");
