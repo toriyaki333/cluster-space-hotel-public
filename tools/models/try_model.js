@@ -18,7 +18,7 @@ const frames=()=>pg.evaluate(()=>new Promise(r=>{let k=0;const f=()=>++k>=4?r():
 async function shoot(tag){for(const [i,v] of CFG.views.entries()){
   if(v.button){const n=await pg.evaluate(k=>[...document.querySelectorAll('button[data-n]')].map(b=>b.dataset.n).find(x=>x.includes(k)),v.button);if(!n){console.log('場所が無い:',v.button);continue}
     await pg.evaluate(n=>document.querySelector(`button[data-n="${n}"]`).onclick(),n);await frames()}
-  const url=await pg.evaluate(v=>{const S=window.__S,c=window.__TRY&&window.__TRY.c;if(v.from&&c){S.camera.position.set(c.x+v.from[0],c.y+v.from[1],c.z+v.from[2]);S.camera.lookAt(c.x,c.y+(v.lookY||0),c.z)}S.composer.render();return S.renderer.domElement.toDataURL('image/jpeg',.9)},v);
+  const url=await pg.evaluate(v=>{const S=window.__S,c=window.__TRY&&window.__TRY.c;const cam=S.camera,W=new S.THREE.Vector3(),set=w=>{if(cam.parent){cam.parent.updateMatrixWorld(true);cam.position.copy(cam.parent.worldToLocal(w.clone()))}else cam.position.copy(w)};if(v.from&&c)set(W.set(c.x+v.from[0],c.y+v.from[1],c.z+v.from[2]));if(v.toward&&c){cam.getWorldPosition(W);set(W.lerp(new S.THREE.Vector3(c.x,c.y+(v.lookY||0),c.z),v.toward))}if((v.from||v.toward)&&c){cam.updateMatrixWorld(true);cam.lookAt(c.x,c.y+(v.lookY||0),c.z)}S.composer.render();return S.renderer.domElement.toDataURL('image/jpeg',.9)},v);
   fs.writeFileSync(path.join(OUT,`${String(i+1).padStart(2,'0')}_${tag}_${v.name}.jpg`),Buffer.from(url.split(',')[1],'base64'))}}
 // 1. 元の形を探す(材質の色・高さ・的のまわりの範囲で)
 const found=await pg.evaluate(C=>{const {scene,THREE}=window.__S;scene.updateMatrixWorld(true);const hits=[];
@@ -32,12 +32,18 @@ const found=await pg.evaluate(C=>{const {scene,THREE}=window.__S;scene.updateMat
   window.__TRY={c,hits,dirs};return {n:hits.length,seats:seats.length,tri:Math.round(tri),c:[c.x,c.y,c.z]}},CFG);
 console.log('元の形:',JSON.stringify(found));if(!found.n)throw new Error('元の形が見つからない');
 await shoot('前');
+// 置いた物が本当に的のまわりにあるか(世界の位置で)
+const where=()=>pg.evaluate(()=>{const {THREE}=window.__S,T=window.__TRY,bb=new THREE.Box3();for(const o of T.placed)bb.expandByObject(o);const c=bb.getCenter(new THREE.Vector3()),z=bb.getSize(new THREE.Vector3());return `真ん中 ${[c.x,c.y,c.z].map(v=>v.toFixed(1))}・広さ ${[z.x,z.y,z.z].map(v=>v.toFixed(1))}`});
 // 2. 元を隠してモデルを置き、塗り直す。mode: straight = そのまま並べる、bend = 的のまわりの弧に沿って曲げ、弧の長さまで伸ばす(2026-12-20 指示 20261220161700143「Sofa02をひん曲げてみてよ」)
 async function place(mode){return pg.evaluate(async ([C,mode])=>{const {scene,THREE}=window.__S;const T=window.__TRY;
   if(!T.gltf){const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');T.gltf=await new Promise((ok,ng)=>new GLTFLoader().load(C.model,ok,undefined,ng))}
   for(const m of T.hits)m.visible=false;if(T.placed)for(const o of T.placed)scene.remove(o);T.placed=[];const mats=new Set();let tri=0;
   const paint=mt=>{const n=(mt.name||'').toLowerCase();const rule=C.paint.find(p=>new RegExp(p.match,'i').test(n))||C.paint[C.paint.length-1];
     const o=new THREE.MeshStandardMaterial({color:new THREE.Color(rule.color),roughness:rule.roughness,metalness:rule.metalness,normalMap:mt.normalMap||null,map:rule.keepMap?mt.map:null});mats.add(`${mt.name}→${rule.name}`);return o};
+  const paintRule=(rule,mt)=>{mats.add(`${mt.name}(高さ ${rule.y} m より下)→${rule.name}`);return new THREE.MeshStandardMaterial({color:new THREE.Color(rule.color),roughness:rule.roughness,metalness:rule.metalness,normalMap:mt.normalMap||null})};
+  // 高さで塗り分ける(モデルの材質が1つしか無く、脚を名前で分けられない時): 三角形の一番高い点が線より下なら 2 つ目の材質
+  const split=(g,Y)=>{const P=g.attributes.position,I=g.index?g.index.array:[...Array(P.count).keys()],a=[],b=[];for(let i=0;i<I.length;i+=3){const t=[I[i],I[i+1],I[i+2]];(Math.max(...t.map(k=>P.getY(k)))<Y?b:a).push(...t)}
+    g.setIndex([...a,...b]);g.clearGroups();g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1);return b.length/3};
   const src=T.gltf.scene;src.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(src),size=bb.getSize(new THREE.Vector3()),mid=bb.getCenter(new THREE.Vector3());
   for(const d of T.dirs){const root=new THREE.Group();const a0=Math.atan2(d.z,d.x);
     src.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone();g.applyMatrix4(m.matrixWorld);   // モデルの root から見た位置にする
@@ -46,10 +52,10 @@ async function place(mode){return pg.evaluate(async ([C,mode])=>{const {scene,TH
         if(mode==='bend'){const span=C.bend.span*Math.PI/180,th=a0+v.x/size.x*span,R=C.place.r+v.z;x=Math.cos(th)*R;z=Math.sin(th)*R}   // 横(x)を角度に、前後(z)を半径に
         else{const th=a0,R=C.place.r+v.z;x=Math.cos(th)*R-Math.sin(th)*v.x;z=Math.sin(th)*R+Math.cos(th)*v.x}
         P.setXYZ(i,T.c.x+x,T.c.y+C.place.dy+v.y,T.c.z+z)}
-      g.computeVertexNormals&&mode==='bend'&&g.computeVertexNormals();const mm=new THREE.Mesh(g,Array.isArray(m.material)?m.material.map(paint):paint(m.material));tri+=(g.index?g.index.count:P.count)/3;root.add(mm)});
+      if(mode==='bend')g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();const gs=C.paintBelow?split(g,C.paintBelow.y+T.c.y+C.place.dy):null;const mm=new THREE.Mesh(g,gs?[paint(m.material),paintRule(C.paintBelow,m.material)]:(Array.isArray(m.material)?m.material.map(paint):paint(m.material)));tri+=(g.index?g.index.count:P.count)/3;root.add(mm)});
     scene.add(root);T.placed.push(root)}
   return {mats:[...mats],tri:Math.round(tri/T.dirs.length),copies:T.dirs.length,size:[size.x,size.y,size.z].map(v=>+v.toFixed(2))}},[CFG,mode])}
-const put=await place('straight');console.log('並べた:',JSON.stringify(put));await frames();await shoot('後_並べた');
-if(CFG.bend){const pb=await place('bend');console.log('曲げた:',JSON.stringify(pb));await frames();await shoot('後_曲げた')}
+const put=await place('straight');console.log('並べた:',JSON.stringify(put),await where());await frames();await shoot('後_並べた');
+if(CFG.bend){const pb=await place('bend');console.log('曲げた:',JSON.stringify(pb),await where());await frames();await shoot('後_曲げた')}
 const line=`置き換えの試し(${CFG.name}): 元の形 ${found.n} 個(三角形 ${found.tri})・座る所 ${found.seats} → モデル ${put.copies} 個(1 個 三角形 ${put.tri}、合計 ${put.tri*put.copies})・大きさ ${put.size.join('×')} m・塗り直し ${put.mats.join(' / ')}${CFG.bend?`・曲げ: 弧 ${CFG.bend.span} 度(半径 ${CFG.place.r} m の所で長さ ${(CFG.bend.span*Math.PI/180*CFG.place.r).toFixed(2)} m、元の幅の ${(CFG.bend.span*Math.PI/180*CFG.place.r/put.size[0]).toFixed(2)} 倍)`:''}`;
 console.log(line);fs.writeFileSync(path.join(OUT,'report.txt'),line+'\n');await b.close();srv.close()})().catch(e=>{console.log('止まった:',e&&e.stack||e);process.exit(1)});

@@ -1,16 +1,68 @@
-{"name": "Sofa 02 を 2F のクラゲの水槽のまわりへ",
+{
+ "name": "Sofa 02 を 2F のクラゲの水槽のまわりへ",
  "_出どころ": "モデル: Poly Haven Sofa 02(CC0、https://polyhaven.com/a/sofa_02、ライセンス https://polyhaven.com/license)。元の形: 見本 script.js の 2F 水槽のまわり(tank(c.x,c.z,12,1.5,4.7,16) の後の arcBox 4 組、velvet 0x4a2a9a・goldM 0xe0b25a)。色: 見本の velvet(0x4a2a9a, roughness .75)と goldM(0xe0b25a, roughness .22, metalness 1)",
  "model": "models/sofa_02/sofa_02_1k.gltf",
- "remove": {"colors": [4860570, 14725722], "y": [12, 13.2], "near": [0, -23], "r": 6},
+ "remove": {
+  "colors": [
+   4860570,
+   14725722
+  ],
+  "y": [
+   12,
+   13.2
+  ],
+  "near": [
+   0,
+   -23
+  ],
+  "r": 6
+ },
  "seatH": 0.42,
  "_bend": "見本の弧は 1 組 12〜78 度(66 度、script.js の arcBox(2,2.85,a0,a1,...))。曲げる時はその角度に合わせる(指示 20261220161700143)",
- "bend": {"span": 66},
- "place": {"r": 2.45, "dy": 0},
+ "bend": {
+  "span": 66
+ },
+ "place": {
+  "r": 2.45,
+  "dy": 0
+ },
  "paint": [
-   {"match": "wood|frame|leg|metal|brass|gold", "name": "金(goldM)", "color": "#e0b25a", "roughness": 0.22, "metalness": 1},
-   {"match": ".*", "name": "紫のビロード(velvet)", "color": "#4a2a9a", "roughness": 0.75, "metalness": 0}
+  {
+   "match": ".*",
+   "name": "紫のビロード(velvet、布の絵を残す)",
+   "color": "#4a2a9a",
+   "roughness": 0.75,
+   "metalness": 0,
+   "keepMap": true
+  }
  ],
  "views": [
-   {"name": "2Fクラゲの水槽", "button": "クラゲの水槽"},
-   {"name": "近く", "from": [0, 1.6, 5.5], "lookY": 0.4}
- ]}
+  {
+   "name": "2Fクラゲの水槽",
+   "button": "クラゲの水槽"
+  },
+  {
+   "name": "近く",
+   "button": "クラゲの水槽",
+   "toward": 0.45,
+   "lookY": 0.4
+  },
+  {
+   "name": "上から",
+   "from": [
+    0.01,
+    7,
+    0.01
+   ],
+   "lookY": 0
+  }
+ ],
+ "_r2": "r1(try-model 1 回目)は形を曲げた後に囲む球を作り直さず4台とも写らなかった。材質は sofa_02 の1つだけで名前では脚を分けられないので、高さで塗り分ける(脚 0.1 m より下を金)。布は元の絵を残して紫をかける(鋲・縫い目を残すため)",
+ "paintBelow": {
+  "y": 0.1,
+  "name": "金(goldM)",
+  "color": "#e0b25a",
+  "roughness": 0.22,
+  "metalness": 1
+ }
+}
