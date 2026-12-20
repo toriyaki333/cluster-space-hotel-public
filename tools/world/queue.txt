@@ -15,4 +15,4 @@ ng claude/project-thread-66ongx windows export,check,floors # 00071 看板・000
 済 claude/project-thread-66ongx windows check,floors # 00116 軽量化の目標と、描く回数の内訳を測る(見た目は変えない) / main に入れた: docs/debug/pipeline/2026-12-20-18bbf3e-r9・実測 9 分・Actions 18 分
 済 claude/project-thread-66ongx windows check,floors # 00116 描く回数の内訳を一番上の1つ下の子で測り直す(見た目は変えない) / main に入れた: docs/debug/pipeline/2026-12-20-c97cdaa-r10・実測 8 分・Actions 19 分
 済 claude/project-thread-66ongx windows check,floors # 00116 色だけ違う材質を1つにまとめる(描く回数を減らす。見た目は採否の4項目で見る) / main に入れた: docs/debug/pipeline/2026-12-20-6d2744f-r11・実測 8 分・Actions 17 分
-待ち claude/project-thread-66ongx windows check,floors # 00116 色だけ違う材質を1つにまとめる(積み直し。見本の画を戻した後の 29 か所で比べる)
+回し中 claude/project-thread-66ongx windows check,floors # 00116 色だけ違う材質を1つにまとめる(積み直し。見本の画を戻した後の 29 か所で比べる)
