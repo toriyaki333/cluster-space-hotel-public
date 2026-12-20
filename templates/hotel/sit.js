@@ -7,7 +7,7 @@
   await wait();
   const { camera, renderer, THREE, HK } = window.__S, W = window.__W;
   const [S, L, C] = await Promise.all(['seats.json', 'lift_buttons.json', 'seats_on.json'].map(f => fetch(f).then(r => r.json())));
-  const on = C.on === 'all' ? null : new Set(C.on);
+  const on = C.all ? null : new Set(C.on);   // 表は Assets/SpaceHotel/Data/seats_on.json(Unity と同じ)
   const seats = S.seats.filter(q => !on || on.has(`${q.f}F ${q.k}`));
   const REACH = 4;   // クリックが届く距離(m、見当。cluster の届く距離は資料に数が無い)
   const EYE = .65;   // 座った時の目の高さ = 座る所 + 0.65 m(見当)

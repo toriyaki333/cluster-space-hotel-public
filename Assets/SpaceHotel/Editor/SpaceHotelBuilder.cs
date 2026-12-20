@@ -990,6 +990,8 @@ namespace SpaceHotel
         //   (CCK の上げの画面は ItemIdAssigner で空の ID だけを乱数で埋める。CCK 3.4.0 Editor/Builder/ItemIdAssigner.cs)。
         // 椅子にぶつかる当たり判定は、椅子の形そのもの(不透明の止まった物の MeshCollider)が前から持っている。この箱は座る時に押す所。
         [Serializable] class SeatList { public SeatOne[] seats; }
+        // 2026-12-20 指示 20261220141300130「2にしよう」: 座れる席の切り替え表(ブラウザ版 sit.js と同じ seats_on.json)。外した席には Ridable Item も箱も置かない(椅子の形は見本のまま残る)
+        [Serializable] class SeatOn { public bool all = true; public string[] on; }
         [Serializable] class SeatOne { public int f; public string k; public float[] s, fw, c, z, e; }
         public static string SeatReport = "座れる椅子: 作っていない";
         static void BuildSeats(Transform root)
@@ -997,6 +999,8 @@ namespace SpaceHotel
             const string P = DATA + "/seats.json";
             if (!File.Exists(P)) { SeatReport = "座れる椅子: seats.json が無い"; Debug.LogWarning("[宇宙ホテル] " + SeatReport); return; }
             var L = JsonUtility.FromJson<SeatList>(File.ReadAllText(P));
+            var ON = File.Exists(DATA + "/seats_on.json") ? JsonUtility.FromJson<SeatOn>(File.ReadAllText(DATA + "/seats_on.json")) : new SeatOn();
+            var onSet = ON.all || ON.on == null ? null : new HashSet<string>(ON.on); int nOff = 0;
             Type ridT = null;
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) { ridT = asm.GetType("ClusterVR.CreatorKit.Item.Implements.RidableItem", false); if (ridT != null) break; }
             var top = new GameObject("Seats"); top.transform.SetParent(root, false);
@@ -1004,6 +1008,7 @@ namespace SpaceHotel
             for (int i = 0; i < L.seats.Length; i++)
             {
                 var q = L.seats[i];
+                if (onSet != null && !onSet.Contains($"{q.f}F {q.k}")) { nOff++; continue; }
                 var fw = Fz(new Vector3(q.fw[0], 0, q.fw[1]));
                 var go = new GameObject($"Seat_{q.f}F_{q.k}_{i:000}"); go.transform.SetParent(top.transform, false);
                 go.transform.SetPositionAndRotation(Fz(new Vector3(q.s[0], q.s[1], q.s[2])), Quaternion.LookRotation(fw, Vector3.up));
@@ -1036,7 +1041,7 @@ namespace SpaceHotel
                 var key = $"{q.f}F {q.k}"; per[key] = per.TryGetValue(key, out var n) ? n + 1 : 1;
             }
             var sb = new System.Text.StringBuilder();
-            sb.Append($"座れる椅子: {L.seats.Length} 席(Ridable Item {nRide}・降りる所あり {nExit}・CCK {(ridT != null ? "あり" : "なし")})");
+            sb.Append($"座れる椅子: {L.seats.Length - nOff} 席(表 {L.seats.Length} のうち seats_on.json で外した {nOff}・Ridable Item {nRide}・降りる所あり {nExit}・CCK {(ridT != null ? "あり" : "なし")})");
             foreach (var kv in per) sb.Append($" / {kv.Key} {kv.Value}");
             SeatReport = sb.ToString(); Debug.Log("[宇宙ホテル] " + SeatReport);
         }
