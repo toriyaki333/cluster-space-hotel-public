@@ -994,13 +994,21 @@ namespace SpaceHotel
         [Serializable] class SeatOn { public bool all = true; public string[] on; }
         [Serializable] class SeatOne { public int f; public string k; public float[] s, fw, c, z, e; }
         public static string SeatReport = "座れる椅子: 作っていない";
+        static bool ExitFree(Vector3 p, Transform own)
+        {   // 足元(上 1 m から下 2 m)に床があり、人の大きさ(半径 .25、高さ .6〜1.2 m)がほかの当たり判定に入らない
+            bool floor = false;
+            foreach (var h in Physics.RaycastAll(p + Vector3.up, Vector3.down, 2f, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(own)) { floor = true; break; }
+            if (!floor) return false;
+            foreach (var c in Physics.OverlapCapsule(p + Vector3.up * .6f, p + Vector3.up * 1.2f, .25f, ~0, QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(own)) return false;
+            return true;
+        }
         static void BuildSeats(Transform root)
         {
             const string P = DATA + "/seats.json";
             if (!File.Exists(P)) { SeatReport = "座れる椅子: seats.json が無い"; Debug.LogWarning("[宇宙ホテル] " + SeatReport); return; }
             var L = JsonUtility.FromJson<SeatList>(File.ReadAllText(P));
             var ON = File.Exists(DATA + "/seats_on.json") ? JsonUtility.FromJson<SeatOn>(File.ReadAllText(DATA + "/seats_on.json")) : new SeatOn();
-            var onSet = ON.all || ON.on == null ? null : new HashSet<string>(ON.on); int nOff = 0;
+            var onSet = ON.all || ON.on == null ? null : new HashSet<string>(ON.on); int nOff = 0; int nMoved = 0, nStuck = 0; Physics.SyncTransforms();
             Type ridT = null;
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) { ridT = asm.GetType("ClusterVR.CreatorKit.Item.Implements.RidableItem", false); if (ridT != null) break; }
             var top = new GameObject("Seats"); top.transform.SetParent(root, false);
@@ -1020,7 +1028,25 @@ namespace SpaceHotel
                 if (q.e != null && q.e.Length == 3)
                 {
                     exit = new GameObject("Exit").transform; exit.SetParent(go.transform, false);
-                    exit.SetPositionAndRotation(Fz(new Vector3(q.e[0], q.e[1], q.e[2])), go.transform.rotation); nExit++;
+                    var ep = Fz(new Vector3(q.e[0], q.e[1], q.e[2]));
+                    // 2026-12-20 指示 20261220150500133: 見本の降りる所(seats.js が歩ける床で選んだ所)が、机や台の当たり判定に入っている席があった
+                    //   (r17 の動きの確かめで 44 席「ふさがり」)。そこが人の大きさでふさがっていたら、座る所のまわり(後ろ・左右・前、0.5〜1.2 m)で空いている所に動かす。
+                    //   床の高さは見本の降りる所のまま。人の大きさ 半径 .25・高さ .6〜1.2 m は SpaceHotelCluster.Stand と同じ(見当)
+                    if (!ExitFree(ep, go.transform))
+                    {
+                        var fw3 = go.transform.forward; var rt = go.transform.right; bool ok = false;
+                        foreach (var dv in new[] { -fw3, rt, -rt, fw3 })
+                        {
+                            for (float d = .5f; d <= 1.21f && !ok; d += .1f)
+                            {
+                                var p2 = go.transform.position + dv * d; p2.y = ep.y;
+                                if (ExitFree(p2, go.transform)) { ep = p2; ok = true; }
+                            }
+                            if (ok) break;
+                        }
+                        if (ok) nMoved++; else nStuck++;
+                    }
+                    exit.SetPositionAndRotation(ep, go.transform.rotation); nExit++;
                 }
                 if (ridT != null)
                 {
@@ -1041,7 +1067,7 @@ namespace SpaceHotel
                 var key = $"{q.f}F {q.k}"; per[key] = per.TryGetValue(key, out var n) ? n + 1 : 1;
             }
             var sb = new System.Text.StringBuilder();
-            sb.Append($"座れる椅子: {L.seats.Length - nOff} 席(表 {L.seats.Length} のうち seats_on.json で外した {nOff}・Ridable Item {nRide}・降りる所あり {nExit}・CCK {(ridT != null ? "あり" : "なし")})");
+            sb.Append($"座れる椅子: {L.seats.Length - nOff} 席(表 {L.seats.Length} のうち seats_on.json で外した {nOff}・降りる所を空いた所へ動かした {nMoved}・空きが無い {nStuck}・Ridable Item {nRide}・降りる所あり {nExit}・CCK {(ridT != null ? "あり" : "なし")})");
             foreach (var kv in per) sb.Append($" / {kv.Key} {kv.Value}");
             SeatReport = sb.ToString(); Debug.Log("[宇宙ホテル] " + SeatReport);
         }
@@ -1115,6 +1141,8 @@ namespace SpaceHotel
                 var arr = st.FindProperty("triggers"); arr.arraySize = 1;
                 var e = arr.GetArrayElementAtIndex(0);
                 e.FindPropertyRelative("target").intValue = 2;   // TriggerTarget.Player(画面では Owner。押した人)
+                // 2026-12-20 指示 20261220150500133: 一度「Player は物の仕掛けで使えない」と読んで Owner の名前で選び直したが、CCK 3.4.0 の列挙に Owner という名前は無く
+                //   Unity で止まった(予約表 r18)。値 2(Player)は、物の仕掛けの画面では Owner と出る(上の行の元の説明どおり)。値は戻し、名前と画面の表示名を報告に出して確かめる
                 e.FindPropertyRelative("key").stringValue = $"lift{b.l}_to{b.t + 1}F";
                 e.FindPropertyRelative("type").intValue = 0;     // ParameterType.Signal
                 st.ApplyModifiedPropertiesWithoutUndo(); nTrig++;
