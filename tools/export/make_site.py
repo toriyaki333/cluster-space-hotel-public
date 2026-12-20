@@ -62,6 +62,28 @@ s = s.replace("Promise.all(window.__ML||[]).then(()=>{", "(window.__ML=window.__
 shutil.copy(os.path.join(R, 'tools/export/armchair7f.js'), '/tmp/sh/site/armchair7f.js')
 shutil.copy(os.path.join(R, 'tools/export/chairs7f_skip.json'), '/tmp/sh/site/chairs7f_skip.json')   # 指示 00156: 減らす 7F の椅子
 shutil.copytree(os.path.join(R, 'docs/models/ArmChair_01/original'), '/tmp/sh/site/models/ArmChair_01', dirs_exist_ok=True)
+# 2026-12-21 指示 20261221081600160「エレベーターのカゴは外の壁を貫通」・00162「柵が変なとこがある(繋がってない)」:
+#   見本は建物を横に 1.3 倍に広げる(HK、visit)時、横幅 4.3 m より小さい物だけ大きさを保つ。そのため、
+#   ①カゴは下の光の円(半径 2.4 m)で 4.3 m を越えて 1.3 倍になり、半径 1.32→1.72 m でガラスの筒(半径 1.62 m、大きさを保つ)を突き抜けた。
+#     カゴは大きさを保つ印(keepSize)を付け、筒と同じ扱いにする。
+#   ②吹き抜けの手すりを、エレベーターの筒までつなぐ短い手すりは、広げる前の座標で長さを決めていたので、広げた後は両端とも 0.3〜0.6 m 離れた。
+#     広げた後の座標(手すりの端は ×HK、筒は中心だけ ×HK)で長さと場所を決め、大きさを保つ物として置く(場所は ÷HK で戻す)。
+#   ③吹き抜けに張り出したバルコニーは、床の円盤(4.8 m)は 1.3 倍・小さい手すりは大きさのまま、と混ざり、吹き抜けの手すりと 0.72 m 離れた。
+#     バルコニーの物は全部、建物と一緒に 1.3 倍にする(印 hk。円は円のまま大きくなる)。下の④も
+for o, n in [
+    ("cab.rotation.y=Math.PI-phi;cab.position.copy(E);scene.add(cab);", "cab.rotation.y=Math.PI-phi;cab.position.copy(E);cab.userData.keepSize=true;scene.add(cab);"),
+    ("const visit=(o,parent)=>{if(moving.has(o))return;", "const visit=(o,parent)=>{if(moving.has(o)||o.userData.hk)return;"),
+    ("if(o.isLight||!isFinite(e)||e<4.3){", "if(o.isLight||!isFinite(e)||e<4.3||o.userData.keepSize){"),
+    ("const P=PO(D,p+sd*gapL/2,y),dv=P.clone().sub(E);dv.y=0;const Q=E.clone().add(dv.normalize().multiplyScalar(2.0));\n    const L=Math.hypot(P.x-Q.x,P.z-Q.z),m=P.clone().add(Q).multiplyScalar(.5),ry=Math.atan2(-(P.z-Q.z),P.x-Q.x);",
+     "const P0=PO(D,p+sd*gapL/2,y),Pr=V(P0.x*HK,y,P0.z*HK),Er=V(E.x*HK,y,E.z*HK),dv=Pr.clone().sub(Er);dv.y=0;const Qr=Er.clone().add(dv.normalize().multiplyScalar(2.0)),Q=V(Qr.x/HK,y,Qr.z/HK);\n    const L=Math.hypot(Pr.x-Qr.x,Pr.z-Qr.z),mr=Pr.clone().add(Qr).multiplyScalar(.5),m=V(mr.x/HK,y,mr.z/HK),ry=Math.atan2(-(Pr.z-Qr.z),Pr.x-Qr.x);"),
+    ("  for(const a of bays){const c=PO(D,a,0);", "  for(const a of bays){const n0=scene.children.length;const c=PO(D,a,0);"),
+    # ④吹き抜けの手すりのうち短い物(2 本のエレベーターの間 約 2 m)は小さい物として大きさを保ち、両端が 0.29 m 足りなかった。手すりは長さによらず建物と一緒に広げる
+    ("g.position.set(cx,y+.53,cz);scene.add(g);", "g.position.set(cx,y+.53,cz);g.userData.hk=true;scene.add(g);"),
+    ("const m=new THREE.Mesh(tg,mat);m.position.set(cx,y+dy,cz);scene.add(m)}", "const m=new THREE.Mesh(tg,mat);m.position.set(cx,y+dy,cz);m.userData.hk=true;scene.add(m)}"),
+    ("    railArc(c.x,c.z,rb,a+Math.PI-hb,a+Math.PI+hb,y)}", "    railArc(c.x,c.z,rb,a+Math.PI-hb,a+Math.PI+hb,y);for(const o of scene.children.slice(n0))o.userData.hk=true}"),
+]:
+    assert s.count(o) == 1, o
+    s = s.replace(o, n)
 open('/tmp/sh/site/script.js', 'w').write(s)
 h = z.read('SpaceHotel_handoff/preview/index.html').decode()
 i = h.find('<script type="module">'); j = h.find('</script>', i)
