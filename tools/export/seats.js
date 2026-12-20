@@ -1,4 +1,5 @@
 // 見本(three.js)の椅子・ソファの座る所を書き出す(2026-12-15 [2F〜7F]、指示 20261215090800068「椅子の当たり判定・座れるように」)。
+// 見本の作業場は丸ごと写す(後から読み込むモデル sofa2f.js・models/ も要る、2026-12-20 指示 00154。index.html と script.js だけだと __S が立たず止まった)
 // cluster では椅子ごとに Ridable Item(座る所 Seat・降りる所 Exit・使える範囲の Collider)を置く
 //   (https://docs.cluster.mu/creatorkit/en/item-components/ridable-item)。その置き場所を見本の形から決める(C# に手で写さない: CLAUDE.md)。
 // 見本の中身は変えず、make_site.py が作ったコピーに window.__heights=heights を1つ足すだけ(walk_heights.js と同じ)。
@@ -23,7 +24,7 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const src='/tmp/sh/site',root='/tmp/sh/site_seats',OUT=process.argv[2]||'Assets/SpaceHotel/Data/seats.json';
 fs.mkdirSync(root,{recursive:true});fs.mkdirSync(path.dirname(OUT),{recursive:true});
-fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
+fs.cpSync(src,root,{recursive:true});fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
 let s=fs.readFileSync(path.join(src,'script.js'),'utf8');const a='window.__S={';if(!s.includes(a))throw new Error('make_site.py の印が無い');
 s=s.replace(a,'window.__heights=heights;'+a);fs.writeFileSync(path.join(root,'script.js'),s);
 const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':({'.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream','.gltf':'model/gltf+json','.ogg':'audio/ogg'})[path.extname(p)]||'text/html'});r.end(d)})}).listen(8127);

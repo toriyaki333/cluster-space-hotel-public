@@ -10,7 +10,7 @@ G = ['frame', 'clock', 'ARMI', 'whales', 'mantas', 'JELLY', 'FISH', 'fishM', 'sh
 grab = "window.__A={};for(const[k,f]of[" + ",".join(f"['{n}',()=>{n}]" for n in G) + "])try{window.__A[k]=f()}catch(e){};"
 # 2026-12-20 指示 20261220185500154: 後から読み込むモデル(2F 水槽まわりの Sofa 02、tools/export/sofa2f.js)が置き終わってから window.__S を立てる。
 #   書き出し・見本の画・席の表など、__S を待つ道具はみな置いた後の見本を見る。読み込みに失敗したら __S は立たず、待つ道具が止まる(黙って抜けない)
-s = s.replace(a, "$('lt').textContent='星を灯しています…';\nPromise.all(window.__ML||[]).then(()=>{window.__S={scene,renderer,camera,composer,U,gradeP,THREE,HK,VIEWS,FL};" + grab + "}).catch(e=>console.error('X: モデルの読み込みに失敗 '+e));\nrequestAnimationFrame(frame);")
+s = s.replace(a, "$('lt').textContent='星を灯しています…';\nPromise.all(window.__ML||[]).then(()=>{window.__S={scene,renderer,camera,composer,U,gradeP,THREE,HK,VIEWS,FL};" + grab + "}).catch(e=>{console.error('X: モデルの読み込みに失敗 '+e);setTimeout(()=>{throw new Error('モデルの読み込みに失敗: '+e)})});\nrequestAnimationFrame(frame);")
 # 動く物の時間を止める(2026-12-14 [色]): window.__T が決まっていれば、時刻をその値に固定し、こまの間の時間を 0 にする。
 # 見本の画(shoot_ref.js)と書き出し(export.js)が同じ時刻の動く物(魚・クラゲ・泡のシェーダー等)になるように。
 # 明るさ(gradeP.expo)と霧はゆっくり近づく作りなので、止めている間は行き先にすぐ合わせる。__T が無ければ今までどおり

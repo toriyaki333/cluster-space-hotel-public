@@ -6,7 +6,7 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const src='/tmp/sh/site',root='/tmp/sh/site_walk',OUT=process.argv[2]||'docs/ref/extra/walk_heights.json';
 fs.mkdirSync(root,{recursive:true});fs.mkdirSync(path.dirname(OUT),{recursive:true});
-fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
+fs.cpSync(src,root,{recursive:true});fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
 let s=fs.readFileSync(path.join(src,'script.js'),'utf8');const a='window.__S={';if(!s.includes(a))throw new Error('make_site.py の印が無い');
 s=s.replace(a,'window.__heights=heights;'+a);fs.writeFileSync(path.join(root,'script.js'),s);
 const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':({'.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.bin':'application/octet-stream','.gltf':'model/gltf+json','.ogg':'audio/ogg'})[path.extname(p)]||'text/html'});r.end(d)})}).listen(8126);

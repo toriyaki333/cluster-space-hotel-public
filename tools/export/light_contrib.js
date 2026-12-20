@@ -6,7 +6,7 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const src='/tmp/sh/site',root='/tmp/sh/site_light',OUT=process.argv[2]||'docs/ref/extra/light_contrib.txt',W=800,H=450,P=Math.PI;
 fs.mkdirSync(root,{recursive:true});fs.mkdirSync(path.dirname(OUT),{recursive:true});
-fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
+fs.cpSync(src,root,{recursive:true});fs.copyFileSync(path.join(src,'index.html'),path.join(root,'index.html'));
 let s=fs.readFileSync(path.join(src,'script.js'),'utf8');const a='window.__S={';if(!s.includes(a))throw new Error('make_site.py の印が無い');
 s=s.replace(a,"window.__U=U;window.__goto=(p,y,pt)=>{mode='walk';pos.set(...p);feet=p[1]-1.7;yaw=y;pitch=pt};"+a);fs.writeFileSync(path.join(root,'script.js'),s);
 // 場所は SpaceHotelFloors.cs の Views と同じ値(番号・歩きの位置・向き・見上げ)
