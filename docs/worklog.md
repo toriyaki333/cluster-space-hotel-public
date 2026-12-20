@@ -416,3 +416,4 @@
 - 2026-12-20 22:38 [予約表/バッチ化] ミス(指示 00157): 捨てた回 r22・試しだけの回 r23〜r26 が runs.log で「結果=ok」のまま残り、採否の比べる相手になっていた(r23 は捨てた r22 と比べた)。なぜ: 相手の選び方が「ok の回」で、main に入ったかを見ていない。記録: claude.ai のメモリ /account/topics/world-making.md。仕組み: world-queue が main に入らなかった回に「戻した」の行を書く・selftest。やり直し: 4回分の行を書き足し、相手は r21(main の今)に戻った。確かめ: judge.py の選び方で相手が docs/debug/pipeline/2026-12-20-28ed922-r21
 - 2026-12-20 22:40 [予約表/バッチ化] 指示 00157: 予約表の行の「大きさ上限:NNMB」で、本人が数を見て決めた上げる大きさまで採否が許す形を足した(queue.py の growmb・world-queue の JUDGE_GROW_MB・judge.py)。確かめ: selftest の「大きさ上限」の2行
 - 2026-12-20 22:45 [予約表/バッチ化] 指示 00157: 予約表に 2F の Sofa 02・7F の椅子 37 脚・分けて描く直しを積んだ(通れば main に入れる、cluster には上げない)。確かめ: 未確かめ(予約表の回を待つ)
+- 2026-12-20 22:55 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 9 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-20-11a4a88-r27。確かめ: docs/debug/pipeline/2026-12-20-11a4a88-r27/judge.txt
