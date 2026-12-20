@@ -20,14 +20,15 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 #   候補への取り込みの push も、採った後の main への取り込みも断られる(公開用の3回目で取り込みの push が断られ、古い候補のまま組んだ)。先に見分けて ng にする
 if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   git fetch -q origin "$B"
-  if git diff --name-only origin/main FETCH_HEAD -- .github/workflows | grep -q .; then
-    python3 -I tools/world/queue.py mark "$Q" "$B" ng "workflow のファイルが main と違う(Actions からは push できない)。Claude が workflow の変更を先に main に入れ、候補に main を取り込んでから積み直す"; echo "found=0" >> "$OUT"
+  # 候補が自分で workflow を変えた時だけ ng(main 側だけが変えた時は、組むのは main の workflow なので進める。4回目で、main を後から直しただけで ng にしていた)
+  if git diff --name-only "$(git merge-base origin/main FETCH_HEAD)" FETCH_HEAD -- .github/workflows | grep -q .; then
+    python3 -I tools/world/queue.py mark "$Q" "$B" ng "候補が workflow のファイルを変えている(Actions からは push できない)。Claude が workflow の変更を先に main に入れ、候補に main を取り込んでから積み直す"; echo "found=0" >> "$OUT"
   fi
 fi
 if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   W=$(mktemp -d); rmdir "$W"
   git fetch -q origin "$B" && git worktree add -q --detach "$W" FETCH_HEAD
-  if git -C "$W" merge -q --no-edit origin/main -m "予約表: main を取り込む [skip ci]"; then git -C "$W" push -q origin "HEAD:refs/heads/$B"
+  if git -C "$W" merge -q --no-edit origin/main -m "予約表: main を取り込む [skip ci]"; then git -C "$W" push -q origin "HEAD:refs/heads/$B" || echo "候補への取り込みは push できなかった(main 側で workflow が変わった時は Actions の権限で断られる)。候補のまま組み、採った時の main への取り込みで合わせる"
   else git -C "$W" merge --abort; python3 -I tools/world/queue.py mark "$Q" "$B" ng main と食い違い、候補のブランチで取り込みを直す; echo "found=0" >> "$OUT"; fi
   git worktree remove --force "$W"
 fi
