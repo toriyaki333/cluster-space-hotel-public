@@ -34,15 +34,24 @@ if bv and len(cv) < len(bv): why.append(f"比べた場所が {len(cv)} か所で
 # 2026-12-20 指示 20261220131400126: 升目に分ける直し(r13)で描く回数が 最大 656→1676 に増えたのに、見た目だけを見て「採る」にして main に入った。
 #   軽量化の目標は2つ(docs/weight-goals.md、描く回数 100 以下・三角形 0.95M 以下)。どちらかの最大が 5% より増えたら捨てる
 #   (コーディネーターの指摘 12-20 13:36: 色まとめ r12 も三角形 最大 2.23M→2.39M に増えたのを採っていた。根本原因は目標の片方しか見ていないこと)
+# 2026-12-20 指示 20261220185500154: 本人が見た目のために重さの増えを決めた直し(2F のソファを Poly Haven の Sofa 02 に)は、予約表の行のメモに
+#   「増えてよい:指示番号」を書く。world-queue が JUDGE_GROW に入れ、ここでは重さ・大きさの増えを「許した」として理由を出し、捨てない。
+#   ただし上限(描く回数 +10%・三角形 +25%・大きさ +15%)を越えたら捨てる。見た目・動きの確かめ・比べた場所の数はいつもどおり見る
+GROW = os.environ.get("JUDGE_GROW", "")
+GROW = GROW if re.fullmatch(r"20\d{15}", GROW) else ""
+grow = []
+def heavy(msg, ratio, cap):
+    if GROW and ratio <= cap: grow.append(f"許した(指示 {GROW}): " + msg)
+    else: why.append(msg + (f"(許す上限 +{round((cap-1)*100)}% を越えた)" if GROW else ""))
 cw, bw = c.get("weight") or {}, (base or {}).get("weight") or {}
 if cw.get("draws_max") and bw.get("draws_max"):
     dd, bd = cw["draws_max"], bw["draws_max"]
-    if dd > bd * 1.05: why.append(f"描く回数 最大 {bd}→{dd} に増えた(目標は 100 以下)")
+    if dd > bd * 1.05: heavy(f"描く回数 最大 {bd}→{dd} に増えた(目標は 100 以下)", dd / bd, 1.10)
     if cw.get("tri_max") and bw.get("tri_max") and cw["tri_max"] > bw["tri_max"] * 1.05:
-        why.append(f"三角形 最大 {bw['tri_max']}M→{cw['tri_max']}M に増えた(目標は 0.95M 以下)")
+        heavy(f"三角形 最大 {bw['tri_max']}M→{cw['tri_max']}M に増えた(目標は 0.95M 以下)", cw['tri_max'] / bw['tri_max'], 1.25)
 # 2026-12-20 指示 20261220150800135: 上げる大きさ(Windows の MB)が相手より 2% より増えたら捨てる(相手に数が無い時は見ない)
 cm, bm = ((c.get("cluster") or {}).get("windows") or {}).get("mb"), (((base or {}).get("cluster") or {}).get("windows") or {}).get("mb")
-if cm and bm and cm > bm * 1.02: why.append(f"上げる大きさ Windows {bm}→{cm} MB に増えた(目標は 26 MB 以下)")
+if cm and bm and cm > bm * 1.02: heavy(f"上げる大きさ Windows {bm}→{cm} MB に増えた(目標は 26 MB 以下)", cm / bm, 1.15)
 # 2026-12-20 指示 20261220132600127: 動きの確かめ(席・ボタン・ワープ・動く物・出現場所)の「だめ」が相手より増えたら捨てる(相手に数が無い時は見ない)
 pn = lambda j: max([v.get("play_ng") for v in (j or {}).get("cluster", {}).values() if v.get("play_ng") is not None] or [-1])
 if pn(base) >= 0 and pn(c) > pn(base): why.append(f"動きの確かめの「だめ」が {pn(base)} → {pn(c)} に増えた")
@@ -61,4 +70,5 @@ for g, (n, s, col) in G.items():
 print("捨てる" if why else "採る")
 print("比べた相手: " + (bp if base else "なし") + " / " + "・".join(f"{g} {n}か所 形{s/n:+.3f} 色{col/n:+.2f}" for g, (n, s, col) in G.items()))
 for w in why: print("- " + w)
+for w in grow: print("- " + w)
 sys.exit(1 if why else 0)

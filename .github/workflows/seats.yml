@@ -5,7 +5,7 @@
 name: seats
 on:
   push:
-    branches: [main, claude/project-thread-234rox]
+    branches: [main, claude/project-thread-234rox, claude/project-thread-66ongx]   # 66ongx: 予約表の候補で見本の椅子が変わる時、積む前に席の表を作り直す(指示 00154)
     paths:
       - tools/export/seats.js
       - tools/export/lift_buttons.js

@@ -485,6 +485,10 @@ chk "BGM: lobby_bgm.py の曲で、600KB 以下・64 秒・つなぎ目の段差
 CM="$W/cm"; mkdir -p "$CM/a" "$CM/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'
 printf '{"ok": true, %s, "cluster": {"windows": {"mb": 45.0}}}' "$V" > "$CM/a/summary.json"; printf '{"ok": true, %s, "cluster": {"windows": {"mb": 42.0}}}' "$V" > "$CM/b/summary.json"
 chk "採否: 上げる大きさ(Windows MB)が 2% より増えた回は捨てる・目標 GOAL_MB がある" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/o.txt" && grep -q "Windows 42.0→45.0 MB に増えた" "$CM/o.txt" && grep -q "^GOAL_MB=" "$REPO/tools/world/world.env"'
+# 2026-12-20 指示 20261220185500154: 本人が決めた重さの増えは、予約表の行の「増えてよい:指示番号」で許す(上限まで)。行に無ければ今までどおり捨てる
+chk "採否: 「増えてよい:指示番号」がある時は大きさの増え 42→45 MB を許して採る・上限 +15% を越えたら捨てる" 'JUDGE_GROW=20261220185500154 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/g.txt" && grep -q "許した(指示 20261220185500154)" "$CM/g.txt" && sed "s/45.0/50.0/" "$CM/a/summary.json" > "$CM/c.json" && ! JUDGE_GROW=20261220185500154 python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/c.json" "$CM/b/summary.json" > /dev/null'
+QG=$(mktemp -d); printf '%s\n' '待ち claude/x windows ref,export,check,floors # 2F ソファ 増えてよい:20261220185500154' > "$QG/q.txt"
+chk "予約表: 行の「増えてよい:指示番号」を grow に出す" 'python3 -I "$REPO/tools/world/queue.py" pick "$QG/q.txt" | grep -q "^grow=20261220185500154$"'
 
 # 2026-12-20 指示 20261220150500133: CCK の仕掛けの値は、列挙の名前と画面の表示名・選べる名前の一覧を報告に出してから原因と言う
 chk "上げる前の確かめが、ボタンの送る先の画面の名前と選べる名前を出す" 'grep -q "enumDisplayNames\[tp.enumValueIndex\]" "$REPO/tools/ci/SpaceHotelCluster.cs" && grep -q "選べる名前" "$REPO/tools/ci/SpaceHotelCluster.cs"'
