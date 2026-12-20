@@ -1,0 +1,80 @@
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Editor.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Extensions.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Gimmick.Implements.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Gimmick.Supplements.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Gimmick.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Item.Implements.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Item.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Operation.Implements.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Operation.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Preview.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.ProductUgc.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Translation.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Trigger.Implements.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Trigger.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.Validator.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.World.Implements.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.World.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/ClusterVR.CreatorKit.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.InputSystem.ForUI.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.InputSystem.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.Postprocessing.Editor.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.Postprocessing.Runtime.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.TextMeshPro.Editor.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.TextMeshPro.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.Timeline.Editor.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.Timeline.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.net.yutopp.vgltf.ext.vrm0.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.net.yutopp.vgltf.ext.vrm0.unity.Editor.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.net.yutopp.vgltf.ext.vrm0.unity.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.net.yutopp.vgltf.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.net.yutopp.vgltf.unity.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/Unity.net.yutopp.vjson.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/UnityEditor.UI.ref.dll"
+-r:"Library/Bee/artifacts/500b0aE.dag/UnityEngine.UI.ref.dll"
+-analyzer:"/opt/unity/Editor/Data/Tools/Unity.SourceGenerators/Unity.Properties.SourceGenerator.dll"
+-analyzer:"/opt/unity/Editor/Data/Tools/Unity.SourceGenerators/Unity.SourceGenerators.dll"
+-analyzer:"/opt/unity/Editor/Data/Tools/Unity.SourceGenerators/Unity.UIToolkit.SourceGenerator.dll"
+"Assets/Editor/SpaceHotelCi.cs"
+"Assets/Editor/SpaceHotelCluster.cs"
+"Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"
+"Assets/SpaceHotel/Editor/SpaceHotelChecker.cs"
+"Assets/SpaceHotel/Editor/SpaceHotelDiag.cs"
+"Assets/SpaceHotel/Editor/SpaceHotelFloors.cs"
+"Assets/SpaceHotel/Editor/SpaceHotelTexImport.cs"
+"Assets/SpaceHotel/Editor/SpaceHotelTrigger.cs"
+-langversion:9.0
+/deterministic
+/optimize+
+/debug:portable
+/nologo
+/RuntimeMetadataVersion:v4.0.30319
+/nowarn:0169
+/nowarn:0649
+/nowarn:0282
+/nowarn:1701
+/nowarn:1702
+/utf8output
+/preferreduilang:en-US
+/additionalfile:"Library/Bee/artifacts/500b0aE.dag/Assembly-CSharp-Editor.UnityAdditionalFile.txt"
+##### Custom Environment Variables
+DOTNET_MULTILEVEL_LOOKUP=0
+##### ExitCode
+1
+##### Output
+Assets/Editor/SpaceHotelCluster.cs(118,129): error CS0165: Use of unassigned local variable 'why'
+*** Tundra build failed (2.41 seconds), 1 items updated, 672 evaluated
+## Script Compilation Error for: Csc Library/Bee/artifacts/500b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+## CmdLine: "/opt/unity/Editor/Data/NetCoreRuntime/dotnet" exec "/opt/unity/Editor/Data/DotNetSdkRoslyn/csc.dll" /nostdlib /noconfig /shared "@Library/Bee/artifacts/500b0aE.dag/Assembly-CSharp-Editor.rsp" "@Library/Bee/artifacts/500b0aE.dag/Assembly-CSharp-Editor.rsp2"
+## Output:
+Assets/Editor/SpaceHotelCluster.cs(118,129): error CS0165: Use of unassigned local variable 'why'
+
+Total cache size 0
+Assets/Editor/SpaceHotelCluster.cs(118,129): error CS0165: Use of unassigned local variable 'why'
+Total cache size after purge 0, took 00:00:00.0052806
+AssetDatabase: script compilation time: 2.883918s
+Scripts have compiler errors.
+
+SDL leaked 2 allocations
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
