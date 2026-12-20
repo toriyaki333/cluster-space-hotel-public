@@ -49,7 +49,7 @@ for(const it of CFG.add||[]){k++;const tag=`${String(k).padStart(2,'0')}_${it.la
   await frames();await shot(`${tag}_後.jpg`);await shot(`${tag}_後_近く.jpg`,{p:r.at,dist:it.near||2.6,up:1.2});
   lines.push(`${it.label}: ${it.title}・三角形 +${r.tri}(見本の数)・大きさ ${r.size.join('×')} m・絵 ${r.imgs} 枚(元 ${r.src} 枚、外していない)・置いた所 ${it.button} のカメラから見て ${r.tried.length+1} か所目の候補`);
 }
-// 高さは床から upTo m(既定 4)まで数える: 7F は二段の展望フロアがあり、上の段の家具もある(r11 で椅子 10 のうち 4 しか見つからなかった)
+// 高さは床の downTo m 下(既定 1.5)から upTo m 上(既定 4)まで数える: 7F は二段の展望フロアで、下の段(床 48.4)にも家具がある(r11・r12 で椅子 10 のうち 4 しか見つからなかった。seats.json の chair7 は y 48.8 に 6 席)
 // 入れ替え(swap): 今ある家具を形(円柱の半径・高さ)で見つけ、同じ場所・同じ向き・同じ数のままモデルに替える(2026-12-20 指示 20261220175600149「7階の椅子と机は？」「あのままではあかんでしょ」)。
 //   元の家具は隠すだけ(消さない)。色・柄・形・大きさはモデルのまま。数が設定の expect と違えば撮らずに止まる
 const cylIs=(gm,c)=>gm&&gm.type==='CylinderGeometry'&&['radiusTop','radiusBottom','height'].every((k,i)=>Math.abs(gm.parameters[k]-c[i])<.005);
@@ -58,10 +58,10 @@ const cylIs=(gm,c)=>gm&&gm.type==='CylinderGeometry'&&['radiusTop','radiusBottom
 if(CFG.swap){const SW=CFG.swap;for(const it of SW)if(!it.shapeMatch||!it.shapeMatch.includes('見本')||!it.shapeMatch.includes('→'))throw new Error(`${it.label}: shapeMatch(見本の形 → 候補の形)が無い`);
   for(const v of CFG.swapViews)await (async()=>{await go(v);await shot(`7F_前_${v.replace(/\s/g,'')}.jpg`)})();
   for(const [i,it] of SW.entries()){
-    const at0=await pg.evaluate(([it,cylS])=>{const cylIs=eval(cylS);const S=window.__S,T=S.THREE;S.scene.updateMatrixWorld(true);let a=null;S.scene.traverse(m=>{if(a||!m.isMesh||!m.visible||!cylIs(m.geometry,it.find.cyl))return;const p=new T.Vector3();m.getWorldPosition(p);if(p.y>=it.floorY-.1&&p.y<=it.floorY+(it.upTo||4))a=[p.x,p.y,p.z]});return a},[it,cylIs.toString()]);
+    const at0=await pg.evaluate(([it,cylS])=>{const cylIs=eval(cylS);const S=window.__S,T=S.THREE;S.scene.updateMatrixWorld(true);let a=null;S.scene.traverse(m=>{if(a||!m.isMesh||!m.visible||!cylIs(m.geometry,it.find.cyl))return;const p=new T.Vector3();m.getWorldPosition(p);if(p.y>=it.floorY-(it.downTo||1.5)&&p.y<=it.floorY+(it.upTo||4))a=[p.x,p.y,p.z]});return a},[it,cylIs.toString()]);
     if(!at0)throw new Error(`${it.label}: 7F に元の家具が見つからない`);await go(CFG.swapViews[0]);await shot(`7F_前_近く_${it.label}.jpg`,{p:at0,dist:it.near||3,up:1.4});
     const r=await pg.evaluate(async ([it,cylS])=>{const cylIs=eval(cylS);const S=window.__S,T=S.THREE,{scene}=S;scene.updateMatrixWorld(true);
-      const y0=it.floorY,units=[];scene.traverse(m=>{if(!m.isMesh||!cylIs(m.geometry,it.find.cyl))return;const p=new T.Vector3();m.getWorldPosition(p);if(p.y<y0-.1||p.y>y0+(it.upTo||4))return;
+      const y0=it.floorY,units=[];scene.traverse(m=>{if(!m.isMesh||!cylIs(m.geometry,it.find.cyl))return;const p=new T.Vector3();m.getWorldPosition(p);if(p.y<y0-(it.downTo||1.5)||p.y>y0+(it.upTo||4))return;
         const g=it.find.group?m.parent:m;const q=new T.Vector3();g.getWorldPosition(q);const e=new T.Euler().setFromQuaternion(g.getWorldQuaternion(new T.Quaternion()),'YXZ');units.push({m,g,p:q,ry:e.y})});
       const hid=[];for(const u of units){if(it.find.group)u.g.traverse(o=>{if(o.isMesh){o.visible=false;hid.push(o)}});else{u.m.visible=false;hid.push(u.m)}
         if(it.find.also)scene.traverse(o=>{if(!o.isMesh||!o.visible)return;const w=new T.Vector3();o.getWorldPosition(w);if(Math.hypot(w.x-u.p.x,w.z-u.p.z)<.3&&Math.abs(w.y-u.p.y)<1&&it.find.also.some(c=>cylIs(o.geometry,c))){o.visible=false;hid.push(o)}})}
