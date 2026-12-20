@@ -65,11 +65,12 @@ jobs:
           print('作者', au)
           PY
           done
-          sudo apt-get -qq update && sudo apt-get -qq install -y blender >/dev/null && blender --version | head -1
+          sudo apt-get -qq update && sudo apt-get -qq install -y blender python3-numpy >/dev/null   # r7: glTF の読み込みが numpy を使い、無くて .blend が1つもできなかった && blender --version | head -1
           for O in /tmp/out/*/; do m=$(basename "$O")
             blender -b --factory-startup --python tools/models/to_blend.py -- "$O/original/${m}_1k.gltf" "$O/${m}_original.blend" 2>&1 | grep -E "^blend:|Error" || true
             for g in "$O"/*.glb; do blender -b --factory-startup --python tools/models/to_blend.py -- "$g" "${g%.glb}.blend" 2>&1 | grep -E "^blend:|Error" || true; done
             ls -la "$O" "$O/original"
+            n=$(ls "$O"/*.blend 2>/dev/null | wc -l); g=$(ls "$O"/*.glb | wc -l); echo ".blend $n 個(元 1 + glb $g)"; [ "$n" -eq $((g+1)) ] || { echo "::error::.blend が足りない"; exit 1; }
           done
       - name: push
         if: always()
