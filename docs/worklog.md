@@ -320,6 +320,7 @@
 - 2026-12-20 11:44 [予約表] 公開用の5回目は回し始めで ng: 私が world-queue.yml を main で直した後で、候補の workflow が main と違うと見分けた。ミス: 見分けを「main と違う」にし、候補が自分で変えたかどうかを見ていなかった。なぜ: 候補は main の workflow で組まれるのに、main 側だけの変化まで止める形にした。記録: ここ。仕組み: pick.sh は候補が分かれた所から workflow を変えた時だけ ng、候補への取り込みの push が断られても候補のまま組む(pick_test.sh)。やり直し: 積み直した。確かめ: 未確かめ
 - 2026-12-20 11:57 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 11 分・Actions 21 分・Claude 0 回・docs/debug/pipeline/2026-12-20-93f1300-r8。確かめ: docs/debug/pipeline/2026-12-20-93f1300-r8/judge.txt
 - 2026-12-20 12:06 [予約表] 指示 20261220120500117「あげてみて」: 公開用から上げられるようにした(ID は Secrets の CLUSTER_VENUE・CLUSTER_GROUP、結果の ID は mask_ids.py で置き換え、新しい登録はしない)。upload.env を UPLOAD=1 に。確かめ: 未確かめ
+- 2026-12-20 12:09 [予約表] 指示 20261220120400116「目標もきめてね」: 軽量化の目標を docs/weight-goals.md と world.env に(描く回数 最大 100 以下=cluster の作り方の記事の SetPass 100、三角形 最大 0.95M 以下=公式の数字が無く今いちばん軽い場所 02 にそろえる)。比べの段に描く回数の内訳(一番上の親ごと)、要約に目標までの行。確かめ: 未確かめ(予約表で回す)
 - 2026-12-20 12:10 [予約表] 予約表: 00116 の目標と内訳を測る候補を積んだ
 - 2026-12-20 12:12 [予約表] 指示 20261220120500118: 見本の撮り直し(shoot-ref)の後に ref_compare.py が前の撮影と4項目で比べ、変わった場所だけを docs/ref/compare.md に。要約にも出す(予約表では候補のブランチから読む)。Claude は見本をブラウザで見に行かない。確かめ: 手元で2枚の試し(変えた1枚だけ出た)・GitHub では未確かめ
 - 2026-12-20 12:14 [予約表] 指示 20261220120600121・00119: 見本の雛形 templates/preview(部品 parts.js・部屋 rooms.json・置き場 place.json・視点 views.json、撮影の約束は shoot_ref.js と同じ)。docs/world-pipeline.md に全工程の前と今の表。確かめ: 表と文法は selftest、ブラウザで撮るのは未確かめ

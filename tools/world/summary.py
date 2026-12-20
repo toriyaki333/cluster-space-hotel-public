@@ -116,6 +116,11 @@ if views:
         pw = prev.get("weight") or {}
         L.append(f"重さ(見本と比べた全部の場所): 描く回数 平均 {weight['draws']}・最大 {weight['draws_max']} / 三角形 平均 {weight['tri']:.2f}M・最大 {weight['tri_max']:.2f}M({weight['tri_max_at']})"
                  + (f" / 前の回 描く回数 {pw['draws']}・三角形 {pw['tri']:.2f}M" if pw else ""))
+        # 2026-12-20 指示 20261220120400116「目標もきめてね」: 目標(world.env の GOAL_DRAWS・GOAL_TRI、出どころは docs/weight-goals.md)までの残りと、描く回数の内訳
+        gd, gt = W.get("GOAL_DRAWS"), W.get("GOAL_TRI")
+        if gd and gt: L.append(f"軽量化の目標(docs/weight-goals.md): 描く回数 最大 {weight['draws_max']} → {gd} 以下 {'済' if weight['draws_max'] <= float(gd) else 'まだ'}・三角形 最大 {weight['tri_max']:.2f}M → {gt}M 以下 {'済' if weight['tri_max'] <= float(gt) else 'まだ'}")
+        m2 = re.search(r"^描く回数の内訳\((.*?)\): (.*)$", rep, re.M) if fd else None
+        if m2: L.append(f"  描く回数の内訳({m2.group(1)}): {m2.group(2)[:150]}")
         if weight.get("old"):
             wo = weight["old"]; L.append(f"  まとめる前の形なら(光ごとに描き足す): 描く回数 平均 {wo['draws']}・最大 {wo['draws_max']} / 三角形 平均 {wo['tri']:.2f}M・最大 {wo['tri_max']:.2f}M({wo['tri_max_at']}) / まとめた光の描き足し 平均 {wo['fold']}")
     if fl: L.append(f"画: {os.path.relpath(fl, R)}/(左が見本・右が Unity)")

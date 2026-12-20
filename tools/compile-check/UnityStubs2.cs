@@ -74,3 +74,5 @@ namespace UnityEngine { public partial struct Bounds { public Vector3 extents; }
 namespace UnityEngine { public partial class Material { public Vector4 GetVector(string n)=>default(Vector4); } }
 // 2026-12-15 [2F〜7F] エレベーターのボタン(InteractItemTrigger の triggers 配列を書く)。UnityEditor.SerializedProperty
 namespace UnityEditor { public partial class SerializedProperty{ public int intValue; public int arraySize; public SerializedProperty GetArrayElementAtIndex(int i)=>null; public SerializedProperty FindPropertyRelative(string n)=>null; } }
+// 2026-12-20 指示 20261220120400116: 描く回数の内訳(一番上の親ごと)。Transform.root は ScriptReference の UnityEngine.Transform
+namespace UnityEngine { public partial class Transform{ public Transform root => this; } }
