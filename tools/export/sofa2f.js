@@ -47,6 +47,6 @@ export default async function({THREE, scene, c, y}) {
     for (const sx of [-.45, .45]) { const th = th0 - sx / R; seats.push([c.x + Math.cos(th) * (R + .1), y, c.z + Math.sin(th) * (R + .1), Math.cos(th), Math.sin(th)]) }   // 座面の真ん中あたり、前は外向き
     SG.add(one);
   }
-  SG.userData.seats = seats; SG.userData.seatKind = 'sofa2f';
+  SG.userData.seats = seats; SG.userData.seatKind = 'sofa2f'; SG.userData.seatHalfW = .44;   // 席の幅は 0.88 m(1台 1.81 m に2席)
   scene.add(SG); return SG;
 }

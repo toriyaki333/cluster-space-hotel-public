@@ -79,7 +79,9 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatri
   //   座面は上から当てて探す。大きさと降りる所は、その1台の形だけで測る(2026-12-20 指示 20261220185500154)
   scene.traverse(o=>{if(!o.userData||!o.userData.seats)return;const all=[];o.traverse(m=>{if(m.isMesh)all.push(m)});
     for(const[x,fy,z,fx,fz]of o.userData.seats){ray.set(new THREE.Vector3(x,fy+1.5,z),new THREE.Vector3(0,-1,0));const hit=ray.intersectObjects(all,false)[0];if(!hit)continue;
-      let u=hit.object;while(u&&u!==o&&!u.userData.seatUnit)u=u.parent;const ms=[];(u||o).traverse(m=>{if(m.isMesh)ms.push(m)});ms.forEach(m=>inSeat.add(m));add(o.userData.seatKind||'model',ms,hit.point,new THREE.Vector3(fx,0,fz),pts(ms))}});
+      let u=hit.object;while(u&&u!==o&&!u.userData.seatUnit)u=u.parent;const ms=[];(u||o).traverse(m=>{if(m.isMesh)ms.push(m)});ms.forEach(m=>inSeat.add(m));const F=new THREE.Vector3(fx,0,fz),Rr=new THREE.Vector3(fz,0,-fx),hw=o.userData.seatHalfW;
+      // 1台に席が2つある時(2F の Sofa 02)は、その席の横 ±hw m の点だけで大きさを測る(r22: 1台の幅全部を2席が使い、クリックがとなりの席に当たった)
+      const vs=pts(ms).filter(v=>!hw||Math.abs(v.clone().sub(hit.point).dot(Rr))<hw);add(o.userData.seatKind||'model',ms,hit.point,F,vs)}});
   const count={};for(const q of seats){const key=q.f+'F '+q.k;count[key]=(count[key]||0)+1}
   return {seats,count,noexit:seats.filter(q=>!q.e.length).length}});
 fs.writeFileSync(OUT,JSON.stringify(res));
