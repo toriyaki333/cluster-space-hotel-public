@@ -30,7 +30,7 @@ namespace SpaceHotel
         [Serializable] class Uni { public string n; public float[] v; public int tex; }
         [Serializable] class Mat { public string kind; public int prog; public float[] col, emi; public float metal, smooth, envI, frs, liq; public int map, emap, amap; public float alphaTest; public int blend, side, zw, zt, vcol; public float size; public int att; public float rot; public Uni[] u; public int nofog; }   // nofog = 1: 見本の fog:false(無い時は 0 = 霧あり)
         [Serializable] class Draw { public int k, g, m; public float[] M; public int s, c, ro; public float[] ic; public int ext; public float[] ctr, tint; public int an = -1; }
-        [Serializable] class Tex { public string file, wrapS, wrapT; public float[] rep, ofs; public int srgb; }
+        [Serializable] class Tex { public string file, wrapS, wrapT; public float[] rep, ofs, scr; public int srgb; }   // scr: 模様のずれの速さ(2026-12-15 [2F〜7F] 看板)
         [Serializable] class Lit { public string type; public float[] col; public float i; public float[] p; public float dist, decay; public float[] t; public float angle, pen; public float[] gnd; }
         [Serializable] class SceneData { public Geo[] geos; public Mat[] mats; public Draw[] draws; public Tex[] texs; public Lit[] lights; public float[] fogCol; public float fogD; public AnimNode[] anim; }
         // 2026-12-13 動く物(to_unity.py の anim)。土台2つ(bp・bq・bs → cq)の下に、動く物(ch の10本: 位置 xyz・四元数 xyzw・大きさ xyz)
@@ -103,6 +103,7 @@ namespace SpaceHotel
             RenderSettings.fogDensity = S.fogD; RenderSettings.fogColor = Lin(S.fogCol, 1);
             BuildAudio(root);   // 2026-12-15 [色] 見本の「音を出す」の音(指示 20261215081600066)
             BuildSeats(root);   // 2026-12-15 [2F〜7F] 椅子に座れるように(指示 20261215090800068)
+            BuildLiftButtons(root);   // 2026-12-15 [2F〜7F] エレベーターのボタンで階へワープ(指示 20261215121400076)
             PlaceSpawn();
             AssetDatabase.SaveAssets(); lap("後処理・保存");
             tm.AppendLine($"  合計: {(DateTime.Now - t0).TotalSeconds:0.0} 秒(終わった時刻 {DateTime.Now:HH:mm:ss})");
@@ -169,6 +170,8 @@ namespace SpaceHotel
             if (ti < 0 || TEX[ti] == null) return;
             var t = S.texs[ti];
             mt.SetTexture(prop, TEX[ti]); mt.SetTextureScale(prop, new Vector2(t.rep[0], t.rep[1])); mt.SetTextureOffset(prop, new Vector2(t.ofs[0], t.ofs[1]));
+            // 2026-12-15 [2F〜7F] 指示 20261215121400071: 見本で offset が毎こま進む画像(看板の文字・矢印など)は、速さをシェーダーに渡して時間でずらす
+            if (t.scr != null && t.scr.Length >= 2 && (t.scr[0] != 0 || t.scr[1] != 0) && mt.HasProperty(prop + "Scroll")) mt.SetVector(prop + "Scroll", new Vector4(t.scr[0], t.scr[1], 0, 0));
         }
 
         // ================= 材質 =================
@@ -1012,6 +1015,81 @@ namespace SpaceHotel
             sb.Append($"座れる椅子: {L.seats.Length} 席(Ridable Item {nRide}・降りる所あり {nExit}・CCK {(ridT != null ? "あり" : "なし")})");
             foreach (var kv in per) sb.Append($" / {kv.Key} {kv.Value}");
             SeatReport = sb.ToString(); Debug.Log("[宇宙ホテル] " + SeatReport);
+        }
+
+        // エレベーターの階のボタン(指示 20261215121400076「カゴの中に入れなくて良い・ボタンで階にワープできて欲しい」)。
+        // ボタンの形は見本側(make_site.py が乗り場の扉の右に足す板)から書き出し済み。ここでは押す所と行き先だけを作る。
+        // ボタンごと: Item + 押せる箱(BoxCollider)+ InteractItemTrigger(Target Player = 押した人へ合図 key)。
+        // 行き先ごと: WarpPlayerGimmick(Target Player・同じ key)。押した人だけがその階の乗り場の前へ移る。
+        //   https://docs.cluster.mu/creatorkit/en/trigger-components/interact-item-trigger
+        //   https://docs.cluster.mu/creatorkit/en/gimmick-components/warp-player-gimmick
+        // 位置・向きは tools/export/lift_buttons.js が見本から書き出した Data/lift_buttons.json(見本の世界の座標、z を反転して置く)。
+        // Item の ID は 0x4C49… + 番号で決める(上げ直しても同じ ID。椅子は 0x5348…)。
+        [Serializable] class LiftBtnList { public LiftBtn[] btns; public LiftWarp[] warps; public LiftBlock[] blocks; }
+        [Serializable] class LiftBlock { public int l, f; public float[] c, n, s; }
+        [Serializable] class LiftBtn { public int l, f, t; public float[] c, r, u, n; }
+        [Serializable] class LiftWarp { public int l, t; public float[] p, fw; }
+        public static string LiftReport = "エレベーターのボタン: 作っていない";
+        static Type FindCck(string name)
+        {
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) { var t = asm.GetType(name, false); if (t != null) return t; }
+            return null;
+        }
+        static void BuildLiftButtons(Transform root)
+        {
+            const string P = DATA + "/lift_buttons.json";
+            if (!File.Exists(P)) { LiftReport = "エレベーターのボタン: lift_buttons.json が無い"; Debug.LogWarning("[宇宙ホテル] " + LiftReport); return; }
+            var L = JsonUtility.FromJson<LiftBtnList>(File.ReadAllText(P));
+            var trigT = FindCck("ClusterVR.CreatorKit.Trigger.Implements.InteractItemTrigger");
+            var warpT = FindCck("ClusterVR.CreatorKit.Gimmick.Implements.WarpPlayerGimmick");
+            var top = new GameObject("LiftButtons"); top.transform.SetParent(root, false);
+            int nWarp = 0, nTrig = 0;
+            foreach (var w in L.warps)
+            {
+                var go = new GameObject($"LiftWarp_L{w.l}_{w.t + 1}F"); go.transform.SetParent(top.transform, false);
+                go.transform.SetPositionAndRotation(Fz(new Vector3(w.p[0], w.p[1], w.p[2])), Quaternion.LookRotation(Fz(new Vector3(w.fw[0], 0, w.fw[1])), Vector3.up));
+                if (warpT == null) continue;
+                var so = new SerializedObject(go.AddComponent(warpT));
+                so.FindProperty("key.target").intValue = 1;   // GimmickTarget.Player
+                so.FindProperty("key.key").stringValue = $"lift{w.l}_to{w.t + 1}F";
+                so.FindProperty("targetTransform").objectReferenceValue = go.transform;
+                so.ApplyModifiedPropertiesWithoutUndo(); nWarp++;
+            }
+            // 乗り場の扉の見えない壁: カゴ・扉は動く物で当たり判定が無い。扉を抜けて縦穴に落ちないよう、閉じた扉の所に箱だけを置く(カゴには入れなくてよい 00076)
+            int nBlk = 0;
+            foreach (var k in L.blocks ?? new LiftBlock[0])
+            {
+                var go = new GameObject($"LiftDoorWall_L{k.l}_{k.f + 1}F"); go.transform.SetParent(top.transform, false);
+                go.transform.SetPositionAndRotation(Fz(new Vector3(k.c[0], k.c[1], k.c[2])), Quaternion.LookRotation(Fz(new Vector3(k.n[0], 0, k.n[1])), Vector3.up));
+                go.AddComponent<BoxCollider>().size = new Vector3(k.s[0], k.s[1], k.s[2]); nBlk++;
+            }
+            for (int i = 0; i < L.btns.Length; i++)
+            {
+                var b = L.btns[i];
+                var go = new GameObject($"LiftBtn_L{b.l}_{b.f + 1}F_to{b.t + 1}F"); go.transform.SetParent(top.transform, false);
+                go.transform.SetPositionAndRotation(Fz(new Vector3(b.c[0], b.c[1], b.c[2])), Quaternion.LookRotation(Fz(new Vector3(b.n[0], b.n[1], b.n[2])), Fz(new Vector3(b.u[0], b.u[1], b.u[2]))));
+                var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(.18f, .13f, .06f);
+                if (trigT == null) continue;
+                var trig = go.AddComponent(trigT);
+                go.layer = 14;   // CCK LayerName.InteractableItem(InteractItemTrigger の Reset と同じ)
+                foreach (var c in go.GetComponentsInChildren<Component>())
+                {
+                    if (c == null || c.GetType().FullName != "ClusterVR.CreatorKit.Item.Implements.Item") continue;
+                    var si = new SerializedObject(c);
+                    si.FindProperty("itemName").stringValue = $"エレベーター {b.t + 1}F へ";
+                    si.FindProperty("id.value").ulongValue = 0x4C49000000000000UL + (ulong)(i + 1);
+                    si.ApplyModifiedPropertiesWithoutUndo();
+                }
+                var st = new SerializedObject(trig);
+                var arr = st.FindProperty("triggers"); arr.arraySize = 1;
+                var e = arr.GetArrayElementAtIndex(0);
+                e.FindPropertyRelative("target").intValue = 2;   // TriggerTarget.Player(画面では Owner。押した人)
+                e.FindPropertyRelative("key").stringValue = $"lift{b.l}_to{b.t + 1}F";
+                e.FindPropertyRelative("type").intValue = 0;     // ParameterType.Signal
+                st.ApplyModifiedPropertiesWithoutUndo(); nTrig++;
+            }
+            LiftReport = $"エレベーターのボタン: {L.btns.Length} 個(押せる Item {nTrig})・行き先 {L.warps.Length} か所(ワープ {nWarp})・扉の見えない壁 {nBlk}・CCK {(trigT != null && warpT != null ? "あり" : "なし")}";
+            Debug.Log("[宇宙ホテル] " + LiftReport);
         }
 
         static void PlaceSpawn()

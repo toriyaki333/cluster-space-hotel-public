@@ -92,7 +92,7 @@ const an=await pg.evaluate(()=>{const {scene,composer,camera}=__S,A=__A,NID=wind
  const P3=new __S.THREE.Vector3(),Q3=new __S.THREE.Quaternion(),S3=new __S.THREE.Vector3();
  const trs=(o,x,at)=>{let p=o.position,q=o.quaternion,s=o.scale;if(!o.matrixAutoUpdate){o.matrix.decompose(P3,Q3,S3);p=P3;q=Q3;s=S3}x[at]=p.x;x[at+1]=p.y;x[at+2]=p.z;x[at+3]=q.x;x[at+4]=q.y;x[at+5]=q.z;x[at+6]=q.w;x[at+7]=s.x;x[at+8]=s.y;x[at+9]=s.z};
  const roots=new Map(),lab=(o,n)=>{if(o)roots.set(o,n)};   // どの動く物の中か(天球儀・クジラ…)。Unity でどれを動かすかを選ぶのに使う
- if(A.ARMI)lab(A.ARMI.g,'armi');(A.whales||[]).forEach(w=>lab(w.g,'whale'));(A.mantas||[]).forEach(m=>lab(m.m,'manta'));(A.JELLY||[]).forEach(j=>lab(j.g,'jelly'));lab(A.fishM,'fish');lab(A.ship,'ship');lab(A.station,'station');lab(A.CONST,'const');lab(A.rocksG,'rocks');(A.LIFTS||[]).forEach(l=>lab(l.cab,'lift'));if(A.KIOSK)(A.KIOSK.star||[]).forEach(s=>lab(s,'kiosk'));(A.SIGNS||[]).forEach(s=>lab(s.rot,'sign'));
+ if(A.ARMI)lab(A.ARMI.g,'armi');(A.whales||[]).forEach(w=>lab(w.g,'whale'));(A.mantas||[]).forEach(m=>lab(m.m,'manta'));(A.JELLY||[]).forEach(j=>lab(j.g,'jelly'));lab(A.fishM,'fish');lab(A.ship,'ship');lab(A.station,'station');lab(A.CONST,'const');lab(A.rocksG,'rocks');(A.LIFTS||[]).forEach((l,i)=>{lab(l.cab,'lift'+i);(l.doors||[]).forEach(d=>{lab(d.l,'lift'+i);lab(d.r,'lift'+i)});(l.needles||[]).forEach(n=>lab(n,'lift'+i))});if(A.KIOSK)(A.KIOSK.star||[]).forEach(s=>lab(s,'kiosk'));(A.SIGNS||[]).forEach(s=>lab(s.rot,'sign'));
  const grp=o=>{for(let p=o;p;p=p.parent)if(roots.has(p))return roots.get(p);return 'other'};
  // ① 30 秒動かして、変わった物(位置・向き・大きさ/並べた形の1つずつ/形の頂点)を探す
  const base=new Float32Array(nodes.length*10);nodes.forEach((o,i)=>trs(o,base,i*10));
@@ -103,6 +103,9 @@ const an=await pg.evaluate(()=>{const {scene,composer,camera}=__S,A=__A,NID=wind
    ims.forEach((o,k)=>{if(imv.has(k))return;const a=o.instanceMatrix.array,b=imB[k];for(let j=0;j<a.length;j++)if(Math.abs(a[j]-b[j])>1e-6){imv.add(k);break}});
    for(const[g,e]of geos){if(gmv.has(g))continue;const a=g.attributes.position.array;if(a.length!==e.a.length){gmv.add(g);continue}for(let j=0;j<a.length;j++)if(Math.abs(a[j]-e.a[j])>1e-6){gmv.add(g);break}}};
  for(let s=0;s<15;s++){run(8*SUB);look()}lp('探す');
+ // 2026-12-15 [2F〜7F] 指示 20261215121400075「カゴはアニメーションで動くはず」: エレベーター(カゴ・乗り場の扉・階の針)は、30 秒の間に動かなくても記録する
+ //   (扉と針は、カゴがその階に来た時だけ動くため。見本 script.js 1649 行 liftStep・1677 行)
+ const LR=/^lift\d$/;nodes.forEach((o,i)=>{if(roots.has(o)&&LR.test(roots.get(o)))mv.add(i)});
  // ② 記録: 動いた物の位置・向き・大きさを N+1 回。並べた形(InstancedMesh)は 2 回に1回(0.4986 秒ごと)、行列の上3行
  const C=[...mv].map(i=>nodes[i]),rec=C.map(()=>new Float32Array((N+1)*10));
  const IM=[...imv].map(k=>ims[k]),NI=N/2,irec=IM.map(o=>new Float32Array((NI+1)*o.count*12));
@@ -117,7 +120,8 @@ const an=await pg.evaluate(()=>{const {scene,composer,camera}=__S,A=__A,NID=wind
  const putW=o=>{if(o&&ix.has(o))out.W[NID.get(o)]=[...W0.subarray(ix.get(o)*16,ix.get(o)*16+16)].map(v=>+v.toPrecision(8))};
  const FULL=new Set(['jelly','whale','manta','fish']);
  const TN=[.002,.002,.002,.0005,.0005,.0005,.0005,.0005,.0005,.0005];
- C.forEach((o,k)=>{const x=rec[k],st=AL.maxStep(x,N+1,10,3),tol=TN.map((b,c)=>Math.max(1e-6,Math.min(b,.25*st[c])));
+ const LIFTN={};
+ C.forEach((o,k)=>{if(LR.test(grp(o))){(LIFTN[grp(o)]||(LIFTN[grp(o)]=[])).push(k);return}const x=rec[k],st=AL.maxStep(x,N+1,10,3),tol=TN.map((b,c)=>Math.max(1e-6,Math.min(b,.25*st[c])));
    const r=AL.periodLadder(x,N+1,10,tol,3,3,[1,4]);const e={nid:NID.get(o),pa:o.parent?NID.get(o.parent):-1,up:cAnc(o),grp:grp(o),type:o.type};putW(o);putW(o.parent);
    // 2026-12-15 [色] 指示 20261215113800070「魚が動いてない」: 周期の見つからない海の生き物(クラゲの漂い等。速さが乱数で周期が無い)は、記録の全部(L 秒)を1周にする。
    //   キーは to_unity.py が減らすので、8 刻み(約 2 秒)ごとの値を渡す(ゆっくりした動きなので、なめらかにつなげば十分)
@@ -126,6 +130,14 @@ const an=await pg.evaluate(()=>{const {scene,composer,camera}=__S,A=__A,NID=wind
    AL.quatCont(x,r.p+1,10,3);e.p=r.p;e.lvl=r.lvl;e.ch=[];
    for(let c=0;c<10;c++){const ks=AL.reduce(x,r.p+1,10,c,TN[c]);e.ch.push({k:ks,v:ks.map(i=>AL.r6(x[i*10+c]))})}
    out.nodes.push(e)});
+ // 2026-12-15 [2F〜7F] 指示 20261215121400075: エレベーターは見本の乱数で動くので周期が無い。1台ごとに、カゴ・扉・針の全部が同じ姿になる2つの時刻 s・c
+ //   (いちばん離れた組)を探し、s から c までを1周にする(つなぎ目で跳ばない)。1台の物は全部同じ長さなので、Unity で同時に始まればずれない
+ out.liftcut={};for(const[g,ks]of Object.entries(LIFTN)){
+   const key=i=>ks.map(k=>{const x=rec[k];let q='';for(let c=0;c<10;c++)q+=Math.round(x[i*10+c]/(c<3?.01:.004))+',';return q}).join('|');
+   const first=new Map();let best=[0,0];for(let i=0;i<=N;i++){const q=key(i);if(!first.has(q))first.set(q,i);else{const s0=first.get(q);if(i-s0>best[1]-best[0])best=[s0,i]}}
+   out.liftcut[g]={s:best[0],c:best[1],sec:+((best[1]-best[0])*D).toFixed(1),n:ks.length};
+   ks.forEach(k=>{const o=C[k],x=rec[k],[s0,c0]=best,n=c0-s0+1,y=x.slice(s0*10,(c0+1)*10);AL.quatCont(y,n,10,3);
+     putW(o);putW(o.parent);out.nodes.push({nid:NID.get(o),pa:o.parent?NID.get(o.parent):-1,up:cAnc(o),grp:g,type:o.type,full:1,step:1,p:c0-s0,lvl:-1,b64:AL.b64(y)})})}
  for(const o of C)o.traverse(d=>{if((d.isMesh||d.isPoints||d.isLine||d.isSprite)&&NID.has(d)&&!(NID.get(d)in out.up)){const u=cAnc(d);if(cs.has(d))u.unshift(NID.get(d));out.up[NID.get(d)]=u}});
  IM.forEach((o,k)=>{const n=o.count,x=irec[k],per=[],parts=[];let off=0;
    for(let j=0;j<n;j++){const xj=new Float32Array((NI+1)*12);for(let r=0;r<=NI;r++)xj.set(x.subarray((r*n+j)*12,(r*n+j)*12+12),r*12);
@@ -158,6 +170,6 @@ const aj=Buffer.from(JSON.stringify(an));fs.writeFileSync(OUT+'/anim.json.gz',zl
  console.log('動く物(周期あり)',JSON.stringify(cnt),'周期なし(止めたまま)',JSON.stringify(sc));
  console.log('並べた形',an.inst.map(e=>`${e.grp}:${e.n}個(周期なし ${e.per.filter(p=>p.p<0).length})`).join(' '),'頂点が動く形',an.morph.map(e=>`${e.grp}:${e.vn}点 周期${e.P?e.P.toFixed(3)+'秒':'なし'}`).join(' '),'模様のずれ',an.scroll.length);
  console.log('記録の大きさ(gzip): anim.json.gz',MB(sz('anim.json.gz')),' scene_raw.json.gz',MB(sz('scene_raw.json.gz')),' progs.json.gz',MB(sz('progs.json.gz')));
- console.log('かかった時間:',JSON.stringify(tm),'ページの中:',JSON.stringify(an.ms))}
+ console.log('エレベーターの1周(s・c は記録のこま、sec は秒、n は動く物の数):',JSON.stringify(an.liftcut));console.log('かかった時間:',JSON.stringify(tm),'ページの中:',JSON.stringify(an.ms))}
 console.log('geos',res.geos.length,'mats',res.mats.length,'texs',res.texs.length,'draws',res.draws.length,'lights',res.lights.length,'progs',res.progs.length,'warn',res.warn);
 await b.close();srv.close()})();
