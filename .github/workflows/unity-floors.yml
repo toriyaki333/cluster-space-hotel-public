@@ -86,7 +86,7 @@ jobs:
           set -o pipefail; t=$(date +%s); mkdir -p "$RUNNER_TEMP/out"
           { npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
             python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
-            node tools/export/lift_buttons.js Assets/SpaceHotel/Data/lift_buttons.json   # 2026-12-15 [2F〜7F] エレベーターのボタン(指示 20261215121400076。seats.yml と同じ)
+            [ ! -f tools/export/lift_buttons.js ] || node tools/export/lift_buttons.js Assets/SpaceHotel/Data/lift_buttons.json   # 2026-12-15 [2F〜7F] エレベーターのボタン(指示 20261215121400076。seats.yml と同じ)
             mkdir -p /tmp/sh/out/tex && node tools/export/export.js
             python3 tools/export/gen_shaders.py /tmp/sh/out/progs.json Assets/SpaceHotel/Shaders
             python3 tools/export/to_unity.py /tmp/sh/out/scene.json Assets/SpaceHotel/Data/scene.json.gz
