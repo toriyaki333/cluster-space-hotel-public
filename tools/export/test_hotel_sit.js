@@ -22,12 +22,13 @@ for(let i=0;i<A.seats.length;i++){const q=A.seats[i],f=q.e.length?q.e[1]:q.s[1]-
   if(s){sat++;await pg.keyboard.press('w');await frames();const p=await pg.evaluate(()=>window.__SITAPI.where());
     if(!await pg.evaluate(()=>window.__SITAPI.sitting())&&(!q.e.length||Math.hypot(p[0]-q.e[0],p[2]-q.e[2])<.1))off++;else ng.push(`降りた所が違う ${q.f}F ${q.k} ${i}`)}
   else ng.push(`座れない ${q.f}F ${q.k} ${i}${top?'(押した所に '+top+')':''}`)}
-for(let j=0;j<A.L.btns.length;j++){const bt=A.L.btns[j],w=A.L.warps.find(x=>x.l===bt.l&&x.t===bt.t);const n=bt.n;
-  const eye=[bt.c[0]+n[0]*1.0,0,bt.c[2]+n[2]*1.0];const top=await press(eye,bt.c[1]-1.32,bt.c);const p=await pg.evaluate(()=>window.__SITAPI.where());
-  if(w&&Math.hypot(p[0]-w.p[0],p[2]-w.p[2])<.01&&Math.abs(p[1]-w.p[1])<.01)warp++;else ng.push(`ワープしない エレベーター${bt.l} ${bt.f+1}F→${bt.t+1}F${top?'(押した所に '+top+')':''}`)}
+// 2026-12-20 指示 20261220160300140: 扉を押して上へ・下へ(行き先ボタンは押さない)。扉ごとに前に立って扉の真ん中を押し、行き先の同じ機の前に着くか
+const DS=(A.L.blocks||[]).map(k=>({k,to:null}));let nd=0;for(const d of DS){d.to=await pg.evaluate(([l,f])=>window.__SITAPI.doorTo(l,f),[d.k.l,d.k.f]);if(d.to<0)continue;nd++;const k=d.k,w=A.L.warps.find(x=>x.l===k.l&&x.t===d.to),here=A.L.warps.find(x=>x.l===k.l&&x.t===k.f);
+  const off=k.s[2]/2+.03,tc=[k.c[0]+k.n[0]*off,k.c[1],k.c[2]+k.n[1]*off],eye=[tc[0]+k.n[0]*1.2,0,tc[2]+k.n[1]*1.2];const top=await press(eye,here?here.p[1]:k.c[1]-1.41,tc);const p=await pg.evaluate(()=>window.__SITAPI.where());
+  if(w&&Math.hypot(p[0]-w.p[0],p[2]-w.p[2])<.01&&Math.abs(p[1]-w.p[1])<.01)warp++;else ng.push(`扉で着かない エレベーター${k.l} ${k.f+1}F→${d.to+1}F${top?'(押した所に '+top+')':''}`)}
 const shot=async n=>{await pg.waitForTimeout(1500);await pg.screenshot({path:path.join(OUT,n)})};
 const sofa=A.seats.findIndex(q=>q.k==='sofa');if(sofa>=0){await pg.evaluate(i=>window.__SITAPI.sit(i),sofa);await shot('sit_1F_sofa.jpg');await pg.evaluate(()=>window.__SITAPI.off());await shot('off_1F_sofa.jpg')}
-const b7=A.L.btns.findIndex(x=>x.t===6);if(b7>=0){await pg.evaluate(i=>window.__SITAPI.press(i),b7);await shot('warp_7F.jpg')}
-const line=`ブラウザ版の座る・ワープ(マウスで押す): 席 ${A.seats.length}(座れた ${sat}・降りる所に降りた ${off}) / ボタン ${A.L.btns.length}(行き先に着いた ${warp}) / ページのエラー ${errs.length}`+(ng.length?'\n  だめな所(先頭 12): '+ng.slice(0,12).join(' / '):'');
+
+const line=`ブラウザ版の座る・ワープ(マウスで押す): 席 ${A.seats.length}(座れた ${sat}・降りる所に降りた ${off}) / 扉 ${nd}(行き先に着いた ${warp}) / ページのエラー ${errs.length}`+(ng.length?'\n  だめな所(先頭 12): '+ng.slice(0,12).join(' / '):'');
 console.log(line);fs.writeFileSync(path.join(OUT,'sit_report.txt'),line+'\n');await b.close();srv.close();
-process.exit(sat===A.seats.length&&warp===A.L.btns.length?0:1)})().catch(e=>{console.log('止まった: '+e.message);process.exit(1)});
+process.exit(sat===A.seats.length&&warp===nd?0:1)})().catch(e=>{console.log('止まった: '+e.message);process.exit(1)});

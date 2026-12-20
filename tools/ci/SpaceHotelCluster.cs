@@ -129,7 +129,7 @@ namespace SpaceHotel
             }
             if (trigT != null) foreach (var t in UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>())
             {
-                if (!t.name.StartsWith("LiftBtn")) continue; nBtn++;
+                if (!t.name.StartsWith("LiftBtn") && !t.name.StartsWith("LiftDoor_")) continue; nBtn++;
                 var arr = new SerializedObject(t).FindProperty("triggers"); bool hit = false;
                 for (int i = 0; arr != null && i < arr.arraySize; i++) if (wk.ContainsKey(arr.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue)) hit = true;
                 if (hit) bOk++; else ng.Add($"{t.name}(行き先のワープが無い)");
@@ -152,7 +152,7 @@ namespace SpaceHotel
             int cBtn = 0, cBtnOk = 0, cSeat = 0, cSeatOk = 0;
             if (trigT != null) foreach (var t in UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>())
             {
-                if (!t.name.StartsWith("LiftBtn")) continue; cBtn++;
+                if (!t.name.StartsWith("LiftBtn") && !t.name.StartsWith("LiftDoor_")) continue; cBtn++;
                 var col = t.GetComponent<Collider>(); if (col == null) { ng.Add($"{t.name}(クリック: 当たり判定なし)"); continue; }
                 Vector3 to = col.bounds.center, eye = to + t.transform.forward * 1.0f;
                 if (Click(eye, to, t.transform, out var hit)) cBtnOk++; else ng.Add($"{t.name}(クリックが {hit} に当たる)");

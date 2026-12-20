@@ -15,7 +15,7 @@
   hud.style.cssText = 'position:fixed;left:8px;bottom:8px;padding:4px 8px;background:#0008;color:#fff;font:13px sans-serif;border-radius:4px;z-index:9';
   document.body.appendChild(hud);
   const say = t => hud.textContent = t;
-  say(`座れる席 ${seats.length}・エレベーターのボタン ${L.btns.length}(椅子かボタンをクリック)`);
+  say(`座れる席 ${seats.length}・エレベーターは扉をクリック(0 番 上へ・1 番 下へ、1F は上へ・7F は下へ)`);
   // 画面の点 → 歩きの座標(x・z は HK で割る)の光線
   function ray(e) {
     const r = renderer.domElement.getBoundingClientRect();
@@ -53,15 +53,23 @@
     if (window.__SIT) { getOff(); return; }
     const R = ray(e); let best = null;
     for (const q of seats) { const t = hitBox(R, q.c, q.z, q.fw); if (t != null && (!best || t < best.t)) best = { t, q }; }
-    // 2026-12-20 指示 00137: 押す所はボタンの見た目と同じ大きさ(lift_buttons.json の s)
-    for (const b of L.btns) { const t = hitBox(R, b.c, b.s ? [b.s[0], b.s[1], .1] : [.18, .13, .06], [b.n[0], b.n[2]]); if (t != null && (!best || t < best.t)) best = { t, b }; }
+    // 小さい行き先ボタンは押さない(2026-12-20 指示 00140「押しづらいのでなしだ」)。扉の上へ・下へだけ
+    // 2026-12-20 指示 20261220160300140: 扉そのものも押せる(0 番 上へ・1 番 下へ、1F は上へ・7F は下へ。Unity の Builder.DoorTo と同じ)
+    for (const k of (L.blocks || [])) { const to = doorTo(k.l, k.f); if (to < 0) continue; const t = hitBox(R, [k.c[0] + k.n[0] * (k.s[2] / 2 + .03), k.c[1], k.c[2] + k.n[1] * (k.s[2] / 2 + .03)], [k.s[0], k.s[1], .06], k.n); if (t != null && (!best || t < best.t)) best = { t, d: k, to }; }
     if (!best) return;
     if (dist(R, best.t) > REACH) { say(`遠い(${dist(R, best.t).toFixed(1)} m)。近づいてクリック`); return; }
-    if (best.q) sit(best.q); else press(best.b);
+    if (best.q) sit(best.q); else if (best.d) door(best.d, best.to); else press(best.b);
   });
   function sit(q) {
     window.__SIT = { ...q, eye: EYE }; W.yaw = Math.atan2(-q.fw[0], -q.fw[1]);
     say(`座った: ${q.f}F ${q.k}(もう一度クリックか W/A/S/D で降りる)`);
+  }
+  const STOPS = [0, 1, 2, 6];
+  function doorTo(l, f) { const i = STOPS.indexOf(f); if (i < 0) return -1; const up = i === 0 || (i !== STOPS.length - 1 && l === 0); return up ? STOPS[i + 1] : STOPS[i - 1]; }
+  function door(k, to) {
+    const w = L.warps.find(x => x.l === k.l && x.t === to);
+    if (!w) { say(`行き先が無い扉: エレベーター${k.l} ${k.f + 1}F`); return false; }
+    stand(w.p, w.fw); say(`扉: エレベーター${k.l} ${to > k.f ? '上へ' : '下へ'} → ${to + 1}F`); return true;
   }
   function press(b) {
     const w = L.warps.find(x => x.l === b.l && x.t === b.t);
@@ -76,6 +84,6 @@
     W.yaw = Math.atan2(-dx, -dz); W.pitch = Math.atan2(dy, Math.hypot(dx, dz));
   }
   function screen(p) { const v = new THREE.Vector3(p[0] * HK, p[1], p[2] * HK).project(camera); const r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height, v.z]; }
-  window.__SITAPI = { seats, L, sit: i => sit(seats[i]), off: () => getOff(), press: i => press(L.btns[i]), where: () => [W.pos.x, W.feet, W.pos.z], look, screen, sitting: () => !!window.__SIT };
+  window.__SITAPI = { seats, L, sit: i => sit(seats[i]), off: () => getOff(), press: i => press(L.btns[i]), where: () => [W.pos.x, W.feet, W.pos.z], look, screen, sitting: () => !!window.__SIT, doorTo };
   addEventListener('keydown', e => { if (window.__SIT && 'wasd'.includes(e.key.toLowerCase())) getOff(); });
 })();

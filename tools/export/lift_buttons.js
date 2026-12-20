@@ -6,7 +6,6 @@
 //   見本の歩きの座標は設計の座標なので、世界の座標は x・z を HK 倍する(カメラ 1642 行と同じ)
 // 出力(見本の世界の座標。Unity では z を反転する): Assets/SpaceHotel/Data/lift_buttons.json
 //   {"btns":[{"l":エレベーター 0/1,"f":ボタンのある階(0 始まり),"t":行き先(0 始まり),"c":[ボタンと文字の真ん中],"r":[右],"u":[上],"n":[前(乗り場の側)]}…],
-//   (2026-12-20 指示 20261220160000137: ボタンの押す所の大きさ "s":[横,縦] を足した。Builder とブラウザ版が同じ大きさの当たり判定にする)
 //    "warps":[{"l","t","p":[足の所],"fw":[向き x,z]}…],"blocks":[{"l","f","c":[真ん中],"n":[外向き x,z],"s":[横,高さ,厚さ]}…]}
 // 使い方: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip のあと node tools/export/lift_buttons.js [出力]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
@@ -26,7 +25,7 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S,LIFTS=__A.LIFTS;s
   LIFTS.forEach((L,l)=>{if(!L.btns)throw new Error('ボタン板が無い(make_site.py の足し)');
     const ts=new Set();
     for(const B of L.btns){const M=B.g.matrixWorld,R=new THREE.Vector3(),U=new THREE.Vector3(),N=new THREE.Vector3();M.extractBasis(R,U,N);R.normalize();U.normalize();N.normalize();
-      for(const s of B.bs){ts.add(s.t);if(s.t===B.f)continue;const c=new THREE.Vector3(0,s.y,.02).applyMatrix4(M);btns.push({l,f:B.f,t:s.t,c:r4(c),r:r4(R),u:r4(U),n:r4(N),s:s.s||[.18,.13]})}}
+      for(const s of B.bs){ts.add(s.t);if(s.t===B.f)continue;const c=new THREE.Vector3(0,s.y,.02).applyMatrix4(M);btns.push({l,f:B.f,t:s.t,c:r4(c),r:r4(R),u:r4(U),n:r4(N)})}}
     // 乗り場の扉の所に見えない壁(カゴは動く物で当たり判定が無いので、扉を抜けて縦穴に落ちないように。カゴには入れなくてよい 00076)。
     //   扉(左右の曲がったガラス戸)を閉じた形にして、頂点を縦穴の中心から見た 外向き・横・高さ で囲む箱(外向きの厚さは人が抜けない .3 m 以上)
     for(const d of (L.doors||[])){const ry=[d.l.rotation.y,d.r.rotation.y];d.l.rotation.y=d.r.rotation.y=0;d.l.parent.updateMatrixWorld(true);

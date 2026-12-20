@@ -1082,13 +1082,21 @@ namespace SpaceHotel
         // Item の ID は 0x4C49… + 番号で決める(上げ直しても同じ ID。椅子は 0x5348…)。
         [Serializable] class LiftBtnList { public LiftBtn[] btns; public LiftWarp[] warps; public LiftBlock[] blocks; }
         [Serializable] class LiftBlock { public int l, f; public float[] c, n, s; }
-        [Serializable] class LiftBtn { public int l, f, t; public float[] c, r, u, n, s; }   // s: 押す所の大きさ[横,縦](2026-12-20 指示 00137、無ければ前の .18×.13)
+        [Serializable] class LiftBtn { public int l, f, t; public float[] c, r, u, n; }
         [Serializable] class LiftWarp { public int l, t; public float[] p, fw; }
         public static string LiftReport = "エレベーターのボタン: 作っていない";
         static Type FindCck(string name)
         {
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) { var t = asm.GetType(name, false); if (t != null) return t; }
             return null;
+        }
+        static bool LIFTBTN => Environment.GetEnvironmentVariable("SPACEHOTEL_LIFTBTN") == "1";   // 1 なら前の形(小さい行き先ボタンも押せる)
+        static readonly int[] STOPS = { 0, 1, 2, 6 };   // エレベーターが止まる階(見本 script.js の STOPS、0 始まり)
+        public static int DoorTo(int l, int f)
+        {   // 扉を押した時の行き先(2026-12-20 指示 00140): 0 番は上へ・1 番は下へ。1F は 2 機とも上へ、7F は 2 機とも下へ。止まらない階なら -1
+            int i = Array.IndexOf(STOPS, f); if (i < 0) return -1;
+            bool up = i == 0 || (i != STOPS.Length - 1 && l == 0);
+            return up ? STOPS[i + 1] : STOPS[i - 1];
         }
         static void BuildLiftButtons(Transform root)
         {
@@ -1111,19 +1119,41 @@ namespace SpaceHotel
                 so.ApplyModifiedPropertiesWithoutUndo(); nWarp++;
             }
             // 乗り場の扉の見えない壁: カゴ・扉は動く物で当たり判定が無い。扉を抜けて縦穴に落ちないよう、閉じた扉の所に箱だけを置く(カゴには入れなくてよい 00076)
-            int nBlk = 0;
+            int nBlk = 0, nDoor = 0;
             foreach (var k in L.blocks ?? new LiftBlock[0])
             {
                 var go = new GameObject($"LiftDoorWall_L{k.l}_{k.f + 1}F"); go.transform.SetParent(top.transform, false);
                 go.transform.SetPositionAndRotation(Fz(new Vector3(k.c[0], k.c[1], k.c[2])), Quaternion.LookRotation(Fz(new Vector3(k.n[0], 0, k.n[1])), Vector3.up));
                 go.AddComponent<BoxCollider>().size = new Vector3(k.s[0], k.s[1], k.s[2]); nBlk++;
+                // 2026-12-20 指示 20261220160300140「上へ　下へ」「扉を押したら移動で」「1階は2機とも上へいく」: 見た目は変えず、扉そのものを押す所にする。
+                //   扉の見えない壁の前(乗り場の側 = n)に薄い押す箱を重ね、押すと 1 つ上・1 つ下の止まる階(1F・2F・3F・7F、見本の STOPS)の同じ機の前へワープ。
+                //   エレベーター 0 = 上へ、1 = 下へ。1F は 2 機とも上へ、7F は 2 機とも下へ(7F の 1 つ下の止まる階は 3F。4F〜6F の客室の階には乗り場が無い)
+                if (trigT == null || warpT == null) continue;
+                int to = DoorTo(k.l, k.f); if (to < 0) continue;
+                var db = new GameObject($"LiftDoor_L{k.l}_{k.f + 1}F_to{to + 1}F"); db.transform.SetParent(top.transform, false);
+                db.transform.SetPositionAndRotation(go.transform.position, go.transform.rotation); db.layer = 14;
+                var dc = db.AddComponent<BoxCollider>(); dc.size = new Vector3(k.s[0], k.s[1], .06f); dc.center = new Vector3(0, 0, k.s[2] / 2 + .03f);
+                var dtr = db.AddComponent(trigT);
+                foreach (var c in db.GetComponentsInChildren<Component>())
+                {
+                    if (c == null || c.GetType().FullName != "ClusterVR.CreatorKit.Item.Implements.Item") continue;
+                    var si = new SerializedObject(c);
+                    si.FindProperty("itemName").stringValue = $"エレベーター {(to > k.f ? "上へ" : "下へ")}({to + 1}F)";
+                    si.FindProperty("id.value").ulongValue = 0x4C44000000000000UL + (ulong)(k.l * 16 + k.f + 1);
+                    si.ApplyModifiedPropertiesWithoutUndo();
+                }
+                var sd = new SerializedObject(dtr); var ad = sd.FindProperty("triggers"); ad.arraySize = 1; var ed = ad.GetArrayElementAtIndex(0);
+                ed.FindPropertyRelative("target").intValue = 2;   // 行き先ボタンと同じ(値 2 = 画面では Owner、押した人)
+                ed.FindPropertyRelative("key").stringValue = $"lift{k.l}_to{to + 1}F"; ed.FindPropertyRelative("type").intValue = 0;
+                sd.ApplyModifiedPropertiesWithoutUndo(); nDoor++;
             }
-            for (int i = 0; i < L.btns.Length; i++)
+            // 2026-12-20 指示 20261220160300140「小さい行き先ボタンは押しづらいのでなしだ」: 行き先ボタンの押す仕掛けは置かない(板の見た目は見本のまま残る)。扉の上へ・下へだけ
+            for (int i = 0; i < (LIFTBTN ? L.btns.Length : 0); i++)
             {
                 var b = L.btns[i];
                 var go = new GameObject($"LiftBtn_L{b.l}_{b.f + 1}F_to{b.t + 1}F"); go.transform.SetParent(top.transform, false);
                 go.transform.SetPositionAndRotation(Fz(new Vector3(b.c[0], b.c[1], b.c[2])), Quaternion.LookRotation(Fz(new Vector3(b.n[0], b.n[1], b.n[2])), Fz(new Vector3(b.u[0], b.u[1], b.u[2]))));
-                var bc = go.AddComponent<BoxCollider>(); bc.size = b.s != null && b.s.Length == 2 ? new Vector3(b.s[0], b.s[1], .14f) : new Vector3(.18f, .13f, .14f); bc.center = new Vector3(0, 0, .04f);   // 2026-12-20 指示 00137: 見た目のボタン(28 cm 角)と同じ大きさ
+                var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(.18f, .13f, .14f); bc.center = new Vector3(0, 0, .04f);
                 // 2026-12-20 指示 20261220150500133「エレベーターも使えないじゃないか」: 押す箱を前(+Z = 板の外向き n)へ 11 cm 出す。
                 //   前は箱の厚み 6 cm が板の中心にあり、板の形(建物の当たり判定)と重なってクリックが板に当たっていた見当(SpaceHotelCluster の「クリックの線」で確かめる)
                 if (trigT == null) continue;
@@ -1147,7 +1177,7 @@ namespace SpaceHotel
                 e.FindPropertyRelative("type").intValue = 0;     // ParameterType.Signal
                 st.ApplyModifiedPropertiesWithoutUndo(); nTrig++;
             }
-            LiftReport = $"エレベーターのボタン: {L.btns.Length} 個(押せる Item {nTrig})・行き先 {L.warps.Length} か所(ワープ {nWarp})・扉の見えない壁 {nBlk}・CCK {(trigT != null && warpT != null ? "あり" : "なし")}";
+            LiftReport = $"エレベーターのボタン: {L.btns.Length} 個(押せる Item {nTrig})・押せる扉 {nDoor}(0 番 上へ・1 番 下へ、1F は上へ・7F は下へ)・行き先 {L.warps.Length} か所(ワープ {nWarp})・扉の見えない壁 {nBlk}・CCK {(trigT != null && warpT != null ? "あり" : "なし")}";
             Debug.Log("[宇宙ホテル] " + LiftReport);
         }
 
