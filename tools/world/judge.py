@@ -40,6 +40,9 @@ if cw.get("draws_max") and bw.get("draws_max"):
     if dd > bd * 1.05: why.append(f"描く回数 最大 {bd}→{dd} に増えた(目標は 100 以下)")
     if cw.get("tri_max") and bw.get("tri_max") and cw["tri_max"] > bw["tri_max"] * 1.05:
         why.append(f"三角形 最大 {bw['tri_max']}M→{cw['tri_max']}M に増えた(目標は 0.95M 以下)")
+# 2026-12-20 指示 20261220150800135: 上げる大きさ(Windows の MB)が相手より 2% より増えたら捨てる(相手に数が無い時は見ない)
+cm, bm = ((c.get("cluster") or {}).get("windows") or {}).get("mb"), (((base or {}).get("cluster") or {}).get("windows") or {}).get("mb")
+if cm and bm and cm > bm * 1.02: why.append(f"上げる大きさ Windows {bm}→{cm} MB に増えた(目標は 26 MB 以下)")
 # 2026-12-20 指示 20261220132600127: 動きの確かめ(席・ボタン・ワープ・動く物・出現場所)の「だめ」が相手より増えたら捨てる(相手に数が無い時は見ない)
 pn = lambda j: max([v.get("play_ng") for v in (j or {}).get("cluster", {}).values() if v.get("play_ng") is not None] or [-1])
 if pn(base) >= 0 and pn(c) > pn(base): why.append(f"動きの確かめの「だめ」が {pn(base)} → {pn(c)} に増えた")

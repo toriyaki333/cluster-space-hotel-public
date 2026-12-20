@@ -121,6 +121,8 @@ if views:
                  + (f" / 前の回 描く回数 {pw['draws']}・三角形 {pw['tri']:.2f}M" if pw else ""))
         # 2026-12-20 指示 20261220120400116「目標もきめてね」: 目標(world.env の GOAL_DRAWS・GOAL_TRI、出どころは docs/weight-goals.md)までの残りと、描く回数の内訳
         gd, gt = W.get("GOAL_DRAWS"), W.get("GOAL_TRI")
+        gm = W.get("GOAL_MB"); wmb = (cl.get("windows") or {}).get("mb")
+        if gm and wmb is not None: L.append(f"大きさの目標(docs/weight-goals.md): Windows {wmb} MB → {gm} MB 以下 {'済' if wmb <= float(gm) else 'まだ'}")
         if gd and gt: L.append(f"軽量化の目標(docs/weight-goals.md): 描く回数 最大 {weight['draws_max']} → {gd} 以下 {'済' if weight['draws_max'] <= float(gd) else 'まだ'}・三角形 最大 {weight['tri_max']:.2f}M → {gt}M 以下 {'済' if weight['tri_max'] <= float(gt) else 'まだ'}")
         m2 = re.search(r"^描く回数の内訳\((.*?)\): (.*)$", rep, re.M) if fd else None
         if m2: L.append(f"  描く回数の内訳({m2.group(1)}): {m2.group(2)[:150]}")

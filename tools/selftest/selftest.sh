@@ -459,6 +459,11 @@ chk "わざと未代入の変数を使うと、Roslyn の段で止まる(dotnet 
 # 2026-12-20 指示 20261220141300130「2にしよう」: 座れる席はブラウザ版と Unity が同じ1つの表(seats_on.json)を読み、案2 は 104 席
 chk "座れる席の表を Builder と sit.js が両方読み、案2 で 104 席" 'grep -q "seats_on.json" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "Assets/SpaceHotel/Data/seats_on.json" "$REPO/tools/export/make_pages_hotel.py" && [ ! -e "$REPO/templates/hotel/seats_on.json" ] && [ "$(python3 -c "import json;s=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats.json\"))[\"seats\"];o=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats_on.json\"));print(len(s) if o[\"all\"] else sum(f\"{q[chr(102)]}F {q[chr(107)]}\" in o[\"on\"] for q in s))")" = 104 ]'
 
+# 2026-12-20 指示 20261220150800135: 上げる大きさを目標に入れ、増えた回は捨てる
+CM="$W/cm"; mkdir -p "$CM/a" "$CM/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'
+printf '{"ok": true, %s, "cluster": {"windows": {"mb": 45.0}}}' "$V" > "$CM/a/summary.json"; printf '{"ok": true, %s, "cluster": {"windows": {"mb": 42.0}}}' "$V" > "$CM/b/summary.json"
+chk "採否: 上げる大きさ(Windows MB)が 2% より増えた回は捨てる・目標 GOAL_MB がある" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/o.txt" && grep -q "Windows 42.0→45.0 MB に増えた" "$CM/o.txt" && grep -q "^GOAL_MB=" "$REPO/tools/world/world.env"'
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"
