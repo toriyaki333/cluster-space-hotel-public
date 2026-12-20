@@ -115,7 +115,7 @@ namespace SpaceHotel
             {
                 wk[Key(w, "key.key")] = w;
                 var to = new SerializedObject(w).FindProperty("targetTransform").objectReferenceValue as Transform;
-                if (to != null && Stand(to.position, null, out var why)) wOk++; else ng.Add($"{w.name}({(to == null ? "行き先なし" : why)})");
+                string why = "行き先なし"; if (to != null && Stand(to.position, null, out why)) wOk++; else ng.Add($"{w.name}({why})");
             }
             if (trigT != null) foreach (var t in UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>())
             {
