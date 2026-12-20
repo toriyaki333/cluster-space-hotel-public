@@ -163,4 +163,4 @@ jobs:
           git config user.name "unity-floors (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 結果はいつも main の今の上に置く(候補の commit を main へ運ばない。中身と理由は tools/ci/push_result.sh の頭、selftest が本当に動かす)
-          cp tools/ci/push_result.sh "$RUNNER_TEMP/push_result.sh" && sh "$RUNNER_TEMP/push_result.sh" "${{ github.ref_name }}" "階ごとの比べ r${{ github.run_number }}($(cat "$O/status.txt" 2>/dev/null | head -c 60))" "$D"
+          git fetch -q origin "${{ github.ref_name }}" && git show FETCH_HEAD:tools/ci/push_result.sh > "$RUNNER_TEMP/push_result.sh" && sh "$RUNNER_TEMP/push_result.sh" "${{ github.ref_name }}" "階ごとの比べ r${{ github.run_number }}($(cat "$O/status.txt" 2>/dev/null | head -c 60))" "$D"

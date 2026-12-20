@@ -16,6 +16,14 @@ fi
 git config user.name "world-queue (GitHub Actions)"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 # 候補に main を取り込んでから組む(古い main の上で比べない。食い違えば ng、手で直すのはその時だけ)
+# 2026-12-20 指示 20261220110700114: Actions の権限(GITHUB_TOKEN)は workflow のファイルを変える push ができない。候補が main と違う workflow を持つと、
+#   候補への取り込みの push も、採った後の main への取り込みも断られる(公開用の3回目で取り込みの push が断られ、古い候補のまま組んだ)。先に見分けて ng にする
+if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
+  git fetch -q origin "$B"
+  if git diff --name-only origin/main FETCH_HEAD -- .github/workflows | grep -q .; then
+    python3 -I tools/world/queue.py mark "$Q" "$B" ng "workflow のファイルが main と違う(Actions からは push できない)。Claude が workflow の変更を先に main に入れ、候補に main を取り込んでから積み直す"; echo "found=0" >> "$OUT"
+  fi
+fi
 if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   W=$(mktemp -d); rmdir "$W"
   git fetch -q origin "$B" && git worktree add -q --detach "$W" FETCH_HEAD
