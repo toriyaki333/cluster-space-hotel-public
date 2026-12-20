@@ -121,7 +121,7 @@ namespace SpaceHotel
         //   光の描き足し = 光を受ける材質(ForwardAdd の段がある shader)の形の箱に、範囲が届く点・スポットの光の数(Important の光は
         //   みなピクセル単位で、光ごとに描き直す。Unity 2022.3 の資料 RenderTech-ForwardRendering「Lights that have their Render Mode set to Important are always per-pixel」)。
         //   描く回数 = 形の材質の数 + 光の描き足し。三角形は描き足しも足す。UnityStats は同じ Render の後に読めた時だけ並べる(読めなければ「-」)。
-        public class Weight { public int vis, add, draws, fold; public long tri, triOld; public string stats = "-"; }
+        public class Weight { public int vis, add, draws, fold; public long tri, triOld; public string stats = "-"; public Dictionary<string, int> by = new Dictionary<string, int>(); }
         static Weight Measure(Camera cam)
         {
             var w = new Weight(); var planes = GeometryUtility.CalculateFrustumPlanes(cam);
@@ -138,6 +138,8 @@ namespace SpaceHotel
                 int nf = 0; var fm = r.sharedMaterials.FirstOrDefault(x => x != null && x.HasProperty("_SLP0"));
                 if (fm != null) for (int i = 0; i < 32; i++) { var P = fm.GetVector("_SLP" + i); if (P.w > 0 && r.bounds.SqrDistance(new Vector3(P.x, P.y, P.z)) < P.w * P.w) nf++; }
                 w.vis++; w.add += na; w.fold += nf; w.draws += nm + na; w.tri += t * (1 + na); w.triOld += t * (1 + na + nf);
+                // 2026-12-20 指示 20261220120400116「目標もきめてね」: 描く回数の内訳(一番上の親の名前ごと)。どこを削れば目標に届くかを数字で選ぶため
+                string top = r.transform.root.name; int cur; w.by.TryGetValue(top, out cur); w.by[top] = cur + nm + na;
             }
             var us = typeof(Editor).Assembly.GetType("UnityEditor.UnityStats");
             if (us != null)
@@ -155,6 +157,8 @@ namespace SpaceHotel
             sb.AppendLine($"重さ(全 {ws.Count} か所): 描く回数 平均 {ws.Average(x => x.w.draws):0}・最大 {ws.Max(x => x.w.draws)} / 三角形(光の描き足し込み) 平均 {ws.Average(x => x.w.tri) / 1e6:0.00}M・最大 {mx.w.tri / 1e6:0.00}M({mx.no}) / 光の描き足し 平均 {ws.Average(x => x.w.add):0}");
             var mo = ws.OrderByDescending(x => x.w.triOld).First();
             if (ws.Any(x => x.w.fold > 0)) sb.AppendLine($"まとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 {ws.Average(x => x.w.draws + x.w.fold):0}・最大 {ws.Max(x => x.w.draws + x.w.fold)} / 三角形 平均 {ws.Average(x => x.w.triOld) / 1e6:0.00}M・最大 {mo.w.triOld / 1e6:0.00}M({mo.no}) / まとめた光の描き足し 平均 {ws.Average(x => x.w.fold):0}");
+            var md = ws.OrderByDescending(x => x.w.draws).First();
+            sb.AppendLine($"描く回数の内訳({md.no} {md.name}、多い順): " + string.Join("・", md.w.by.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value}")));
             sb.AppendLine("| 場所 | 名前 | 見える形 | 光の描き足し | まとめた光 | 描く回数 | 三角形 | UnityStats |");
             foreach (var s in ws.OrderBy(x => x.no)) sb.AppendLine($"| {s.no} | {s.name} | {s.w.vis} | {s.w.add} | {s.w.fold} | {s.w.draws} | {s.w.tri / 1e6:0.00}M | {s.w.stats} |");
             return sb.ToString();
