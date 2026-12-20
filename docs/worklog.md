@@ -410,3 +410,4 @@
 - 2026-12-20 19:48 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 21 分・Actions 33 分・Claude 0 回・docs/debug/pipeline/2026-12-20-3c9810f-r22。確かめ: docs/debug/pipeline/2026-12-20-3c9810f-r22/judge.txt
 - 2026-12-20 20:13 [予約表/バッチ化] 指示 00156: 予約表の行に「試しだけ:指示番号」を足すと、Unity で組み立てて測るが main に入れない形を足した(queue.py の trial・world-queue)。確かめ: selftest の「試しだけ」の行
 - 2026-12-20 20:16 [予約表/バッチ化] 指示 00156: 7F の椅子 64 脚のうち坂に近い 27 脚(4 m 以内 19・4〜5 m 8)を外す試しを候補に入れた(tools/export/chairs7f_skip.json・armchair7f.js、席 308→281)。main には入れない(予約表の 試しだけ)。確かめ: 未確かめ(seats.yml と予約表の回を待つ)
+- 2026-12-20 20:21 [予約表/バッチ化] 指示 00156: 予約表に 7F の椅子を減らす試し(坂に近い 27 脚、試しだけ・main に入れない)を積んだ。確かめ: 未確かめ(予約表の回を待つ)
