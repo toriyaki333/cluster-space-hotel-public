@@ -1,0 +1,8 @@
+止まった: page.evaluate: TypeError: Cannot read properties of null (reading 'matrixWorld')
+    at Sprite.raycast (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:31729:43)
+    at intersectObject (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:51046:10)
+    at intersectObject (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:51056:4)
+    at Raycaster.intersectObjects (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:51024:4)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:79)
+    at async <anonymous>:388:23
+    at /home/runner/work/cluster-space-hotel-public/cluster-space-hotel-public/tools/models/add_model.js:26:20
