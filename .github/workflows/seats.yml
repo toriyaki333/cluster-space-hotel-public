@@ -9,6 +9,7 @@ on:
     paths:
       - tools/export/seats.js
       - tools/export/lift_buttons.js
+      - tools/export/rails.js
       - tools/export/make_site.py
       # make_site.py が見本に写す物(2026-12-20 指示 00156: 7F の減らす椅子の一覧だけ変えた push で席の表が作り直されず、候補の seats.json が古いまま残った。selftest が写す物の抜けを見張る)
       - tools/export/sofa2f.js
@@ -39,13 +40,15 @@ jobs:
           set -o pipefail
           node tools/export/seats.js Assets/SpaceHotel/Data/seats.json 2>&1 | tee /tmp/seats.log
           [ ! -f tools/export/lift_buttons.js ] || node tools/export/lift_buttons.js Assets/SpaceHotel/Data/lift_buttons.json 2>&1 | tee -a /tmp/seats.log
+          # 2026-12-21 指示 20261221081600162: 柵(手すり)のつながっていない所も同じ見本で洗い出す
+          [ ! -f tools/export/rails.js ] || node tools/export/rails.js docs/ref/extra/rails_gaps.json 2>&1 | tee -a /tmp/seats.log
           { echo '```'; cat /tmp/seats.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: push
         run: |
           mkdir -p docs/ref/extra && cp /tmp/seats.log docs/ref/extra/seats_log.txt
           git config user.name "seats (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Assets/SpaceHotel/Data/seats.json docs/ref/extra/seats_log.txt; [ ! -f Assets/SpaceHotel/Data/lift_buttons.json ] || git add Assets/SpaceHotel/Data/lift_buttons.json
+          git add Assets/SpaceHotel/Data/seats.json docs/ref/extra/seats_log.txt; [ ! -f docs/ref/extra/rails_gaps.json ] || git add docs/ref/extra/rails_gaps.json; [ ! -f Assets/SpaceHotel/Data/lift_buttons.json ] || git add Assets/SpaceHotel/Data/lift_buttons.json
           git commit -q -m "見本の椅子の座る所・エレベーターのボタンを書き出した(seats.json・lift_buttons.json、GitHub Actions)" || exit 0
           # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする
           ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done

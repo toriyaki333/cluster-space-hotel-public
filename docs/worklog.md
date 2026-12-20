@@ -435,3 +435,4 @@
 - 2026-12-20 23:36 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 22 分・Actions 33 分・Claude 0 回・docs/debug/pipeline/2026-12-20-9db2f6b-r30。確かめ: docs/debug/pipeline/2026-12-20-9db2f6b-r30/judge.txt
 - 2026-12-21 06:12 [予約表/バッチ化] 指示 00158(ユーザー「上げて」): 今の main(74cf34b の後)を cluster の同じワールドに非公開のまま上げる回9 を起こした(upload.env)。確かめ: 未確かめ(cluster-upload の回を待つ)
 - 2026-12-21 06:42 [予約表/バッチ化] 指示 00158: cluster の「宇宙ホテル(試し)」に非公開のまま上げた(main 6369490、74cf34b 入り、Win 51.7・Mac 52.1・iOS 50.0・Android 50.7 MB)。cluster で開けたかは未確かめ。確かめ: docs/debug/ci/2026-12-21-6369490-cluster-upload-r4/cluster_report.txt(結果: ok)
+- 2026-12-21 08:19 [予約表/バッチ化] 指示 00162: 柵(金の手すり)の端どうしが 12 cm〜3 m 離れている所を見本から洗い出す tools/export/rails.js を作り、席の表と同じ seats.yml の回で docs/ref/extra/rails_gaps.json に出すようにした。確かめ: 未確かめ(seats.yml の回を待つ)
