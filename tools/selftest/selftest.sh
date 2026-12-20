@@ -469,6 +469,9 @@ CM="$W/cm"; mkdir -p "$CM/a" "$CM/b"; V='"views": {"01": {"floor": "1F", "name":
 printf '{"ok": true, %s, "cluster": {"windows": {"mb": 45.0}}}' "$V" > "$CM/a/summary.json"; printf '{"ok": true, %s, "cluster": {"windows": {"mb": 42.0}}}' "$V" > "$CM/b/summary.json"
 chk "採否: 上げる大きさ(Windows MB)が 2% より増えた回は捨てる・目標 GOAL_MB がある" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$CM/a/summary.json" "$CM/b/summary.json" > "$CM/o.txt" && grep -q "Windows 42.0→45.0 MB に増えた" "$CM/o.txt" && grep -q "^GOAL_MB=" "$REPO/tools/world/world.env"'
 
+# 2026-12-20 指示 20261220150500133: CCK の仕掛けの値は、列挙の名前と画面の表示名・選べる名前の一覧を報告に出してから原因と言う
+chk "上げる前の確かめが、ボタンの送る先の画面の名前と選べる名前を出す" 'grep -q "enumDisplayNames\[tp.enumValueIndex\]" "$REPO/tools/ci/SpaceHotelCluster.cs" && grep -q "選べる名前" "$REPO/tools/ci/SpaceHotelCluster.cs"'
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"

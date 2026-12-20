@@ -172,7 +172,7 @@ namespace SpaceHotel
             if (t0 != null && w0 != null)
             {
                 var tp = new SerializedObject(t0).FindProperty("triggers").GetArrayElementAtIndex(0).FindPropertyRelative("target"); var wp = new SerializedObject(w0).FindProperty("key.target");
-                sb.Append($"\n  ボタンの送る先: {tp.enumNames[tp.enumValueIndex]}({tp.intValue})・ワープの受け手: {wp.enumNames[wp.enumValueIndex]}({wp.intValue})");
+                sb.Append($"\n  ボタンの送る先: {tp.enumNames[tp.enumValueIndex]}({tp.intValue}、画面の名前 {tp.enumDisplayNames[tp.enumValueIndex]}、選べる名前 {string.Join(",", tp.enumNames)})・ワープの受け手: {wp.enumNames[wp.enumValueIndex]}({wp.intValue}、選べる名前 {string.Join(",", wp.enumNames)})");
             }
             if (ng.Count > 0) sb.Append("\n  だめな所(先頭 12): " + string.Join(" / ", ng.Take(12)));
             return sb.ToString();

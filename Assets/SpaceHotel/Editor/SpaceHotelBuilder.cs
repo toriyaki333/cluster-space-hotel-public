@@ -1140,11 +1140,9 @@ namespace SpaceHotel
                 var st = new SerializedObject(trig);
                 var arr = st.FindProperty("triggers"); arr.arraySize = 1;
                 var e = arr.GetArrayElementAtIndex(0);
-                // 2026-12-20 指示 20261220150500133「エレベーターも使えないじゃないか」: 前は intValue = 2(= Player)にしていた。cluster の資料
-                //   (https://docs.cluster.mu/creatorkit/en/world/trigger-gimmick/trigger/)で Player は「プレイヤートリガーのみ」、アイテムトリガー(Interact Item Trigger)は
-                //   Owner(そのアイテムの持ち主。押すと持ち主が押した人に移る https://docs.cluster.mu/creatorkit/en/world/item/owner)。数でなく名前で Owner を選ぶ
-                var tg = e.FindPropertyRelative("target"); int oi = Array.IndexOf(tg.enumNames, "Owner");
-                if (oi < 0) throw new Exception("TriggerTarget に Owner が無い(CCK の版を確かめる)"); tg.enumValueIndex = oi;
+                e.FindPropertyRelative("target").intValue = 2;   // TriggerTarget.Player(画面では Owner。押した人)
+                // 2026-12-20 指示 20261220150500133: 一度「Player は物の仕掛けで使えない」と読んで Owner の名前で選び直したが、CCK 3.4.0 の列挙に Owner という名前は無く
+                //   Unity で止まった(予約表 r18)。値 2(Player)は、物の仕掛けの画面では Owner と出る(上の行の元の説明どおり)。値は戻し、名前と画面の表示名を報告に出して確かめる
                 e.FindPropertyRelative("key").stringValue = $"lift{b.l}_to{b.t + 1}F";
                 e.FindPropertyRelative("type").intValue = 0;     // ParameterType.Signal
                 st.ApplyModifiedPropertiesWithoutUndo(); nTrig++;

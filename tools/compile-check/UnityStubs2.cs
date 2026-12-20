@@ -81,6 +81,6 @@ namespace UnityEngine { public partial class Material { public Material(Material
 // 2026-12-20 指示 20261220132600127: 上げる前の動きの確かめ(SpaceHotelCluster.PlayCheck)。Unity 6 の形(ScriptReference の Physics.RaycastAll・Physics.OverlapCapsule・Object.FindObjectsByType(Type, FindObjectsSortMode))
 namespace UnityEngine { public enum QueryTriggerInteraction{UseGlobal,Ignore,Collide} public partial class Transform{ public bool IsChildOf(Transform p)=>false; } public partial class Physics{ public static RaycastHit[] RaycastAll(Vector3 o,Vector3 d,float m,int l,QueryTriggerInteraction q)=>null; public static Collider[] OverlapCapsule(Vector3 a,Vector3 b,float r,int l,QueryTriggerInteraction q)=>null; } }
 // 2026-12-20 指示 20261220150500133: 送る先・受け手の列挙の名前を報告に出す(SerializedProperty.enumNames・enumValueIndex)
-namespace UnityEditor { public partial class SerializedProperty{ public string[] enumNames; public int enumValueIndex; } }
+namespace UnityEditor { public partial class SerializedProperty{ public string[] enumNames, enumDisplayNames; public int enumValueIndex; } }
 // 2026-12-20 指示 20261220150500133: 降りる所を動かす・クリックの線を4つの向きから(Transform.right)
 namespace UnityEngine { public partial class Transform{ public Vector3 right; } }
