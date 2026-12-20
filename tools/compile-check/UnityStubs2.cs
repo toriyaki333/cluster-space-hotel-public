@@ -10,7 +10,7 @@ public enum FogMode{Linear=1,Exponential,ExponentialSquared}
 public enum ColorSpace{Uninitialized=-1,Gamma,Linear}
 public enum LightShadows{None,Hard,Soft} public enum LightRenderMode{Auto,ForcePixel,ForceVertex}
 public class Texture3D:Texture{ public Texture3D(int w,int h,int d,TextureFormat f,bool m){} public TextureWrapMode wrapMode; public FilterMode filterMode; public void SetPixels(Color[] c){} public void Apply(){} public int depth; public TextureFormat format; public Color[] GetPixels()=>null; }
-public class BoxCollider:Collider{ public bool isTrigger; public Vector3 size, center; }
+public class BoxCollider:Collider{ public Vector3 size, center; }
 public class Cubemap:Texture{ public Cubemap(int w,TextureFormat f,bool m){} public TextureFormat format; public int mipmapCount; }
 public class QualitySettings{ public static int pixelLightCount, antiAliasing; public static string[] names; public static ShadowQuality shadows; public static int GetQualityLevel()=>0; } public enum ShadowQuality{Disable,HardOnly,All}
 public class DynamicGI{ public static void UpdateEnvironment(){} }

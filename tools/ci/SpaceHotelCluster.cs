@@ -92,15 +92,22 @@ namespace SpaceHotel
             var ng = new List<string>(); var sb = new StringBuilder();
             // 1. 座る・降りる: Ridable Item の seat と exitTransform。降りる所の足元
             var ridT = T("ClusterVR.CreatorKit.Item.Implements.RidableItem");
-            int nSeat = 0, sOk = 0, sNoExit = 0, sBad = 0;
+            int nSeat = 0, sOk = 0, sNoExit = 0, sBad = 0, sItem = 0, sCol = 0, sClash = 0;
+            // 2026-12-20 指示 20261220134000128「椅子でクリックしたら座る…clusterのギミックで」: 座るギミックは Ridable Item
+            //   (https://docs.cluster.mu/creatorkit/en/item-components/ridable-item: Seat が無いと動かない・同じか子に Collider が1つ以上要る・
+            //   Grabbable Item・Product Display Item・Interact Item Trigger とは一緒に付けられない)。Item があるか・当たり判定があるか・一緒に付けられない物が無いかも数える
             if (ridT != null) foreach (var r in UnityEngine.Object.FindObjectsByType(ridT, FindObjectsSortMode.None).Cast<Component>())
             {
                 nSeat++; var so = new SerializedObject(r);
+                if (r.GetComponent(T("ClusterVR.CreatorKit.Item.Implements.Item")) != null) sItem++; else ng.Add($"{r.name}(Item なし)");
+                if (r.GetComponentsInChildren<Collider>().Any(c => !c.isTrigger)) sCol++; else ng.Add($"{r.name}(当たり判定なし)");
+                foreach (var bad in new[] { "ClusterVR.CreatorKit.Item.Implements.GrabbableItem", "ClusterVR.CreatorKit.Item.Implements.ProductDisplayItem", "ClusterVR.CreatorKit.Trigger.Implements.InteractItemTrigger" })
+                    if (T(bad) != null && r.GetComponent(T(bad)) != null) { sClash++; ng.Add($"{r.name}({bad.Split('.').Last()} と一緒)"); }
                 var seat = so.FindProperty("seat").objectReferenceValue as Transform; var ex = so.FindProperty("exitTransform").objectReferenceValue as Transform;
                 if (seat == null || ex == null) { sNoExit++; ng.Add($"{r.name}(降りる所なし)"); continue; }
                 if (Stand(ex.position, r.transform, out var why)) sOk++; else { sBad++; ng.Add($"{r.name}({why})"); }
             }
-            sb.Append($"動きの確かめ(Play しない): 席 {nSeat}(降りられる {sOk}・降りる所なし {sNoExit}・足元がだめ {sBad})");
+            sb.Append($"動きの確かめ(Play しない): 席 {nSeat}(座るギミック Ridable Item・Item {sItem}・当たり判定 {sCol}・一緒に付けられない物 {sClash}・降りられる {sOk}・降りる所なし {sNoExit}・足元がだめ {sBad})");
             // 2. ボタン → ワープ: InteractItemTrigger の key と WarpPlayerGimmick の key がそろうか、着く所の足元
             var trigT = T("ClusterVR.CreatorKit.Trigger.Implements.InteractItemTrigger"); var warpT = T("ClusterVR.CreatorKit.Gimmick.Implements.WarpPlayerGimmick");
             var wk = new Dictionary<string, Component>(); int wOk = 0, nBtn = 0, bOk = 0;
