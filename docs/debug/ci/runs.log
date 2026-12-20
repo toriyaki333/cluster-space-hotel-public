@@ -73,3 +73,4 @@
 2026-12-20 11:17(JST) r1 52d001d 版? 結果=ok  全体=295秒 Docker=75秒 Unity=79.3秒 画=0枚 → docs/debug/ci/2026-12-20-52d001d-r1
 2026-12-20 11:36(JST) cluster-check windows r5 5e5b958 結果=ok  → docs/debug/ci/2026-12-20-5e5b958-cluster-windows-r5
 2026-12-20 11:56(JST) cluster-check windows r8 93f1300 結果=ok  → docs/debug/ci/2026-12-20-93f1300-cluster-windows-r8
+2026-12-20 12:21(JST) cluster-check windows r9 18bbf3e 結果=ok  → docs/debug/ci/2026-12-20-18bbf3e-cluster-windows-r9
