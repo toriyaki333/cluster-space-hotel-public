@@ -328,3 +328,5 @@
 - 2026-12-20 12:24 [予約表] 予約表 r9(00116): 採る・9 分・Actions 18 分。描く回数の内訳が「SpaceHotel_1F 1042」の1つにまとまり、どこを削るかに使えなかった。ミス: 内訳を一番上の親でまとめ、シーンが全部 SpaceHotel_1F の下にあるのを Builder で確かめずに作った。なぜ: 数え方を決める前に、数える物の並び(Builder の作る親子)を読まなかった。記録: claude.ai のメモリ・ここ。仕組み: 一番上の1つ下の子(Seats・Moving・LiftButtons・まとめた形 など)で数え、末尾の番号を外してまとめる形にした。やり直し: 予約表に積み直した。確かめ: 未確かめ
 - 2026-12-20 12:25 [予約表] 予約表: 00116 の内訳の測り直しを積んだ
 - 2026-12-20 12:35 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-20-c97cdaa-r10。確かめ: docs/debug/pipeline/2026-12-20-c97cdaa-r10/judge.txt
+- 2026-12-20 12:38 [予約表] 指示 20261220120400116: 色だけ違う材質を1つにまとめ色を頂点に(Builder の MERGECOL、既定で使う。scene.json では m の組 1013 → 139 の見当)。指示 00121: 雛形を撮る template-shot.yml。確かめ: 未確かめ(予約表と template-shot)
+- 2026-12-20 12:40 [予約表] 指示 20261220123800125: 雛形を歩ける形に(WASD・ドラッグ)、置いた物ごとの視点を place.json から自動で作り撮る、template-shot が同じ push で GitHub Pages に載せる(Pages の Source を GitHub Actions にするのはユーザー)、ミューズくん向けの手順 docs/muse-place.md。確かめ: 未確かめ(template-shot の結果待ち)

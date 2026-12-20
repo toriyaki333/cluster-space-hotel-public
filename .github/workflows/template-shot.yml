@@ -1,0 +1,52 @@
+# 見本の雛形(templates/preview)がブラウザで組めて、撮影の約束(shoot_ref.js)どおりに撮れるかを確かめる
+# (2026-12-20 指示 20261220120600121「作っていいけど、クレジット節約は絶対してね」)。雛形が main で変わった時だけ動く。Claude はブラウザで見に行かない。
+# 結果: docs/debug/template/ に撮った画・shoot_log.txt・compare.md(前の撮影と4項目で比べ、変わった所だけ)。push_result.sh で main の今の上に置く
+# 2026-12-20 指示 20261220123800125「ミューズ君が使える状態にするのよ？」: 同じ push で雛形を GitHub Pages に載せ、ブラウザで歩いて試せるようにする(公開してよいのはワールドの話だけ: 載せるのは templates/preview だけ)
+#   Pages は Settings → Pages → Source を「GitHub Actions」にしておく必要がある(この連携からは設定できない)
+name: template-shot
+on:
+  push:
+    branches: [main]
+    paths: [templates/preview/**, .github/workflows/template-shot.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: template-shot, cancel-in-progress: true }
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: playwright
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: shoot
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/sh && cp -r templates/preview /tmp/sh/site
+          node tools/export/shoot_ref.js /tmp/tshot 800 450 templates/preview/index.html 2>&1 | tee /tmp/tshot_log.txt
+          ls /tmp/tshot/*.jpg
+      - name: push
+        if: always()
+        run: |
+          D=docs/debug/template; mkdir -p "$D"; rm -f "$D"/*.jpg; cp /tmp/tshot/*.jpg "$D/" 2>/dev/null || true; cp /tmp/tshot_log.txt "$D/shoot_log.txt" 2>/dev/null || true
+          pip install -q numpy pillow && python3 tools/export/ref_compare.py "$D" HEAD || echo "比べ: 止まった" > "$D/compare.md"
+          git config user.name "template-shot (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin "${{ github.ref_name }}" && git show FETCH_HEAD:tools/ci/push_result.sh > "$RUNNER_TEMP/push_result.sh" && sh "$RUNNER_TEMP/push_result.sh" "${{ github.ref_name }}" "見本の雛形を撮った(template-shot r${{ github.run_number }})" "$D"
+  pages:
+    needs: shoot
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: templates/preview }
+      - id: d
+        uses: actions/deploy-pages@v4
