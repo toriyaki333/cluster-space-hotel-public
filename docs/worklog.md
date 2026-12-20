@@ -358,3 +358,4 @@
 - 2026-12-20 14:37 [予約表] 予約表: 00127〜00131 を段 upload つきで積み直した
 - 2026-12-20 14:38 [予約表] 00132 流れの見直しと減らし方を docs/saving.md に書き、README の頭からたどれるようにした(額は書かない)
 - 2026-12-20 14:48 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-20-f314e79-r16。確かめ: docs/debug/pipeline/2026-12-20-f314e79-r16/judge.txt
+- 2026-12-20 14:51 [予約表] 00132 額は非公開の muse-data(notes/space-hotel-credit.md、ブランチ claude/project-thread-66ongx)に置き、docs/saving.md には「非公開側にある」とだけ書いた。r16 の実測を表に足した
