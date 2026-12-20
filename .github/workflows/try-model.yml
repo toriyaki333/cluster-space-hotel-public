@@ -41,6 +41,36 @@ jobs:
         run: |
           set -o pipefail; mkdir -p /tmp/try
           for f in tools/models/*.json; do n=$(basename "$f" .json); node tools/models/try_model.js "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log"; done
+      - name: Blender で開ける形にする(元のモデル・塗り直した版・曲げた版、指示 20261220171800144)
+        continue-on-error: true
+        run: |
+          set -e; mkdir -p /tmp/out
+          for f in tools/models/*.json; do
+            n=$(basename "$f" .json); m=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['model'].split('/')[1])" "$f"); O=/tmp/out/$m; mkdir -p "$O/original"
+            cp -r /tmp/sh/site/models/$m/. "$O/original/"
+            cp /tmp/try/$n/*.glb "$O/" 2>/dev/null || true
+            curl -sSfL "https://api.polyhaven.com/info/$m" -o /tmp/info.json
+            python3 - "$m" "$O" <<'PY'
+          import json,sys
+          m,O=sys.argv[1:3];j=json.load(open('/tmp/info.json'));au=', '.join(j.get('authors',{}).keys())
+          open(f'{O}/README.md','w').write(f"""# {j.get('name',m)}
+          元のモデル: Poly Haven「{j.get('name',m)}」 作者 {au} https://polyhaven.com/a/{m}
+          ライセンス: CC0(https://polyhaven.com/license)
+          - original/ : 配布元の形のまま(glTF と絵)
+          - {m}_purple_gold.* : 紫のビロードと金の脚に塗り直した1台
+          - {m}_bent.* : 水槽に沿って曲げた1台(原点が水槽の真ん中にあたる)
+          Blender: .blend はそのまま開く。.glb は ファイル → インポート → glTF 2.0
+          作り方: tools/models/try_model.js と tools/models/to_blend.py(GitHub Actions の try-model)
+          """.replace('\n          ','\n'))
+          print('作者', au)
+          PY
+          done
+          sudo apt-get -qq update && sudo apt-get -qq install -y blender >/dev/null && blender --version | head -1
+          for O in /tmp/out/*/; do m=$(basename "$O")
+            blender -b --factory-startup --python tools/models/to_blend.py -- "$O/original/${m}_1k.gltf" "$O/${m}_original.blend" 2>&1 | grep -E "^blend:|Error" || true
+            for g in "$O"/*.glb; do blender -b --factory-startup --python tools/models/to_blend.py -- "$g" "${g%.glb}.blend" 2>&1 | grep -E "^blend:|Error" || true; done
+            ls -la "$O" "$O/original"
+          done
       - name: push
         if: always()
         run: |
@@ -48,3 +78,4 @@ jobs:
           git config user.name "try-model (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch -q origin main && git show FETCH_HEAD:tools/ci/push_result.sh > "$RUNNER_TEMP/push_result.sh" && sh "$RUNNER_TEMP/push_result.sh" main "モデルの置き換えの試しを撮った(try-model r${{ github.run_number }})" "$D"
+          for O in /tmp/out/*/; do [ -d "$O" ] || continue; m=$(basename "$O"); mkdir -p docs/models; rm -rf "docs/models/$m"; cp -r "$O" "docs/models/$m"; sh "$RUNNER_TEMP/push_result.sh" main "Blender で開けるモデルを置いた: $m(try-model r${{ github.run_number }})" "docs/models/$m"; done
