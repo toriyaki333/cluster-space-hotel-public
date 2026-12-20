@@ -9,3 +9,4 @@ ng claude/project-thread-66ongx windows # 試し1 / 組み立て ok・比べ ok�
 ng claude/project-thread-66ongx windows export,check,floors # 00071 看板の表示が動く・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ(2F〜7F の直し)。自動化の足し(main の取り込み・書き出しも候補で・実測を自動で書く)の確かめも兼ねる / 捨てる: docs/debug/pipeline/2026-12-20-14e338d-r2/judge.txt・実測 11 分・Actions 22 分
 # 2026-12-20 公開用で予約表を回し始めた(指示 20261220103700111。非公開側の Actions が月の上限で止まったため。この行は次の写しで消える)
 待ち claude/project-thread-66ongx windows export,check,floors # 00071 看板の表示が動く・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ。もう一度(結果の push を直した後)
+待ち claude/project-thread-66ongx windows export,check,floors # 00071 看板・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ。3度目(workflow の違いを main に入れ、候補に main を取り込み直した後)

@@ -20,4 +20,9 @@ g checkout -q -B main origin/main; printf '# q\n待ち claude/b windows # m\n' >
 g checkout -q -b b origin/main~1; echo Y > f.txt; g commit -qam b; g push -q origin HEAD:claude/b; g checkout -q main
 : > "$T/out"; GITHUB_OUTPUT="$T/out" sh tools/world/pick.sh > "$T/log" 2>&1 || { cat "$T/log"; exit 1; }
 grep -q "^found=0" "$T/out"; git fetch -q origin; git show origin/main:tools/world/queue.txt | grep -q "^ng claude/b .*食い違い"
-echo "pick.sh: 候補の取り込みと食い違いの ng が動いた"
+# workflow のファイルが main と違う候補: Actions からは push できないので ng になる(2026-12-20 指示 20261220110700114、公開用の3回目)
+g checkout -q -B main origin/main; printf '待ち claude/w windows # m\n' >> tools/world/queue.txt; g commit -qam q3; g push -q origin HEAD:main
+g checkout -q -b w origin/main; mkdir -p .github/workflows; echo x > .github/workflows/a.yml; g add -A; g commit -qm w; g push -q origin HEAD:claude/w; g checkout -q main
+: > "$T/out"; GITHUB_OUTPUT="$T/out" sh tools/world/pick.sh > "$T/log" 2>&1 || { cat "$T/log"; exit 1; }
+grep -q "^found=0" "$T/out"; git fetch -q origin; git show origin/main:tools/world/queue.txt | grep -q "^ng claude/w .*workflow"
+echo "pick.sh: 候補の取り込みと食い違いの ng・workflow の違う候補の ng が動いた"
