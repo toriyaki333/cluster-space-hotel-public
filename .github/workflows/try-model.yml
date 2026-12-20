@@ -24,8 +24,10 @@ jobs:
         run: |
           python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
           # Poly Haven の API(https://api.polyhaven.com/files/<名前>)から 1k の glTF と、それが使う絵と bin を取る(CC0、https://polyhaven.com/license)
-          for f in tools/models/*.json; do
-            for m in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(sorted({x['model'].split('/')[1] for x in ([j] if 'model' in j else j.get('add',[])+j.get('swap',[])+j.get('variants',[])) if x.get('model') and not x.get('local')})))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
+          # tools/models/keep.txt の名前は、ワールドに入れるモデルとして docs/models/<名前>/original に配布元のまま置く(指示 20261220191600155)
+          for f in tools/models/*.json tools/models/keep.txt; do
+            [ -f "$f" ] || continue
+            for m in $([ "${f##*.}" = txt ] && grep -v '^#' "$f" ||python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(sorted({x['model'].split('/')[1] for x in ([j] if 'model' in j else j.get('add',[])+j.get('swap',[])+j.get('variants',[])) if x.get('model') and not x.get('local')})))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
             [ -d "/tmp/sh/site/models/$m" ] && continue
             curl -sSfL "https://api.polyhaven.com/files/$m" -o /tmp/files.json
             python3 - "$m" <<'PY'
@@ -50,7 +52,7 @@ jobs:
       - name: try
         run: |
           set -o pipefail; mkdir -p /tmp/try
-          for f in tools/models/*.json; do n=$(basename "$f" .json); T=try_model.js; grep -qE '"(add|swap|variants)"' "$f" && T=add_model.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
+          for f in tools/models/*.json; do [ -f "$f" ] || continue; n=$(basename "$f" .json); T=try_model.js; grep -qE '"(add|swap|variants)"' "$f" && T=add_model.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
           [ ! -f /tmp/try/failed ] || { echo "::error::止まった設定: $(cat /tmp/try/failed)"; exit 1; }
       - name: Blender で開ける形にする(元のモデル・塗り直した版・曲げた版、指示 20261220171800144)
         if: always()
@@ -58,6 +60,7 @@ jobs:
         run: |
           set -e; mkdir -p /tmp/out
           for f in tools/models/*.json; do
+            [ -f "$f" ] || continue
             python3 -c "import json,sys;sys.exit(0 if 'model' in json.load(open(sys.argv[1])) else 1)" "$f" || continue   # 置き換えの1つのモデルの設定だけ .blend にする(足す・並べて比べる試しは画だけ)
             n=$(basename "$f" .json); m=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['model'].split('/')[1])" "$f"); O=/tmp/out/$m; mkdir -p "$O/original"
             cp -r /tmp/sh/site/models/$m/. "$O/original/"
@@ -86,11 +89,18 @@ jobs:
             ls -la "$O" "$O/original"
             n=$(ls "$O"/*.blend 2>/dev/null | wc -l); g=$(ls "$O"/*.glb | wc -l); echo ".blend $n 個(元 1 + glb $g)"; [ "$n" -eq $((g+1)) ] || { echo "::error::.blend が足りない"; exit 1; }
           done
+      - name: ワールドに入れるモデルを置く(keep.txt、指示 20261220191600155)
+        if: always()
+        run: |
+          [ -f tools/models/keep.txt ] || exit 0
+          for m in $(grep -v '^#' tools/models/keep.txt); do [ -d "docs/models/$m/original" ] && continue; O=/tmp/keep/$m; mkdir -p "$O/original"; cp -r /tmp/sh/site/models/$m/. "$O/original/"
+            curl -sSfL "https://api.polyhaven.com/info/$m" | python3 -c "import json,sys;j=json.load(sys.stdin);m=sys.argv[1];print(f\"# {j.get('name',m)}\\n元のモデル: Poly Haven「{j.get('name',m)}」 作者 {', '.join(j.get('authors',{}))} https://polyhaven.com/a/{m}\\nライセンス: CC0(https://polyhaven.com/license)\\n- original/ : 配布元の形のまま(glTF と絵)。見本(tools/export/make_site.py)とワールドが使う\")" "$m" > "$O/README.md"; cat "$O/README.md"; done
       - name: push
         if: always()
         run: |
-          D=docs/debug/models; mkdir -p "$D"; for x in /tmp/try/*/; do n=$(basename "$x"); rm -rf "$D/$n"; cp -r "$x" "$D/$n"; cp "/tmp/try/$n.log" "$D/$n/log.txt" 2>/dev/null || true; done
+          D=docs/debug/models; mkdir -p "$D"; for x in /tmp/try/*/; do [ -d "$x" ] || continue; n=$(basename "$x"); rm -rf "$D/$n"; cp -r "$x" "$D/$n"; cp "/tmp/try/$n.log" "$D/$n/log.txt" 2>/dev/null || true; done
           git config user.name "try-model (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch -q origin main && git show FETCH_HEAD:tools/ci/push_result.sh > "$RUNNER_TEMP/push_result.sh" && sh "$RUNNER_TEMP/push_result.sh" main "モデルの置き換えの試しを撮った(try-model r${{ github.run_number }})" "$D"
+          for O in /tmp/keep/*/; do [ -d "$O" ] || continue; m=$(basename "$O"); mkdir -p docs/models; rm -rf "docs/models/$m"; cp -r "$O" "docs/models/$m"; sh "$RUNNER_TEMP/push_result.sh" main "ワールドに入れるモデルを置いた: $m(try-model r${{ github.run_number }})" "docs/models/$m"; done
           for O in /tmp/out/*/; do [ -d "$O" ] || continue; m=$(basename "$O"); mkdir -p docs/models; rm -rf "docs/models/$m"; cp -r "$O" "docs/models/$m"; sh "$RUNNER_TEMP/push_result.sh" main "Blender で開けるモデルを置いた: $m(try-model r${{ github.run_number }})" "docs/models/$m"; done
