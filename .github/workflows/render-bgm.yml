@@ -46,10 +46,12 @@ jobs:
           echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [色] 見本の音(startAudio)を GitHub のブラウザで書き出し bgm_loop.ogg ${KB}KB を置いた(render-bgm、指示 20261215081600066)" >> docs/worklog.md
       - name: push
         run: |
+          # 2026-12-20 [予約表]: 呼ばれた時は ref のブランチ(予約表の候補)へ、ほかは今まで通り
+          PB="${{ inputs.ref != '' && inputs.ref || github.ref_name }}"
           git config user.name "render-bgm (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Assets/SpaceHotel/Audio docs/debug/bgm docs/worklog.md
           git commit -q -m "見本の音を書き出してくり返す BGM にした(render-bgm、GitHub Actions)" || exit 0
           # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(selftest 7t)
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$PB" && git push -q origin "HEAD:$PB"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

@@ -1,0 +1,148 @@
+# 直しの予約表を Claude なしで1件ずつ回す: 組み立て(CCK の検査)→ 見本との比べ → 1枚の要約 → 数字で採否 → 採るなら main に取り込む
+# (2026-12-20 [予約表] 指示 20261218035500099「上限を超えても動けるようにすること」・00100「使うクレジットを限界まで削減」・00101「画像比較とかもぜーんぶバッチ化」)。
+# Claude の利用枠が尽きても、予約表に並んだ分は GitHub だけで最後まで進む。Claude が読むのは予約表の行と要約だけ。
+# いつ動くか: tools/world/queue.txt が main で変わった時 / 1件終わって「待ち」が残る時は自分を呼び直す(GITHUB_TOKEN の workflow_dispatch は新しい回を作れる)/
+#   月・木の 12:00 JST(止まった時の拾い直し。GitHub の Actions の分が尽きて止まっても、月の分が戻れば ここから続く)
+# 分の見張りは入れない: 分が尽きると GitHub が止める(支払い方法が無い時は止まるだけ、資料 https://docs.github.com/en/enterprise-cloud@latest/billing/concepts/product-billing/github-actions)。
+#   見積もりの線で止めると、月の分が戻った後も止まったままになるため
+# 中身は今までの手順(shoot-ref・export-scene・render-bgm・cluster-check・unity-floors)を ref=候補のブランチで呼ぶだけ。結果は今まで通り main の docs/debug に届く。
+# 2026-12-20 指示 20261220092200110「自動化できるものはもうない？」「あったら全部自動化したまえ」: 候補に main を取り込んでから組む・見本の書き出しも候補で回す・
+#   かかった時間と Actions の分と残りを judge.txt と worklog に自動で書く(効果の実測を Claude が別に出さない)
+name: world-queue
+on:
+  push:
+    branches: [main]
+    paths: [tools/world/queue.txt]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1,4'
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: world-pipeline, cancel-in-progress: false }
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      found: ${{ steps.p.outputs.found }}
+      branch: ${{ steps.p.outputs.branch }}
+      platforms: ${{ steps.p.outputs.platforms }}
+      steps: ${{ steps.p.outputs.steps }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - name: 先頭の「待ち」を「回し中」にする
+        id: p
+        run: |
+          git fetch -q origin main
+          python3 -I tools/world/queue.py pick tools/world/queue.txt | tee -a "$GITHUB_OUTPUT"
+          git diff --quiet && exit 0
+          B=$(sed -n 's/^branch=//p' "$GITHUB_OUTPUT" | tail -1)
+          if [ -n "$B" ] && ! git ls-remote --exit-code -q origin "refs/heads/$B" > /dev/null; then
+            python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" ng ブランチが無い; echo "found=0" >> "$GITHUB_OUTPUT"
+          fi
+          git config user.name "world-queue (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 候補に main を取り込んでから組む(古い main の上で比べない。食い違えば ng、手で直すのはその時だけ)
+          if [ -n "$B" ] && grep -q "^回し中 $B " tools/world/queue.txt; then
+            git fetch -q origin "$B" && git checkout -q -B cand FETCH_HEAD
+            if git merge -q --no-edit origin/main -m "予約表: main を取り込む [skip ci]"; then git push -q origin "HEAD:refs/heads/$B"
+            else git merge --abort; git checkout -q main; python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" ng main と食い違い、候補のブランチで取り込みを直す; echo "found=0" >> "$GITHUB_OUTPUT"; fi
+            git checkout -q main
+          fi
+          git commit -q -am "予約表: $B を回し始めた [skip ci]"
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "予約表を push できなかった"; exit 1; }
+  ref:
+    needs: pick
+    if: needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',ref,')
+    uses: ./.github/workflows/shoot-ref.yml
+    with: { ref: '${{ needs.pick.outputs.branch }}' }
+    secrets: inherit
+  export:
+    needs: [pick, ref]
+    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',export,') && needs.ref.result != 'failure' }}
+    uses: ./.github/workflows/export-scene.yml
+    with: { ref: '${{ needs.pick.outputs.branch }}' }
+    secrets: inherit
+  bgm:
+    needs: [pick, ref]
+    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',bgm,') && needs.ref.result != 'failure' }}
+    uses: ./.github/workflows/render-bgm.yml
+    with: { ref: '${{ needs.pick.outputs.branch }}' }
+    secrets: inherit
+  check:
+    needs: [pick, export, bgm]
+    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',check,') && needs.export.result != 'failure' && needs.bgm.result != 'failure' }}
+    uses: ./.github/workflows/cluster-check.yml
+    with: { ref: '${{ needs.pick.outputs.branch }}', platforms: '${{ needs.pick.outputs.platforms }}' }
+    secrets: inherit
+  floors:
+    needs: [pick, export, bgm]
+    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',floors,') && needs.export.result != 'failure' && needs.bgm.result != 'failure' }}
+    uses: ./.github/workflows/unity-floors.yml
+    with: { ref: '${{ needs.pick.outputs.branch }}', floors: '' }
+    secrets: inherit
+  judge:
+    needs: [pick, ref, export, bgm, check, floors]
+    if: ${{ !cancelled() && needs.pick.outputs.found == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      B: ${{ needs.pick.outputs.branch }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - name: 要約と採否
+        env:
+          RES: '{"ref":"${{ needs.ref.result }}","export":"${{ needs.export.result }}","bgm":"${{ needs.bgm.result }}","check":"${{ needs.check.result }}","floors":"${{ needs.floors.result }}"}'
+        run: |
+          git pull -q --rebase origin main || true
+          D="docs/debug/pipeline/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
+          python3 -I tools/world/summary.py . --sha "${{ github.sha }}" --run "${{ github.run_number }}" --results "$RES" --out "$D"
+          set +e; python3 -I tools/world/judge.py . "$D/summary.json" > "$D/judge.txt"; set -e
+          # 効果の実測(Claude が別に出さない): 始めからの時間・この回の Actions の分・月の残りの見当・Claude が入った回数
+          ST=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .run_started_at)
+          MIN=$(python3 -I -c "import sys,datetime as D;print(int((D.datetime.now(D.timezone.utc)-D.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'))).total_seconds()//60))" "$ST")
+          AM=$(python3 -I tools/world/minutes.py . --run "${{ github.run_id }}" 2>/dev/null || echo '?')
+          LEFT=$(python3 -I tools/world/minutes.py . --left 2>/dev/null || echo '?')
+          echo "実測: ${MIN} 分・Actions ${AM} 分(採否の段は数え中で、終わりまで 1〜2 分足りない)・Claude はこの回の中で 0 回(予約表に積んだ push の 1 回だけ)・$LEFT" >> "$D/judge.txt"
+          echo "M=実測 ${MIN} 分・Actions ${AM} 分" >> "$GITHUB_ENV"
+          { cat "$D/judge.txt"; echo; cat "$D/summary.md"; } >> "$GITHUB_STEP_SUMMARY"
+          echo "D=$D" >> "$GITHUB_ENV"; echo "V=$(head -1 "$D/judge.txt")" >> "$GITHUB_ENV"
+      - name: 採るなら main に取り込み、自己テストを通す
+        run: |
+          git config user.name "world-queue (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D" docs/debug/pipeline/runs.log; git commit -q -m "予約表 r${{ github.run_number }} の要約($B: $V)"
+          S=ng; N="$V: $D/judge.txt"
+          if [ "$V" = 採る ]; then
+            H=$(git rev-parse HEAD)
+            if git merge -q --no-ff "origin/$B" -m "予約表から取り込み: $B(見本との比べで悪くならなかった、$D)"; then
+              sudo apt-get install -y -q mono-mcs > /dev/null
+              if sh tools/compile-check/check.sh > /tmp/cc.log 2>&1 && sh tools/selftest/selftest.sh > /tmp/st.log 2>&1; then S=済; N="main に入れた: $D"
+              else grep "失敗:" /tmp/st.log; tail -n 20 /tmp/cc.log; tail -n 20 /tmp/st.log; git reset -q --hard "$H"; N="自己テストが通らず入れない: $D"; fi
+            else git merge --abort; N="main と食い違い入れない: $D"; fi
+          fi
+          python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" "$S" "$N・$M"
+          echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [予約表 Actions] $B: $S($V)・$M・Claude 0 回・$D。確かめ: $D/judge.txt" >> docs/worklog.md
+          git commit -q -am "予約表: $B は $S [skip ci]"
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase=merges --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
+          echo "$S $B: $N" >> "$GITHUB_STEP_SUMMARY"
+      - name: 途中で止まったら ng にする(回し中のまま残すと次の件が回らない)
+        if: failure()
+        run: |
+          git config user.name "world-queue (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin main && git reset -q --hard origin/main || true
+          python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" ng "採否の段が止まった: Actions の world-queue r${{ github.run_number }}" || exit 0
+          git commit -q -am "予約表: $B は ng(採否の段が止まった) [skip ci]" && git push -q origin HEAD:main || true
+      - name: 待ちが残っていれば次を回す
+        if: always()
+        run: |
+          git pull -q origin main || true
+          [ "$(python3 -I tools/world/queue.py left tools/world/queue.txt)" -gt 0 ] || exit 0
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/world-queue.yml/dispatches" -f ref=main

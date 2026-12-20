@@ -1,0 +1,6 @@
+Trying to activate all seats ...
+An error occured during Activation. Details:
+Authentication error: User token expired
+
+Trying to update entitlement license file ...
+Successfully updated UnityEntitlementLicense.xml!

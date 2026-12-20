@@ -20,6 +20,15 @@
 - 読むのは `docs/debug/pipeline/*-r回/summary.md` の1枚だけ。直したのに入ったか分からない物(魚が動く・星が見える など)は、Builder の報告(cluster_report.txt)に1行出し、`tools/world/world.env` の REQUIRE_LINES にその行を足す。無ければ要約が ng になる
 - 上げる(cluster-upload)は流れの外のまま。要約が ok で、ユーザーの「上げて」の後だけ
 
+## 1c. 予約表(Claude の利用枠が尽きても進む形、2026-12-20 指示 20261218035500099・00100・00101)
+- Claude: 直しをブランチに push → `tools/world/queue.txt` に「待ち ブランチ 向け [段] # メモ」を足して main に push。ここで手を離す(段は ref,export,bgm,check,floors から、無ければ check,floors)
+- 自動(2026-12-20 指示 20261220092200110「あったら全部自動化したまえ」): 候補へ main を取り込んでから組む(食い違いの時だけ手で直す)・見本の撮り直し・書き出し・音も候補のブランチで回す・かかった時間・Actions の分・月の残りの見当を judge.txt・予約表の行・worklog に書く
+- `.github/workflows/world-queue.yml`(Claude なし): 先頭の待ちを回し中に → 候補のブランチで cluster-check と unity-floors(同時)→ 要約 → `tools/world/judge.py` が採否 → 採るなら main に取り込み、mcs と selftest が通れば push、通らなければ戻す → 予約表を「済」か「ng」に → 待ちが残れば自分を呼び直して次へ
+- 採否の決まり(judge.py の頭に出どころ): 要約が ok、一番新しい ok の回と比べて、場所1つの形の下がり 0.015 まで・色の差の増え 0.5 まで、1F と 2F〜7F それぞれの平均で形 0.005・色 0.2 まで。回4 を流すと 13・23 を見つけて捨てる(selftest)
+- 止まっても続く: 月・木 12:00 JST に拾い直す。Actions の分が尽きると GitHub が止める(支払い方法が無ければ課金はされない)。月の分が戻ればそこから続く
+- 公開リポジトリなら Actions の標準の機械は分が数えられない(無料、資料 https://docs.github.com/en/enterprise-cloud@latest/billing/concepts/product-billing/github-actions)。予約表を公開用リポジトリで回すには、そこに Unity の Secrets と、写しの道具の向きの見直しが要る(まだ)
+- 公開用で回す(2026-12-20 指示 20261220103700111、非公開側の Actions が 10:28 に月の上限で止まったため): 予約表は公開用 `cluster-space-hotel-public` の world-queue で回す。Claude は (1) `python3 tools/publish/snapshot.py <空のフォルダ> --push <公開用の URL>` で main の写しを送り、(2) 候補を main と取り込んだ作業場から `snapshot.py <空のフォルダ> --push <URL> --branch <候補のブランチ>` で候補の写しを送り(親は公開用の main)、(3) 公開用で world-queue を呼ぶ(workflow_dispatch)。写しは privacy_guard --public が通った物だけ。上げる(cluster-upload)は公開用では止まり、cluster のトークンは公開用に置かない
+
 ## 2. 数字の目標(00079「足りないなら数字で決めて届くまで削る」)
 | 目標 | 今回の実績 | 目標 | 確かめ方 |
 |---|---|---|---|

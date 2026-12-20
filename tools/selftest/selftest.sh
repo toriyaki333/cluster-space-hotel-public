@@ -352,6 +352,14 @@ if [ -f "$REPO/tools/publish/PUBLIC" ]; then chk "公開用: cluster の ID も�
 chk "公開用のリポジトリでは cluster-upload が上げない" 'grep -q "tools/publish/PUBLIC ] ||" "$REPO/.github/workflows/cluster-upload.yml"'
 chk "pre-commit が公開用で見張りを通す" 'grep -q "privacy_guard.py . --public" "$REPO/tools/hooks/pre-commit"'
 chk "写しは workflows を残し、印を置き、最初の push は [skip ci]" 'grep -q "PUBLIC" "$REPO/tools/publish/snapshot.py" && grep -q "skip ci" "$REPO/tools/publish/snapshot.py" && ! grep -q "shutil.move(wf" "$REPO/tools/publish/snapshot.py"'
+# 2026-12-15 指示 20261215141000094(ユーザー「送り込みと洗い直しに時間がかかるのは仕方ないことで、改善できないの？」): 確かめ済みの中身は洗い直さない・差だけ送る・過去の回の画は送らない
+chk "写しの道具: 前に通った中身と同じなら洗わず、違う物だけ洗う(verified.py)" 'python3 -I "$REPO/tools/publish/verified.py" --selftest > /dev/null'
+chk "写しの道具が tree ハッシュで全洗いを飛ばし、違う物だけ --only で洗う" 'grep -q "verified.to_scan" "$REPO/tools/publish/snapshot.py" && grep -q "洗い直しは飛ばす" "$REPO/tools/publish/snapshot.py" && grep -q -- "--only" "$REPO/tools/publish/snapshot.py"'
+chk "写しの push は前の写しの上に足す(強制の push で全部送り直さない)" '! grep -q "\"-f\"" "$REPO/tools/publish/snapshot.py" && grep -q "filter=blob:none" "$REPO/tools/publish/snapshot.py"'
+PO="$W/po"; mkdir -p "$PO"; printf 'VENUE=venue_%s\n' "$(printf '%032d' 7 | tr 0 e)" > "$PO/bad.env"; echo ok > "$PO/good.md"; echo good.md > "$W/po.list"
+chk "見張りの --only は並べたファイルだけ洗う(並べない物は前に通った物)" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PO" --public --only "$W/po.list" > /dev/null'
+echo bad.env >> "$W/po.list"
+chk "見張りの --only に悪い物を並べると失敗する" '! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PO" --public --only "$W/po.list" > /dev/null'
 # 2026-12-15 [道具] 指示 20261215125900089「品質下げずに軽量化」: 場所ごとの重さが要約に出る(数字の目標を決めて削るため)
 WG="$W/wg"; mkdir -p "$WG/tools/world" "$WG/docs/debug/floors/2026-12-15-abcdef1-r9"; cp "$REPO/tools/world/world.env" "$WG/tools/world/"; echo ok > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/status.txt"
 printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n重さ(全 1 か所): 描く回数 平均 50・最大 50 / 三角形(光の描き足し込み) 平均 1.00M・最大 1.00M(01) / 光の描き足し 平均 3\nまとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 90・最大 90 / 三角形 平均 4.00M・最大 4.00M(01) / まとめた光の描き足し 平均 40\n' > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"
@@ -366,6 +374,17 @@ printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0
 python3 -I "$REPO/tools/world/summary.py" "$SM" --sha abcdef1 --run 9 --results '{"check":"success","floors":"success"}' --out "$SM/o" > /dev/null 2>&1
 chk "要約: 60 行まで・BGM の行が無い組み立てを ng にして見る所に出す" '[ "$(wc -l < "$SM/o/summary.md")" -le 60 ] && head -1 "$SM/o/summary.md" | grep -q ": ng$" && grep -q "無い行 ^音: BGM" "$SM/o/summary.md" && grep -q "| 1F | 1 | 0.900 | 4.0 |" "$SM/o/summary.md"'
 chk "要約に空(スカイボックス)の行が出る" 'grep -q "^  空: スカイボックス SpaceHotel/G0Sky" "$SM/o/summary.md"'
+
+# 2026-12-20 [予約表] 指示 20261218035500099・00101(相手の回は決めて渡す: runs.log の一番新しい ok は回るたびに変わり、予約表 r1 で取り込みの後の自己テストが落ちた)。直しの採否は数字で Actions が決める。回4(13・23 の形が下がった)を捨てると決められるか
+chk "予約表の採否: 回4 を捨てる(13 窓の外・23 ピアノの形、2F〜7F の平均)" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-15-e2a9ccf-r4/summary.json" "$REPO/docs/debug/pipeline/2026-12-15-69a0f78-r3/summary.json" > "$CW/jd.txt" && grep -q "^- 13 窓の外" "$CW/jd.txt" && grep -q "^- 23 " "$CW/jd.txt" && grep -q "2F〜7F の形の平均" "$CW/jd.txt"'
+QT="$CW/q.txt"; printf '# x\n待ち claude/a windows\n待ち bad;x windows\n' > "$QT"
+chk "予約表: 先頭の待ちを回し中にし、形の違う行は ng にする" 'python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^branch=claude/a" && python3 -I "$REPO/tools/world/queue.py" mark "$QT" claude/a 済 x && python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^found=0" && grep -q "^ng bad;x" "$QT" && grep -q "^済 claude/a" "$QT"'
+printf '#x\n待ち claude/b windows export,check,floors # m\n待ち claude/c windows rm # bad\n' > "$QT"
+chk "予約表: 段(export など)を読み、知らない段の行は ng にする" 'python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^steps=,export,check,floors," && python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^found=0" && grep -q "^ng claude/c" "$QT"'
+chk "予約表: 候補に main を取り込んでから組み、実測を自動で書く" 'grep -q "git merge -q --no-edit origin/main" "$REPO/.github/workflows/world-queue.yml" && grep -q "minutes.py . --run" "$REPO/.github/workflows/world-queue.yml" && grep -q "予約表 Actions" "$REPO/.github/workflows/world-queue.yml"'
+# 2026-12-20 [予約表]: 回5 windows は場所を空ける rm と Docker を取るのを同時に始め、残り 5.6G で層を広げられず止まった。消し終えてから取る形を見張る
+chk "Docker を取る手順は、場所を空けてから取る(別々の nohup にしない)" '! grep -l "nohup sudo rm -rf" "$REPO"/.github/workflows/*.yml | xargs -r grep -l "docker pull" | grep -q .'
+chk "CLAUDE.md にコマンドの出力は RTK を通す決まり・根本原因の決まり" 'grep -q "RTK を通す" "$REPO/CLAUDE.md" && grep -q "根本原因" "$REPO/CLAUDE.md"'
 
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す

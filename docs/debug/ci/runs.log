@@ -67,3 +67,6 @@
 2026-12-15 13:41(JST) cluster-check android r3 69a0f78 結果=ok  → docs/debug/ci/2026-12-15-69a0f78-cluster-android-r3
 2026-12-15 14:43(JST) cluster-check windows r4 e2a9ccf 結果=ok  → docs/debug/ci/2026-12-15-e2a9ccf-cluster-windows-r4
 2026-12-15 15:05(JST) cluster-check windows r5 6012adf 結果= → docs/debug/ci/2026-12-15-6012adf-cluster-windows-r5
+2026-12-20 09:30(JST) r69 66d6e39 版? 結果=ライセンスを取れませんでした(license_try.txt。Unity のアカウ� 全体=436秒 Docker=272秒 Unity=秒 画=0枚 → docs/debug/ci/2026-12-20-66d6e39-r69
+2026-12-20 09:41(JST) cluster-check windows r1 66d6e39 結果=ok  → docs/debug/ci/2026-12-20-66d6e39-cluster-windows-r1
+2026-12-20 10:07(JST) cluster-check windows r2 ee60e71 結果=ok  → docs/debug/ci/2026-12-20-ee60e71-cluster-windows-r2

@@ -1,0 +1,38 @@
+# 予約表の1件を、見本との比べの数字で採るか捨てるか決める(2026-12-20 [予約表] 指示 20261218035500099・00101)。人も Claude も見ずに決める。
+#   python3 -I tools/world/judge.py REPO 候補の summary.json [相手の summary.json]    → 1行目「採る」か「捨てる」、続けて理由。終了コード 0=採る 1=捨てる
+# 比べる相手: docs/debug/pipeline/runs.log で一番新しい「結果=ok」の回(候補の回は除く)。
+# 階は 1F と 2F〜7F に分けて見る(CLAUDE.md: 全体の平均で決めない、2026-12-14 指示 20261214070400060)。
+# 値の出どころ(回3 69a0f78 → 回4 e2a9ccf の場所ごとの差。回4 で「悪くなった」と直した 13(形 -0.075)・23(形 -0.018)、そのまま受け入れた 09(形 -0.014)。
+#   色の差の増えは受け入れた中で最大 +0.2): 場所1つの形の下がり 0.015 まで・色の差の増え 0.5 まで、階の組の平均は形 0.005・色 0.2 まで
+import json, os, re, sys
+R, CAND = sys.argv[1], sys.argv[2]
+SHAPE1, COLOR1, SHAPE_AVG, COLOR_AVG = 0.015, 0.5, 0.005, 0.2
+c = json.load(open(CAND, encoding="utf-8"))
+why = []
+if not c.get("ok"): why.append("要約が ng: " + " / ".join(c.get("look", []))[:300])
+base = None
+if len(sys.argv) > 3: base = json.load(open(sys.argv[3], encoding="utf-8")); bp = os.path.relpath(os.path.dirname(sys.argv[3]), R)
+for l in ([] if base else reversed(open(os.path.join(R, "docs/debug/pipeline/runs.log"), encoding="utf-8").read().splitlines())):
+    m = re.search(r"結果=ok .*→ (docs/debug/pipeline/\S+)$", l)
+    if m and os.path.abspath(os.path.join(R, m.group(1))) != os.path.abspath(os.path.dirname(CAND)):
+        try: base = json.load(open(os.path.join(R, m.group(1), "summary.json"), encoding="utf-8")); bp = m.group(1); break
+        except (OSError, ValueError): continue
+cv, bv = c.get("views", {}), (base or {}).get("views", {})
+if not cv: why.append("比べの数字が無い")
+if base is None or not bv: why.append("比べる相手(ok の回)が無い")
+grp = lambda f: "1F" if f == "1F" else "2F〜7F"
+G = {}
+for k, v in cv.items():
+    b = bv.get(k)
+    if not b: continue
+    ds, dc = v["shape"] - b["shape"], v["color"] - b["color"]
+    if ds < -SHAPE1: why.append(f"{k} {v['name']} 形 {b['shape']}→{v['shape']}")
+    if dc > COLOR1: why.append(f"{k} {v['name']} 色の差 {b['color']}→{v['color']}")
+    g = G.setdefault(grp(v["floor"]), [0, 0.0, 0.0]); g[0] += 1; g[1] += ds; g[2] += dc
+for g, (n, s, col) in G.items():
+    if s / n < -SHAPE_AVG: why.append(f"{g} の形の平均 {s/n:+.3f}")
+    if col / n > COLOR_AVG: why.append(f"{g} の色の差の平均 {col/n:+.2f}")
+print("捨てる" if why else "採る")
+print("比べた相手: " + (bp if base else "なし") + " / " + "・".join(f"{g} {n}か所 形{s/n:+.3f} 色{col/n:+.2f}" for g, (n, s, col) in G.items()))
+for w in why: print("- " + w)
+sys.exit(1 if why else 0)

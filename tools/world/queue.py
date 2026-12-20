@@ -1,0 +1,33 @@
+# 直しの予約表(tools/world/queue.txt)を読み書きする(2026-12-20 [予約表] 指示 20261218035500099「上限を超えても動けるように」・00101「画像比較とかもぜーんぶバッチ化」)。
+# world-queue.yml が使う。Claude はブランチを push して予約表に1行足すだけ。組み立て・比べ・採否・main への取り込みは Actions がする。
+#   python3 -I tools/world/queue.py pick FILE            先頭の「待ち」を「回し中」にし、GITHUB_OUTPUT 向けに found/branch/platforms を出す
+#   python3 -I tools/world/queue.py mark FILE BRANCH 状態 メモ   「回し中 BRANCH」の行を 状態(済・ng)にしてメモを足す
+#   python3 -I tools/world/queue.py left FILE            「待ち」の数
+# 行の形: 状態 ブランチ 向け [段] # メモ   (状態 = 待ち・回し中・済・ng、向け = windows など、段 = ref,export,bgm,check,floors から。無ければ check,floors)
+#   ref・export・bgm は候補のブランチに書き出して push し、そのブランチで組み立てと比べをする(見本を直した時)
+import re, sys
+A = sys.argv[1:]; F = A[1]
+L = open(F, encoding="utf-8").read().splitlines()
+ROW = re.compile(r"^(待ち|回し中|済|ng) +(\S+) +(\S+)((?: +[a-z,]+)?)(.*)$")
+STEPS = {"ref", "export", "bgm", "check", "floors"}
+def save(): open(F, "w", encoding="utf-8").write("\n".join(L) + "\n")
+if A[0] == "pick":
+    for i, l in enumerate(L):
+        m = ROW.match(l)
+        if m and m.group(1) == "待ち":
+            st = m.group(4).strip() or "check,floors"
+            if not re.fullmatch(r"[\w./-]+", m.group(2)) or not re.fullmatch(r"(windows|mac|ios|android)(,(windows|mac|ios|android))*", m.group(3)) or not set(st.split(",")) <= STEPS:
+                L[i] = f"ng {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)} / 行の形が違う"; save(); continue
+            L[i] = f"回し中 {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)}"; save()
+            print(f"found=1\nbranch={m.group(2)}\nplatforms={m.group(3)}\nsteps=,{st},"); sys.exit(0)
+    print("found=0"); sys.exit(0)
+if A[0] == "mark":
+    br, st, note = A[2], A[3], " ".join(A[4:])
+    for i, l in enumerate(L):
+        m = ROW.match(l)
+        if m and m.group(1) == "回し中" and m.group(2) == br:
+            L[i] = f"{st} {br} {m.group(3)}{m.group(4)}{m.group(5)} / {note}"; save(); sys.exit(0)
+    sys.exit(f"回し中の行が無い: {br}")
+if A[0] == "left":
+    print(sum(1 for l in L if (m := ROW.match(l)) and m.group(1) == "待ち")); sys.exit(0)
+sys.exit("使い方: pick / mark / left")

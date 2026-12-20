@@ -82,8 +82,8 @@ jobs:
         run: date +%s > "$RUNNER_TEMP/t_start"
       - name: 場所を空ける・Unity の Docker(約6〜7GB)を裏で取り始める
         run: |
-          nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
-          nohup sh -c 't=$(date +%s); docker pull -q "$IMAGE" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.rc"; echo "  Docker を取る(裏で): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"' > /dev/null 2>&1 &
+          # 2026-12-20 [予約表]: 消す前に Docker を取り始めると取り合って場所が足りず止まった(回5 windows: 残り 5.6G で層を広げられず)。消し終えてから取る
+          nohup sh -c 'sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup > /dev/null 2>&1; echo "  消した後の空き: $(df -h / | tail -1 | tr -s " " | cut -d" " -f4)" >> "$RUNNER_TEMP/host_times.txt"; t=$(date +%s); docker pull -q "$IMAGE" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.rc"; echo "  Docker を取る(裏で): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"' > /dev/null 2>&1 &
       - uses: actions/checkout@v4
         with: { ref: '${{ inputs.ref }}' }
       - name: Library を前の回から戻す

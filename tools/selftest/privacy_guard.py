@@ -26,6 +26,8 @@ if os.path.isdir(os.path.join(root, ".git")):
 else:   # 写しのフォルダ(git でない)は全部のファイル
     files = [os.path.relpath(os.path.join(d, n), root).encode() for d, _, ns in os.walk(root) for n in ns]
 if not PUBLIC: pats = [x for x in pats if x[0] != "cluster の ID"]
+# --only <一覧のファイル>: 一覧のファイルだけ洗う(公開用の写しで、前に通った中身と同じ物を飛ばす。tools/publish/verified.py)
+if "--only" in sys.argv: files = [l.encode() for l in open(sys.argv[sys.argv.index("--only") + 1], encoding="utf-8").read().splitlines() if l]
 bad = []
 DOLLAR = re.compile(r"\$\s?(?!0\.)\d")   # 資料(.md・.txt)の $ の額はクレジットの記録とみなす(GitHub の単価のような 0. で始まる額は外れる)
 def scan(name, text):

@@ -24,6 +24,7 @@
 | shoot-bar-parts | 33 |
 | shoot-floor-parts | 4 |
 | world-pipeline | 3 |
+| world-queue | 31 |
 | 段:ref | 16 |
 | 段:export | 6 |
 | 段:bgm | 2 |
@@ -32,3 +33,5 @@
 
 - 段:check は向け1つの分(4つ向けなら ×4)。cluster-check の単体の 40 は4つ向けの時
 - runner は全部 ubuntu-latest。GitHub の資料 https://docs.github.com/en/enterprise-cloud@latest/billing/concepts/product-billing/github-actions では、無料分は月の決まった額で、Linux 2-core は1分 $0.006・Windows $0.010・mac $0.062(Windows・mac の runner は使わない)
+
+2026-12-20 10:28 JST: 見当では残り 82 分の時に、GitHub が job を始めなくなった(spending limit)。見当はこのリポジトリの回しか数えない(ほかのリポジトリの分と、GitHub 側の数え方は見えない)ので、見当で「まだ回せる」と言わない。予約表は見当で止めず、GitHub が止めたら月・木 12:00 の拾い直しで続く
