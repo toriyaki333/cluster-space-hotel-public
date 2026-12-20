@@ -60,6 +60,7 @@ for o, n in [("g.add(s,b);g.position.set(x,y,z);g.rotation.y=Math.atan2(tx-x,tz-
     s = s.replace(o, n)
 s = s.replace("Promise.all(window.__ML||[]).then(()=>{", "(window.__ML=window.__ML||[]).push(import('./armchair7f.js').then(M=>M.default({THREE,groups:window.__ARM7||[]})));Promise.all(window.__ML).then(()=>{", 1)
 shutil.copy(os.path.join(R, 'tools/export/armchair7f.js'), '/tmp/sh/site/armchair7f.js')
+shutil.copy(os.path.join(R, 'tools/export/chairs7f_skip.json'), '/tmp/sh/site/chairs7f_skip.json')   # 指示 00156: 減らす 7F の椅子
 shutil.copytree(os.path.join(R, 'docs/models/ArmChair_01/original'), '/tmp/sh/site/models/ArmChair_01', dirs_exist_ok=True)
 open('/tmp/sh/site/script.js', 'w').write(s)
 h = z.read('SpaceHotel_handoff/preview/index.html').decode()
