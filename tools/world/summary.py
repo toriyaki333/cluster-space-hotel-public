@@ -30,12 +30,15 @@ for d in sorted(glob.glob(os.path.join(R, f"docs/debug/ci/*-{S7}-cluster-*-r{RUN
     rep = rd(os.path.join(d, "cluster_report.txt")); st = rd(os.path.join(d, "status.txt")).strip()
     mb = re.search(r"^合計 ([\d.]+) MB", rep, re.M)
     seats = re.search(r"^座れる椅子: (\d+)", rep, re.M)
+    # 2026-12-20 指示 20261220132600127: 上げる前の動きの確かめ(席・ボタン・ワープ・動く物・出現場所)の「だめ」の数
+    play = re.search(r"^動きの確かめ.*だめ (\d+)", rep, re.M)
     miss = [q for q in req if not re.search(q, rep, re.M)]
     p = m.group(1)
     cl[p] = {"ok": st.startswith("ok") and not miss, "mb": float(mb.group(1)) if mb else None,
              "cck": "通った" if re.search(r"^CCK の検査: 通った", rep, re.M) else "ng",
-             "seats": int(seats.group(1)) if seats else None, "miss": miss,
-             "stats": [l for l in rep.splitlines() if re.match(r"^(物の数|三角形|描く回数|光|Animator)", l)][:3] + [l for l in rep.splitlines() if l.startswith("空:")][:1]}
+             "seats": int(seats.group(1)) if seats else None, "miss": miss, "play_ng": int(play.group(1)) if play else None,
+             "stats": [l for l in rep.splitlines() if re.match(r"^(物の数|三角形|描く回数|光|Animator)", l)][:3] + [l for l in rep.splitlines() if l.startswith("空:")][:1]
+             + [l for l in rep.splitlines() if l.startswith("動きの確かめ") or l.startswith("  だめな所")][:2]}
     if not cl[p]["ok"]:
         look.append(f"組み立て {p}: {st[:60] or '報告なし'}{'・無い行 ' + ', '.join(miss) if miss else ''} → {os.path.relpath(d, R)}/")
 

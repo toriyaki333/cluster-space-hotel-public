@@ -19,4 +19,4 @@ git は要らない。GitHub のファイルを1つ書き換えて main に保�
 ## 宇宙ホテルで座る・エレベーターを試す(2026-12-20 指示 20261220134100129)
 1. https://toriyaki333.github.io/cluster-space-hotel-public/hotel/ を開く
 2. 椅子かソファをクリックすると座る。もう一度クリックか W/A/S/D で降りる。エレベーター乗り場の扉の右の板(ボタン)をクリックすると、その階へワープする(4 m より遠いと届かない)
-3. 座れる席をしぼる時は `templates/hotel/seats_on.json` の `on` を `"all"` から `["1F sofa", "7F stool"]` のような並びに変えて保存する。数分でページに入る
+3. 座れる席は `Assets/SpaceHotel/Data/seats_on.json` の `on` の並び(今は案2 の 104 席)。ブラウザ版と cluster 版の両方がこの表を読む。全部にする時は `all` を true に

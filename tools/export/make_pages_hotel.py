@@ -12,7 +12,7 @@ b = "function walk(dt,prevCab){"
 assert s.count(b) == 1, '見本の walk 関数が見つからない'
 s = s.replace(b, b + "if(window.__SIT){const q=window.__SIT;camera.position.set(q.s[0]*HK,q.s[1]+q.eye,q.s[2]*HK);camera.rotation.set(pitch,yaw,0);return}")
 open(p, 'w', encoding='utf-8').write(s)
-for f in ['Assets/SpaceHotel/Data/seats.json', 'Assets/SpaceHotel/Data/lift_buttons.json', 'templates/hotel/seats_on.json', 'templates/hotel/sit.js']:
+for f in ['Assets/SpaceHotel/Data/seats.json', 'Assets/SpaceHotel/Data/lift_buttons.json', 'Assets/SpaceHotel/Data/seats_on.json', 'templates/hotel/sit.js']:
     shutil.copy(f, out)
 h = os.path.join(out, 'index.html'); t = open(h, encoding='utf-8').read()
 assert '</body>' in t

@@ -10,7 +10,7 @@ public enum FogMode{Linear=1,Exponential,ExponentialSquared}
 public enum ColorSpace{Uninitialized=-1,Gamma,Linear}
 public enum LightShadows{None,Hard,Soft} public enum LightRenderMode{Auto,ForcePixel,ForceVertex}
 public class Texture3D:Texture{ public Texture3D(int w,int h,int d,TextureFormat f,bool m){} public TextureWrapMode wrapMode; public FilterMode filterMode; public void SetPixels(Color[] c){} public void Apply(){} public int depth; public TextureFormat format; public Color[] GetPixels()=>null; }
-public class BoxCollider:Collider{ public bool isTrigger; public Vector3 size, center; }
+public class BoxCollider:Collider{ public Vector3 size, center; }
 public class Cubemap:Texture{ public Cubemap(int w,TextureFormat f,bool m){} public TextureFormat format; public int mipmapCount; }
 public class QualitySettings{ public static int pixelLightCount, antiAliasing; public static string[] names; public static ShadowQuality shadows; public static int GetQualityLevel()=>0; } public enum ShadowQuality{Disable,HardOnly,All}
 public class DynamicGI{ public static void UpdateEnvironment(){} }
@@ -78,3 +78,5 @@ namespace UnityEditor { public partial class SerializedProperty{ public int intV
 namespace UnityEngine { public partial class Transform{ public Transform root => this; } }
 // 2026-12-20 指示 20261220120400116: 色だけ違う材質をまとめる(Builder.ColMergeMat)。Material(Material) は ScriptReference の UnityEngine.Material の写しの作り方
 namespace UnityEngine { public partial class Material { public Material(Material source) : this((Shader)null) {} } }
+// 2026-12-20 指示 20261220132600127: 上げる前の動きの確かめ(SpaceHotelCluster.PlayCheck)。Unity 6 の形(ScriptReference の Physics.RaycastAll・Physics.OverlapCapsule・Object.FindObjectsByType(Type, FindObjectsSortMode))
+namespace UnityEngine { public enum QueryTriggerInteraction{UseGlobal,Ignore,Collide} public partial class Transform{ public bool IsChildOf(Transform p)=>false; } public partial class Physics{ public static RaycastHit[] RaycastAll(Vector3 o,Vector3 d,float m,int l,QueryTriggerInteraction q)=>null; public static Collider[] OverlapCapsule(Vector3 a,Vector3 b,float r,int l,QueryTriggerInteraction q)=>null; } }
