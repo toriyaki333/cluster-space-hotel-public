@@ -457,7 +457,12 @@ printf 'public static class BadWhy { static bool S(out string w){w="";return tru
 sh "$RS/tools/compile-check/check.sh" > "$RS/o.txt" 2>&1; echo "  わざと入れた未代入: $(grep -E "Roslyn|CS0165" "$RS/o.txt" | head -2 | tr '\n' ' ')"
 chk "わざと未代入の変数を使うと、Roslyn の段で止まる(dotnet の無い所は飛ばす)" 'if command -v dotnet >/dev/null 2>&1; then grep -q "CS0165" "$RS/o.txt" && grep -q "Roslyn(Unity と同じ)で止まった" "$RS/o.txt"; else grep -q "dotnet が無いので飛ばした" "$RS/o.txt"; fi'
 # 2026-12-20 指示 20261220141300130「2にしよう」: 座れる席はブラウザ版と Unity が同じ1つの表(seats_on.json)を読み、案2 は 104 席
-chk "座れる席の表を Builder と sit.js が両方読み、案2 で 104 席" 'grep -q "seats_on.json" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "Assets/SpaceHotel/Data/seats_on.json" "$REPO/tools/export/make_pages_hotel.py" && [ ! -e "$REPO/templates/hotel/seats_on.json" ] && [ "$(python3 -c "import json;s=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats.json\"))[\"seats\"];o=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats_on.json\"));print(len(s) if o[\"all\"] else sum(f\"{q[chr(102)]}F {q[chr(107)]}\" in o[\"on\"] for q in s))")" = 104 ]'
+chk "座れる席の表を Builder と sit.js が両方読み、案2+1F バーで 122 席" 'grep -q "seats_on.json" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "Assets/SpaceHotel/Data/seats_on.json" "$REPO/tools/export/make_pages_hotel.py" && [ ! -e "$REPO/templates/hotel/seats_on.json" ] && [ "$(python3 -c "import json;s=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats.json\"))[\"seats\"];o=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats_on.json\"));print(len(s) if o[\"all\"] else sum(f\"{q[chr(102)]}F {q[chr(107)]}\" in o[\"on\"] for q in s))")" = 122 ]'
+
+# 2026-12-20 指示 20261220150500133: ブラウザ版の試しは人と同じくマウスで画面の点を押す(座る・ワープの関数を直接呼ばない)
+chk "ブラウザ版の試しはマウスで押す(関数を直接呼んで数えない)" 'grep -q "pg.mouse.click" "$REPO/tools/export/test_hotel_sit.js" && ! grep -q "A.sit(i);if(window.__SIT)sat++" "$REPO/tools/export/test_hotel_sit.js"'
+# 2026-12-20 指示 20261220150600134: BGM はスクリプトで作る曲(tools/audio/lobby_bgm.py)。前の曲の大きさ(535KB)以下・つなぎ目の段差が普通の隣の音の差より小さい
+chk "BGM: lobby_bgm.py の曲で、600KB 以下・64 秒・つなぎ目の段差 0.04 未満" '[ "$(stat -c %s "$REPO/Assets/SpaceHotel/Audio/bgm_loop.ogg")" -le 614400 ] && python3 -c "import json,sys;j=json.load(open(sys.argv[1]));assert j[\"seconds\"]==64 and j[\"seam_jump\"]<0.04" "$REPO/docs/debug/bgm/lobby_bgm.json"'
 
 # 2026-12-20 指示 20261220150800135: 上げる大きさを目標に入れ、増えた回は捨てる
 CM="$W/cm"; mkdir -p "$CM/a" "$CM/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'

@@ -1,0 +1,33 @@
+{
+ "seconds": 64.0,
+ "sr": 32000,
+ "kb": 413,
+ "seam_jump": 0.0279,
+ "rms_db": -18.8,
+ "song": {
+  "bpm": 75,
+  "beats": 4,
+  "chords": [
+   "Dbmaj9",
+   "Cm9",
+   "Bbm9",
+   "Eb13",
+   "Abmaj9",
+   "Dbmaj9",
+   "Gm7b5",
+   "C7b9",
+   "Fm9",
+   "Bb9",
+   "Ebmaj9",
+   "Ab13",
+   "Dbmaj9",
+   "Gb13",
+   "Fm9",
+   "Bb13",
+   "Ebm9",
+   "Ab13",
+   "Dbmaj9",
+   "Ab13"
+  ]
+ }
+}

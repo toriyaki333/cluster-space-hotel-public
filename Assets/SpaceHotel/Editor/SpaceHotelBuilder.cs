@@ -1097,7 +1097,9 @@ namespace SpaceHotel
                 var b = L.btns[i];
                 var go = new GameObject($"LiftBtn_L{b.l}_{b.f + 1}F_to{b.t + 1}F"); go.transform.SetParent(top.transform, false);
                 go.transform.SetPositionAndRotation(Fz(new Vector3(b.c[0], b.c[1], b.c[2])), Quaternion.LookRotation(Fz(new Vector3(b.n[0], b.n[1], b.n[2])), Fz(new Vector3(b.u[0], b.u[1], b.u[2]))));
-                var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(.18f, .13f, .06f);
+                var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(.18f, .13f, .14f); bc.center = new Vector3(0, 0, .04f);
+                // 2026-12-20 指示 20261220150500133「エレベーターも使えないじゃないか」: 押す箱を前(+Z = 板の外向き n)へ 11 cm 出す。
+                //   前は箱の厚み 6 cm が板の中心にあり、板の形(建物の当たり判定)と重なってクリックが板に当たっていた見当(SpaceHotelCluster の「クリックの線」で確かめる)
                 if (trigT == null) continue;
                 var trig = go.AddComponent(trigT);
                 go.layer = 14;   // CCK LayerName.InteractableItem(InteractItemTrigger の Reset と同じ)

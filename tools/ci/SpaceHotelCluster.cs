@@ -85,6 +85,14 @@ namespace SpaceHotel
                 if (own == null || !c.transform.IsChildOf(own)) { why = "ふさがり " + c.name; return false; }
             return true;
         }
+        static bool Click(Vector3 eye, Vector3 to, Transform own, out string hit)
+        {
+            hit = "何にも当たらない";
+            var d = to - eye; var hs = Physics.RaycastAll(eye, d.normalized, d.magnitude + .3f, ~0, QueryTriggerInteraction.Ignore);
+            if (hs.Length == 0) return false;
+            var h = hs.OrderBy(x => x.distance).First(); hit = h.collider.name;
+            return h.collider.transform == own || h.collider.transform.IsChildOf(own);
+        }
         static string Key(Component c, string path) { var p = new SerializedObject(c).FindProperty(path); return p != null ? p.stringValue : ""; }
         public static string PlayCheck()
         {
@@ -137,7 +145,32 @@ namespace SpaceHotel
             var spT = T("ClusterVR.CreatorKit.World.Implements.SpawnPoints.SpawnPoint"); int nSp = 0, spOk = 0;
             if (spT != null) foreach (var sp in UnityEngine.Object.FindObjectsByType(spT, FindObjectsSortMode.None).Cast<Component>())
             { nSp++; if (Stand(sp.transform.position, sp.transform, out var why)) spOk++; else ng.Add($"{sp.name}({why})"); }
+            // 5. クリックの線(2026-12-20 指示 20261220150500133「座れないのか？」「エレベーターも使えないじゃないか」): 人がクリックする時と同じく、
+            //   前に立った目の所から線を引き、最初に当たるのがその椅子・ボタンの当たり判定か(手前の壁や家具・板に当たっていないか)。前の確かめは仕掛けの設定だけを数え、クリックが届くかを見ていなかった
+            int cBtn = 0, cBtnOk = 0, cSeat = 0, cSeatOk = 0;
+            if (trigT != null) foreach (var t in UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>())
+            {
+                if (!t.name.StartsWith("LiftBtn")) continue; cBtn++;
+                var col = t.GetComponent<Collider>(); if (col == null) { ng.Add($"{t.name}(クリック: 当たり判定なし)"); continue; }
+                Vector3 to = col.bounds.center, eye = to + t.transform.forward * 1.0f;
+                if (Click(eye, to, t.transform, out var hit)) cBtnOk++; else ng.Add($"{t.name}(クリックが {hit} に当たる)");
+            }
+            if (ridT != null) foreach (var r in UnityEngine.Object.FindObjectsByType(ridT, FindObjectsSortMode.None).Cast<Component>())
+            {
+                cSeat++; var col = r.GetComponent<Collider>(); if (col == null) continue;
+                Vector3 to = col.bounds.center, eye = to + r.transform.forward * 1.2f + Vector3.up * .9f;
+                if (Click(eye, to, r.transform, out var hit)) cSeatOk++; else ng.Add($"{r.name}(クリックが {hit} に当たる)");
+            }
+            sb.Append($" / クリックの線: ボタン {cBtn}(届く {cBtnOk})・席 {cSeat}(届く {cSeatOk})");
             sb.Append($" / 出現場所 {nSp}(立てる {spOk}) / だめ {ng.Count}");
+            // 送る先と受け手の種類(CCK の列挙の名前をそのまま。押した人がワープするには ボタン=Owner・ワープ=Player の組)
+            var t0 = trigT != null ? UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>().FirstOrDefault(x => x.name.StartsWith("LiftBtn")) : null;
+            var w0 = warpT != null ? UnityEngine.Object.FindObjectsByType(warpT, FindObjectsSortMode.None).Cast<Component>().FirstOrDefault() : null;
+            if (t0 != null && w0 != null)
+            {
+                var tp = new SerializedObject(t0).FindProperty("triggers").GetArrayElementAtIndex(0).FindPropertyRelative("target"); var wp = new SerializedObject(w0).FindProperty("key.target");
+                sb.Append($"\n  ボタンの送る先: {tp.enumNames[tp.enumValueIndex]}({tp.intValue})・ワープの受け手: {wp.enumNames[wp.enumValueIndex]}({wp.intValue})");
+            }
             if (ng.Count > 0) sb.Append("\n  だめな所(先頭 12): " + string.Join(" / ", ng.Take(12)));
             return sb.ToString();
         }

@@ -1,3 +1,3 @@
-{"_": "座れる席の切り替え(2026-12-20 指示 20261220141300130「2にしよう」=案2 の 104 席)。ブラウザ版(sit.js)と Unity(Builder の Ridable Item)が同じこの表を読む。all が true なら seats.json の全部。false なら on に並べた「階F 種類」だけ座れる。外した席も椅子の形は残る。種類: dining(食堂) sofa(ソファ) tub1/tub7(丸い椅子) stool(スツール) chair7(椅子) bench(ピアノの長椅子)",
+{"_": "座れる席の切り替え(2026-12-20 指示 20261220141300130「2にしよう」=案2 の 104 席。20261220150500133「1回のバーの椅子は？」で 1F バーのスツール 18 を足して 122 席)。ブラウザ版(sit.js)と Unity(Builder の Ridable Item)が同じこの表を読む。all が true なら seats.json の全部。false なら on に並べた「階F 種類」だけ座れる。外した席も椅子の形は残る。種類: dining(食堂) sofa(ソファ) tub1/tub7(丸い椅子) stool(スツール) chair7(椅子) bench(ピアノの長椅子)",
  "all": false,
- "on": ["1F sofa", "1F tub1", "1F dining", "7F stool", "7F chair7", "7F bench"]}
+ "on": ["1F sofa", "1F tub1", "1F dining", "1F stool", "7F stool", "7F chair7", "7F bench"]}

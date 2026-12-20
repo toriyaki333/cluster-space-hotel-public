@@ -68,6 +68,13 @@
     stand(w.p, w.fw); say(`ワープ: エレベーター${b.l} → ${b.t + 1}F`); return true;
   }
   // 自動の試し(template-shot.yml の hotel 段)が呼ぶ。人がクリックした時と同じ関数を通す
-  window.__SITAPI = { seats, L, sit: i => sit(seats[i]), off: () => getOff(), press: i => press(L.btns[i]), where: () => [W.pos.x, W.feet, W.pos.z] };
+  // 自動の試し用: 目の所(歩きの座標)から的(歩きの座標)を見る向きにする。クリックそのものは試しの側が画面の点を押す(人と同じ道を通す)
+  function look(eye, feet, to) {
+    window.__SIT = null; W.pos.set(eye[0], feet + 1.7, eye[2]); W.feet = feet;
+    const dx = (to[0] - eye[0]) * HK, dz = (to[2] - eye[2]) * HK, dy = to[1] - (feet + 1.7);
+    W.yaw = Math.atan2(-dx, -dz); W.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  }
+  function screen(p) { const v = new THREE.Vector3(p[0] * HK, p[1], p[2] * HK).project(camera); const r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height, v.z]; }
+  window.__SITAPI = { seats, L, sit: i => sit(seats[i]), off: () => getOff(), press: i => press(L.btns[i]), where: () => [W.pos.x, W.feet, W.pos.z], look, screen, sitting: () => !!window.__SIT };
   addEventListener('keydown', e => { if (window.__SIT && 'wasd'.includes(e.key.toLowerCase())) getOff(); });
 })();
