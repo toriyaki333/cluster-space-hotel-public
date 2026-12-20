@@ -1,0 +1,72 @@
+{
+ "name": "7F の1人掛けの椅子を軽くする試し(指示 20261220185000153)",
+ "_出どころ": "本人「もっと軽いアセットをさがしなよ」「同じモデルを複製するなら軽くできる方法があるんじゃないの」。Poly Haven の椅子の一覧(api.polyhaven.com/assets?type=models&category=furniture/seating)の polycount: ArmChair_01 5626・GreenChair_01 4213(布張りの1人掛け、木の枠)・mid_century_lounge_chair 6148・modern_arm_chair_01 8916・chinese_armchair 2675(布張りが無い木の椅子なのでソファっぽくなく外す)・BarberShopChair_01 4280(床屋の椅子なので外す)。ArmChair_01 を Blender の Decimate で半分・4分の1 にした版も並べる(形が変わるので本人の返事まで入れない)。7F の椅子 10(chair7)と丸い背の椅子 54(tub7)、見本 script.js 1349・1358 行",
+ "floorY": 49.5,
+ "decimate": [
+  {
+   "src": "ArmChair_01",
+   "ratios": [
+    0.5,
+    0.25
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "label": "ArmChair01",
+   "title": "ArmChair 01(そのまま)",
+   "model": "models/ArmChair_01/ArmChair_01_1k.gltf"
+  },
+  {
+   "label": "ArmChair01_半分",
+   "title": "ArmChair 01 を約半分に",
+   "model": "models/ArmChair_01_d50/ArmChair_01_d50.glb",
+   "local": true
+  },
+  {
+   "label": "ArmChair01_4分の1",
+   "title": "ArmChair 01 を約4分の1に",
+   "model": "models/ArmChair_01_d25/ArmChair_01_d25.glb",
+   "local": true
+  },
+  {
+   "label": "GreenChair01",
+   "title": "Green Chair 01(そのまま)",
+   "model": "models/GreenChair_01/GreenChair_01_1k.gltf"
+  }
+ ],
+ "swap": [
+  {
+   "label": "椅子",
+   "floorY": 49.5,
+   "find": {
+    "cyl": [
+     0.36,
+     0.32,
+     0.45
+    ],
+    "group": true
+   },
+   "expect": 10,
+   "seats": true,
+   "seatKind": "chair7",
+   "shapeMatch": "見本: 1人掛け・座面直径 0.72 m・まっすぐな背 → 候補: 1人掛けの布張りの椅子"
+  },
+  {
+   "label": "丸い背の椅子",
+   "floorY": 49.5,
+   "find": {
+    "cyl": [
+     0.42,
+     0.38,
+     0.42
+    ],
+    "group": true
+   },
+   "expect": 54,
+   "seats": true,
+   "seatKind": "tub7",
+   "shapeMatch": "見本: 1人掛け・丸い背が座面を囲む → 候補: 1人掛けの布張りの椅子"
+  }
+ ]
+}

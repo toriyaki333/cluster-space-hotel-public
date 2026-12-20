@@ -25,7 +25,7 @@ jobs:
           python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
           # Poly Haven の API(https://api.polyhaven.com/files/<名前>)から 1k の glTF と、それが使う絵と bin を取る(CC0、https://polyhaven.com/license)
           for f in tools/models/*.json; do
-            for m in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(x['model'].split('/')[1] for x in ([j] if 'model' in j else j.get('add',[])+j.get('swap',[]))))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
+            for m in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(sorted({x['model'].split('/')[1] for x in ([j] if 'model' in j else j.get('add',[])+j.get('swap',[])+j.get('variants',[])) if x.get('model') and not x.get('local')})))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
             [ -d "/tmp/sh/site/models/$m" ] && continue
             curl -sSfL "https://api.polyhaven.com/files/$m" -o /tmp/files.json
             python3 - "$m" <<'PY'
@@ -37,10 +37,20 @@ jobs:
           print(m,'取った',sum(os.path.getsize(os.path.join(dp,f)) for dp,_,fs in os.walk(base) for f in fs)//1024,'KB')
           PY
           done; done
+      - name: 三角形を減らした版(Decimate)を作る(指示 20261220185000153。形が変わるので本人の返事まで入れない)
+        run: |
+          set -e
+          L=$(python3 -c "import json,glob;print(' '.join(d['src']+':'+str(r) for f in glob.glob('tools/models/*.json') for d in json.load(open(f)).get('decimate',[]) for r in d['ratios']))")
+          [ -n "$L" ] || exit 0
+          sudo apt-get -qq update && sudo apt-get -qq install -y blender python3-numpy >/dev/null
+          for x in $L; do m=${x%%:*}; r=${x#*:}; n=$(python3 -c "print(round(float('$r')*100))"); O=/tmp/sh/site/models/${m}_d$n; mkdir -p "$O"
+            blender -b --factory-startup --python tools/models/decimate.py -- "/tmp/sh/site/models/$m/${m}_1k.gltf" "$O/${m}_d$n.glb" "$r" 2>&1 | grep -E "^decimate:|Error"
+            [ -s "$O/${m}_d$n.glb" ] || { echo "::error::$m の $r 版ができない"; exit 1; }
+          done
       - name: try
         run: |
           set -o pipefail; mkdir -p /tmp/try
-          for f in tools/models/*.json; do n=$(basename "$f" .json); T=try_model.js; grep -q '"add"' "$f" && T=add_model.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
+          for f in tools/models/*.json; do n=$(basename "$f" .json); T=try_model.js; grep -qE '"(add|swap|variants)"' "$f" && T=add_model.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
           [ ! -f /tmp/try/failed ] || { echo "::error::止まった設定: $(cat /tmp/try/failed)"; exit 1; }
       - name: Blender で開ける形にする(元のモデル・塗り直した版・曲げた版、指示 20261220171800144)
         if: always()
@@ -48,7 +58,7 @@ jobs:
         run: |
           set -e; mkdir -p /tmp/out
           for f in tools/models/*.json; do
-            grep -q '"add"' "$f" && continue   # 足して置く試しは画だけ(指示 20261220175100148)
+            python3 -c "import json,sys;sys.exit(0 if 'model' in json.load(open(sys.argv[1])) else 1)" "$f" || continue   # 置き換えの1つのモデルの設定だけ .blend にする(足す・並べて比べる試しは画だけ)
             n=$(basename "$f" .json); m=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['model'].split('/')[1])" "$f"); O=/tmp/out/$m; mkdir -p "$O/original"
             cp -r /tmp/sh/site/models/$m/. "$O/original/"
             cp /tmp/try/$n/*.glb "$O/" 2>/dev/null || true

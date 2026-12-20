@@ -20,7 +20,8 @@ const go=async name=>{const n=await pg.evaluate(k=>[...document.querySelectorAll
 const shot=(file,near)=>pg.evaluate(([near])=>{const S=window.__S,T=S.THREE,cam=S.camera;
   if(near){const W=new T.Vector3();cam.getWorldPosition(W);const p=new T.Vector3(...near.p),d=W.clone().sub(p);d.y=0;d.normalize();const w=p.clone().addScaledVector(d,near.dist);w.y=p.y+near.up;
     cam.parent?(cam.parent.updateMatrixWorld(true),cam.position.copy(cam.parent.worldToLocal(w))):cam.position.copy(w);cam.updateMatrixWorld(true);cam.lookAt(p.x,p.y+.4,p.z)}
-  S.composer.render();return S.renderer.domElement.toDataURL('image/jpeg',.9)},[near]).then(u=>fs.writeFileSync(path.join(OUT,file),Buffer.from(u.split(',')[1],'base64')));
+  const RI=S.renderer.info;RI.autoReset=false;RI.reset();S.composer.render();const inf={calls:RI.render.calls,tri:RI.render.triangles};RI.autoReset=true;
+  return [S.renderer.domElement.toDataURL('image/jpeg',.9),inf]},[near]).then(([u,inf])=>{fs.writeFileSync(path.join(OUT,file),Buffer.from(u.split(',')[1],'base64'));return inf});
 const lines=[];let k=0;
 for(const it of CFG.add||[]){k++;const tag=`${String(k).padStart(2,'0')}_${it.label}`;
   await go(it.button);await shot(`${tag}_前.jpg`);
@@ -55,7 +56,7 @@ for(const it of CFG.add||[]){k++;const tag=`${String(k).padStart(2,'0')}_${it.la
 const cylIs=(gm,c)=>gm&&gm.type==='CylinderGeometry'&&['radiusTop','radiusBottom','height'].every((k,i)=>Math.abs(gm.parameters[k]-c[i])<.005);
 // 置き換えの家具は、見本のその場所の物の形と同じ種類から選ぶ(00149 の直し「ソファっぽくないとだめだぞ」: 1人掛けの布張りの椅子の所に木の食卓椅子・バーの椅子を候補にした)。
 //   swap の1つずつに shapeMatch(見本の形 → 候補の形)が無ければ撮らずに止まる
-if(CFG.swap){const SW=CFG.swap;for(const it of SW)if(!it.shapeMatch||!it.shapeMatch.includes('見本')||!it.shapeMatch.includes('→'))throw new Error(`${it.label}: shapeMatch(見本の形 → 候補の形)が無い`);
+if(CFG.swap&&!CFG.variants){const SW=CFG.swap;for(const it of SW)if(!it.shapeMatch||!it.shapeMatch.includes('見本')||!it.shapeMatch.includes('→'))throw new Error(`${it.label}: shapeMatch(見本の形 → 候補の形)が無い`);
   for(const v of CFG.swapViews)await (async()=>{await go(v);await shot(`7F_前_${v.replace(/\s/g,'')}.jpg`)})();
   for(const [i,it] of SW.entries()){
     const at0=await pg.evaluate(([it,cylS])=>{const cylIs=eval(cylS);const S=window.__S,T=S.THREE;S.scene.updateMatrixWorld(true);let a=null;S.scene.traverse(m=>{if(a||!m.isMesh||!m.visible||!cylIs(m.geometry,it.find.cyl))return;const p=new T.Vector3();m.getWorldPosition(p);if(p.y>=it.floorY-(it.downTo||1.5)&&p.y<=it.floorY+(it.upTo||4))a=[p.x,p.y,p.z]});return a},[it,cylIs.toString()]);
@@ -84,4 +85,39 @@ if(CFG.swap){const SW=CFG.swap;for(const it of SW)if(!it.shapeMatch||!it.shapeMa
     lines.push(`7F ${it.label}: ${it.title} を ${r.n} 個(元の ${r.n} 個と同じ場所・同じ数)(${it.shapeMatch})・三角形 ${r.oldTri}→${r.tri*r.n}(+${r.tri*r.n-r.oldTri}、見本の数)・絵 ${r.imgs} 枚(元 ${r.src} 枚、外していない)${it.seats?`・座れる所 ${r.n} → ${r.n}(減らない)`:''}`);
     await frames();await go(CFG.swapViews[0]);await shot(`7F_後_近く_${it.label}.jpg`,{p:at0,dist:it.near||3,up:1.4})}
   for(const v of CFG.swapViews){await go(v);await shot(`7F_後_${v.replace(/\s/g,'')}.jpg`)}}
+// 候補をいくつも並べて比べる(variants): 元の家具を隠し、候補ごとに同じ場所・同じ数で置いて撮り、7F の三角形と描く回数(ブラウザの数)を前後で出す。
+//   2026-12-20 指示 20261220185000153「もっと軽いアセットをさがしなよ」。候補ごとに置いた物は外してから次へ
+if(CFG.variants){const SW=CFG.swap,Y=CFG.floorY;
+  for(const it of SW)if(!it.shapeMatch||!it.shapeMatch.includes('見本')||!it.shapeMatch.includes('→'))throw new Error(`${it.label}: shapeMatch(見本の形 → 候補の形)が無い`);
+  const floorTri=()=>pg.evaluate(Y=>{const S=window.__S,T=S.THREE;let t=0;S.scene.traverse(m=>{if(!m.isMesh||!m.visible)return;let v=m,ok=true;while(v){if(!v.visible)ok=false;v=v.parent}if(!ok)return;
+    const c=new T.Box3().setFromObject(m).getCenter(new T.Vector3());if(c.y<Y-2||c.y>Y+8)return;const g=m.geometry;t+=((g.index?g.index.count:g.attributes.position.count)/3)*(m.isInstancedMesh?m.count:1)});return Math.round(t)},Y);
+  const U=await pg.evaluate(([SW,Y,cylS])=>{const cylIs=eval(cylS);const S=window.__S,T=S.THREE;S.scene.updateMatrixWorld(true);const out=[];
+    for(const it of SW){const units=[];S.scene.traverse(m=>{if(!m.isMesh||!cylIs(m.geometry,it.find.cyl))return;const p=new T.Vector3();m.getWorldPosition(p);if(p.y<Y-(it.downTo||1.5)||p.y>Y+(it.upTo||4))return;
+      const g=m.parent;const q=new T.Vector3();g.getWorldPosition(q);const e=new T.Euler().setFromQuaternion(g.getWorldQuaternion(new T.Quaternion()),'YXZ');units.push({g,p:q,ry:e.y})});out.push(units)}
+    window.__VU=out;return out.map(us=>us.map(u=>[u.p.x,u.p.y,u.p.z]))},[SW,Y,cylIs.toString()]);
+  SW.forEach((it,i)=>{if(it.seatKind){const SJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../../Assets/SpaceHotel/Data/seats.json'),'utf8')).seats.filter(x=>x.k===it.seatKind);
+    const miss=SJ.filter(x=>!U[i].some(p=>Math.hypot(p[0]-x.c[0],p[2]-x.c[2])<.3));if(miss.length||SJ.length!==U[i].length)throw new Error(`${it.label}: seats.json の ${SJ.length} 席に対し見つけた ${U[i].length}`)}
+    if(U[i].length!==it.expect)throw new Error(`${it.label}: 見つけた数 ${U[i].length} が決めた数 ${it.expect} と違う`)});
+  const view=CFG.view||'7F 展望ラウンジ';
+  const shots=async tag=>{const inf=[];for(const [i,it] of SW.entries()){await go(view);inf.push(await shot(`${tag}_近く_${it.label}.jpg`,{p:U[i][0],dist:it.near||3,up:1.4}))}return inf};
+  const t0=await floorTri(),i0=await shots('00_今の見本');
+  await pg.evaluate(()=>{for(const us of window.__VU)for(const u of us)u.g.traverse(o=>{if(o.isMesh)o.visible=false})});
+  const tHid=await floorTri();const seatN=U.reduce((a,u)=>a+u.length,0);
+  lines.push(`7F(床 ${Y} m の前後)の三角形(見本の数): 今 ${t0}・椅子 ${seatN} 脚を外すと ${tHid}・座れる所 ${seatN}(seats.json と場所を照らした)`);
+  lines.push(`今の見本の近くの画: 描く回数 ${i0.map(x=>x.calls).join('・')}・画に写る三角形 ${i0.map(x=>x.tri).join('・')}(ブラウザの数、${SW.map(x=>x.label).join('・')} の順)`);
+  for(const [vi,va] of CFG.variants.entries()){
+    const r=await pg.evaluate(async ([va,cylS])=>{const S=window.__S,T=S.THREE;const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+      const g=await new Promise((ok,ng)=>new GLTFLoader().load(va.model,ok,undefined,ng));let tri=0,imgs=new Set();
+      g.scene.traverse(m=>{if(!m.isMesh)return;const gg=m.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3;for(const mt of [].concat(m.material))for(const k of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'])if(mt[k]&&mt[k].image)imgs.add(mt[k].image)});
+      const ray=new T.Raycaster();ray.camera=S.camera;const placed=[];let off=0;
+      for(const us of window.__VU)for(const u of us){ray.set(new T.Vector3(u.p.x,u.p.y+1.5,u.p.z),new T.Vector3(0,-1,0));const h=ray.intersectObjects(S.scene.children,true).find(h=>h.object.visible&&h.distance<3);
+        const o=g.scene.clone(true);o.name='TRY_'+va.label;o.position.set(u.p.x,h?h.point.y:u.p.y,u.p.z);o.rotation.set(0,u.ry,0);S.scene.add(o);placed.push(o);o.updateMatrixWorld(true);
+        const c=new T.Box3().setFromObject(o).getCenter(new T.Vector3());off=Math.max(off,Math.hypot(c.x-u.p.x,c.z-u.p.z))}
+      window.__VP=placed;return {tri:Math.round(tri),imgs:imgs.size,src:(g.parser.json.images||[]).length,off:+off.toFixed(2),n:placed.length}},[va,cylIs.toString()]);
+    console.log('候補',va.label,JSON.stringify(r));
+    if(r.imgs<r.src)throw new Error(`${va.label}: 元の絵 ${r.src} 枚のうち ${r.imgs} 枚しか使っていない`);
+    if(r.off>.6)throw new Error(`${va.label}: 置いた物が元の場所から ${r.off} m ずれている`);
+    await frames();const t1=await floorTri(),inf=await shots(`${String(vi+1).padStart(2,'0')}_${va.label}`);
+    lines.push(`${va.title}: 1脚 三角形 ${r.tri}・${r.n} 脚・7F の三角形 ${t0}→${t1}(${t1-t0>=0?'+':''}${t1-t0})・近くの画の描く回数 ${i0.map(x=>x.calls).join('・')}→${inf.map(x=>x.calls).join('・')}・絵 ${r.imgs} 枚(元 ${r.src} 枚)`);
+    await pg.evaluate(()=>{for(const o of window.__VP)window.__S.scene.remove(o)})}}
 const line=`足して置く試し(${CFG.name}):\n`+lines.map(l=>'- '+l).join('\n');console.log(line);fs.writeFileSync(path.join(OUT,'report.txt'),line+'\n');await b.close();srv.close()})().catch(e=>{console.log('止まった:',e&&e.stack||e);process.exit(1)});
