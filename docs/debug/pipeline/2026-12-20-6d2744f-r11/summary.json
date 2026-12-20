@@ -1,0 +1,75 @@
+{
+ "run": "11",
+ "sha": "6d2744f7414ce7478fd670bad8f330da86f996c0",
+ "ok": true,
+ "results": {
+  "ref": "skipped",
+  "export": "skipped",
+  "bgm": "skipped",
+  "check": "success",
+  "floors": "success"
+ },
+ "cluster": {
+  "windows": {
+   "ok": true,
+   "mb": 41.8,
+   "cck": "通った",
+   "seats": 274,
+   "miss": [],
+   "stats": [
+    "物の数(実測、組み立て前のシーン): GameObject 7185 個・形(MeshRenderer 1047・骨の形 10、骨 1301)・描く回数の上限 1057 回(全部が見えた時、光の描き足しは別)・三角形 2,723,941・頂点 2,835,469・光 1(点 0・スポット 1)・Animator 58・当たり判定 388",
+    "空: スカイボックス SpaceHotel/G0Sky・まわりの光 Trilight・描く範囲 6000 m を超える形 0 個"
+   ]
+  }
+ },
+ "views": {
+  "26": {
+   "floor": "5F",
+   "name": "5F吹き抜けのバルコニー",
+   "shape": 0.92,
+   "color": 6.3,
+   "light": 0.6,
+   "cells": 0
+  },
+  "27": {
+   "floor": "5F",
+   "name": "5F吹き抜けの向かい側",
+   "shape": 0.936,
+   "color": 5.7,
+   "light": -0.5,
+   "cells": 0
+  },
+  "28": {
+   "floor": "6F",
+   "name": "6F吹き抜けのバルコニー",
+   "shape": 0.937,
+   "color": 6.2,
+   "light": -0.8,
+   "cells": 0
+  },
+  "29": {
+   "floor": "6F",
+   "name": "6F吹き抜けの向かい側",
+   "shape": 0.928,
+   "color": 6.8,
+   "light": -2.9,
+   "cells": 0
+  }
+ },
+ "weight": {
+  "draws": 237,
+  "draws_max": 656,
+  "tri": 1.95,
+  "tri_max": 2.39,
+  "tri_max_at": "01",
+  "old": {
+   "draws": 888,
+   "draws_max": 2153,
+   "tri": 14.22,
+   "tri_max": 16.75,
+   "tri_max_at": "01",
+   "fold": 652
+  }
+ },
+ "look": []
+}
