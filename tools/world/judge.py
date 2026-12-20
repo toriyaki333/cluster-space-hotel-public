@@ -27,6 +27,14 @@ if not cv: why.append("比べの数字が無い")
 if base is None or not bv: why.append("比べる相手(ok の回)が無い")
 # 2026-12-20 指示 20261220120400116: 見本の画が消えた回(ac1c4ec)で比べが4か所だけになり、それでも「採る」にした。比べた場所が相手より少なければ捨てる
 if bv and len(cv) < len(bv): why.append(f"比べた場所が {len(cv)} か所で、相手の {len(bv)} か所より少ない(見本の画が欠けている)")
+# 2026-12-20 指示 20261220131400126: 升目に分ける直し(r13)で描く回数が 最大 656→1676 に増えたのに、見た目だけを見て「採る」にして main に入った。
+#   軽量化の目標は描く回数が先(docs/weight-goals.md、100 以下)。描く回数の最大が 5% より増えたら捨てる。三角形の最大が 5% より増えるのは、描く回数が 5% より減った時だけ許す
+cw, bw = c.get("weight") or {}, (base or {}).get("weight") or {}
+if cw.get("draws_max") and bw.get("draws_max"):
+    dd, bd = cw["draws_max"], bw["draws_max"]
+    if dd > bd * 1.05: why.append(f"描く回数 最大 {bd}→{dd} に増えた(目標は 100 以下)")
+    if cw.get("tri_max") and bw.get("tri_max") and cw["tri_max"] > bw["tri_max"] * 1.05 and dd >= bd * 0.95:
+        why.append(f"三角形 最大 {bw['tri_max']}M→{cw['tri_max']}M に増え、描く回数は減っていない")
 grp = lambda f: "1F" if f == "1F" else "2F〜7F"
 G = {}
 for k, v in cv.items():

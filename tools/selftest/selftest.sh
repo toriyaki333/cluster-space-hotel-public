@@ -432,6 +432,7 @@ chk "見本の雛形: rooms・place・views の表が読め、place の部品が
 chk "shoot-ref は /tmp に撮り、撮れた時だけ docs/ref を入れ替える" '! grep -q "rm -f docs/ref/\*.jpg && node" "$REPO/.github/workflows/shoot-ref.yml" && grep -q "/tmp/shot" "$REPO/.github/workflows/shoot-ref.yml" && grep -q "if: success()" "$REPO/.github/workflows/shoot-ref.yml"'
 JV="$W/jv"; mkdir -p "$JV/a" "$JV/b"; printf '{"ok": true, "views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}}' > "$JV/a/summary.json"
 printf '{"ok": true, "views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}, "02": {"floor": "2F", "name": "y", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}}' > "$JV/b/summary.json"
+chk "採否: 描く回数が増えた回(r13 升目)は捨て、描く回数が減って三角形が増えた回(r12 色まとめ)は採る" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-0d144e2-r13/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > "$JV/w.txt" && grep -q "描く回数 最大 656→1676 に増えた" "$JV/w.txt" && python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-93f1300-r8/summary.json" > /dev/null'
 chk "採否: 比べた場所が相手より少ない回は捨てる" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$JV/a/summary.json" "$JV/b/summary.json" > "$JV/o.txt" && grep -q "相手の 2 か所より少ない" "$JV/o.txt"'
 
 echo "8. 後片付け"
