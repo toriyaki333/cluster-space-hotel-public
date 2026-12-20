@@ -363,6 +363,10 @@ namespace SpaceHotel
         //   シェーダーは _Color×頂点の色(Basic.shader 34 行・SpaceHotelStd.cginc 51 行)なので、_Color を白にして色を頂点に移しても掛け算は同じ。
         //   頂点の色は Unity が色空間の変換をしない(SetColor の _Color は Lin()→変換で見本の値に戻る)ので、見本の値(m.col)をそのまま掛ける。既定で使う。0 で外す
         static bool MERGECOL => Environment.GetEnvironmentVariable("SPACEHOTEL_MERGECOL") != "0";
+        // 2026-12-20 指示 20261220131400126: 色でまとめた形(不透明の面だけ)を升目ごとに分け、見えない升目を描かないようにする。
+        //   r12 で色をまとめたら1つの形が部屋全体になり、三角形が 平均 1.63M → 1.95M に増えた(カメラの外の所も描くため)。
+        //   升目 8 m は docs/knowhow.md 118 行(v66/v67 で CELL=8 にしても色の差 5.04・5.03 で見た目は同じ)。0 で分けない
+        static float MCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_MCELL") ?? "", out var c) ? c : 8;
         static readonly Dictionary<string, int> ColSig = new Dictionary<string, int>();
         static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
         static bool ColMergeable(Mat m, Draw d) => MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 0
@@ -409,12 +413,17 @@ namespace SpaceHotel
                     {   // 色だけ違う材質をまとめる(MERGECOL、上の説明)
                         string sg = Sig(m); if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; }
                         key = $"c{si}_{d.k}";
+                        if (MCELL > 0 && d.k == 0)
+                        {   // 升目ごとに分ける(MCELL、上の説明)。材質は升目で分けない(下の ColMergeMat は c{si}_{k} で1つ)
+                            Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
+                            key += $"_{Mathf.FloorToInt(c.x / MCELL)}_{Mathf.FloorToInt(c.y / MCELL)}_{Mathf.FloorToInt(c.z / MCELL)}";
+                        }
                     }
                     else key = $"m{d.m}_{d.k}";
                     if (!groups.TryGetValue(key, out var G))
                     {
                         bool ci = key.StartsWith("c");
-                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, key) : MakeMat(d.m, d), gen = gen, colIn = ci };
+                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, string.Join("_", key.Split('_'), 0, 2)) : MakeMat(d.m, d), gen = gen, colIn = ci };
                         G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles;
                         G.collide = d.k == 0 && m.kind == "std" && d.ext == 0 && !Mov(d);   // 歩く・ぶつかるための当たり判定(不透明の止まった物だけ)
                         if (Skin(d, m)) G.skin = true; else if (Mov(d)) G.parent = AN[d.an];
