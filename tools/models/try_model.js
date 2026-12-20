@@ -33,7 +33,7 @@ const found=await pg.evaluate(C=>{const {scene,THREE}=window.__S;scene.updateMat
 console.log('元の形:',JSON.stringify(found));if(!found.n)throw new Error('元の形が見つからない');
 await shoot('前');
 // 置いた物が本当に的のまわりにあるか(世界の位置で)
-const where=()=>pg.evaluate(()=>{const {THREE}=window.__S,T=window.__TRY,bb=new THREE.Box3();for(const o of T.placed)bb.expandByObject(o);const c=bb.getCenter(new THREE.Vector3()),z=bb.getSize(new THREE.Vector3());return `真ん中 ${[c.x,c.y,c.z].map(v=>v.toFixed(1))}・広さ ${[z.x,z.y,z.z].map(v=>v.toFixed(1))}`});
+const where=()=>pg.evaluate(C=>{const {THREE}=window.__S,T=window.__TRY,bb=new THREE.Box3();for(const o of T.placed)bb.expandByObject(o);const c=bb.getCenter(new THREE.Vector3()),z=bb.getSize(new THREE.Vector3());if(T.placed.length>1&&(Math.hypot(c.x-T.c.x,c.z-T.c.z)>.5||Math.min(z.x,z.z)<C.place.r*1.5))throw new Error(`置いた物が的のまわりの輪になっていない: 真ん中のずれ ${Math.hypot(c.x-T.c.x,c.z-T.c.z).toFixed(2)} m・広さ ${z.x.toFixed(1)}×${z.z.toFixed(1)}`);if(!T.placed.every(o=>o.children.every(m=>m.geometry.boundingSphere)))throw new Error('囲む球の無い形がある(画面の外と見なされて写らない)');return `真ん中 ${[c.x,c.y,c.z].map(v=>v.toFixed(1))}・広さ ${[z.x,z.y,z.z].map(v=>v.toFixed(1))}`},CFG);
 // 2. 元を隠してモデルを置き、塗り直す。mode: straight = そのまま並べる、bend = 的のまわりの弧に沿って曲げ、弧の長さまで伸ばす(2026-12-20 指示 20261220161700143「Sofa02をひん曲げてみてよ」)
 async function place(mode){return pg.evaluate(async ([C,mode])=>{const {scene,THREE}=window.__S;const T=window.__TRY;
   if(!T.gltf){const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');T.gltf=await new Promise((ok,ng)=>new GLTFLoader().load(C.model,ok,undefined,ng))}
