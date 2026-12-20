@@ -33,7 +33,8 @@ if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   #   ほかのファイルが1つでも食い違えば今までどおり ng
   GEN='^(Assets/SpaceHotel/Data/|docs/debug/export/|docs/ref/)'
   mg() { git -C "$W" merge -q --no-edit origin/main -m "予約表: main を取り込む [skip ci]" && return 0
-    U=$(git -C "$W" diff --name-only --diff-filter=U); [ -n "$U" ] && ! echo "$U" | grep -qvE "$GEN" || return 1
+    # core.quotePath=false: 日本語の名前(docs/ref/01_ロビー入口から.jpg)を "\346..." で囲まずに出す
+    U=$(git -C "$W" -c core.quotePath=false diff --name-only --diff-filter=U); [ -n "$U" ] && ! echo "$U" | grep -qvE "$GEN" || return 1
     echo "$U" | while read -r f; do git -C "$W" checkout -q --ours -- "$f" && git -C "$W" add -- "$f"; done
     git -C "$W" commit -q --no-edit -m "予約表: main を取り込む(書き出しの出力の食い違いは候補の側) [skip ci]"; }
   if mg; then git -C "$W" push -q origin "HEAD:refs/heads/$B" || echo "候補への取り込みは push できなかった(main 側で workflow が変わった時は Actions の権限で断られる)。候補のまま組み、採った時の main への取り込みで合わせる"
