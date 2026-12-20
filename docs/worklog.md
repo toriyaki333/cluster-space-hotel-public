@@ -408,3 +408,4 @@
 - 2026-12-20 20:41 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 18 分・Actions 29 分・Claude 0 回・docs/debug/pipeline/2026-12-20-5c7e749-r23。確かめ: docs/debug/pipeline/2026-12-20-5c7e749-r23/judge.txt
 - 2026-12-20 20:41 [予約表/バッチ化] 指示 00156: 予約表に、椅子を減らした形＋升目ごとに分けて描く直しの試し(main に入れない)を積んだ。確かめ: 未確かめ(予約表の回を待つ)
 - 2026-12-20 20:51 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-20-37d4a7c-r24。確かめ: docs/debug/pipeline/2026-12-20-37d4a7c-r24/judge.txt
+- 2026-12-20 20:53 [予約表/バッチ化] ミス(指示 00156): seats.yml の paths に make_site.py が見本に写す物(sofa2f.js・armchair7f.js・chairs7f_skip.json・docs/models)が無く、候補の 7F の椅子の一覧だけ変えた push で席の表が作り直されなかった。なぜ: paths を写す物の一覧と別に手で書いた。記録: claude.ai のメモリ /account/topics/world-making.md。仕組み: seats.yml に足し、selftest「写すファイルは全部 seats.yml の paths にある」。やり直し: 候補で seats を手で起こして作り直す
