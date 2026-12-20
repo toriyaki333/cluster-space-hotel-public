@@ -16,7 +16,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.ur
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:320,height:180}});pg.on('pageerror',e=>console.log('E:',e.message));
 pg.setDefaultTimeout(180000);pg.setDefaultNavigationTimeout(180000);
-await pg.addInitScript(()=>{window.__T=10});await pg.goto('http://localhost:8128/#high');
+await pg.addInitScript(()=>{window.__T=10});await pg.goto('http://localhost:8128/#high',{waitUntil:'domcontentloaded',timeout:180000});
 await pg.waitForFunction(()=>window.__S&&window.__A&&window.__A.LIFTS,null,{timeout:180000});
 await pg.evaluate(()=>{window.requestAnimationFrame=()=>0});await pg.waitForTimeout(300);
 const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S,LIFTS=__A.LIFTS;scene.updateMatrixWorld(true);

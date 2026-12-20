@@ -417,3 +417,4 @@
 - 2026-12-20 22:40 [予約表/バッチ化] 指示 00157: 予約表の行の「大きさ上限:NNMB」で、本人が数を見て決めた上げる大きさまで採否が許す形を足した(queue.py の growmb・world-queue の JUDGE_GROW_MB・judge.py)。確かめ: selftest の「大きさ上限」の2行
 - 2026-12-20 22:45 [予約表/バッチ化] 指示 00157: 予約表に 2F の Sofa 02・7F の椅子 37 脚・分けて描く直しを積んだ(通れば main に入れる、cluster には上げない)。確かめ: 未確かめ(予約表の回を待つ)
 - 2026-12-20 22:55 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 9 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-20-11a4a88-r27。確かめ: docs/debug/pipeline/2026-12-20-11a4a88-r27/judge.txt
+- 2026-12-20 22:56 [予約表/バッチ化] ミス(指示 00157): 予約表 r27 で見本の撮り直し(shoot_ref.js)が見本を開く所で既定の 30 秒を越えて落ち、捨てるになった。なぜ: 2026-12-14 に shoot_extra で同じ止まり方をした時、その1つだけ timeout を足し、ほかの道具の goto を照らさなかった。記録: claude.ai のメモリ /account/topics/world-making.md。仕組み: 道具の goto 6 つを domcontentloaded・180 秒にし、selftest「page.goto は全部 timeout を書く」。やり直し: 予約表に積み直す。確かめ: 未確かめ(予約表の回を待つ)

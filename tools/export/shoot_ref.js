@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.ur
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const pg=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1});pg.on('pageerror',e=>console.log('E:',e.message));
 await pg.addInitScript(()=>{window.__T=10});   // 動く物の時刻を 10 秒に止める(make_site.py。見本の画と書き出しで同じ時刻にする)
-await pg.goto('http://localhost:8124/#high');
+await pg.goto('http://localhost:8124/#high',{waitUntil:'domcontentloaded',timeout:180000});
 await pg.waitForFunction(()=>window.__S,null,{timeout:180000});lap('見本を開いた');
 await pg.addStyleTag({content:'*{visibility:hidden!important} canvas{visibility:visible!important}'});
 const names=await pg.evaluate(()=>[...document.querySelectorAll('button[data-n]')].map(b=>b.dataset.n));console.log('場所の数:',names.length);
