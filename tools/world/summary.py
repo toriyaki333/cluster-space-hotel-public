@@ -79,6 +79,11 @@ if res.get("ref") == "success":   # 見本を撮った回: 前の撮影から変
     g = subprocess.run(["git", "-C", R, "log", "-1", "--author=shoot-ref", "--name-only", "--format="], capture_output=True, text=True).stdout.split()
     ch = [os.path.basename(x)[:-4] for x in g if x.endswith(".jpg")]
     L.append(f"見本の画: 変わった {len(ch)} 枚" + (": " + "・".join(ch[:12]) + ("…" if len(ch) > 12 else "") if ch else "(前の撮影と同じ)"))
+    # 2026-12-20 指示 20261220120500118: 撮り直しの4項目の比べ(tools/export/ref_compare.py の compare.md)。予約表では候補のブランチ(B)にある
+    b = os.environ.get("B", ""); cm = ""
+    if b: cm = subprocess.run(["git", "-C", R, "show", f"origin/{b}:docs/ref/compare.md"], capture_output=True, text=True).stdout
+    cm = cm or rd(os.path.join(R, "docs/ref/compare.md"))
+    for x in cm.splitlines()[:12]: L.append("  " + x)
 ex = rd(os.path.join(R, "docs/debug/export/export_log.txt"))
 if res.get("export") == "success":
     first = ex.splitlines()[0] if ex else ""

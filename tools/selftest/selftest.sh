@@ -409,6 +409,21 @@ chk "組み立て・比べの結果の push は main の push_result.sh を取�
 
 chk "予約表: 採った候補の取り込みは、回っている間の書き出しの記録の食い違いで止めない(-X theirs)" 'grep -q "git merge -q --no-ff -X theirs \"origin/\$B\"" "$REPO/.github/workflows/world-queue.yml"'
 
+# 2026-12-20 指示 20261220120500118: 見本の撮り直しを前の撮影と4項目で比べ、変わった場所だけを書く(ref_compare.py を本当に動かす)
+RC="$W/rc"; mkdir -p "$RC/docs/ref"
+python3 -c "import numpy, PIL" 2>/dev/null || pip install -q numpy pillow > /dev/null 2>&1 || pip install -q --break-system-packages numpy pillow > /dev/null 2>&1
+if python3 -c "import numpy, PIL" 2>/dev/null; then
+  ( cd "$RC" && git init -q && python3 -c "
+from PIL import Image, ImageDraw
+for n, x in (('01_a', 100), ('02_b', 100)):
+    im = Image.new('RGB', (800, 450), (20, 30, 90)); ImageDraw.Draw(im).rectangle([x, 100, x + 200, 300], fill=(200, 180, 50)); im.save('docs/ref/%s.jpg' % n)" \
+    && git add -A && git -c user.name=t -c user.email=t@t commit -qm a && python3 -c "
+from PIL import Image, ImageDraw
+im = Image.new('RGB', (800, 450), (20, 30, 90)); ImageDraw.Draw(im).rectangle([400, 150, 700, 400], fill=(200, 180, 50)); im.save('docs/ref/02_b.jpg')" \
+    && python3 "$REPO/tools/export/ref_compare.py" docs/ref HEAD ) > "$RC/out.txt" 2>&1
+  chk "見本の比べ: 変えた1枚だけを変わった場所に出す(ref_compare.py)" 'grep -q "変わった場所 1・同じ 1" "$RC/docs/ref/compare.md" && grep -q "^| 02_b " "$RC/docs/ref/compare.md"'
+else chk "見本の比べ: numpy と Pillow が入らなかった(pip)" 'false'; fi
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"

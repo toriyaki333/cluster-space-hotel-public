@@ -321,3 +321,4 @@
 - 2026-12-20 11:57 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 11 分・Actions 21 分・Claude 0 回・docs/debug/pipeline/2026-12-20-93f1300-r8。確かめ: docs/debug/pipeline/2026-12-20-93f1300-r8/judge.txt
 - 2026-12-20 12:06 [予約表] 指示 20261220120500117「あげてみて」: 公開用から上げられるようにした(ID は Secrets の CLUSTER_VENUE・CLUSTER_GROUP、結果の ID は mask_ids.py で置き換え、新しい登録はしない)。upload.env を UPLOAD=1 に。確かめ: 未確かめ
 - 2026-12-20 12:10 [予約表] 予約表: 00116 の目標と内訳を測る候補を積んだ
+- 2026-12-20 12:12 [予約表] 指示 20261220120500118: 見本の撮り直し(shoot-ref)の後に ref_compare.py が前の撮影と4項目で比べ、変わった場所だけを docs/ref/compare.md に。要約にも出す(予約表では候補のブランチから読む)。Claude は見本をブラウザで見に行かない。確かめ: 手元で2枚の試し(変えた1枚だけ出た)・GitHub では未確かめ
