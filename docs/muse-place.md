@@ -15,3 +15,8 @@ git は要らない。GitHub のファイルを1つ書き換えて main に保�
 
 - 載るのは templates/preview の中だけ(ワールドの話だけ)。ほかのリポジトリの物は置かない
 - 開けない時は Actions の template-shot の赤い所を見る。Settings → Pages の Source が「GitHub Actions」になっているか
+
+## 宇宙ホテルで座る・エレベーターを試す(2026-12-20 指示 20261220134100129)
+1. https://toriyaki333.github.io/cluster-space-hotel-public/hotel/ を開く
+2. 椅子かソファをクリックすると座る。もう一度クリックか W/A/S/D で降りる。エレベーター乗り場の扉の右の板(ボタン)をクリックすると、その階へワープする(4 m より遠いと届かない)
+3. 座れる席をしぼる時は `templates/hotel/seats_on.json` の `on` を `"all"` から `["1F sofa", "7F stool"]` のような並びに変えて保存する。数分でページに入る

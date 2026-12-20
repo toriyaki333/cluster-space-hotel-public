@@ -7,7 +7,8 @@ name: template-shot
 on:
   push:
     branches: [main]
-    paths: [templates/preview/**, .github/workflows/template-shot.yml]
+    # 2026-12-20 指示 20261220134100129: 宇宙ホテルのブラウザ版(座る・ワープを試せる形)も同じ Pages の /hotel/ に載せる
+    paths: [templates/preview/**, templates/hotel/**, tools/export/make_pages_hotel.py, tools/export/test_hotel_sit.js, Assets/SpaceHotel/Data/seats.json, Assets/SpaceHotel/Data/lift_buttons.json, .github/workflows/template-shot.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -30,10 +31,17 @@ jobs:
           mkdir -p /tmp/sh && cp -r templates/preview /tmp/sh/site
           node tools/export/shoot_ref.js /tmp/tshot 800 450 templates/preview/index.html 2>&1 | tee /tmp/tshot_log.txt
           ls /tmp/tshot/*.jpg
+      - name: hotel
+        if: always()
+        run: |
+          # 全部の席に座って降り、全部のボタンでワープできるかを、人のクリックと同じ関数で数え、3枚撮る(指示 00128・00129)
+          python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip && python3 tools/export/make_pages_hotel.py /tmp/hotel
+          node tools/export/test_hotel_sit.js /tmp/hotel /tmp/hsit 2>&1 | tee /tmp/hsit_log.txt
       - name: push
         if: always()
         run: |
           D=docs/debug/template; mkdir -p "$D"; rm -f "$D"/*.jpg; cp /tmp/tshot/*.jpg "$D/" 2>/dev/null || true; cp /tmp/tshot_log.txt "$D/shoot_log.txt" 2>/dev/null || true
+          rm -rf "$D/hotel"; mkdir -p "$D/hotel"; cp /tmp/hsit/* "$D/hotel/" 2>/dev/null || true; cp /tmp/hsit_log.txt "$D/hotel/log.txt" 2>/dev/null || true
           pip install -q numpy pillow && python3 tools/export/ref_compare.py "$D" HEAD || echo "比べ: 止まった" > "$D/compare.md"
           git config user.name "template-shot (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -46,7 +54,12 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
+      - name: site
+        run: |
+          # 雛形はそのまま一番上に、宇宙ホテルのブラウザ版は /hotel/ に(載せるのはワールドの話だけ)
+          rm -rf /tmp/site && cp -r templates/preview /tmp/site
+          python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip && python3 tools/export/make_pages_hotel.py /tmp/site/hotel
       - uses: actions/upload-pages-artifact@v3
-        with: { path: templates/preview }
+        with: { path: /tmp/site }
       - id: d
         uses: actions/deploy-pages@v4

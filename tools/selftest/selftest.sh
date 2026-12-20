@@ -435,6 +435,9 @@ printf '{"ok": true, "views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, 
 chk "採否: 描く回数が増えた回(r13 升目)も、三角形が増えた回(r12 色まとめ)も捨てる・同じ回どうしは採る" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-0d144e2-r13/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > "$JV/w.txt" && grep -q "描く回数 最大 656→1676 に増えた" "$JV/w.txt" && ! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-93f1300-r8/summary.json" > "$JV/w2.txt" && grep -q "三角形 最大 2.23M→2.39M に増えた" "$JV/w2.txt" && python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > /dev/null'
 chk "採否: 比べた場所が相手より少ない回は捨てる" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$JV/a/summary.json" "$JV/b/summary.json" > "$JV/o.txt" && grep -q "相手の 2 か所より少ない" "$JV/o.txt"'
 
+# 2026-12-20 指示 20261220134100129「ブラウザでテストしたい」: 宇宙ホテルのブラウザ版に座る・ワープの仕掛けが入り、文法が通り、自動の試しが template-shot で回る
+chk "ブラウザ版の宇宙ホテル: 歩きの中身を出し、座る・ワープの仕掛けと席の表が入る" 'python3 "$REPO/tools/export/make_site.py" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > /dev/null && (cd "$REPO" && python3 tools/export/make_pages_hotel.py "$W/hotel" > /dev/null) && grep -q "window.__W=" "$W/hotel/script.js" && grep -q "if(window.__SIT)" "$W/hotel/script.js" && grep -q "sit.js" "$W/hotel/index.html" && node --check "$W/hotel/sit.js" && [ -s "$W/hotel/seats.json" ] && grep -q "test_hotel_sit.js" "$REPO/.github/workflows/template-shot.yml"'
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"
