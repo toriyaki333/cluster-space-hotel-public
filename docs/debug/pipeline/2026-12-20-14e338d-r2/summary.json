@@ -1,0 +1,19 @@
+{
+ "run": "2",
+ "sha": "14e338d6a51ec28abdf1ac295d977483b0118f98",
+ "ok": false,
+ "results": {
+  "ref": "skipped",
+  "export": "success",
+  "bgm": "skipped",
+  "check": "failure",
+  "floors": "failure"
+ },
+ "cluster": {},
+ "views": {},
+ "weight": {},
+ "look": [
+  "段 check が失敗(Actions の r2 のその段のログ)",
+  "段 floors が失敗(Actions の r2 のその段のログ)"
+ ]
+}
