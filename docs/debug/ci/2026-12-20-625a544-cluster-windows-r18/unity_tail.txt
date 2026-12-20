@@ -1,0 +1,80 @@
+	CategorizeAssetsWithTransientArtifact: 0.005ms
+	ProcessAssetsWithTransientArtifactChanges: 0.017ms
+	CategorizeAssets: 1.215ms
+	ImportOutOfDateAssets: 622.847ms (-0.224ms without children)
+		ImportManagerImport: 621.227ms (0.611ms without children)
+			ImportInProcess: 620.596ms
+			UpdateCategorizedAssets: 0.021ms
+		ReloadNativeAssets: 0.695ms
+		UnloadImportedAssets: 0.073ms
+		ReloadImportedAssets: 0.401ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.195ms
+		InitializingProgressBar: 0.002ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.476ms
+	PostProcessAllAssets: 0.630ms
+	Hotreload: 4.159ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.041ms
+	UnloadStreamsBegin: 0.008ms
+	PersistCurrentRevisions: 0.120ms
+	UnloadStreamsEnd: 0.001ms
+	Untracked: 1.689ms
+
+[宇宙ホテル] 座れる椅子: 122 席(表 292 のうち seats_on.json で外した 170・降りる所を空いた所へ動かした 44・空きが無い 0・Ridable Item 122・降りる所あり 122・CCK あり) / 1F dining 56 / 1F sofa 22 / 1F stool 18 / 1F tub1 4 / 7F bench 1 / 7F chair7 10 / 7F stool 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelBuilder:BuildSeats (UnityEngine.Transform) (at Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:1072)
+SpaceHotel.SpaceHotelBuilder:Build () (at Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:105)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:219)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs Line: 1072)
+
+[宇宙ホテル cluster] System.Exception: TriggerTarget に Owner が無い(CCK の版を確かめる)
+  at SpaceHotel.SpaceHotelBuilder.BuildLiftButtons (UnityEngine.Transform root) [0x005c1] in /work/.ci/cluster-windows/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:1154 
+  at SpaceHotel.SpaceHotelBuilder.Build () [0x00289] in /work/.ci/cluster-windows/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:106 
+  at SpaceHotel.SpaceHotelCluster.Check () [0x00240] in /work/.ci/cluster-windows/Assets/Editor/SpaceHotelCluster.cs:219 
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogError (object)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:281)
+
+(Filename: Assets/Editor/SpaceHotelCluster.cs Line: 281)
+
+[宇宙ホテル cluster]
+cluster に上げる前の確かめ(上げない): 向け windows / 名前 spacehotelcheck / Unity 6000.2.6f2
+カメラの描く範囲: 0.05 m から 6000 m(見本と同じ。cluster の既定は 1000 m まで)
+止まった: Exception: TriggerTarget に Owner が無い(CCK の版を確かめる)
+全体: 41 秒 / 結果: ng
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:286)
+
+(Filename: Assets/Editor/SpaceHotelCluster.cs Line: 286)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations
