@@ -15,6 +15,7 @@ OUTSIDE = {  # 流れの外に置く手順と理由
     "light-contrib.yml": "光ごとの効き方の1回きりの調べ",
     "walk-heights.yml": "歩く高さの1回きりの調べ",
     "seats.yml": "座る所の書き出し(席の形が変わった時だけ)",
+    "try-model.yml": "無料のモデルに置き換えた見た目を、決める前に1回撮る調べ(2026-12-20 指示 00142・00143)",
     "template-shot.yml": "見本の雛形(templates/preview)を直した時だけ、ブラウザで組めて撮れるかの確かめ(2026-12-20 指示 00121)",
 }
 pl = (W / "world-pipeline.yml").read_text(encoding="utf-8") if (W / "world-pipeline.yml").exists() else ""

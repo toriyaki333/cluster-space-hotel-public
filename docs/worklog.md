@@ -378,3 +378,4 @@
 - 2026-12-20 16:05 [予約表] 00140 1F の 1 番の扉は 7F へ・7F の 0 番の扉は 1F へ直行に(ほかは 0 番 上へ・1 番 下へ)・未確かめ
 - 2026-12-20 16:06 [予約表] 予約表: 00138〜00140 を積んだ(上げる段なし)
 - 2026-12-20 16:17 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 9 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-20-d12be4a-r20。確かめ: docs/debug/pipeline/2026-12-20-d12be4a-r20/judge.txt
+- 2026-12-20 16:20 [バッチ化] 指示 00142・00143: Sofa 02 を塗り直して 2F 水槽ぞいに並べた版と曲げた版を撮る道具 tools/models/try_model.js・try-model.yml を足した(確かめ: 未確かめ、try-model の結果待ち)
