@@ -388,6 +388,16 @@ chk "予約表: 実測を自動で書く" 'grep -q "minutes.py . --run" "$REPO/.
 chk "Docker を取る手順は、場所を空けてから取る(別々の nohup にしない)" '! grep -l "nohup sudo rm -rf" "$REPO"/.github/workflows/*.yml | xargs -r grep -l "docker pull" | grep -q .'
 chk "CLAUDE.md にコマンドの出力は RTK を通す決まり・根本原因の決まり" 'grep -q "RTK を通す" "$REPO/CLAUDE.md" && grep -q "根本原因" "$REPO/CLAUDE.md"'
 
+# 2026-12-20 指示 20261220110700114: 候補のブランチで呼ばれた組み立て・比べの結果が、候補の commit ごと main へ rebase されて食い違い、届かなかった。
+#   main と食い違う候補の上から push_result.sh を本当に動かし、main に結果だけが入るかを見る
+PR="$W/pr"; mkdir -p "$PR"; git init -q --bare "$PR/o.git"; git clone -q "$PR/o.git" "$PR/w" 2>/dev/null
+( cd "$PR/w" && git config user.email t@t && git config user.name t && echo a > a.txt && git add a.txt && git commit -qm m && git push -q origin HEAD:main \
+  && git checkout -qb cand && echo cand > a.txt && git commit -qam c && git push -q origin cand \
+  && git checkout -q main && echo main2 > a.txt && git commit -qam m2 && git push -q origin main && git checkout -q cand \
+  && mkdir -p docs/r && echo res > docs/r/x.txt && sh "$REPO/tools/ci/push_result.sh" main "結果" docs/r docs/log.txt "1行" ) > "$PR/out.txt" 2>&1
+chk "push_result.sh: main と食い違う候補の上から、main に結果だけを置く" '[ "$(git -C "$PR/o.git" show main:a.txt)" = main2 ] && [ "$(git -C "$PR/o.git" show main:docs/r/x.txt)" = res ] && [ "$(git -C "$PR/o.git" show main:docs/log.txt)" = 1行 ] && [ "$(git -C "$PR/o.git" show cand:a.txt)" = cand ]'
+chk "組み立て・比べの結果の push は push_result.sh を写してから使う" 'grep -q "sh \"\$RUNNER_TEMP/push_result.sh\"" "$REPO/.github/workflows/cluster-check.yml" && grep -q "sh \"\$RUNNER_TEMP/push_result.sh\"" "$REPO/.github/workflows/unity-floors.yml"'
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"

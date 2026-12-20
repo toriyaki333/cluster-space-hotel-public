@@ -165,11 +165,7 @@ jobs:
           D="docs/debug/ci/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-cluster-${{ matrix.p }}-r${{ github.run_number }}"
           mkdir -p "$D"
           for f in cluster_report.txt times.txt status.txt unity_tail.txt unity_prepare_tail.txt license_try.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done
-          echo "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) cluster-check ${{ matrix.p }} r${{ github.run_number }} $(echo ${{ github.sha }} | cut -c1-7) 結果=$(head -c 80 "$O/status.txt" 2>/dev/null | tr '\n' ' ') → $D" >> docs/debug/ci/runs.log
           git config user.name "cluster-check (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$D" docs/debug/ci/runs.log
-          git commit -q -m "cluster に上げる前の確かめ ${{ matrix.p }} r${{ github.run_number }}($(cat "$O/status.txt" 2>/dev/null | head -c 60))" || exit 0
-          # 食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(selftest 7t)
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
-          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
+          # 結果はいつも main の今の上に置く(候補の commit を main へ運ばない。中身と理由は tools/ci/push_result.sh の頭、selftest が本当に動かす)
+          cp tools/ci/push_result.sh "$RUNNER_TEMP/push_result.sh" && sh "$RUNNER_TEMP/push_result.sh" "${{ github.ref_name }}" "cluster に上げる前の確かめ ${{ matrix.p }} r${{ github.run_number }}($(cat "$O/status.txt" 2>/dev/null | head -c 60))" "$D" docs/debug/ci/runs.log "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) cluster-check ${{ matrix.p }} r${{ github.run_number }} $(echo ${{ github.sha }} | cut -c1-7) 結果=$(head -c 80 "$O/status.txt" 2>/dev/null | tr '\n' ' ') → $D"
