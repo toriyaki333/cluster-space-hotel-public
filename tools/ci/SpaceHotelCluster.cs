@@ -8,6 +8,7 @@
 //   Editor/Validator/VenueValidator.cs(DespawnHeight はちょうど1つ・MainCamera の札のカメラは置けない)、
 //   https://docs.cluster.mu/creatorkit/en/installation/install-creatorkit (入れ方)
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -70,6 +71,70 @@ namespace SpaceHotel
             return sb.ToString();
         }
 
+        // 2026-12-20 指示 20261220132600127: cluster の中で歩く前に見る所を、組み立てたシーンの当たり判定と CCK の設定で数える(Play しない)。
+        //   公式のエディタ内プレビュー(https://docs.cluster.mu/creatorkit/en/world/testing/editor-preview)は Play で人が歩く形で、
+        //   座る・ワープの動きの記述は無い。ここは「降りる所・着く所の足元に床があり、人の大きさの箱がふさがっていないか」と「ボタンの行き先がそろうか」を見る。
+        //   人の大きさ: 高さ 1.6 m・半径 .25 m(見当。降りる所の足元から 0.35〜1.45 m を調べる)。床は足元の上 1 m から下 2 m までに当たれば有り
+        static bool Stand(Vector3 p, Transform own, out string why)
+        {
+            why = "";
+            var hits = Physics.RaycastAll(p + Vector3.up, Vector3.down, 2f, ~0, QueryTriggerInteraction.Ignore);
+            bool floor = false; foreach (var h in hits) if (own == null || !h.collider.transform.IsChildOf(own)) { floor = true; break; }
+            if (!floor) { why = "床なし"; return false; }
+            foreach (var c in Physics.OverlapCapsule(p + Vector3.up * .6f, p + Vector3.up * 1.2f, .25f, ~0, QueryTriggerInteraction.Ignore))
+                if (own == null || !c.transform.IsChildOf(own)) { why = "ふさがり " + c.name; return false; }
+            return true;
+        }
+        static string Key(Component c, string path) { var p = new SerializedObject(c).FindProperty(path); return p != null ? p.stringValue : ""; }
+        public static string PlayCheck()
+        {
+            Physics.SyncTransforms();
+            var ng = new List<string>(); var sb = new StringBuilder();
+            // 1. 座る・降りる: Ridable Item の seat と exitTransform。降りる所の足元
+            var ridT = T("ClusterVR.CreatorKit.Item.Implements.RidableItem");
+            int nSeat = 0, sOk = 0, sNoExit = 0, sBad = 0;
+            if (ridT != null) foreach (var r in UnityEngine.Object.FindObjectsByType(ridT, FindObjectsSortMode.None).Cast<Component>())
+            {
+                nSeat++; var so = new SerializedObject(r);
+                var seat = so.FindProperty("seat").objectReferenceValue as Transform; var ex = so.FindProperty("exitTransform").objectReferenceValue as Transform;
+                if (seat == null || ex == null) { sNoExit++; ng.Add($"{r.name}(降りる所なし)"); continue; }
+                if (Stand(ex.position, r.transform, out var why)) sOk++; else { sBad++; ng.Add($"{r.name}({why})"); }
+            }
+            sb.Append($"動きの確かめ(Play しない): 席 {nSeat}(降りられる {sOk}・降りる所なし {sNoExit}・足元がだめ {sBad})");
+            // 2. ボタン → ワープ: InteractItemTrigger の key と WarpPlayerGimmick の key がそろうか、着く所の足元
+            var trigT = T("ClusterVR.CreatorKit.Trigger.Implements.InteractItemTrigger"); var warpT = T("ClusterVR.CreatorKit.Gimmick.Implements.WarpPlayerGimmick");
+            var wk = new Dictionary<string, Component>(); int wOk = 0, nBtn = 0, bOk = 0;
+            if (warpT != null) foreach (var w in UnityEngine.Object.FindObjectsByType(warpT, FindObjectsSortMode.None).Cast<Component>())
+            {
+                wk[Key(w, "key.key")] = w;
+                var to = new SerializedObject(w).FindProperty("targetTransform").objectReferenceValue as Transform;
+                if (to != null && Stand(to.position, null, out var why)) wOk++; else ng.Add($"{w.name}({(to == null ? "行き先なし" : why)})");
+            }
+            if (trigT != null) foreach (var t in UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>())
+            {
+                if (!t.name.StartsWith("LiftBtn")) continue; nBtn++;
+                var arr = new SerializedObject(t).FindProperty("triggers"); bool hit = false;
+                for (int i = 0; arr != null && i < arr.arraySize; i++) if (wk.ContainsKey(arr.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue)) hit = true;
+                if (hit) bOk++; else ng.Add($"{t.name}(行き先のワープが無い)");
+            }
+            sb.Append($" / ボタン {nBtn}(行き先あり {bOk}) / ワープ {wk.Count}(着く所よし {wOk})");
+            // 3. 動く物: Animator に動き(長さのある clip)があるか
+            int nAn = 0, aOk = 0;
+            foreach (var an in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
+            {
+                nAn++; var rc = an.runtimeAnimatorController;
+                if (rc != null && rc.animationClips.Any(c => c != null && c.length > 0)) aOk++; else ng.Add($"{an.name}(動きなし)");
+            }
+            sb.Append($" / 動く物 Animator {nAn}(動きあり {aOk})");
+            // 4. 出現場所の足元
+            var spT = T("ClusterVR.CreatorKit.World.Implements.SpawnPoints.SpawnPoint"); int nSp = 0, spOk = 0;
+            if (spT != null) foreach (var sp in UnityEngine.Object.FindObjectsByType(spT, FindObjectsSortMode.None).Cast<Component>())
+            { nSp++; if (Stand(sp.transform.position, sp.transform, out var why)) spOk++; else ng.Add($"{sp.name}({why})"); }
+            sb.Append($" / 出現場所 {nSp}(立てる {spOk}) / だめ {ng.Count}");
+            if (ng.Count > 0) sb.Append("\n  だめな所(先頭 12): " + string.Join(" / ", ng.Take(12)));
+            return sb.ToString();
+        }
+
         public static void Check()
         {
             var t0 = DateTime.Now; var rep = new StringBuilder(); string status = "ng";
@@ -122,6 +187,7 @@ namespace SpaceHotel
                 if (UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Length == 0) rep.AppendLine("音: なし");
                 rep.AppendLine(SpaceHotelBuilder.SeatReport);
                 rep.AppendLine(SpaceHotelBuilder.LiftReport);
+                rep.AppendLine(PlayCheck());   // 2026-12-20 指示 20261220132600127「clusterでの確認も自動化できないか？」: 上げる前に、座る・降りる・ボタン・ワープ・動く物を数で確かめる
                 rep.AppendLine(Stats());   // 2026-12-15 [色] 質問「ワールドのオブジェクト数はどれくらい」・指示 20261215121400077「重い」: 実測の数   // 2026-12-15 [2F〜7F] 座れる椅子の数(指示 20261215090800068)
 
                 // 2. 落ちた時の高さ: 建物(1000 m を超える空・地球は除く)の一番下から 20 m 下

@@ -78,3 +78,5 @@ namespace UnityEditor { public partial class SerializedProperty{ public int intV
 namespace UnityEngine { public partial class Transform{ public Transform root => this; } }
 // 2026-12-20 指示 20261220120400116: 色だけ違う材質をまとめる(Builder.ColMergeMat)。Material(Material) は ScriptReference の UnityEngine.Material の写しの作り方
 namespace UnityEngine { public partial class Material { public Material(Material source) : this((Shader)null) {} } }
+// 2026-12-20 指示 20261220132600127: 上げる前の動きの確かめ(SpaceHotelCluster.PlayCheck)。Unity 6 の形(ScriptReference の Physics.RaycastAll・Physics.OverlapCapsule・Object.FindObjectsByType(Type, FindObjectsSortMode))
+namespace UnityEngine { public enum QueryTriggerInteraction{UseGlobal,Ignore,Collide} public partial class Transform{ public bool IsChildOf(Transform p)=>false; } public partial class Physics{ public static RaycastHit[] RaycastAll(Vector3 o,Vector3 d,float m,int l,QueryTriggerInteraction q)=>null; public static Collider[] OverlapCapsule(Vector3 a,Vector3 b,float r,int l,QueryTriggerInteraction q)=>null; } }

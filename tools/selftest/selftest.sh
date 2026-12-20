@@ -373,11 +373,14 @@ chk "要約に光をまとめる前の重さの行が出る(回4 の要約の段
 chk "要約に軽量化の目標の行と描く回数の内訳が出る(指示 00116)" 'grep -q "^軽量化の目標(docs/weight-goals.md): 描く回数 最大 50 → 100 以下 済" "$WG/o/summary.md" && grep -q "^  描く回数の内訳(01 入口、多い順): Seats 30" "$WG/o/summary.md"'
 chk "比べの段(SpaceHotelFloors)が場所ごとの重さを数えて報告に書く" 'grep -q "static Weight Measure(Camera cam)" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs" && grep -q "重さ(全 {ws.Count} か所)" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs"'
 SM="$W/sm"; mkdir -p "$SM/tools/world" "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9" "$SM/docs/debug/floors/2026-12-15-abcdef1-r9"; cp "$REPO/tools/world/world.env" "$SM/tools/world/"
-printf 'CCK の検査: 通った\n座れる椅子: 3 席\n合計 20.0 MB・1 個\n空: スカイボックス SpaceHotel/G0Sky・まわりの光 Trilight・描く範囲 6000 m を超える形 0 個\n全体: 1 秒 / 結果: ok\n' > "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9/cluster_report.txt"; echo ok > "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9/status.txt"
+printf 'CCK の検査: 通った\n座れる椅子: 3 席\n合計 20.0 MB・1 個\n空: スカイボックス SpaceHotel/G0Sky・まわりの光 Trilight・描く範囲 6000 m を超える形 0 個\n動きの確かめ(Play しない): 席 3(降りられる 2・降りる所なし 0・足元がだめ 1) / ボタン 0(行き先あり 0) / ワープ 0(着く所よし 0) / 動く物 Animator 0(動きあり 0) / 出現場所 1(立てる 1) / だめ 1\n  だめな所(先頭 12): Seat_1F_piano_000(床なし)\n全体: 1 秒 / 結果: ok\n' > "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9/cluster_report.txt"; echo ok > "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9/status.txt"
 printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n' > "$SM/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"; echo ok > "$SM/docs/debug/floors/2026-12-15-abcdef1-r9/status.txt"
 python3 -I "$REPO/tools/world/summary.py" "$SM" --sha abcdef1 --run 9 --results '{"check":"success","floors":"success"}' --out "$SM/o" > /dev/null 2>&1
 chk "要約: 60 行まで・BGM の行が無い組み立てを ng にして見る所に出す" '[ "$(wc -l < "$SM/o/summary.md")" -le 60 ] && head -1 "$SM/o/summary.md" | grep -q ": ng$" && grep -q "無い行 ^音: BGM" "$SM/o/summary.md" && grep -q "| 1F | 1 | 0.900 | 4.0 |" "$SM/o/summary.md"'
 chk "要約に空(スカイボックス)の行が出る" 'grep -q "^  空: スカイボックス SpaceHotel/G0Sky" "$SM/o/summary.md"'
+# 2026-12-20 指示 20261220132600127「clusterでの確認も自動化できないか？」: 上げる前の動きの確かめ(席・ボタン・ワープ・動く物)が報告と要約に出て、だめが増えたら採否で捨てる
+chk "上げる前の動きの確かめが SpaceHotelCluster にあり報告に書く" 'grep -q "rep.AppendLine(PlayCheck())" "$REPO/tools/ci/SpaceHotelCluster.cs" && grep -q "public static string PlayCheck()" "$REPO/tools/ci/SpaceHotelCluster.cs"'
+chk "要約に動きの確かめとだめな所の行が出る" 'grep -q "^  動きの確かめ(Play しない): 席 3" "$SM/o/summary.md" && grep -q "Seat_1F_piano_000(床なし)" "$SM/o/summary.md" && grep -q "\"play_ng\": 1" "$SM/o/summary.json"'
 
 # 2026-12-20 [予約表] 指示 20261218035500099・00101(相手の回は決めて渡す: runs.log の一番新しい ok は回るたびに変わり、予約表 r1 で取り込みの後の自己テストが落ちた)。直しの採否は数字で Actions が決める。回4(13・23 の形が下がった)を捨てると決められるか
 chk "予約表の採否: 回4 を捨てる(13 窓の外・23 ピアノの形、2F〜7F の平均)" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-15-e2a9ccf-r4/summary.json" "$REPO/docs/debug/pipeline/2026-12-15-69a0f78-r3/summary.json" > "$CW/jd.txt" && grep -q "^- 13 窓の外" "$CW/jd.txt" && grep -q "^- 23 " "$CW/jd.txt" && grep -q "2F〜7F の形の平均" "$CW/jd.txt"'
@@ -436,6 +439,9 @@ chk "採否: 描く回数が増えた回(r13 升目)も、三角形が増えた�
 RB="$W/rb"; for r in 2026-12-20-2d1968b-r12 2026-12-20-0d144e2-r13; do mkdir -p "$RB/docs/debug/pipeline/$r"; cp "$REPO/docs/debug/pipeline/$r/summary.json" "$RB/docs/debug/pipeline/$r/"; done
 printf 'x 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-2d1968b-r12\nx 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-0d144e2-r13\nx 戻した r13 → docs/debug/pipeline/2026-12-20-0d144e2-r13\n' > "$RB/docs/debug/pipeline/runs.log"
 chk "採否: main から戻した回(r13)は比べる相手に選ばない" 'python3 -I "$REPO/tools/world/judge.py" "$RB" "$RB/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > "$RB/o.txt"; grep -q "比べた相手: なし" "$RB/o.txt" || ! grep -q "0d144e2-r13" "$RB/o.txt"'
+PV="$W/pv"; mkdir -p "$PV/a" "$PV/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'
+printf '{"ok": true, %s, "cluster": {"windows": {"play_ng": 3}}}' "$V" > "$PV/a/summary.json"; printf '{"ok": true, %s, "cluster": {"windows": {"play_ng": 1}}}' "$V" > "$PV/b/summary.json"
+chk "採否: 動きの確かめのだめが相手より増えた回は捨てる・同じなら採る" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$PV/a/summary.json" "$PV/b/summary.json" > "$PV/o.txt" && grep -q "1 → 3 に増えた" "$PV/o.txt" && python3 -I "$REPO/tools/world/judge.py" "$REPO" "$PV/b/summary.json" "$PV/b/summary.json" > /dev/null'
 chk "採否: 比べた場所が相手より少ない回は捨てる" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$JV/a/summary.json" "$JV/b/summary.json" > "$JV/o.txt" && grep -q "相手の 2 か所より少ない" "$JV/o.txt"'
 
 # 2026-12-20 指示 20261220134100129「ブラウザでテストしたい」: 宇宙ホテルのブラウザ版に座る・ワープの仕掛けが入り、文法が通り、自動の試しが template-shot で回る
