@@ -14,9 +14,13 @@ base = None
 if len(sys.argv) > 3: base = json.load(open(sys.argv[3], encoding="utf-8")); bp = os.path.relpath(os.path.dirname(sys.argv[3]), R)
 if base is None:   # 一番新しい ok の回のうち、比べた場所が一番多い回(見本の画が欠けた回 ac1c4ec の後の r10・r11 を相手にしない)
     oks = []
-    for l in reversed(open(os.path.join(R, "docs/debug/pipeline/runs.log"), encoding="utf-8").read().splitlines()):
+    LG = open(os.path.join(R, "docs/debug/pipeline/runs.log"), encoding="utf-8").read().splitlines()
+    # 2026-12-20 指示 20261220131400126: r13 を main から戻した後も、r13 を比べる相手に選び、r14 を「三角形が増えた」で捨てた。
+    #   main から戻した回は runs.log に「戻した → その回の場所」と書き、相手に選ばない
+    back = {m.group(1) for m in (re.search(r"戻した .*→ (docs/debug/pipeline/\S+)$", l) for l in LG) if m}
+    for l in reversed(LG):
         m = re.search(r"結果=ok .*→ (docs/debug/pipeline/\S+)$", l)
-        if m and os.path.abspath(os.path.join(R, m.group(1))) != os.path.abspath(os.path.dirname(CAND)):
+        if m and m.group(1) not in back and os.path.abspath(os.path.join(R, m.group(1))) != os.path.abspath(os.path.dirname(CAND)):
             try: oks.append((m.group(1), json.load(open(os.path.join(R, m.group(1), "summary.json"), encoding="utf-8"))))
             except (OSError, ValueError): continue
     if oks:

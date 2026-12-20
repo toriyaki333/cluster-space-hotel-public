@@ -14,6 +14,7 @@
 // 座る所: 組の真上から下へ光線を当てて最初に当たった面(座面の上)。向き: 背もたれ(組の中で一番上まである物)から座面の中心へ。
 //   背もたれの無い物: 組の中ならその組の原点の方(ピアノの椅子は鍵盤の方)、それ以外は建物の真ん中の方(バーの椅子はバーの方)
 // 使える範囲の箱: 椅子の形の点を座る所の向きで測った箱(+2 cm)。
+// 2026-12-20 指示 20261220140400130(コーディネーター「ピアノの長椅子の降りる所を作る」): 探す遠さを 1.6 m から 3 m に。ピアノは台の上で、見本は台のまわり半径 2.3(歩きの座標、script.js の obs(sp.x,sp.z,2.3,y))を歩けない所にしていて、1.6 m の中に床が無かった
 // 降りる所: 座る所から 前・後ろ・右・左 に 5 cm ずつ離し、箱の外で、見本の歩ける床(heights、歩きの座標 = 世界 ÷ HK)が椅子の床の高さ ±0.3 m にある最初の点(1.6 m まで)
 // 出力(三つの座標は見本の世界の座標。Unity では z を反転する): Assets/SpaceHotel/Data/seats.json
 //   {"seats":[{"f":階(1〜7),"k":種類,"s":[座る所],"fw":[向き x,z],"c":[箱の中心],"z":[箱の大きさ 右,上,前],"e":[降りる所 or 空]}…],"count":{…}}
@@ -49,7 +50,7 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatri
     const fy=S.y+lo[1]+.02;   // 椅子の床 = 形の一番下
     const c=S.clone().add(R.clone().multiplyScalar((lo[0]+hi[0])/2)).add(new THREE.Vector3(0,(lo[1]+hi[1])/2,0)).add(F.clone().multiplyScalar((lo[2]+hi[2])/2));
     let e=null;const dirs=[[F,hi[2]],[F.clone().negate(),-lo[2]],[R,hi[0]],[R.clone().negate(),-lo[0]]];
-    for(let d=.05;d<=1.6&&!e;d+=.05)for(const[dv,ext]of dirs){if(d<ext+.15)continue;const p=S.clone().add(dv.clone().multiplyScalar(d));const H=window.__heights(p.x/HK,p.z/HK)||[];const h=H.find(h=>Math.abs(h-fy)<.3);if(h!==undefined){e=[p.x,h,p.z];break}}
+    for(let d=.05;d<=3&&!e;d+=.05)for(const[dv,ext]of dirs){if(d<ext+.15)continue;const p=S.clone().add(dv.clone().multiplyScalar(d));const H=window.__heights(p.x/HK,p.z/HK)||[];const h=H.find(h=>Math.abs(h-fy)<.3);if(h!==undefined){e=[p.x,h,p.z];break}}
     let f=0;for(let i=0;i<FL.length;i++)if(FL[i]<=fy+3)f=i;   // 7F の低い輪(FL[6]-S7.d)も 7F
     const r=x=>Math.round(x*1000)/1000;
     seats.push({f:f+1,k,s:[S.x,S.y,S.z].map(r),fw:[F.x,F.z].map(r),c:[c.x,c.y,c.z].map(r),z:[hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]].map(r),e:e?e.map(r):[]})};
