@@ -40,7 +40,7 @@ namespace SpaceHotel
         // 1つの Unity の形にまとめる単位
         class Grp
         {
-            public string name; public Material mat; public MeshTopology topo = MeshTopology.Triangles; public bool gen, collide, mirror; public Transform parent;
+            public string name; public Material mat; public MeshTopology topo = MeshTopology.Triangles; public bool gen, collide, mirror, colIn; public Transform parent;
             public List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
             public List<Vector2> uv = new List<Vector2>(), uv1 = new List<Vector2>();
             public List<Vector4> lp = new List<Vector4>(), ln = new List<Vector4>(), ex = new List<Vector4>();
@@ -358,10 +358,27 @@ namespace SpaceHotel
         static bool NOFOLD => Environment.GetEnvironmentVariable("SPACEHOTEL_NOFOLD") == "1";   // 1 なら前の形(Unity の点光源 25 個、光ごとに描き足す)
         // 2026-12-13 v12 候補: 光を受ける物を分ける升目の大きさ(m)。0 なら今までどおり材質ごとに1つ
         static float CELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_CELL") ?? "", out var c) ? c : 0;
+        // 2026-12-20 指示 20261220120400116(軽量化の目標: 描く回数 最大 100、docs/weight-goals.md): 色だけ違う材質を1つにまとめ、色は頂点の色に入れる。
+        //   予約表 r10 の内訳で、01 ロビーの描く回数 1042 のうち約 960 が「材質ごとに1つにまとめた形」だった(色だけ違う材質 1013 → 色を外すと 139)。
+        //   シェーダーは _Color×頂点の色(Basic.shader 34 行・SpaceHotelStd.cginc 51 行)なので、_Color を白にして色を頂点に移しても掛け算は同じ。
+        //   頂点の色は Unity が色空間の変換をしない(SetColor の _Color は Lin()→変換で見本の値に戻る)ので、見本の値(m.col)をそのまま掛ける。既定で使う。0 で外す
+        static bool MERGECOL => Environment.GetEnvironmentVariable("SPACEHOTEL_MERGECOL") != "0";
+        static readonly Dictionary<string, int> ColSig = new Dictionary<string, int>();
+        static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
+        static bool ColMergeable(Mat m, Draw d) => MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 0
+            && (m.kind == "basic" || m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext");
+        static string Sig(Mat m) => string.Join("|", m.kind, m.prog, m.map, m.emap, m.amap, m.alphaTest, m.blend, m.side, m.zw, m.zt, m.vcol, m.nofog,
+            m.metal, m.smooth, m.envI, m.frs, m.liq, m.emi == null ? "" : string.Join(",", m.emi));
+        static Material ColMergeMat(int mi, Draw d, string key)
+        {   // まとめた形の材質 = その材質の写しで _Color だけ白(色は頂点に入る)
+            if (ColMat.TryGetValue(key, out var c)) return c;
+            var mt = new Material(MakeMat(mi, d)) { name = key }; mt.SetColor("_Color", Color.white);
+            AssetDatabase.CreateAsset(mt, $"{BUILT}/{mt.name}_{matCount++}.mat"); ColMat[key] = mt; return mt;
+        }
 
         static void BuildMeshes(Transform root)
         {
-            MatCache.Clear(); matCount = 0;
+            MatCache.Clear(); ColSig.Clear(); ColMat.Clear(); matCount = 0;
             var groups = new Dictionary<string, Grp>(); var order = new List<Grp>();
             AssetDatabase.StartAssetEditing();
             try
@@ -388,10 +405,16 @@ namespace SpaceHotel
                         Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
                         key = $"m{d.m}_{d.k}_{Mathf.FloorToInt(c.x / CELL)}_{Mathf.FloorToInt(c.y / CELL)}_{Mathf.FloorToInt(c.z / CELL)}";
                     }
+                    else if (ColMergeable(m, d))
+                    {   // 色だけ違う材質をまとめる(MERGECOL、上の説明)
+                        string sg = Sig(m); if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; }
+                        key = $"c{si}_{d.k}";
+                    }
                     else key = $"m{d.m}_{d.k}";
                     if (!groups.TryGetValue(key, out var G))
                     {
-                        G = new Grp { name = key + "_" + m.kind, mat = MakeMat(d.m, d), gen = gen };
+                        bool ci = key.StartsWith("c");
+                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, key) : MakeMat(d.m, d), gen = gen, colIn = ci };
                         G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles;
                         G.collide = d.k == 0 && m.kind == "std" && d.ext == 0 && !Mov(d);   // 歩く・ぶつかるための当たり判定(不透明の止まった物だけ)
                         if (Skin(d, m)) G.skin = true; else if (Mov(d)) G.parent = AN[d.an];
@@ -499,6 +522,7 @@ namespace SpaceHotel
                     G.uv.Add(g.uv >= 0 ? new Vector2(F(g.uv, i * 2), F(g.uv, i * 2 + 1)) : Vector2.zero);
                     Color c = Color.white;
                     if (vcol) c = new Color(F(g.col, i * g.colS), F(g.col, i * g.colS + 1), F(g.col, i * g.colS + 2), g.colS > 3 ? F(g.col, i * g.colS + 3) : 1);
+                    if (G.colIn && m != null) c *= new Color(m.col[0], m.col[1], m.col[2], m.col.Length > 3 ? m.col[3] : 1);   // 色をまとめた形: 材質の色を頂点へ(MERGECOL)
                     G.col.Add(c * ic);
                     if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(new Vector4(ln.x, ln.y, ln.z, 0)); G.ex.Add(new Vector4(g.ex >= 0 ? F(g.ex, i) : 0, 0, 0, 0)); }
                 }
