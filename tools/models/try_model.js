@@ -40,9 +40,15 @@ async function place(mode,one){return pg.evaluate(async ([C,mode,one])=>{const {
   if(!T.gltf){const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');T.gltf=await new Promise((ok,ng)=>new GLTFLoader().load(C.model,ok,undefined,ng))}
   if(!one){for(const m of T.hits)m.visible=false;if(T.placed)for(const o of T.placed)scene.remove(o);T.placed=[]}const mats=new Set();let tri=0;
   const CEN=one?new THREE.Vector3():T.c,DY=one?0:C.place.dy,DIRS=one?[new THREE.Vector3(0,0,1)]:T.dirs,OUTG=new THREE.Group();OUTG.name=`${C.export||'model'}_${mode}`;
-  const paint=mt=>{const n=(mt.name||'').toLowerCase();const rule=C.paint.find(p=>new RegExp(p.match,'i').test(n))||C.paint[C.paint.length-1];
-    const o=new THREE.MeshStandardMaterial({color:new THREE.Color(rule.color),roughness:rule.roughness,metalness:rule.metalness,normalMap:mt.normalMap||null,map:rule.keepMap?mt.map:null});mats.add(`${mt.name}→${rule.name}`);return o};
-  const paintRule=(rule,mt)=>{mats.add(`${mt.name}(高さ ${rule.y} m より下)→${rule.name}`);return new THREE.MeshStandardMaterial({color:new THREE.Color(rule.color),roughness:rule.roughness,metalness:rule.metalness,normalMap:mt.normalMap||null})};
+  // 色を変える時は元の材質を写し(絵・両面などは全部そのまま)、色の絵だけを「柄の明るさを残して色を掛けた絵」に差し替える。
+  // 元の絵は外さない(2026-12-20 指示 20261220174500145「困るよ勝手にはがさないで」: 前は新しい材質を作って色の絵・ほかの絵・両面を落としていた)
+  T.dyed=T.dyed||{};const dye=(tex,hex)=>{if(!tex||!tex.image)return tex;const k=tex.uuid+hex;if(T.dyed[k])return T.dyed[k];const im=tex.image,w=im.width,h=im.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h),a=d.data;let sum=0;for(let i=0;i<a.length;i+=4)sum+=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];const mean=sum/(a.length/4)||1;
+    const c=new THREE.Color(hex),t=[c.r,c.g,c.b].map(v=>v*255);for(let i=0;i<a.length;i+=4){const L=(.2126*a[i]+.7152*a[i+1]+.0722*a[i+2])/mean;a[i]=Math.min(255,t[0]*L);a[i+1]=Math.min(255,t[1]*L);a[i+2]=Math.min(255,t[2]*L)}   // 柄の明暗(平均との比)を残し、平均が指定の色になるよう染める
+    x.putImageData(d,0,0);const o=new THREE.CanvasTexture(cv);for(const f of ['wrapS','wrapT','flipY','colorSpace','channel','repeat','offset','minFilter','magFilter'])if(f in tex)o[f]=tex[f]&&tex[f].clone?tex[f].clone():tex[f];o.name=(tex.name||'diff')+'_'+hex.replace('#','');o.needsUpdate=true;return T.dyed[k]=o};
+  const recolor=(mt,rule,label)=>{const o=mt.clone();o.map=dye(mt.map,rule.color);o.color.set(mt.map?0xffffff:rule.color);o.name=`${mt.name}_${label}`;mats.add(`${mt.name}→${rule.name}(元の絵 ${['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'].filter(k=>mt[k]).length} 枚を残し、色の絵だけ染めた)`);return o};
+  const paint=mt=>{const n=(mt.name||'').toLowerCase();const rule=C.paint.find(p=>new RegExp(p.match,'i').test(n))||C.paint[C.paint.length-1];return recolor(mt,rule,'dyed')};
+  const paintRule=(rule,mt)=>recolor(mt,rule,`below${rule.y}`);
   // 高さで塗り分ける(モデルの材質が1つしか無く、脚を名前で分けられない時): 三角形の一番高い点が線より下なら 2 つ目の材質
   const split=(g,Y)=>{const P=g.attributes.position,I=g.index?g.index.array:[...Array(P.count).keys()],a=[],b=[];for(let i=0;i<I.length;i+=3){const t=[I[i],I[i+1],I[i+2]];(Math.max(...t.map(k=>P.getY(k)))<Y?b:a).push(...t)}
     g.setIndex([...a,...b]);g.clearGroups();g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1);return b.length/3};
@@ -61,6 +67,6 @@ async function place(mode,one){return pg.evaluate(async ([C,mode,one])=>{const {
 const put=await place('straight');console.log('並べた:',JSON.stringify(put),await where());await frames();await shoot('後_並べた');
 if(CFG.bend){const pb=await place('bend');console.log('曲げた:',JSON.stringify(pb),await where());await frames();await shoot('後_曲げた')}
 // 3. Blender で開くための glb(1台、塗り直した物)。元のモデルは workflow が配布元の形のまま置く
-const EX=[];if(CFG.export){for(const mode of ['straight',...(CFG.bend?['bend']:[])]){const r=await place(mode,true);const f=`${CFG.export}_${mode==='bend'?'bent':'purple_gold'}.glb`;fs.writeFileSync(path.join(OUT,f),Buffer.from(r.glb,'base64'));EX.push(`${f} ${Math.round(r.bytes/1024)} KB`)}console.log('書き出した:',EX.join('・'))}
+const EX=[];if(CFG.export){for(const mode of ['straight',...(CFG.bend?['bend']:[])]){const r=await place(mode,true);const f=`${CFG.export}_${mode==='bend'?'bent':'purple_gold'}.glb`;const buf=Buffer.from(r.glb,'base64');fs.writeFileSync(path.join(OUT,f),buf);const js=JSON.parse(buf.slice(20,20+buf.readUInt32LE(12)).toString());EX.push(`${f} ${Math.round(r.bytes/1024)} KB 絵 ${(js.images||[]).length} 枚`)}console.log('書き出した:',EX.join('・'))}
 const line=`置き換えの試し(${CFG.name}): 元の形 ${found.n} 個(三角形 ${found.tri})・座る所 ${found.seats} → モデル ${put.copies} 個(1 個 三角形 ${put.tri}、合計 ${put.tri*put.copies})・大きさ ${put.size.join('×')} m・塗り直し ${put.mats.join(' / ')}${CFG.bend?`・曲げ: 弧 ${CFG.bend.span} 度(半径 ${CFG.place.r} m の所で長さ ${(CFG.bend.span*Math.PI/180*CFG.place.r).toFixed(2)} m、元の幅の ${(CFG.bend.span*Math.PI/180*CFG.place.r/put.size[0]).toFixed(2)} 倍)`:''}`;
 console.log(line);if(EX.length)fs.writeFileSync(path.join(OUT,'export.txt'),EX.join('\n')+'\n');fs.writeFileSync(path.join(OUT,'report.txt'),line+'\n');await b.close();srv.close()})().catch(e=>{console.log('止まった:',e&&e.stack||e);process.exit(1)});

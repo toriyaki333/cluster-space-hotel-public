@@ -49,6 +49,7 @@ jobs:
             n=$(basename "$f" .json); m=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['model'].split('/')[1])" "$f"); O=/tmp/out/$m; mkdir -p "$O/original"
             cp -r /tmp/sh/site/models/$m/. "$O/original/"
             cp /tmp/try/$n/*.glb "$O/" 2>/dev/null || true
+            python3 tools/models/image_guard.py "$O/original/${m}_1k.gltf" "$O"/*.glb   # 元の絵を外していないか(指示 20261220174500145)
             curl -sSfL "https://api.polyhaven.com/info/$m" -o /tmp/info.json
             python3 - "$m" "$O" <<'PY'
           import json,sys
@@ -68,7 +69,7 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y blender python3-numpy >/dev/null   # r7: glTF の読み込みが numpy を使い、無くて .blend が1つもできなかった && blender --version | head -1
           for O in /tmp/out/*/; do m=$(basename "$O")
             blender -b --factory-startup --python tools/models/to_blend.py -- "$O/original/${m}_1k.gltf" "$O/${m}_original.blend" 2>&1 | grep -E "^blend:|Error" || true
-            for g in "$O"/*.glb; do blender -b --factory-startup --python tools/models/to_blend.py -- "$g" "${g%.glb}.blend" 2>&1 | grep -E "^blend:|Error" || true; done
+            W=$(python3 -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('images',[])))" "$O/original/${m}_1k.gltf"); for g in "$O"/*.glb; do blender -b --factory-startup --python tools/models/to_blend.py -- "$g" "${g%.glb}.blend" "$W" 2>&1 | grep -E "^blend:|Error|だめ" || true; done
             ls -la "$O" "$O/original"
             n=$(ls "$O"/*.blend 2>/dev/null | wc -l); g=$(ls "$O"/*.glb | wc -l); echo ".blend $n 個(元 1 + glb $g)"; [ "$n" -eq $((g+1)) ] || { echo "::error::.blend が足りない"; exit 1; }
           done

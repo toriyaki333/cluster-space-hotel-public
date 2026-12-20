@@ -398,6 +398,16 @@ chk "座れる席の数が決めた数(274・1F sofa 22 など)で、seats.js �
 SC="$W/sc"; mkdir -p "$SC/Assets/SpaceHotel/Data" "$SC/tools/export"; cp "$REPO/tools/export/make_site.py" "$SC/tools/export/"
 sed 's/i+=28)/i+=14)/' "$REPO/tools/export/seats.js" > "$SC/tools/export/seats.js"; cp "$REPO/Assets/SpaceHotel/Data/seats.json" "$SC/Assets/SpaceHotel/Data/"
 chk "わざと seats.js のソファを 14 枚ごとのままにすると失敗する" '! python3 -I "$REPO/tools/selftest/seat_count.py" "$SC" > /dev/null'
+# 2026-12-20 指示 20261220174500145「困るよ勝手にはがさないで」: Sofa 02 を紫と金に塗る時、新しい材質を作って元の絵(布の柄)を外した。元の絵の数より少ない出力で止める
+IG=$(mktemp -d); python3 -I -c "
+import json,struct,sys
+d=sys.argv[1];json.dump({'images':[{},{},{}]},open(d+'/a.gltf','w'))
+def glb(p,n):
+    j=json.dumps({'images':[{}]*n}).encode();j+=b' '*(-len(j)%4);open(p,'wb').write(b'glTF'+struct.pack('<II',2,20+len(j))+struct.pack('<I',len(j))+b'JSON'+j)
+glb(d+'/few.glb',1);glb(d+'/ok.glb',4)" "$IG"
+chk "モデルの見張り: 元の絵 3 枚から 4 枚の glb は通る" 'python3 -I "$REPO/tools/models/image_guard.py" "$IG/a.gltf" "$IG/ok.glb" > /dev/null'
+chk "わざと元の絵 3 枚から 1 枚に減らした glb を出すと失敗する(r5 の形)" '! python3 -I "$REPO/tools/models/image_guard.py" "$IG/a.gltf" "$IG/few.glb" > /dev/null'
+chk "モデルを塗る道具は元の材質を写して絵を残す(新しい材質を作らない)・try-model が見張りを呼ぶ・CLAUDE.md に決まり" '! grep -q "new THREE.MeshStandardMaterial" "$REPO/tools/models/try_model.js" && grep -q "mt.clone()" "$REPO/tools/models/try_model.js" && grep -q "image_guard.py" "$REPO/.github/workflows/try-model.yml" && grep -q "元のテクスチャを本人に聞かずに外さない" "$REPO/CLAUDE.md"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"
 chk "わざと席を 295 にすると失敗する" '! python3 -I "$REPO/tools/selftest/seat_count.py" "$SC" > /dev/null'
 
