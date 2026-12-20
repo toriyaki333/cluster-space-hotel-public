@@ -407,3 +407,4 @@
 - 2026-12-20 20:21 [予約表/バッチ化] 指示 00156: 予約表に 7F の椅子を減らす試し(坂に近い 27 脚、試しだけ・main に入れない)を積んだ。確かめ: 未確かめ(予約表の回を待つ)
 - 2026-12-20 20:41 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 18 分・Actions 29 分・Claude 0 回・docs/debug/pipeline/2026-12-20-5c7e749-r23。確かめ: docs/debug/pipeline/2026-12-20-5c7e749-r23/judge.txt
 - 2026-12-20 20:41 [予約表/バッチ化] 指示 00156: 予約表に、椅子を減らした形＋升目ごとに分けて描く直しの試し(main に入れない)を積んだ。確かめ: 未確かめ(予約表の回を待つ)
+- 2026-12-20 20:51 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-20-37d4a7c-r24。確かめ: docs/debug/pipeline/2026-12-20-37d4a7c-r24/judge.txt
