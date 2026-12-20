@@ -14,3 +14,5 @@
 - 直しは予約表で回す(段 ref。Claude は見本をブラウザで見に行かず、compare.md の行だけ読む)
 - 見本の zip は `preview/` にこのフォルダの中身を入れて作る(world.env の PREVIEW_ZIP)
 - 座る所: 部品の `userData.seat` に置く(書き出しの seats.js に合わせるのは、次のワールドの最初の回で確かめる)
+
+開く場所(Pages): https://toriyaki333.github.io/cluster-space-hotel-public/ (2026-12-20 Source を GitHub Actions にした後)
