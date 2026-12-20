@@ -381,7 +381,9 @@ QT="$CW/q.txt"; printf '# x\n待ち claude/a windows\n待ち bad;x windows\n' > 
 chk "予約表: 先頭の待ちを回し中にし、形の違う行は ng にする" 'python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^branch=claude/a" && python3 -I "$REPO/tools/world/queue.py" mark "$QT" claude/a 済 x && python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^found=0" && grep -q "^ng bad;x" "$QT" && grep -q "^済 claude/a" "$QT"'
 printf '#x\n待ち claude/b windows export,check,floors # m\n待ち claude/c windows rm # bad\n' > "$QT"
 chk "予約表: 段(export など)を読み、知らない段の行は ng にする" 'python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^steps=,export,check,floors," && python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^found=0" && grep -q "^ng claude/c" "$QT"'
-chk "予約表: 候補に main を取り込んでから組み、実測を自動で書く" 'grep -q "git merge -q --no-edit origin/main" "$REPO/.github/workflows/world-queue.yml" && grep -q "minutes.py . --run" "$REPO/.github/workflows/world-queue.yml" && grep -q "予約表 Actions" "$REPO/.github/workflows/world-queue.yml"'
+# 2026-12-20 指示 20261220103700111: 取り込みの段を文字の grep だけで見張り、公開用の1回目で止まった。pick.sh を手元の origin で本当に動かす
+chk "予約表: 候補に main を取り込む pick.sh が本当に動く(queue.txt が違う候補・食い違う候補)" 'sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$CW/pick.txt" 2>&1 && grep -q "sh tools/world/pick.sh" "$REPO/.github/workflows/world-queue.yml"'
+chk "予約表: 実測を自動で書く" 'grep -q "minutes.py . --run" "$REPO/.github/workflows/world-queue.yml" && grep -q "予約表 Actions" "$REPO/.github/workflows/world-queue.yml"'
 # 2026-12-20 [予約表]: 回5 windows は場所を空ける rm と Docker を取るのを同時に始め、残り 5.6G で層を広げられず止まった。消し終えてから取る形を見張る
 chk "Docker を取る手順は、場所を空けてから取る(別々の nohup にしない)" '! grep -l "nohup sudo rm -rf" "$REPO"/.github/workflows/*.yml | xargs -r grep -l "docker pull" | grep -q .'
 chk "CLAUDE.md にコマンドの出力は RTK を通す決まり・根本原因の決まり" 'grep -q "RTK を通す" "$REPO/CLAUDE.md" && grep -q "根本原因" "$REPO/CLAUDE.md"'

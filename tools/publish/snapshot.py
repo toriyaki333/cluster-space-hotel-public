@@ -69,6 +69,12 @@ if push:
     # 前の写しは木だけ取る(中身の blob は取らない。293 MB を落とさずに、どれが向こうにあるかだけ分かる)
     has = git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", "main").returncode == 0
     if has: git("reset", "-q", "--mixed", "FETCH_HEAD", check=True)
+    # 2026-12-20 指示 20261220103700111: 公開用で予約表が回ると、公開用の main に結果が足される。戻さずに main を写すと消えるので止める(tools/publish/pull_back.py)
+    if has and branch == "main":
+        top = git("log", "-1", "--format=%H%n%s", "FETCH_HEAD", capture_output=True, text=True).stdout.split("\n")
+        pf = os.path.join(repo, "tools", "publish", "pulled.txt"); pulled = open(pf).read().strip() if os.path.exists(pf) else ""
+        if not top[1].startswith("宇宙ホテル 公開用の写し") and top[0] != pulled:
+            sys.exit(f"止める: 公開用の main に写しの後の commit がある({top[0][:7]})。先に python3 tools/publish/pull_back.py {push} で戻す")
     git("add", "-A", check=True)
     if has and git("-c", "diff.renames=false", "diff", "--cached", "--quiet").returncode == 0: print("公開用と中身が同じ。送る物は無い"); sys.exit(0)
     git("commit", "-q", "-m", f"宇宙ホテル 公開用の写し(作業用の {head} から{'' if branch == 'main' else '、予約表の候補 ' + branch}) [skip ci]", check=True)
