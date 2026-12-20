@@ -113,6 +113,9 @@ jobs:
               else grep "失敗:" /tmp/st.log; tail -n 20 /tmp/cc.log; tail -n 20 /tmp/st.log; git reset -q --hard "$H"; N="自己テストが通らず入れない: $D"; fi
             else git merge --abort; N="main と食い違い入れない: $D"; fi
           fi
+          # 2026-12-20 指示 20261220223700157: 捨てた回(r22)・試しだけの回(r23〜r26)も「結果=ok」のまま残り、次の採否の比べる相手になった(main に無い形と比べていた)。
+          #   main に入らなかった回は runs.log に「戻した → その回」を書き、judge.py が相手に選ばないようにする
+          if [ "$S" != 済 ] || [ -n "${{ needs.pick.outputs.trial }}" ]; then echo "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) 戻した (main に入れていない: $S) → $D" >> docs/debug/pipeline/runs.log; fi
           python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" "$S" "$N・$M"
           echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [予約表 Actions] $B: $S($V)・$M・Claude 0 回・$D。確かめ: $D/judge.txt" >> docs/worklog.md
           git commit -q -am "予約表: $B は $S [skip ci]"
