@@ -25,4 +25,9 @@ g checkout -q -B main origin/main; printf '待ち claude/w windows # m\n' >> too
 g checkout -q -b w origin/main; mkdir -p .github/workflows; echo x > .github/workflows/a.yml; g add -A; g commit -qm w; g push -q origin HEAD:claude/w; g checkout -q main
 : > "$T/out"; GITHUB_OUTPUT="$T/out" sh tools/world/pick.sh > "$T/log" 2>&1 || { cat "$T/log"; exit 1; }
 grep -q "^found=0" "$T/out"; git fetch -q origin; git show origin/main:tools/world/queue.txt | grep -q "^ng claude/w .*workflow"
+# 書き出しの出力(Assets/SpaceHotel/Data など)だけが食い違う候補: 候補の側を取って進む(2026-12-20 指示 20261220223700157)
+g checkout -q -B main origin/main; mkdir -p Assets/SpaceHotel/Data; mkdir -p docs/ref; echo M > Assets/SpaceHotel/Data/s.json; echo M > docs/ref/01_ロビー.jpg; printf '待ち claude/d windows # m\n' >> tools/world/queue.txt; g add -A; g commit -qm q4; g push -q origin HEAD:main
+g checkout -q -b d origin/main~1; mkdir -p Assets/SpaceHotel/Data; mkdir -p docs/ref; echo C > Assets/SpaceHotel/Data/s.json; echo C > docs/ref/01_ロビー.jpg; g add -A; g commit -qm d; g push -q origin HEAD:claude/d; g checkout -q main
+: > "$T/out"; GITHUB_OUTPUT="$T/out" sh tools/world/pick.sh > "$T/log" 2>&1 || { cat "$T/log"; exit 1; }
+grep -q "^found=1" "$T/out"; git fetch -q origin; git show origin/claude/d:Assets/SpaceHotel/Data/s.json | grep -qx C; git show origin/claude/d:docs/ref/01_ロビー.jpg | grep -qx C; git merge-base --is-ancestor origin/main~1 origin/claude/d
 echo "pick.sh: 候補の取り込みと食い違いの ng・workflow の違う候補の ng が動いた"
