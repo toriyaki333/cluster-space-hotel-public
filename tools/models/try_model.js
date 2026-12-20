@@ -18,7 +18,7 @@ const frames=()=>pg.evaluate(()=>new Promise(r=>{let k=0;const f=()=>++k>=4?r():
 async function shoot(tag){for(const [i,v] of CFG.views.entries()){
   if(v.button){const n=await pg.evaluate(k=>[...document.querySelectorAll('button[data-n]')].map(b=>b.dataset.n).find(x=>x.includes(k)),v.button);if(!n){console.log('場所が無い:',v.button);continue}
     await pg.evaluate(n=>document.querySelector(`button[data-n="${n}"]`).onclick(),n);await frames()}
-  const url=await pg.evaluate(v=>{const S=window.__S,c=window.__TRY&&window.__TRY.c;const cam=S.camera,W=new S.THREE.Vector3(),set=w=>{if(cam.parent){cam.parent.updateMatrixWorld(true);cam.position.copy(cam.parent.worldToLocal(w.clone()))}else cam.position.copy(w)};if(v.from&&c)set(W.set(c.x+v.from[0],c.y+v.from[1],c.z+v.from[2]));if(v.toward&&c){cam.getWorldPosition(W);set(W.lerp(new S.THREE.Vector3(c.x,c.y+(v.lookY||0),c.z),v.toward))}if((v.from||v.toward)&&c){cam.updateMatrixWorld(true);cam.lookAt(c.x,c.y+(v.lookY||0),c.z)}S.composer.render();return S.renderer.domElement.toDataURL('image/jpeg',.9)},v);
+  const url=await pg.evaluate(v=>{const S=window.__S,c=window.__TRY&&window.__TRY.c;const cam=S.camera,W=new S.THREE.Vector3(),set=w=>{if(cam.parent){cam.parent.updateMatrixWorld(true);cam.position.copy(cam.parent.worldToLocal(w.clone()))}else cam.position.copy(w)};if(v.from&&c)set(W.set(c.x+v.from[0],c.y+v.from[1],c.z+v.from[2]));if(v.dist&&c){if(!window.__TRY.side){cam.getWorldPosition(W);window.__TRY.side=W.clone().sub(new S.THREE.Vector3(c.x,W.y,c.z)).normalize()}const d=window.__TRY.side;set(new S.THREE.Vector3(c.x+d.x*v.dist,c.y+v.up,c.z+d.z*v.dist))}if((v.from||v.dist)&&c){cam.updateMatrixWorld(true);cam.lookAt(c.x,c.y+(v.lookY||0),c.z)}S.composer.render();return S.renderer.domElement.toDataURL('image/jpeg',.9)},v);
   fs.writeFileSync(path.join(OUT,`${String(i+1).padStart(2,'0')}_${tag}_${v.name}.jpg`),Buffer.from(url.split(',')[1],'base64'))}}
 // 1. 元の形を探す(材質の色・高さ・的のまわりの範囲で)
 const found=await pg.evaluate(C=>{const {scene,THREE}=window.__S;scene.updateMatrixWorld(true);const hits=[];
@@ -29,7 +29,7 @@ const found=await pg.evaluate(C=>{const {scene,THREE}=window.__S;scene.updateMat
   const seats=hits.filter(m=>{const s=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());return Math.abs(s.y-C.seatH)<.05});
   const dirs=seats.map(m=>{const o=new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()).sub(c);o.y=0;return o.normalize()});
   let tri=0;for(const m of hits){const g=m.geometry;tri+=(g.index?g.index.count:g.attributes.position.count)/3}
-  window.__TRY={c,hits,dirs};return {n:hits.length,seats:seats.length,tri:Math.round(tri),c:[c.x,c.y,c.z]}},CFG);
+  const ang=C.angles?C.angles.map(a=>a*Math.PI/180):null;const dirs2=ang?ang.map(a=>new THREE.Vector3(Math.cos(a),0,Math.sin(a))):dirs;window.__TRY={c,hits,dirs:dirs2,dirsSeen:dirs.map(d=>Math.round(Math.atan2(d.z,d.x)*180/Math.PI))};return {seen:window.__TRY.dirsSeen,used:window.__TRY.dirs.map(d=>Math.round(Math.atan2(d.z,d.x)*180/Math.PI)),n:hits.length,seats:seats.length,tri:Math.round(tri),c:[c.x,c.y,c.z]}},CFG);
 console.log('元の形:',JSON.stringify(found));if(!found.n)throw new Error('元の形が見つからない');
 await shoot('前');
 // 置いた物が本当に的のまわりにあるか(世界の位置で)

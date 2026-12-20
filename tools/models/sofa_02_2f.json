@@ -29,11 +29,11 @@
  "paint": [
   {
    "match": ".*",
-   "name": "紫のビロード(velvet、布の絵を残す)",
+   "name": "紫のビロード(velvet)",
    "color": "#4a2a9a",
    "roughness": 0.75,
    "metalness": 0,
-   "keepMap": true
+   "keepMap": false
   }
  ],
  "views": [
@@ -44,16 +44,15 @@
   {
    "name": "近く",
    "button": "クラゲの水槽",
-   "toward": 0.45,
+   "dist": 5.5,
+   "up": 1.4,
    "lookY": 0.4
   },
   {
-   "name": "上から",
-   "from": [
-    0.01,
-    7,
-    0.01
-   ],
+   "name": "斜め上から",
+   "button": "クラゲの水槽",
+   "dist": 5,
+   "up": 4,
    "lookY": 0
   }
  ],
@@ -64,5 +63,12 @@
   "color": "#e0b25a",
   "roughness": 0.22,
   "metalness": 1
- }
+ },
+ "_r3": "r2: 4台とも同じ所に重なった(座る所から出した向きが同じ)→見本の角度 k*90+45 度(script.js の a0=k*90+12・a1=k*90+78 の真ん中)で置く。布の絵を残すと茶色が紫と掛かってほぼ黒になった→絵は外し、凹凸の絵(normalMap)だけ残す",
+ "angles": [
+  45,
+  135,
+  225,
+  315
+ ]
 }
