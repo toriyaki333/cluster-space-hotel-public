@@ -11,4 +11,4 @@ ng claude/project-thread-66ongx windows export,check,floors # 00071 看板の表
 ng claude/project-thread-66ongx windows export,check,floors # 00071 看板の表示が動く・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ。もう一度(結果の push を直した後) / main と食い違い入れない: docs/debug/pipeline/2026-12-20-5e5b958-r5・実測 11 分・Actions 21 分
 ng claude/project-thread-66ongx windows export,check,floors # 00071 看板・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ。3度目(workflow の違いを main に入れ、候補に main を取り込み直した後) / main と食い違い、候補のブランチで取り込みを直す
 ng claude/project-thread-66ongx windows export,check,floors # 00071 看板・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ。4度目(採った後の取り込みの食い違いを直した後) / workflow のファイルが main と違う(Actions からは push できない)。Claude が workflow の変更を先に main に入れ、候補に main を取り込んでから積み直す
-待ち claude/project-thread-66ongx windows export,check,floors # 00071 看板・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ。5度目
+回し中 claude/project-thread-66ongx windows export,check,floors # 00071 看板・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ。5度目
