@@ -28,7 +28,7 @@ export default async function({THREE, scene, c, y}) {
   const SG = new THREE.Group(); SG.name = 'Sofa02_2F'; const seats = [];
   const centers = []; for (let k = 0; k < 4; k++) for (const h of [-1, 1]) centers.push((k * 90 + 45 + h * SPAN / 2) * Math.PI / 180);   // 見本の弧 k*90+12〜78 度の真ん中 45 度の左右
   for (const th0 of centers) {
-    const one = new THREE.Group(); one.name = 'Sofa02_2F_one';
+    const one = new THREE.Group(); one.name = 'Sofa02_2F_one'; one.userData.seatUnit = true;
     for (const m of parts) {
       const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld); geo.translate(-mid.x, -bb.min.y, -mid.z);
       const P = geo.attributes.position, N = geo.attributes.normal, v = new THREE.Vector3(), n = new THREE.Vector3();

@@ -52,6 +52,15 @@ import shutil
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 shutil.copy(os.path.join(R, 'tools/export/sofa2f.js'), '/tmp/sh/site/sofa2f.js')
 shutil.copytree(os.path.join(R, 'docs/models/sofa_02/original'), '/tmp/sh/site/models/sofa_02', dirs_exist_ok=True)   # 配布元のままの glTF と絵(CC0)
+# 2026-12-20 指示 20261220191600155(本人「見た目を変えずにやろう」): 7F の1人掛けの椅子 64 脚(chair 10・tub 54、script.js 1349・1358 行)を ArmChair 01 そのままにする
+#   (tools/export/armchair7f.js)。見本の形は隠して入れ物に残し(建物を組む時の場所の目安)、モデルを後から入れ物に足す。机は替えない
+for o, n in [("g.add(s,b);g.position.set(x,y,z);g.rotation.y=Math.atan2(tx-x,tz-z);", "g.add(s,b);s.visible=b.visible=false;g.userData.seatKind='chair7';(window.__ARM7=window.__ARM7||[]).push(g);g.position.set(x,y,z);g.rotation.y=Math.atan2(tx-x,tz-z);"),
+             ("g.add(seat,back,bi,cush);g.position.set(x,y,z);g.rotation.y=face;", "g.add(seat,back,bi,cush);for(const q of[seat,back,bi,cush])q.visible=false;g.userData.seatKind='tub7';(window.__ARM7=window.__ARM7||[]).push(g);g.position.set(x,y,z);g.rotation.y=face;")]:
+    assert s.count(o) == 1, o
+    s = s.replace(o, n)
+s = s.replace("Promise.all(window.__ML||[]).then(()=>{", "(window.__ML=window.__ML||[]).push(import('./armchair7f.js').then(M=>M.default({THREE,groups:window.__ARM7||[]})));Promise.all(window.__ML).then(()=>{", 1)
+shutil.copy(os.path.join(R, 'tools/export/armchair7f.js'), '/tmp/sh/site/armchair7f.js')
+shutil.copytree(os.path.join(R, 'docs/models/ArmChair_01/original'), '/tmp/sh/site/models/ArmChair_01', dirs_exist_ok=True)
 open('/tmp/sh/site/script.js', 'w').write(s)
 h = z.read('SpaceHotel_handoff/preview/index.html').decode()
 i = h.find('<script type="module">'); j = h.find('</script>', i)

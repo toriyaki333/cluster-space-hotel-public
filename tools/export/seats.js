@@ -75,11 +75,11 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatri
     const NR=p.count/10,V=i=>new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);
     for(let i=14;i<NR;i+=28){const P2=V(i*10+2),P3=V(i*10+3);const S=P2.clone().add(P3).multiplyScalar(.5);const vs=[];
       for(let j=Math.max(0,i-14);j<Math.min(NR,i+14);j++)for(let k=0;k<10;k++)vs.push(V(j*10+k));add('sofa',[m],S,P2.clone().sub(P3),vs)}}
-  // 4. 後から読み込むモデル(2F 水槽まわりの Sofa 02、tools/export/sofa2f.js)。席の場所と前の向きは userData.seats([x,床,z,前x,前z])、
+  // 4. 後から読み込むモデル(2F 水槽まわりの Sofa 02 は tools/export/sofa2f.js、7F の ArmChair 01 は armchair7f.js)。席の1台(seatUnit)ごとに測る。席の場所と前の向きは userData.seats([x,床,z,前x,前z])、
   //   座面は上から当てて探す。大きさと降りる所は、その1台の形だけで測る(2026-12-20 指示 20261220185500154)
   scene.traverse(o=>{if(!o.userData||!o.userData.seats)return;const all=[];o.traverse(m=>{if(m.isMesh)all.push(m)});
     for(const[x,fy,z,fx,fz]of o.userData.seats){ray.set(new THREE.Vector3(x,fy+1.5,z),new THREE.Vector3(0,-1,0));const hit=ray.intersectObjects(all,false)[0];if(!hit)continue;
-      const ms=hit.object.parent.children.filter(m=>m.isMesh);ms.forEach(m=>inSeat.add(m));add(o.userData.seatKind||'model',ms,hit.point,new THREE.Vector3(fx,0,fz),pts(ms))}});
+      let u=hit.object;while(u&&u!==o&&!u.userData.seatUnit)u=u.parent;const ms=[];(u||o).traverse(m=>{if(m.isMesh)ms.push(m)});ms.forEach(m=>inSeat.add(m));add(o.userData.seatKind||'model',ms,hit.point,new THREE.Vector3(fx,0,fz),pts(ms))}});
   const count={};for(const q of seats){const key=q.f+'F '+q.k;count[key]=(count[key]||0)+1}
   return {seats,count,noexit:seats.filter(q=>!q.e.length).length}});
 fs.writeFileSync(OUT,JSON.stringify(res));
