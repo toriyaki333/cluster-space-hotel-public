@@ -8,6 +8,7 @@
 //   7F の椅子    CylinderGeometry(.36,.32,.45) を持つ組(1349 行)
 //   丸い椅子(7F) CylinderGeometry(.42,.38,.42) を持つ組(1358 行)
 //   バーの椅子   CylinderGeometry(.24,.24,.08) の1枚(1350 行の次、7F のバー。足の柱は同じ所の下の物)
+//   バーの椅子(1F) CylinderGeometry(.24,.22,.07) の1枚(1F の泡の水槽バーのまわり、2026-12-20 に足した)
 //   ピアノの椅子 BoxGeometry(.9,.08,.38)(1402 行。下の箱 .8×.46×.3 も同じ所)
 //   長いソファ   色 0xcfd2e2 の1本の形(1F の窓の前、652〜670 行)。1つの断面は 10 点(CS)で、座面の前の上が 2 番・後ろが 3 番。
 //                席は背中のクッション(i%14===7 の断面、665 行)ごとに1つ
@@ -38,7 +39,8 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatri
   const box=(g,w,h,d)=>g&&g.type==='BoxGeometry'&&n4(P(g).width,w)&&n4(P(g).height,h)&&n4(P(g).depth,d);
   const cyl=(g,t,bt,h)=>g&&g.type==='CylinderGeometry'&&n4(P(g).radiusTop,t)&&n4(P(g).radiusBottom,bt)&&n4(P(g).height,h);
   const GK=[['dining',m=>box(m.geometry,.46,.05,.46)],['tub1',m=>cyl(m.geometry,.5,.45,.42)],['chair7',m=>cyl(m.geometry,.36,.32,.45)],['tub7',m=>cyl(m.geometry,.42,.38,.42)]];
-  const MK=[['stool',m=>cyl(m.geometry,.24,.24,.08)],['bench',m=>box(m.geometry,.9,.08,.38)]];
+  // 2026-12-20 指示 20261220150500133「1回のバーの椅子は？」: 1F の泡の水槽バーのスツール CylinderGeometry(.24,.22,.07)(script.js の 1F バーラウンジ、PO(BR+1.05,…) に 20 度ごと)が見分けの表に無く、座れなかった
+  const MK=[['stool',m=>cyl(m.geometry,.24,.24,.08)],['stool',m=>cyl(m.geometry,.24,.22,.07)],['bench',m=>box(m.geometry,.9,.08,.38)]];
   const pts=ms=>{const o=[];const v=new THREE.Vector3();for(const m of ms){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);o.push(v.clone())}}return o};
   const ctr=m=>new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());
   const allM=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry.attributes.position)allM.push(o)});
