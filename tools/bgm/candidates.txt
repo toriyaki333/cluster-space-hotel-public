@@ -1,0 +1,7 @@
+# ホテルらしいピアノの曲の候補(2026-12-21 指示 20261221081600163・20261221081800164 本人「8ビットゲームみたいな音やめて」「ピアノの音とかいれてね」)
+# 1行に「名前 | Wikimedia Commons のファイル名」。録音の権利は bgm-candidates.yml が Commons の API で読み、
+#   パブリックドメイン・CC0・CC BY だけを残す(CC BY は作者の表記が要る。表記は docs/bgm/candidates/README.md に出す)。曲そのものは作曲家の没後 70 年を過ぎた物だけ
+nocturne | File:Frederic Chopin - Nocturne Eb major Opus 9, number 2.ogg
+gymnopedie | File:Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg
+clairdelune | File:Clair de lune (Claude Debussy) Suite bergamasque.ogg
+sarabande | File:Debussy - Sarabande from Pour le piano.ogg

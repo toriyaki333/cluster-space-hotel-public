@@ -1,0 +1,31 @@
+# ホテルらしいピアノの曲の候補を取り、権利を確かめ、聞く用の短い ogg を docs/bgm/candidates に置く
+# (2026-12-21 指示 20261221081600163・20261221081800164)。本人が選ぶまで Assets には入れない。Unity は使わない
+name: bgm-candidates
+on:
+  push:
+    branches: [main]
+    paths: [tools/bgm/candidates.txt, tools/bgm/fetch_candidates.py, .github/workflows/bgm-candidates.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: sudo apt-get install -y -q ffmpeg > /dev/null
+      - name: 候補を取る
+        run: |
+          set -o pipefail
+          rm -rf /tmp/cand && python3 -I tools/bgm/fetch_candidates.py tools/bgm/candidates.txt /tmp/cand | tee -a "$GITHUB_STEP_SUMMARY"
+          # 取れた時だけ入れ替える(ほかの試しのフォルダは消さない。selftest 7o)
+          rm -rf docs/bgm/candidates && mkdir -p docs/bgm && cp -r /tmp/cand docs/bgm/candidates
+      - name: push
+        run: |
+          git config user.name "bgm-candidates (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/bgm/candidates; git commit -q -m "ホテルらしいピアノの曲の候補(聞く用、GitHub Actions)" || exit 0
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
