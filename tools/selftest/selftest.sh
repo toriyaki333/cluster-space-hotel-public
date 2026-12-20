@@ -428,6 +428,12 @@ else chk "見本の比べ: numpy と Pillow が入らなかった(pip)" 'false';
 # 2026-12-20 指示 20261220120600121: 見本の雛形(templates/preview)の表が読めて、部品が文法として通る
 chk "見本の雛形: rooms・place・views の表が読め、place の部品が parts.js にある" 'node -e "const f=require(\"fs\"),d=\"$REPO/templates/preview/\";const p=f.readFileSync(d+\"parts.js\",\"utf8\");for(const n of [\"rooms\",\"views\"])JSON.parse(f.readFileSync(d+n+\".json\"));for(const x of JSON.parse(f.readFileSync(d+\"place.json\")))if(!new RegExp(\"\\\\b\"+x.part+\":\").test(p))process.exit(1)" && node --check "$REPO/templates/preview/parts.js" && node --check "$REPO/templates/preview/world.js"'
 
+# 2026-12-20 指示 20261220120400116: shoot-ref が撮れずに docs/ref を消したまま push し(ac1c4ec)、比べが4か所だけで「採る」になった
+chk "shoot-ref は /tmp に撮り、撮れた時だけ docs/ref を入れ替える" '! grep -q "rm -f docs/ref/\*.jpg && node" "$REPO/.github/workflows/shoot-ref.yml" && grep -q "/tmp/shot" "$REPO/.github/workflows/shoot-ref.yml" && grep -q "if: success()" "$REPO/.github/workflows/shoot-ref.yml"'
+JV="$W/jv"; mkdir -p "$JV/a" "$JV/b"; printf '{"ok": true, "views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}}' > "$JV/a/summary.json"
+printf '{"ok": true, "views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}, "02": {"floor": "2F", "name": "y", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}}' > "$JV/b/summary.json"
+chk "採否: 比べた場所が相手より少ない回は捨てる" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$JV/a/summary.json" "$JV/b/summary.json" > "$JV/o.txt" && grep -q "相手の 2 か所より少ない" "$JV/o.txt"'
+
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"

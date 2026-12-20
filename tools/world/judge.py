@@ -12,14 +12,21 @@ why = []
 if not c.get("ok"): why.append("要約が ng: " + " / ".join(c.get("look", []))[:300])
 base = None
 if len(sys.argv) > 3: base = json.load(open(sys.argv[3], encoding="utf-8")); bp = os.path.relpath(os.path.dirname(sys.argv[3]), R)
-for l in ([] if base else reversed(open(os.path.join(R, "docs/debug/pipeline/runs.log"), encoding="utf-8").read().splitlines())):
-    m = re.search(r"結果=ok .*→ (docs/debug/pipeline/\S+)$", l)
-    if m and os.path.abspath(os.path.join(R, m.group(1))) != os.path.abspath(os.path.dirname(CAND)):
-        try: base = json.load(open(os.path.join(R, m.group(1), "summary.json"), encoding="utf-8")); bp = m.group(1); break
-        except (OSError, ValueError): continue
+if base is None:   # 一番新しい ok の回のうち、比べた場所が一番多い回(見本の画が欠けた回 ac1c4ec の後の r10・r11 を相手にしない)
+    oks = []
+    for l in reversed(open(os.path.join(R, "docs/debug/pipeline/runs.log"), encoding="utf-8").read().splitlines()):
+        m = re.search(r"結果=ok .*→ (docs/debug/pipeline/\S+)$", l)
+        if m and os.path.abspath(os.path.join(R, m.group(1))) != os.path.abspath(os.path.dirname(CAND)):
+            try: oks.append((m.group(1), json.load(open(os.path.join(R, m.group(1), "summary.json"), encoding="utf-8"))))
+            except (OSError, ValueError): continue
+    if oks:
+        mx = max(len(j.get("views", {})) for _, j in oks)
+        bp, base = next((p, j) for p, j in oks if len(j.get("views", {})) == mx)
 cv, bv = c.get("views", {}), (base or {}).get("views", {})
 if not cv: why.append("比べの数字が無い")
 if base is None or not bv: why.append("比べる相手(ok の回)が無い")
+# 2026-12-20 指示 20261220120400116: 見本の画が消えた回(ac1c4ec)で比べが4か所だけになり、それでも「採る」にした。比べた場所が相手より少なければ捨てる
+if bv and len(cv) < len(bv): why.append(f"比べた場所が {len(cv)} か所で、相手の {len(bv)} か所より少ない(見本の画が欠けている)")
 grp = lambda f: "1F" if f == "1F" else "2F〜7F"
 G = {}
 for k, v in cv.items():
