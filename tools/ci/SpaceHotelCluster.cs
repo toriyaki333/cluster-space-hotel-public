@@ -93,6 +93,8 @@ namespace SpaceHotel
             var h = hs.OrderBy(x => x.distance).First(); hit = h.collider.name;
             return h.collider.transform == own || h.collider.transform.IsChildOf(own);
         }
+        static string Lay(Component c) => c == null ? "-" : $"{LayerMask.LayerToName(c.gameObject.layer)}({c.gameObject.layer})";   // mcs はローカル関数が使えない
+        static string ColS(Component c) { var cc = c == null ? null : c.GetComponent<Collider>(); return cc == null ? "なし" : $"{cc.GetType().Name} {cc.bounds.size.x:0.00}×{cc.bounds.size.y:0.00}×{cc.bounds.size.z:0.00} trigger={cc.isTrigger}"; }
         static string Key(Component c, string path) { var p = new SerializedObject(c).FindProperty(path); return p != null ? p.stringValue : ""; }
         public static string PlayCheck()
         {
@@ -127,7 +129,7 @@ namespace SpaceHotel
             }
             if (trigT != null) foreach (var t in UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>())
             {
-                if (!t.name.StartsWith("LiftBtn")) continue; nBtn++;
+                if (!t.name.StartsWith("LiftBtn") && !t.name.StartsWith("LiftDoor_")) continue; nBtn++;
                 var arr = new SerializedObject(t).FindProperty("triggers"); bool hit = false;
                 for (int i = 0; arr != null && i < arr.arraySize; i++) if (wk.ContainsKey(arr.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue)) hit = true;
                 if (hit) bOk++; else ng.Add($"{t.name}(行き先のワープが無い)");
@@ -150,7 +152,7 @@ namespace SpaceHotel
             int cBtn = 0, cBtnOk = 0, cSeat = 0, cSeatOk = 0;
             if (trigT != null) foreach (var t in UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>())
             {
-                if (!t.name.StartsWith("LiftBtn")) continue; cBtn++;
+                if (!t.name.StartsWith("LiftBtn") && !t.name.StartsWith("LiftDoor_")) continue; cBtn++;
                 var col = t.GetComponent<Collider>(); if (col == null) { ng.Add($"{t.name}(クリック: 当たり判定なし)"); continue; }
                 Vector3 to = col.bounds.center, eye = to + t.transform.forward * 1.0f;
                 if (Click(eye, to, t.transform, out var hit)) cBtnOk++; else ng.Add($"{t.name}(クリックが {hit} に当たる)");
@@ -165,6 +167,12 @@ namespace SpaceHotel
                 if (okc) cSeatOk++; else ng.Add($"{r.name}(クリックがどの向きからも {hit} に当たる)");
             }
             sb.Append($" / クリックの線: ボタン {cBtn}(届く {cBtnOk})・席 {cSeat}(届く {cSeatOk})");
+            // 2026-12-20 指示 20261220160000138「椅子に座る判定がない」: 使えたボタンと使えない椅子の設定を並べる(層・当たり判定の種類と大きさ・Item の有無)。直しの前の比べ
+            var r0 = ridT != null ? UnityEngine.Object.FindObjectsByType(ridT, FindObjectsSortMode.None).Cast<Component>().FirstOrDefault() : null;
+            var b0 = trigT != null ? UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>().FirstOrDefault(x => x.name.StartsWith("LiftBtn")) : null;
+            var itT = T("ClusterVR.CreatorKit.Item.Implements.Item");
+            sb.Append($"\n  ボタンと席の比べ: 層 ボタン {Lay(b0)}・席 {Lay(r0)} / 当たり判定 ボタン {ColS(b0)}・席 {ColS(r0)} / Item ボタン {(b0 != null && itT != null && b0.GetComponent(itT) != null)}・席 {(r0 != null && itT != null && r0.GetComponent(itT) != null)} / 席の層の数 " +
+                (ridT != null ? string.Join(",", UnityEngine.Object.FindObjectsByType(ridT, FindObjectsSortMode.None).Cast<Component>().GroupBy(x => LayerMask.LayerToName(x.gameObject.layer)).Select(g => $"{g.Key} {g.Count()}")) : "-"));
             sb.Append($" / 出現場所 {nSp}(立てる {spOk}) / だめ {ng.Count}");
             // 送る先と受け手の種類(CCK の列挙の名前をそのまま。押した人がワープするには ボタン=Owner・ワープ=Player の組)
             var t0 = trigT != null ? UnityEngine.Object.FindObjectsByType(trigT, FindObjectsSortMode.None).Cast<Component>().FirstOrDefault(x => x.name.StartsWith("LiftBtn")) : null;

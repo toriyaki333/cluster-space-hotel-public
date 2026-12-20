@@ -457,7 +457,7 @@ printf 'public static class BadWhy { static bool S(out string w){w="";return tru
 sh "$RS/tools/compile-check/check.sh" > "$RS/o.txt" 2>&1; echo "  わざと入れた未代入: $(grep -E "Roslyn|CS0165" "$RS/o.txt" | head -2 | tr '\n' ' ')"
 chk "わざと未代入の変数を使うと、Roslyn の段で止まる(dotnet の無い所は飛ばす)" 'if command -v dotnet >/dev/null 2>&1; then grep -q "CS0165" "$RS/o.txt" && grep -q "Roslyn(Unity と同じ)で止まった" "$RS/o.txt"; else grep -q "dotnet が無いので飛ばした" "$RS/o.txt"; fi'
 # 2026-12-20 指示 20261220141300130「2にしよう」: 座れる席はブラウザ版と Unity が同じ1つの表(seats_on.json)を読み、案2 は 104 席
-chk "座れる席の表を Builder と sit.js が両方読み、案2+1F バーで 122 席" 'grep -q "seats_on.json" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "Assets/SpaceHotel/Data/seats_on.json" "$REPO/tools/export/make_pages_hotel.py" && [ ! -e "$REPO/templates/hotel/seats_on.json" ] && [ "$(python3 -c "import json;s=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats.json\"))[\"seats\"];o=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats_on.json\"));print(len(s) if o[\"all\"] else sum(f\"{q[chr(102)]}F {q[chr(107)]}\" in o[\"on\"] for q in s))")" = 122 ]'
+chk "座れる席の表を Builder と sit.js が両方読み、全部の席(292、指示 00139「座れない椅子はおかしい」)" 'grep -q "seats_on.json" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "Assets/SpaceHotel/Data/seats_on.json" "$REPO/tools/export/make_pages_hotel.py" && [ ! -e "$REPO/templates/hotel/seats_on.json" ] && [ "$(python3 -c "import json;s=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats.json\"))[\"seats\"];o=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats_on.json\"));print(len(s) if o[\"all\"] else sum(f\"{q[chr(102)]}F {q[chr(107)]}\" in o[\"on\"] for q in s))")" = 292 ]'
 
 # 2026-12-20 指示 20261220150500133: ブラウザ版の試しは人と同じくマウスで画面の点を押す(座る・ワープの関数を直接呼ばない)
 chk "ブラウザ版の試しはマウスで押す(関数を直接呼んで数えない)" 'grep -q "pg.mouse.click" "$REPO/tools/export/test_hotel_sit.js" && ! grep -q "A.sit(i);if(window.__SIT)sat++" "$REPO/tools/export/test_hotel_sit.js"'
@@ -471,6 +471,9 @@ chk "採否: 上げる大きさ(Windows MB)が 2% より増えた回は捨てる
 
 # 2026-12-20 指示 20261220150500133: CCK の仕掛けの値は、列挙の名前と画面の表示名・選べる名前の一覧を報告に出してから原因と言う
 chk "上げる前の確かめが、ボタンの送る先の画面の名前と選べる名前を出す" 'grep -q "enumDisplayNames\[tp.enumValueIndex\]" "$REPO/tools/ci/SpaceHotelCluster.cs" && grep -q "選べる名前" "$REPO/tools/ci/SpaceHotelCluster.cs"'
+
+# 2026-12-20 指示 20261220160300140: エレベーターは扉で上へ・下へ(0 番 上へ・1 番 下へ、1F は上へ・7F は下へ)。Unity とブラウザ版で同じ決まり、行き先ボタンは押さない
+chk "エレベーターの扉(1F の 1 番は 7F・7F の 0 番は 1F へ直行): Builder.DoorTo と sit.js の doorTo が同じ止まる階・行き先ボタンは既定で置かない・試しは扉を押す" 'grep -q "STOPS = { 0, 1, 2, 6 }" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "const STOPS = \[0, 1, 2, 6\]" "$REPO/templates/hotel/sit.js" && node -e "const S=[0,1,2,6];const d=(l,f)=>{const i=S.indexOf(f),L=S.length-1;if(i<0)return -1;if(i===0)return l===0?S[1]:S[L];if(i===L)return l===1?S[L-1]:S[0];return l===0?S[i+1]:S[i-1]};const e=[[0,0,1],[1,0,6],[0,1,2],[1,1,0],[0,2,6],[1,2,1],[0,6,0],[1,6,2],[0,3,-1]];for(const[l,f,t]of e)if(d(l,f)!==t)process.exit(1)" && grep -q "LIFTBTN ? L.btns.Length : 0" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "扉で着かない" "$REPO/tools/export/test_hotel_sit.js"'
 
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
