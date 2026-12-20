@@ -360,6 +360,9 @@ namespace SpaceHotel
         static bool NOSKYBOX => Environment.GetEnvironmentVariable("SPACEHOTEL_NOSKYBOX") == "1";   // 1 なら前の形(半径 3000 の空の形を置く)
         static bool NOFOLD => Environment.GetEnvironmentVariable("SPACEHOTEL_NOFOLD") == "1";   // 1 なら前の形(Unity の点光源 25 個、光ごとに描き足す)
         // 2026-12-13 v12 候補: 光を受ける物を分ける升目の大きさ(m)。0 なら今までどおり材質ごとに1つ
+        // 2026-12-20 指示 20261220200900156: 絵(凹凸)付きのモデル(7F の ArmChair 01・2F の Sofa 02)は 64 脚が1つの形にまとまり、箱が階全体になって
+        //   1F ロビーからも 7F の椅子を全部描いていた。モデルだけ 8m の升目ごとに分け、見えない升目を描かないようにする(見た目は同じ)。"0" で分けない
+        static float MODELCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_MODELCELL") ?? "8", out var c) ? c : 8;
         static float CELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_CELL") ?? "", out var c) ? c : 0;
         // 2026-12-20 指示 20261220120400116(軽量化の目標: 描く回数 最大 100、docs/weight-goals.md): 色だけ違う材質を1つにまとめ、色は頂点の色に入れる。
         //   予約表 r10 の内訳で、01 ロビーの描く回数 1042 のうち約 960 が「材質ごとに1つにまとめた形」だった(色だけ違う材質 1013 → 色を外すと 139)。
@@ -410,6 +413,11 @@ namespace SpaceHotel
                         // v14: 光を受けない不透明の物(basic)も升目に分ける(頂点の28%が部屋全体の1つの箱で、どこを向いても全部描いていたため。撮る時間を減らす)
                         Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
                         key = $"m{d.m}_{d.k}_{Mathf.FloorToInt(c.x / CELL)}_{Mathf.FloorToInt(c.y / CELL)}_{Mathf.FloorToInt(c.z / CELL)}";
+                    }
+                    else if (MODELCELL > 0 && d.k == 0 && m.blend == 0 && m.nmap >= 0)
+                    {   // 絵(凹凸)付きのモデルは升目ごと(MODELCELL、上の説明)
+                        Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
+                        key = $"n{d.m}_{Mathf.FloorToInt(c.x / MODELCELL)}_{Mathf.FloorToInt(c.y / MODELCELL)}_{Mathf.FloorToInt(c.z / MODELCELL)}";
                     }
                     else if (ColMergeable(m, d))
                     {   // 色だけ違う材質をまとめる(MERGECOL、上の説明)
