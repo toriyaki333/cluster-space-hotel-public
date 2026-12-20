@@ -71,3 +71,4 @@
 2026-12-20 09:41(JST) cluster-check windows r1 66d6e39 結果=ok  → docs/debug/ci/2026-12-20-66d6e39-cluster-windows-r1
 2026-12-20 10:07(JST) cluster-check windows r2 ee60e71 結果=ok  → docs/debug/ci/2026-12-20-ee60e71-cluster-windows-r2
 2026-12-20 11:17(JST) r1 52d001d 版? 結果=ok  全体=295秒 Docker=75秒 Unity=79.3秒 画=0枚 → docs/debug/ci/2026-12-20-52d001d-r1
+2026-12-20 11:36(JST) cluster-check windows r5 5e5b958 結果=ok  → docs/debug/ci/2026-12-20-5e5b958-cluster-windows-r5
