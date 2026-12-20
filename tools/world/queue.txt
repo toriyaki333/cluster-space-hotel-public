@@ -6,5 +6,5 @@
 # Claude は直しをブランチに push し、ここに「待ち」の行を足して main に push するだけ。あとは world-queue.yml が Claude なしで最後まで回す
 ng claude/project-thread-66ongx windows # 試し1 / 組み立て ok・比べ ok・採否「採る」まで通り、取り込みの後の自己テストが落ちた(自己テストが runs.log の一番新しい ok を相手にしていた)。直して試し2へ
 済 claude/project-thread-66ongx windows # 試し2: 自己テストの直しの後、取り込みまで Claude なしで通るか / main に入れた: docs/debug/pipeline/2026-12-20-ee60e71-r2
-回し中 claude/project-thread-66ongx windows export,check,floors # 00071 看板の表示が動く・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ(2F〜7F の直し)。自動化の足し(main の取り込み・書き出しも候補で・実測を自動で書く)の確かめも兼ねる
+ng claude/project-thread-66ongx windows export,check,floors # 00071 看板の表示が動く・00072 ソファの端・00075/00076 エレベーターのボタンで階ワープ(2F〜7F の直し)。自動化の足し(main の取り込み・書き出しも候補で・実測を自動で書く)の確かめも兼ねる / 捨てる: docs/debug/pipeline/2026-12-20-14e338d-r2/judge.txt・実測 11 分・Actions 22 分
 # 2026-12-20 公開用で予約表を回し始めた(指示 20261220103700111。非公開側の Actions が月の上限で止まったため。この行は次の写しで消える)
