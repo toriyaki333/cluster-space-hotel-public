@@ -1,0 +1,23 @@
+#!/bin/sh
+# tools/world/pick.sh を本当に動かす(2026-12-20 指示 20261220103700111: 00110 の取り込みの段は文字の grep だけで、公開用の1回目で止まった)。
+# 手元に origin(bare)を作り、main と、queue.txt が main と違う候補を置く。pick.sh の後、origin の main が「回し中」で、候補が main を含めば合格。
+# わざと食い違う候補では ng になり、origin の main に「ng」が入ることも確かめる。
+set -e
+REPO=$1; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+g() { git -c user.name=t -c user.email=t@t "$@"; }
+git init -q --bare -b main "$T/o.git"; g clone -q "$T/o.git" "$T/w" 2>/dev/null; cd "$T/w"
+mkdir -p tools/world; cp "$REPO/tools/world/queue.py" "$REPO/tools/world/pick.sh" tools/world/
+printf '# q\n待ち claude/a windows # m\n' > tools/world/queue.txt; echo base > f.txt
+g add -A; g commit -q -m base; g push -q origin HEAD:main
+g checkout -q -b c; echo cand > g.txt; printf '# q-old\n' > tools/world/queue.txt; g commit -qam c; g push -q origin HEAD:claude/a
+g checkout -q main; echo main2 > h.txt; g add -A; g commit -qm m2; g push -q origin HEAD:main
+GITHUB_OUTPUT="$T/out" sh tools/world/pick.sh > "$T/log" 2>&1 || { cat "$T/log"; exit 1; }
+grep -q "^found=1" "$T/out"; ! grep -q "^found=0" "$T/out"
+git fetch -q origin; git show origin/main:tools/world/queue.txt | grep -q "^回し中 claude/a "
+git merge-base --is-ancestor origin/main~1 origin/claude/a   # 候補に main(回し始める前)が入った
+# 食い違う候補: ng になる
+g checkout -q -B main origin/main; printf '# q\n待ち claude/b windows # m\n' >> tools/world/queue.txt; echo X > f.txt; g commit -qam q2; g push -q origin HEAD:main
+g checkout -q -b b origin/main~1; echo Y > f.txt; g commit -qam b; g push -q origin HEAD:claude/b; g checkout -q main
+: > "$T/out"; GITHUB_OUTPUT="$T/out" sh tools/world/pick.sh > "$T/log" 2>&1 || { cat "$T/log"; exit 1; }
+grep -q "^found=0" "$T/out"; git fetch -q origin; git show origin/main:tools/world/queue.txt | grep -q "^ng claude/b .*食い違い"
+echo "pick.sh: 候補の取り込みと食い違いの ng が動いた"

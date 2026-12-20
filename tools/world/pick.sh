@@ -1,0 +1,28 @@
+#!/bin/sh
+# 予約表の先頭の「待ち」を「回し中」にし、候補のブランチに main を取り込んで push する(world-queue.yml の pick の段)。
+# 2026-12-20 指示 20261220103700111: 公開用の1回目で、候補へ main を取り込む所が「queue.txt を変えたまま候補へ checkout」して止まった
+#   (00110 で足した時は selftest が文字を grep するだけで、一度も動かしていなかった)。workflow の中に書かず、ここに出して selftest が本当に動かす。
+#   候補の取り込みは別の作業場(git worktree)でし、main の作業場の queue.txt に触らない。
+# 使い方: GITHUB_OUTPUT=<出す先> sh tools/world/pick.sh   (origin は GitHub のリポジトリ。main を checkout した所で)
+set -e
+Q=tools/world/queue.txt; OUT=${GITHUB_OUTPUT:?}
+git fetch -q origin main
+python3 -I tools/world/queue.py pick "$Q" | tee -a "$OUT"
+git diff --quiet && exit 0
+B=$(sed -n 's/^branch=//p' "$OUT" | tail -1)
+if [ -n "$B" ] && ! git ls-remote --exit-code -q origin "refs/heads/$B" > /dev/null; then
+  python3 -I tools/world/queue.py mark "$Q" "$B" ng ブランチが無い; echo "found=0" >> "$OUT"
+fi
+git config user.name "world-queue (GitHub Actions)"
+git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+# 候補に main を取り込んでから組む(古い main の上で比べない。食い違えば ng、手で直すのはその時だけ)
+if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
+  W=$(mktemp -d); rmdir "$W"
+  git fetch -q origin "$B" && git worktree add -q --detach "$W" FETCH_HEAD
+  if git -C "$W" merge -q --no-edit origin/main -m "予約表: main を取り込む [skip ci]"; then git -C "$W" push -q origin "HEAD:refs/heads/$B"
+  else git -C "$W" merge --abort; python3 -I tools/world/queue.py mark "$Q" "$B" ng main と食い違い、候補のブランチで取り込みを直す; echo "found=0" >> "$OUT"; fi
+  git worktree remove --force "$W"
+fi
+git commit -q -am "予約表: $B を回し始めた [skip ci]"
+ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
+[ "$ok" = 1 ] || { echo "予約表を push できなかった"; exit 1; }
