@@ -1,5 +1,15 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/.local/bin/rtk\" ] || (sh \"$CLAUDE_PROJECT_DIR/tools/rtk/install.sh\" >/tmp/rtk-install.log 2>&1 &)"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
