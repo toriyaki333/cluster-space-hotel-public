@@ -468,6 +468,9 @@ chk "push.sh が候補への push で main と違う workflow があれば止め
 # 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」・2026-12-22 指示 20261222060700188「RTK フックを .claude/settings.json に入れて」:
 #   push.sh が RTK の無い時と、命令ごとに RTK を通す見張り(.claude/settings.json → tools/rtk/hook.sh)が無い・書き換えない時に止める
 chk "push.sh が RTK の無い時・命令ごとの RTK の見張りが無い時に止める" 'grep -q "push しない: RTK が入っていない" "$REPO/tools/selftest/push.sh" && grep -q "push しない: 命令ごとに RTK を通す見張り" "$REPO/tools/selftest/push.sh" && ! grep -q "rtk_last" "$REPO/tools/selftest/push.sh"'
+# 2026-12-22 指示 20261222081800195 の作業中に見つけた: GitHub の selftest には RTK が無く、この2つが 00188 から毎回落ち、予約表の floors の段が回らなかった。
+#   ここで RTK を入れ(公式リリースを sha256 で確かめる、数秒)、~/.local/bin を PATH に足してから確かめる
+export PATH="$HOME/.local/bin:$PATH"; command -v rtk > /dev/null 2>&1 || sh "$REPO/tools/rtk/install.sh" > /dev/null 2>&1
 chk "命令ごとの見張りが git status を rtk git status に書き換え、RTK が無ければ止め、入れる命令だけ通す" 'printf "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}" | sh "$REPO/tools/rtk/hook.sh" | grep -q "\"rtk git status\"" && ! printf "{\"tool_input\":{\"command\":\"git status\"}}" | env PATH=/usr/bin:/bin HOME=/nonexist sh "$REPO/tools/rtk/hook.sh" 2>/dev/null && printf "{\"tool_input\":{\"command\":\"sh tools/rtk/install.sh\"}}" | env PATH=/usr/bin:/bin HOME=/nonexist sh "$REPO/tools/rtk/hook.sh" && grep -q "tools/rtk/hook.sh" "$REPO/.claude/settings.json"'
 RK="$W/rk"; mkdir -p "$RK/tools/selftest" "$RK/tools/rtk" "$RK/.claude"; cp "$REPO/tools/selftest/push.sh" "$REPO/tools/selftest/stash_check.sh" "$RK/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$RK/tools/rtk/"; echo "{}" > "$RK/.claude/settings.json"
 chk "わざと見張りの無い settings.json で push.sh を動かすと止まる" '! env -u CI PUSH_NOW="6 1300 2026-12-26T13:00" sh "$RK/tools/selftest/push.sh" origin x > "$W/rk.txt" 2>&1 && grep -q "命令ごとに RTK を通す見張り" "$W/rk.txt"'
