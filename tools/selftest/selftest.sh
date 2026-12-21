@@ -433,6 +433,8 @@ sed "s/fs.writeFileSync(OUT,JSON.stringify(res));//" "$REPO/tools/export/seats.j
 chk "わざと確かめの前に seats.json を書く形にすると見つかる" '! python3 -I "$REPO/tools/selftest/seats_table_guard.py" "$W/seats_bad.js"'
 mkdir -p "$W/tc/tools/export" && sed "s/deg <= MAXDEG ||/deg <= 180 ||/" "$REPO/tools/export/tables.js" > "$W/tc/tools/export/tables.js"
 chk "わざと向きを見ない tableCheck にすると見つかる" '! node "$REPO/tools/selftest/table_check_test.mjs" "$W/tc" > /dev/null'
+# 2026-12-21 指示 20261221120300170: 候補に workflow の変更を入れて積み、予約表が ng。push.sh が候補(claude/)への push で main と違う workflow を止める
+chk "push.sh が候補への push で main と違う workflow があれば止める" 'grep -q "push しない: 候補に main と違う workflow" "$REPO/tools/selftest/push.sh" && grep -q "\*:claude/\*)" "$REPO/tools/selftest/push.sh"'
 SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
 chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"
