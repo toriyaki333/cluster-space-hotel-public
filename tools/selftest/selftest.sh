@@ -421,6 +421,10 @@ chk "わざとシェルの行の途中のコメントで判定を飲ませると
 chk "モデルを読んで座る所を出す書き出しの道具は全部、前向きを形から確かめて外れたら止める(指示 00169)" 'for f in "$REPO"/tools/export/*.js; do grep -q GLTFLoader "$f" && grep -q "userData.seats" "$f" || continue; grep -q "frontOf(THREE" "$f" && grep -q "throw new Error(.*度" "$f" || { echo "$f"; exit 1; }; done'
 mkdir -p "$W/mf/tools/export" && printf "const L=GLTFLoader;G.userData.seats=[];\n" > "$W/mf/tools/export/x.js"
 chk "わざと前向きを確かめない椅子の道具を作ると見つかる" '! (REPO="$W/mf"; for f in "$REPO"/tools/export/*.js; do grep -q GLTFLoader "$f" && grep -q "userData.seats" "$f" || continue; grep -q "frontOf(THREE" "$f" && grep -q "throw new Error(.*度" "$f" || { echo "$f"; exit 1; }; done)'
+# 前向きの求め方は、置いているモデルそのもので本物のコード(model_front.js)を動かして確かめる(2026-12-21: Python の別の計算だけで確かめて main に入れ、seats の書き出しで Sofa 02 が決まらず止まった)
+chk "前向きの求め方が置いているモデル3つで +z から 30 度以内(model_front.js を本当に動かす)" 'node "$REPO/tools/selftest/model_front_test.mjs" "$REPO" > /dev/null'
+mkdir -p "$W/mfb/tools/export" && ln -sfn "$REPO/docs" "$W/mfb/docs" && sed "s/const c = mid(low)/const c = mid(P)/" "$REPO/tools/export/model_front.js" > "$W/mfb/tools/export/model_front.js"
+chk "わざと全体の箱の真ん中へ向ける形(前の求め方)にすると Sofa 02 で見つかる" '! node "$REPO/tools/selftest/model_front_test.mjs" "$W/mfb" > /dev/null'
 SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
 chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"
