@@ -43,4 +43,4 @@ ng claude/project-thread-66ongx windows ref,export,check,floors # 00170 7F の�
 済 claude/project-thread-66ongx windows check,floors,upload # 00175・00176・00177 今の main(曲はジムノペディ1番、つなぎ目 0)を「宇宙ホテル(試し)」に公開の状態を変えずに上げ、続けてテスト用にも上げる / main に入れた: docs/debug/pipeline/2026-12-21-4f08bf3-r37・実測 9 分・Actions 20 分
 済 claude/project-thread-66ongx windows check,floors,upload # 00179 上げる段の最適化の実測: 上げる行は確かめの段で 4 つ向けを組み立てる(Unity 2 つ同時)時間を測る。上げない 試しだけ:20261221151900179 / 試しだけ(指示 20261221151900179、main に入れない・判定は 採る): docs/debug/pipeline/2026-12-21-4deaf93-r38・実測 9 分・Actions 18 分
 済 claude/project-thread-66ongx windows check,floors,upload # 00179 上げる段の最適化の実測(積み直し): 上げる行は確かめの段で 4 つ向けを組み立てる(Unity 2 つ同時)時間を測る。上げない 試しだけ:20261221151900179 / 試しだけ(指示 20261221151900179、main に入れない・判定は 採る): docs/debug/pipeline/2026-12-21-2d7a690-r40・実測 16 分・Actions 33 分
-待ち claude/project-thread-66ongx windows check,floors,upload # 00179 上げる段の最適化の実測2: 重ねた自己テストを省き、4 つ向けを組み立てる時間と Actions 分を測る。上げない 試しだけ:20261221151900179
+回し中 claude/project-thread-66ongx windows check,floors,upload # 00179 上げる段の最適化の実測2: 重ねた自己テストを省き、4 つ向けを組み立てる時間と Actions 分を測る。上げない 試しだけ:20261221151900179
