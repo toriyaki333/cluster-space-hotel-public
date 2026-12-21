@@ -402,13 +402,13 @@ namespace SpaceHotel
         static bool MERGECOL => Environment.GetEnvironmentVariable("SPACEHOTEL_MERGECOL") != "0";
         // 2026-12-22 指示 20261222081800195(軽量化 00116 の目標 描く回数 100 以下へ): 予約表 r36 の 01 ロビー入口 669 回の内訳を、Builder のまとめ方を写した見当(/tmp の sim)で分けると
         //   半透明の升目 287・自作シェーダー(gen)149・動く物 102・色まとめ 84・板(sprite)など 76。見た目を変えずに減らせる4つをまとめる(DRAWMERGE=0 で前の形):
-        //   ① 半透明: 色だけ違う材質を1つにし色(不透明度も)は頂点へ(Basic.shader・SpaceHotelStd.cginc は _Color×頂点の色、a も掛かる)。升目は TCELL(既定 24 m、前は 6 m)
+        //   ① 半透明: 色だけ違う材質を1つにし色(不透明度も)は頂点へ(Basic.shader・SpaceHotelStd.cginc は _Color×頂点の色、a も掛かる)。升目は TCELL(既定 6 m、前と同じ)
         //   ② 足し合わせの光(blend 2): 描く順で色が変わらない(足し算)ので、色だけ違う材質を1つに
         //   ③ 板(sprite): 色だけ違う材質を1つに(Sprite.shader に頂点の色を掛ける。まとめない板は頂点の色が白で前と同じ)
         //   ④ 止まった自作シェーダーの形: 同じシェーダー・同じ値の材質を1つにし、見本の modelMatrix は材質の _MR でなく頂点の TEXCOORD5〜7 に持たせる(gen_shaders.py の _MRV)
         //   描く順: 材質の描く順(renderQueue = 3000 + ro)が違う物はまとめない。半透明は TCELL の升目ごとに分け、奥からの順を升目の単位で残す
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
-        static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 24 : 6);
+        static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : 6;   // r53(24 m)で 06 バーの天井のクラゲの色の差 4.8→6.2(下半分が明るい。ガラスとクラゲの光の描く順が変わった見当)。前と同じ 6 m で確かめる
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
         static int SigNo(string sg) { if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; } return si; }
         static bool ColKind(Mat m) => m.kind == "basic" || m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext";
