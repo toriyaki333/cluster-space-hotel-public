@@ -18,6 +18,7 @@ on:
       - tools/export/dining2f.js
       - tools/export/liftlabels.js
       - tools/export/model_front.js
+      - tools/export/tables.js
       - tools/fonts/**
       - docs/models/**
       - .github/workflows/seats.yml

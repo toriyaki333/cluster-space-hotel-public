@@ -96,6 +96,7 @@ s = s.replace(o, "window.__ML.push(import('./dining2f.js').then(M=>M.default({TH
 shutil.copy(os.path.join(R, 'tools/export/dining2f.js'), '/tmp/sh/site/dining2f.js')
 shutil.copy(os.path.join(R, 'tools/export/liftlabels.js'), '/tmp/sh/site/liftlabels.js')
 shutil.copy(os.path.join(R, 'tools/export/model_front.js'), '/tmp/sh/site/model_front.js')
+shutil.copy(os.path.join(R, 'tools/export/tables.js'), '/tmp/sh/site/tables.js')   # 2026-12-21 指示 20261221120300170: 机と、席が机のほうを向いているかの確かめ
 shutil.copytree(os.path.join(R, 'tools/fonts'), '/tmp/sh/site/fonts', dirs_exist_ok=True)
 shutil.copytree(os.path.join(R, 'docs/models/modern_arm_chair_01/original'), '/tmp/sh/site/models/modern_arm_chair_01', dirs_exist_ok=True)
 open('/tmp/sh/site/script.js', 'w').write(s)

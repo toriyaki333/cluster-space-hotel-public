@@ -9,6 +9,7 @@ on:
       - tools/export/shoot_top7f.js
       - tools/export/armchair7f.js
       - tools/export/model_front.js
+      - tools/export/tables.js
       - tools/export/chairs7f_skip.json
       - .github/workflows/shoot-top7f.yml
   workflow_dispatch:
