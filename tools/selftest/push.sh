@@ -47,4 +47,4 @@ case "$*" in *:claude/*) git -C "$REPO" fetch -q origin main 2>/dev/null
   if [ -n "$W" ]; then echo "$W"; echo "push しない: 候補に main と違う workflow がある(予約表の Actions は workflow を push できない)。先に main へ入れる"; exit 1; fi;; esac
 # 2026-12-14 [2F〜7F]: `push.sh | tail -1` で git push の断り(non-fast-forward)が隠れ、credit-log の行が main に入らなかった。
 #   最後の行に必ず「push 済」か「push 失敗」を出す(tail -1 でも分かるように)
-if git -C "$REPO" push -q "$@"; then echo "push 済: $*"; [ -n "$CI" ] || sh "$REPO/tools/selftest/stash_check.sh" "$REPO" record; else echo "push 失敗: $* (取り込み直してからやり直す)"; exit 1; fi
+if PUSH_VIA_SH=1 git -C "$REPO" push -q "$@"; then echo "push 済: $*"; [ -n "$CI" ] || sh "$REPO/tools/selftest/stash_check.sh" "$REPO" record; else echo "push 失敗: $* (取り込み直してからやり直す)"; exit 1; fi
