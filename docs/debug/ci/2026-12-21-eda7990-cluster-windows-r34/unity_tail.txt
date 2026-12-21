@@ -1,0 +1,80 @@
+ 0.2 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/World/Implements/DespawnHeights/DespawnHeight.cs
+ 0.2 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/Trigger/Implements/InteractItemTrigger.cs
+ 0.2 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/Gimmick/Implements/WarpPlayerGimmick.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/World/Implements/SpawnPoints/SpawnPoint.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/PostProcessVolume.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/PostProcessProfile.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/Item/Implements/RidableItem.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/ColorGrading.cs
+ 0.1 kb	 0.0% Packages/mu.cluster.cluster-creator-kit/Runtime/Item/Implements/Item.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Vignette.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Bloom.cs
+-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
+Bundle Name: StandaloneWindows
+Compressed Size:1.0 kb
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               0.0 kb	 0.0% 
+Meshes                 0.0 kb	 0.0% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                0.0 kb	 0.0% 
+Other Assets           0.2 kb	 4.4% 
+Levels                 0.0 kb	 0.0% 
+File headers           3.9 kb	 95.6% 
+Total User Assets      4.1 kb	 100.0% 
+Complete build size    4.1 kb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 0.1 kb	 2.5% AssetBundle Object
+ 0.1 kb	 2.0% Built-in AssetBundleManifest: AssetBundleManifest
+-------------------------------------------------------------------------------
+Refreshing native plugins compatible for Editor in 0.10 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9398fa08eac0d1619999c51c5dff8cba): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+DisplayProgressbar: Post-Process Export Resource
+[宇宙ホテル cluster]
+cluster に上げる前の確かめ(上げない): 向け windows / 名前 spacehotelcheck / Unity 6000.2.6f2
+カメラの描く範囲: 0.05 m から 6000 m(見本と同じ。cluster の既定は 1000 m まで)
+作る: 48 秒
+音: BGM / bgm_loop 64.0 秒 / くり返し True / 起動で鳴る True / 2D True / 音量 1.00 / 読み方 Streaming
+座れる椅子: 281 席(表 281 のうち seats_on.json で外した 0・降りる所を空いた所へ動かした 155・空きが無い 0・Ridable Item 281・降りる所あり 281・CCK あり) / 1F dining 56 / 1F sofa 22 / 1F stool 18 / 1F tub1 4 / 2F dining 116 / 2F sofa2f 16 / 7F bench 1 / 7F chair7 5 / 7F stool 11 / 7F tub7 32
+エレベーターのボタン: 24 個(押せる Item 0)・押せる扉 8(0 番 上へ・1 番 下へ、1F の 1 番は 7F へ・7F の 0 番は 1F へ直行)・行き先 8 か所(ワープ 8)・扉の見えない壁 14・CCK あり
+動きの確かめ(Play しない): 席 281(座るギミック Ridable Item・Item 281・当たり判定 281・一緒に付けられない物 0・降りられる 281・降りる所なし 0・足元がだめ 0) / ボタン 8(行き先あり 8) / ワープ 8(着く所よし 8) / 動く物 Animator 58(動きあり 58) / クリックの線: ボタン 8(届く 8)・席 281(届く 281)
+  ボタンと席の比べ: 層 ボタン -・席 (14) / 当たり判定 ボタン なし・席 BoxCollider 1.90×1.04×1.92 trigger=False / Item ボタン False・席 True / 席の層の数  281 / 出現場所 1(立てる 1) / だめ 0
+物の数(実測、組み立て前のシーン): GameObject 7473 個・形(MeshRenderer 1328・骨の形 10、骨 1301)・描く回数の上限 1338 回(全部が見えた時、光の描き足しは別)・三角形 3,951,663・頂点 3,609,987・光 1(点 0・スポット 1)・Animator 58・当たり判定 646
+  三角形の多い形(上位 8): c1_0_basic 650,333 / c29_0_std 347,016 / s_jelly_m334_0_basic(骨) 146,300 / c64_0_std 118,032 / c69_0_std 67,584 / c4_0_ext 65,616 / c37_0_std 55,680 / c70_0_std 50,232
+  流れ星: Animator 4・濃さの動き 4・長さ 120 秒
+  1000 m(cluster の既定)より先にかかる形 7 個(出現場所から、箱の近い所〜遠い所): g1124_gen(SpaceHotel/G6) 1102〜1590 m 全部切れる / g2_gen(SpaceHotel/G2) 61〜1798 m 一部切れる / g5_gen(SpaceHotel/G3) 0〜2444 m 一部切れる / g6_gen(SpaceHotel/G3) 976〜1650 m 一部切れる / g1_gen(SpaceHotel/G1) 96〜1740 m 一部切れる / g3_gen(SpaceHotel/G3) 281〜2239 m 一部切れる / g4_gen(SpaceHotel/G3) 273〜2527 m 一部切れる
+空: スカイボックス SpaceHotel/G0Sky・まわりの光 Trilight・描く範囲 6000 m を超える形 0 個
+落ちた時の高さ: -230.0 m(建物の一番下 -210.0 m の 20 m 下。見当)
+CCK の検査: 通った 
+組み立て: 56 秒
+  StandaloneWindows: 51.0 MB(spacehotelcheck)
+合計 51.0 MB・1 個
+全体: 105 秒 / 結果: ok
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:294)
+
+(Filename: Assets/Editor/SpaceHotelCluster.cs Line: 294)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations
