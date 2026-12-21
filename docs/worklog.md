@@ -521,3 +521,4 @@
 - 2026-12-21 20:01 [予約表 Actions] claude/project-thread-66ongx: 済(捨てる)・実測 8 分・Actions 11 分・Claude 0 回・docs/debug/pipeline/2026-12-21-c70bcea-r48。確かめ: docs/debug/pipeline/2026-12-21-c70bcea-r48/judge.txt
 - 2026-12-21 20:03 [予約表/バッチ化] 指示 20261221192600183: 予約表に試しの行(すじ 3 段・上げない)。確かめ: 未確かめ(予約表の回で見る)
 - 2026-12-21 20:12 [予約表 Actions] claude/project-thread-66ongx: 済(捨てる)・実測 7 分・Actions 10 分・Claude 0 回・docs/debug/pipeline/2026-12-21-f859e2e-r49。確かめ: docs/debug/pipeline/2026-12-21-f859e2e-r49/judge.txt
+- 2026-12-21 20:14 [予約表/バッチ化] 指示 20261221192600183: 予約表に試しの行(手続き的なすじ・上げない)。確かめ: 未確かめ(予約表の回で見る)
