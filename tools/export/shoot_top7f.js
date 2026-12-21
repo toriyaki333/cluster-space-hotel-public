@@ -11,10 +11,10 @@ const root='/tmp/sh/site',OUT=process.argv[2]||'/tmp/top7f',W=1200,H=1200;fs.mkd
 const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':p.endsWith('.js')?'text/javascript':p.endsWith('.html')?'text/html':p.endsWith('.json')||p.endsWith('.gltf')?'application/json':'application/octet-stream'});r.end(d)})}).listen(8126);
 (async()=>{
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const pg=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1});pg.on('pageerror',e=>console.log('E:',e.message));
+const pg=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1});pg.on('pageerror',e=>console.log('E:',e.message));pg.on('console',m=>{const t=m.text();if(/^X:|失敗|Error|ずれ/.test(t))console.log('C:',t.slice(0,300))});   // 2026-12-21: 3 分待って止まった時に理由が見えなかった(モデルの読み込みの失敗は console に出る)
 await pg.addInitScript(()=>{window.__T=10});   // 動く物の時刻を 10 秒に止める(shoot_ref.js と同じ)
 await pg.goto('http://localhost:8126/#high',{waitUntil:'domcontentloaded',timeout:180000});
-await pg.waitForFunction(()=>window.__S,null,{timeout:180000});
+await pg.waitForFunction(()=>window.__S,null,{timeout:300000});
 await pg.addStyleTag({content:'*{visibility:hidden!important} canvas{visibility:visible!important}'});
 const r=await pg.evaluate(async()=>{
   const S=window.__S,T=S.THREE,{frontOf}=await import('./model_front.js'),{tablesOf,tableCheck}=await import('./tables.js'),TB=tablesOf(T,S.scene);
