@@ -47,3 +47,4 @@ ng claude/project-thread-66ongx windows ref,export,check,floors # 00170 7F の�
 済 claude/project-thread-66ongx android check # 00180 Android の床の映り込みの絵 7 枚を速い圧縮で試す(前後の画・読み直しの秒)。上げない 試しだけ:20261221172900180 / 試しだけ(指示 20261221172900180、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-a1c8bbc-r42・実測 9 分・Actions 12 分
 済 claude/project-thread-66ongx android check # 00179 Android の HDR Cubemap Encoding を High にして焼きの秒・大きさ・画を測る。上げない 試しだけ:20261221151900179 / 試しだけ(指示 20261221151900179、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-53533aa-r43・実測 13 分・Actions 11 分
 済 claude/project-thread-66ongx android check # 00179 Android の HDR Cubemap Encoding を High にする試しのやり直し(内部の関数)。上げない 試しだけ:20261221151900179 / 試しだけ(指示 20261221151900179、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-219985a-r44・実測 6 分・Actions 9 分
+待ち claude/project-thread-66ongx android check # 00181・00182 Android の床: 今の形・High・床の色を暗く(黒い大理石の案)を同じ 3 か所で撮る。上げない 試しだけ:20261221185200182
