@@ -448,3 +448,4 @@
 - 2026-12-21 10:07 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 25 分・Actions 38 分・Claude 0 回・docs/debug/pipeline/2026-12-21-84d1a50-r32。確かめ: docs/debug/pipeline/2026-12-21-84d1a50-r32/judge.txt
 - 2026-12-21 10:15 [予約表/バッチ化] 予約表に積んだ: 00166・00167・00168 に軽くする直し(check,floors だけ。書き出しと見本の画は r32 の後の候補にある)。確かめ: 未確かめ
 - 2026-12-21 10:27 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 10 分・Actions 23 分・Claude 0 回・docs/debug/pipeline/2026-12-21-3222ea6-r33。確かめ: docs/debug/pipeline/2026-12-21-3222ea6-r33/judge.txt
+- 2026-12-21 10:32 [予約表/バッチ化] 予約表に積み直した(00166・00167・00168、数え方の直し入り、check,floors)。確かめ: 未確かめ
