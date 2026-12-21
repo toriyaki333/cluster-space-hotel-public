@@ -50,4 +50,4 @@ ng claude/project-thread-66ongx windows ref,export,check,floors # 00170 7F の�
 済 claude/project-thread-66ongx android check # 00181・00182 Android の床: 今の形・High・床の色を暗く(黒い大理石の案)を同じ 3 か所で撮る。上げない 試しだけ:20261221185200182 / 試しだけ(指示 20261221185200182、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-c5faefc-r45・実測 9 分・Actions 12 分
 済 claude/project-thread-66ongx android check # 00183 黒い床に大理石のすじを足して撮り、作り直しの秒・大きさを測る。上げない 試しだけ:20261221192600183 / 試しだけ(指示 20261221192600183、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-c3f8536-r47・実測 10 分・Actions 13 分
 済 claude/project-thread-66ongx android check # 00183 すじを周りの光で上に足す形で撮り直す。上げない 試しだけ:20261221192600183 / 試しだけ(指示 20261221192600183、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-c70bcea-r48・実測 8 分・Actions 11 分
-待ち claude/project-thread-66ongx android check # 00183 すじの明るさを 3 段で撮る。上げない 試しだけ:20261221192600183
+回し中 claude/project-thread-66ongx android check # 00183 すじの明るさを 3 段で撮る。上げない 試しだけ:20261221192600183
