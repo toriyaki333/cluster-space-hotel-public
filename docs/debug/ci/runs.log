@@ -122,3 +122,4 @@
 2026-12-21 18:03(JST) r5 7c8ab23 版? 結果=ok  全体=343秒 Docker=103秒 Unity=93.2秒 画=0枚 → docs/debug/ci/2026-12-21-7c8ab23-r5
 2026-12-21 18:11(JST) cluster-check android r43 53533aa 結果=ok  → docs/debug/ci/2026-12-21-53533aa-cluster-android-r43
 2026-12-21 18:21(JST) cluster-check android r44 219985a 結果=ok  → docs/debug/ci/2026-12-21-219985a-cluster-android-r44
+2026-12-21 19:04(JST) cluster-check android r45 c5faefc 結果=ok  → docs/debug/ci/2026-12-21-c5faefc-cluster-android-r45
