@@ -466,3 +466,4 @@
 - 2026-12-21 12:32 [予約表/バッチ化] ミス: RTK を入れていたのに、このスレッドのコマンド出力をほとんど RTK に通していなかった(本人「RTけーつかってる？」)。なぜ: 入れたかだけを確かめ、使ったかを見る仕組みが無かった。記録: claude.ai の world-making.md。仕組み: push.sh が RTK の無い時・前の push から RTK を通した命令(rtk gain)が増えていない時に止める・selftest・CLAUDE.md。やり直し: 今からの命令は全部 rtk を通す。確かめ: selftest の RTK の行 2 個が合格(わざと RTK の無い道で止まる)
 - 2026-12-21 12:35 [予約表/バッチ化] 本人「おそい」: 予約表の書き出し(export)と曲(bgm)を見本の撮り直し(ref)の後に待たせていた。ref は r35 で 13 分。書き出しは見本の画を使わないので ref と同時に回し、Unity の比べ(floors)だけ ref を待つ形にした(見込み: ref を含む回が約 13 分早い、見当)。確かめ: 次の ref 入りの回の時間で見る
 - 2026-12-21 12:49 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 27 分・Actions 38 分・Claude 0 回・docs/debug/pipeline/2026-12-21-ac83eee-r36。確かめ: docs/debug/pipeline/2026-12-21-ac83eee-r36/judge.txt
+- 2026-12-21 12:50 [予約表/バッチ化] 00170 main 入り(r36 採る・27 分・Actions 38 分)。予約表の取り込みは GITHUB_TOKEN の push なので shoot-top7f が走らなかった→world-queue が椅子の道具の変わった取り込みの後に shoot-top7f を呼ぶ形に。確かめ: この push で shoot-top7f が 1 回走る

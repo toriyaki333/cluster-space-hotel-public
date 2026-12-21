@@ -131,6 +131,9 @@ jobs:
               if echo "$CH" | grep -qx "tools/cluster/upload.env"; then MG=$(git log --merges --format=%H -1 --grep "予約表から取り込み: $B"); gh api -X POST "repos/${{ github.repository }}/actions/workflows/cluster-upload.yml/dispatches" -f ref=main -f "inputs[merge]=$MG" && echo "cluster へ上げる段を呼んだ" >> "$GITHUB_STEP_SUMMARY"
               else echo "upload の印があるが、候補が upload.env を変えていない(ユーザーの「上げて」の 指示 行が無い)ので上げない" >> "$GITHUB_STEP_SUMMARY"; fi
             fi
+            # 椅子の置き方・向きが変わったら 7F を上から撮り直す(2026-12-21 指示 20261221120300170: 予約表の取り込みは GITHUB_TOKEN の push で shoot-top7f が走らなかった)
+            if echo "$CH" | grep -qE "^tools/export/(armchair7f|dining2f|sofa2f|tables|model_front)\.js|^tools/export/chairs7f_skip\.json"; then
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/shoot-top7f.yml/dispatches" -f ref=main && echo "7F を上から撮り直す段を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
             # ブラウザ版(Pages)に載る物が変わったら載せ直す
             if echo "$CH" | grep -qE "^(templates/|Assets/SpaceHotel/Data/(seats|seats_on|lift_buttons)\.json|tools/export/(make_pages_hotel\.py|test_hotel_sit\.js))"; then
               gh api -X POST "repos/${{ github.repository }}/actions/workflows/template-shot.yml/dispatches" -f ref=main && echo "ブラウザ版を載せ直す段を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi

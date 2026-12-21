@@ -4,6 +4,7 @@
 //   ② いちばん近い机のほう(tables.js)と比べる(2026-12-21 指示 20261221120300170「机に背を向けておくなんておかしいやろ」。近くに机が無い椅子は見本の回し方)。
 //   30 度より外れた椅子があれば止める(exit 1)。
 // 画: 7F の床より 2.4 m 上の物を隠し、真上から正投影で撮る。椅子ごとに前向きの矢印(chair は黄・tub は水色)を足す。
+// 予約表から main に入った時は world-queue.yml が呼ぶ(取り込みの push では paths の決まりで走らないため)
 // 使い方: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip のあと node tools/export/shoot_top7f.js [出力フォルダ]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root='/tmp/sh/site',OUT=process.argv[2]||'/tmp/top7f',W=1200,H=1200;fs.mkdirSync(OUT,{recursive:true});
