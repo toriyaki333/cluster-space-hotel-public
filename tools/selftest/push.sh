@@ -13,6 +13,8 @@ if [ -z "$CI" ]; then
   if [ -f "$MK" ] && [ "$(cat "$MK")" != "$PA" ]; then echo "push しない: 前の push($(cat "$MK"))が止まったまま。先にそれを通す(やめるなら $MK を消す)"; exit 1; fi
   trap 'rc=$?; if [ "$rc" -ne 0 ]; then printf "%s" "$PA" > "$MK"; else rm -f "$MK"; fi' EXIT
 fi
+# 2026-12-22 [OmniRoute] 指示 20261222062500190 の作業中のミス: git-guard が環境の見張りに飛ばされ `git stash` が通った。stash の数の変化で止める
+if [ -z "$CI" ]; then sh "$REPO/tools/selftest/stash_check.sh" "$REPO" check || exit 1; fi
 # 2026-12-21 指示 20261221124000172(決まりの仕組み化): ワールド制作は 土曜 12:00〜日曜 8:00(日本時間)だけ(指示 20261218035200098)。
 #   ほかの時間は、本人がその時に言った指示を tools/world/allow.txt に「指示番号 期限(YYYY-MM-DDTHH:MM、日本時間) 本人の言葉」で書いた時だけ push する
 if [ -z "$CI" ]; then
@@ -45,4 +47,4 @@ case "$*" in *:claude/*) git -C "$REPO" fetch -q origin main 2>/dev/null
   if [ -n "$W" ]; then echo "$W"; echo "push しない: 候補に main と違う workflow がある(予約表の Actions は workflow を push できない)。先に main へ入れる"; exit 1; fi;; esac
 # 2026-12-14 [2F〜7F]: `push.sh | tail -1` で git push の断り(non-fast-forward)が隠れ、credit-log の行が main に入らなかった。
 #   最後の行に必ず「push 済」か「push 失敗」を出す(tail -1 でも分かるように)
-if git -C "$REPO" push -q "$@"; then echo "push 済: $*"; else echo "push 失敗: $* (取り込み直してからやり直す)"; exit 1; fi
+if git -C "$REPO" push -q "$@"; then echo "push 済: $*"; [ -n "$CI" ] || sh "$REPO/tools/selftest/stash_check.sh" "$REPO" record; else echo "push 失敗: $* (取り込み直してからやり直す)"; exit 1; fi

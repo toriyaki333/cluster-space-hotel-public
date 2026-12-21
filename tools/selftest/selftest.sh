@@ -21,6 +21,13 @@ W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
   python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));q=next(q for q in d["seats"] if q["f"]==2 and q["k"]=="dining");q["fw"]=[-q["fw"][0],-q["fw"][1]];json.dump(d,open(sys.argv[2],"w"))' "$REPO/Assets/SpaceHotel/Data/seats.json" "$W/seats_flip.json"
   python3 -I "$REPO/tools/world/seat_face.py" "$REPO" "$W/seats_flip.json" > /dev/null 2>&1; r2=$?
   echo "$r1 $r2" > "$W/seat_bg.rc" ) &
+# 2026-12-22 指示 20261222062500190 [OmniRoute]: OmniRoute の決まり(check.py)・中身の見張り・stash の数の確かめを始めから裏で回して重ねる(45 秒の線)
+( OW=$(mktemp -d); python3 -I "$REPO/tools/omniroute/check.py" "$REPO" > "$OW/omni.txt" 2>&1; o1=$?   # 作業の場所は $W の外(中に置くと後の確かめが遅くなった)
+  mkdir -p "$OW/om/tools" && cp -r "$REPO/tools/omniroute" "$OW/om/tools/" && echo 'npx omniroute serve' > "$OW/om/tools/x.sh"; python3 -I "$REPO/tools/omniroute/check.py" "$OW/om" > /dev/null 2>&1; o2=$?
+  echo "a@b.example を要約" | python3 -I "$REPO/tools/omniroute/content_guard.py" > /dev/null; o3=$?
+  echo "床を黒くした、を要約" | python3 -I "$REPO/tools/omniroute/content_guard.py" > /dev/null; o4=$?
+  SG="$OW/sg"; git init -q "$SG" && git -C "$SG" -c user.name=s -c user.email=s@example.invalid commit -q --allow-empty -m a && echo x > "$SG/f" && git -C "$SG" add f && sh "$REPO/tools/selftest/stash_check.sh" "$SG" record && /usr/bin/git -C "$SG" -c user.name=s -c user.email=s@example.invalid stash -q 2>/dev/null; sh "$REPO/tools/selftest/stash_check.sh" "$SG" check > /dev/null 2>&1; o5=$?
+  echo "$o1 $o2 $o3 $o4 $o5" > "$W/omni_bg.rc" ) &
 export HOME="$W" GIT_AUTHOR_NAME=selftest GIT_AUTHOR_EMAIL=selftest@example.invalid GIT_COMMITTER_NAME=selftest GIT_COMMITTER_EMAIL=selftest@example.invalid
 export SPACEHOTEL_SS="$W/ss" FAKE_LOG="$W/fake.log" UNITY_BIN="$FAKE"
 P="$W/proj"; mkdir -p "$P/Assets/SpaceHotel/Editor" "$W/ss"; : > "$FAKE_LOG"
@@ -95,11 +102,6 @@ chk "2つ目の keep_unity.sh は止まる(Unity は1つのまま)" '[ "$rc" = 1
 pkill -f "keep_unity_run" 2>/dev/null; cleanup; wait 2>/dev/null
 
 echo "6. 見本のシェーダー差し替え(v19: 太陽を外す差し替えを見落として v14〜v18 の床に白い筋。一覧に無い差し替えがあれば失敗)"
-# 2026-12-22 指示 20261222062500190: OmniRoute は start.sh(箱・出ようとする先の数え上げ)だけで起こす。素の serve・auto・TLS を切る設定を止める
-chk "OmniRoute の決まり(素の serve なし・入口1つ・TLS を切らない)" 'python3 -I "$REPO/tools/omniroute/check.py" "$REPO" > "$W/omni.txt" 2>&1'
-mkdir -p "$W/om/tools" && cp -r "$REPO/tools/omniroute" "$W/om/tools/" && echo 'npx omniroute serve' > "$W/om/tools/x.sh"
-chk "わざと素の omniroute serve を書くと失敗する" '! python3 -I "$REPO/tools/omniroute/check.py" "$W/om" > /dev/null 2>&1'
-chk "中身の見張りがメールアドレスを止め、ふつうの要約は通す" '! (echo "a@b.example を要約" | python3 -I "$REPO/tools/omniroute/content_guard.py" > /dev/null) && echo "床を黒くした、を要約" | python3 -I "$REPO/tools/omniroute/content_guard.py" > /dev/null'
 chk "見本の差し替えが全部 docs/ref-patches.txt に書いてある" 'python3 -I "$REPO/tools/selftest/ref_patches.py" "$REPO" > "$W/patch.txt" 2>&1'
 cat "$W/patch.txt"
 mkdir -p "$W/pt/docs/handoff" "$W/pt/tools/selftest"; cp "$REPO/docs/handoff/SpaceHotel_handoff.zip" "$W/pt/docs/handoff/"; grep -v "^m	" "$REPO/docs/ref-patches.txt" > "$W/pt/docs/ref-patches.txt"
@@ -414,6 +416,9 @@ chk "予約表: 先頭の待ちを回し中にし、形の違う行は ng にす
 printf '#x\n待ち claude/b windows export,check,floors # m\n待ち claude/c windows rm # bad\n' > "$QT"
 chk "予約表: 段(export など)を読み、知らない段の行は ng にする" 'python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^steps=,export,check,floors," && python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^found=0" && grep -q "^ng claude/c" "$QT"'
 # 2026-12-20 指示 20261220103700111: 取り込みの段を文字の grep だけで見張り、公開用の1回目で止まった。pick.sh を手元の origin で本当に動かす
+chk "OmniRoute の決まり(素の serve なし・入口1つ・TLS を切らない)、わざと素の serve を書くと失敗する" 'while [ ! -f "$W/omni_bg.rc" ]; do sleep .2; done; [ "$(cut -d" " -f1,2 "$W/omni_bg.rc")" = "0 1" ]'
+chk "中身の見張りがメールアドレスを止め、ふつうの要約は通す" '[ "$(cut -d" " -f3,4 "$W/omni_bg.rc")" = "1 0" ]'
+chk "わざと stash を作ると push の前の確かめ(stash_check.sh)が止まる" '[ "$(cut -d" " -f5 "$W/omni_bg.rc")" = 1 ]'
 chk "全部の席が近くの机を向いている(組み立てに入るデータで数える seat_face.py。2026-12-21 指示 00187)、わざと 1 席を逆にすると見つかる" 'while [ ! -f "$W/seat_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/seat_bg.rc")" = "0 1" ]'
 chk "予約表: 候補に main を取り込む pick.sh が本当に動く(queue.txt が違う候補・食い違う候補)" 'while [ ! -f "$W/pick_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/pick_bg.rc")" = 0 ] && cp "$W/pick_bg.txt" "$CW/pick.txt" && grep -q "sh tools/world/pick.sh" "$REPO/.github/workflows/world-queue.yml"'
 chk "予約表: 実測を自動で書く" 'grep -q "minutes.py . --run" "$REPO/.github/workflows/world-queue.yml" && grep -q "予約表 Actions" "$REPO/.github/workflows/world-queue.yml"'
@@ -464,7 +469,7 @@ chk "push.sh が候補への push で main と違う workflow があれば止め
 #   push.sh が RTK の無い時と、命令ごとに RTK を通す見張り(.claude/settings.json → tools/rtk/hook.sh)が無い・書き換えない時に止める
 chk "push.sh が RTK の無い時・命令ごとの RTK の見張りが無い時に止める" 'grep -q "push しない: RTK が入っていない" "$REPO/tools/selftest/push.sh" && grep -q "push しない: 命令ごとに RTK を通す見張り" "$REPO/tools/selftest/push.sh" && ! grep -q "rtk_last" "$REPO/tools/selftest/push.sh"'
 chk "命令ごとの見張りが git status を rtk git status に書き換え、RTK が無ければ止め、入れる命令だけ通す" 'printf "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}" | sh "$REPO/tools/rtk/hook.sh" | grep -q "\"rtk git status\"" && ! printf "{\"tool_input\":{\"command\":\"git status\"}}" | env PATH=/usr/bin:/bin HOME=/nonexist sh "$REPO/tools/rtk/hook.sh" 2>/dev/null && printf "{\"tool_input\":{\"command\":\"sh tools/rtk/install.sh\"}}" | env PATH=/usr/bin:/bin HOME=/nonexist sh "$REPO/tools/rtk/hook.sh" && grep -q "tools/rtk/hook.sh" "$REPO/.claude/settings.json"'
-RK="$W/rk"; mkdir -p "$RK/tools/selftest" "$RK/tools/rtk" "$RK/.claude"; cp "$REPO/tools/selftest/push.sh" "$RK/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$RK/tools/rtk/"; echo "{}" > "$RK/.claude/settings.json"
+RK="$W/rk"; mkdir -p "$RK/tools/selftest" "$RK/tools/rtk" "$RK/.claude"; cp "$REPO/tools/selftest/push.sh" "$REPO/tools/selftest/stash_check.sh" "$RK/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$RK/tools/rtk/"; echo "{}" > "$RK/.claude/settings.json"
 chk "わざと見張りの無い settings.json で push.sh を動かすと止まる" '! env -u CI PUSH_NOW="6 1300 2026-12-26T13:00" sh "$RK/tools/selftest/push.sh" origin x > "$W/rk.txt" 2>&1 && grep -q "命令ごとに RTK を通す見張り" "$W/rk.txt"'
 PB="$W/pushbin"; mkdir -p "$PB"; printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"
 chk "わざと RTK の無い道で push.sh を動かすと止まる" '! env -u CI PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/pb.txt" 2>&1 && grep -q "RTK が入っていない" "$W/pb.txt"'
