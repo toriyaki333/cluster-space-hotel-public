@@ -177,6 +177,8 @@ jobs:
           D="docs/debug/ci/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-cluster-${{ matrix.p }}-r${{ github.run_number }}"
           mkdir -p "$D"
           for f in cluster_report.txt times.txt status.txt unity_tail.txt unity_prepare_tail.txt license_try.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done
+          # 2026-12-21 指示 20261221172900180: 試しで撮った同じ視点の画(shot_*.jpg)も写す(新しく書き出す物は docs/debug/ci まで写す: selftest 7l)
+          cp "$O"/shot_*.jpg "$D/" 2>/dev/null || true
           # 上げる名前で組み立てた回(指示 00179)は、結果のファイルに出た cluster の ID を公開しない形に置き換える(組み立てた物は入れない)
           if [ -f tools/publish/PUBLIC ]; then python3 -I tools/cluster/mask_ids.py "$D" "$CV" "$CG"; fi
           git config user.name "cluster-check (GitHub Actions)"
