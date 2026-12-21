@@ -427,6 +427,10 @@ mkdir -p "$W/mfb/tools/export" && ln -sfn "$REPO/docs" "$W/mfb/docs" && sed "s/c
 chk "わざと全体の箱の真ん中へ向ける形(前の求め方)にすると Sofa 02 で見つかる" '! node "$REPO/tools/selftest/model_front_test.mjs" "$W/mfb" > /dev/null'
 # 2026-12-21 指示 20261221120300170: 候補に workflow の変更を入れて積み、予約表が ng。push.sh が候補(claude/)への push で main と違う workflow を止める
 chk "push.sh が候補への push で main と違う workflow があれば止める" 'grep -q "push しない: 候補に main と違う workflow" "$REPO/tools/selftest/push.sh" && grep -q "\*:claude/\*)" "$REPO/tools/selftest/push.sh"'
+# 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」: push.sh が RTK の無い時と、前の push から RTK を通した命令が無い時に止める
+chk "push.sh が RTK の無い時・RTK を通した命令が増えていない時に止める" 'grep -q "push しない: RTK が入っていない" "$REPO/tools/selftest/push.sh" && grep -q "push しない: 前の push から RTK を通した命令が無い" "$REPO/tools/selftest/push.sh"'
+PB="$W/pushbin"; mkdir -p "$PB"; printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"
+chk "わざと RTK の無い道で push.sh を動かすと止まる" '! env -u CI PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/pb.txt" 2>&1 && grep -q "RTK が入っていない" "$W/pb.txt"'
 SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
 chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"

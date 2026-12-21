@@ -4,6 +4,15 @@
 # 使い方: sh tools/selftest/push.sh [git push に渡す引数…](既定 origin と今のブランチ)
 # 2026-12-15 [2F〜7F]: 落ちた時は「失敗:」の行を先に出し、全部を /tmp/selftest_last_fail.log に残す(休んだ後の1回目だけ 12 個落ち、すぐ回すと通ることが3回あり、どれが落ちたか tail 30 行では見えなかった)
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
+# 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」「言われるまで放置？」: RTK(コマンド出力を縮める道具、tools/rtk/install.sh)が入っていなければ push しない。
+#   さらに、前の push から今までに RTK を通した命令が 1 つも無ければ push しない(rtk gain の「Total commands」を .git/rtk_last と比べる)。
+#   GitHub の機械(CI)では見ない(RTK を入れていないため)
+if [ -z "$CI" ]; then
+  if ! command -v rtk > /dev/null 2>&1; then echo "push しない: RTK が入っていない(sh tools/rtk/install.sh)"; exit 1; fi
+  N=$(RTK_TELEMETRY_DISABLED=1 rtk gain 2>/dev/null | sed -n 's/.*Total commands: *\([0-9][0-9]*\).*/\1/p' | head -1); L=$(cat "$(git -C "$REPO" rev-parse --git-common-dir)/rtk_last" 2>/dev/null || echo 0)
+  if [ -z "$N" ] || [ "$N" -le "$L" ]; then echo "push しない: 前の push から RTK を通した命令が無い(rtk gain ${N:-?} 回・前 $L 回)。コマンド出力は全部 RTK に通す"; exit 1; fi
+  echo "$N" > "$(git -C "$REPO" rev-parse --git-common-dir)/rtk_last"
+fi
 OUT=$(mktemp)
 if ! sh "$REPO/tools/selftest/selftest.sh" > "$OUT" 2>&1; then grep "失敗:" "$OUT"; cp "$OUT" /tmp/selftest_last_fail.log; tail -n 30 "$OUT"; echo "push しない: 自己テストが失敗"; exit 1; fi
 tail -n 1 "$OUT"
