@@ -30,8 +30,13 @@ if not PUBLIC: pats = [x for x in pats if x[0] != "cluster の ID"]
 if "--only" in sys.argv: files = [l.encode() for l in open(sys.argv[sys.argv.index("--only") + 1], encoding="utf-8").read().splitlines() if l]
 bad = []
 DOLLAR = re.compile(r"\$\s?(?!0\.)\d")   # 資料(.md・.txt)の $ の額はクレジットの記録とみなす(GitHub の単価のような 0. で始まる額は外れる)
+# 2026-12-21: 仕組み図鑑(docs/mechanism-catalog.md)は公開側には仕組みの型の説明だけ。本人の言葉・チャットの記録・非公開側の中身が入ったら止める
+CATALOG = re.compile(r"本人「|\u3093\u304a|channel_private|MEMORY\.md|world-making\.md|space-hotel-log|cmsg_|rules-gates\.md の(中身|表)|channel-log-archive")
 def scan(name, text):
     doc = name.endswith((".md", ".txt"))
+    if name.endswith("docs/mechanism-catalog.md"):
+        for i, line in enumerate(text.splitlines(), 1):
+            if CATALOG.search(line): bad.append(f"{name}:{i} 仕組み図鑑に本人の言葉・記録・非公開側の中身")
     for i, line in enumerate(text.splitlines(), 1):
         if SKIP_LINE.search(line): continue
         if doc and DOLLAR.search(line): bad.append(f"{name}:{i} クレジット額"); continue

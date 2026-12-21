@@ -454,6 +454,9 @@ chk "pre-commit が生成したシェーダーだけを手で変えた commit �
 chk "CLAUDE.md の決まりの行は全部、止める仕組み・人の判断・案内の印を持ち、名指したファイルが在る(指示 20261221124000172)" 'python3 -I "$REPO/tools/selftest/rules_gate_check.py" "$REPO" > /dev/null'
 printf -- "- 印の無い決まり\n" > "$W/rg/CLAUDE.md" 2>/dev/null || { mkdir -p "$W/rg"; printf -- "- 印の無い決まり\n" > "$W/rg/CLAUDE.md"; }
 chk "わざと印の無い決まりを足すと見つかる" '! python3 -I "$REPO/tools/selftest/rules_gate_check.py" "$W/rg" > /dev/null'
+# 2026-12-21: 公開側の仕組み図鑑には型の説明だけ。本人の言葉・チャットの記録・非公開側の中身が入ったら privacy_guard(pre-commit・push.sh の selftest)が止める
+mkdir -p "$W/pgc/docs" && cp "$REPO/docs/mechanism-catalog.md" "$W/pgc/docs/" && echo "本人「試し」" >> "$W/pgc/docs/mechanism-catalog.md" && (cd "$W/pgc" && git init -q && git add -A)
+chk "公開側の仕組み図鑑に本人の言葉が入ると privacy_guard が止め、今の図鑑は通る" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" --public > /dev/null && ! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$W/pgc" --public > /dev/null'
 SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
 chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"
