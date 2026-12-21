@@ -150,7 +150,8 @@ jobs:
       - name: 場所を空ける
         run: nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
       - uses: actions/checkout@v4
-      - uses: actions/cache/restore@v4
+      - id: lib
+        uses: actions/cache/restore@v4
         with:
           path: |
             .ci/cluster-${{ matrix.p }}/Library
@@ -188,6 +189,17 @@ jobs:
       - name: 持ち主を戻す
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" .ci "$RUNNER_TEMP/out" 2>/dev/null || true
+      # 2026-12-21 指示 20261221144700178「最適化しとき」: 上げる回の Mac・iOS・Android は Library を残す所が無く、毎回読み込み直していた
+      #   (r の回 50736822980 で Unity の外側の時間 Windows(残しあり)48 秒・Mac(なし)93 秒)。次の回のために残す
+      - name: Library を次の回のために残す
+        if: success() && steps.lib.outputs.cache-hit != 'true' && hashFiles(format('.ci/cluster-{0}/ProjectSettings/ProjectSettings.asset', matrix.p)) != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .ci/cluster-${{ matrix.p }}/Library
+            .ci/cluster-${{ matrix.p }}/ProjectSettings
+            .ci/cluster-${{ matrix.p }}/Packages/packages-lock.json
+          key: cluster-lib-6000.2.6f2-${{ matrix.p }}-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/cluster/**') }}
       - uses: actions/upload-artifact@v4
         with:
           name: cluster-bundle-${{ matrix.p }}-${{ github.run_number }}

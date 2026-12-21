@@ -448,6 +448,8 @@ PB="$W/pushbin"; mkdir -p "$PB"; printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod
 chk "わざと RTK の無い道で push.sh を動かすと止まる" '! env -u CI PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/pb.txt" 2>&1 && grep -q "RTK が入っていない" "$W/pb.txt"'
 # 2026-12-21 本人「それは効率悪いやり方やな？」: 予約表の軽い道(見本の画に効かない直しは撮り直しを省く・変わった階だけ比べる)
 chk "予約表の軽い道(route.py)が段と階を正しく選ぶ" 'python3 -I "$REPO/tools/selftest/route_test.py" "$REPO" > /dev/null'
+mkdir -p "$W/jn" && echo '{"ok": true, "views": {}, "cluster": {}}' > "$W/jn/s.json"
+chk "見た目に効かない直し(floors=none)は比べの数字なしで採り、ふつうは捨てる(指示 20261221144700178)" 'JUDGE_FLOORS=none python3 -I "$REPO/tools/world/judge.py" "$REPO" "$W/jn/s.json" > /dev/null && ! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$W/jn/s.json" > /dev/null'
 chk "予約表が軽い道の段・階を使い、採否が変わった階だけ相手と比べる" 'grep -q "steps.r.outputs.steps" "$REPO/.github/workflows/world-queue.yml" && grep -q "floors: .\${{ needs.pick.outputs.floors }}" "$REPO/.github/workflows/world-queue.yml" && grep -q "JUDGE_FLOORS" "$REPO/tools/world/judge.py"'
 # 2026-12-21 指示 20261221124000172・00174(決まりの仕組み化・無駄を機械で見つける)
 chk "予約表が同じ指示の直しの3回目を「見直し:」無しで回さない(「違う」が2回続いたらやり方を見直す)" 'sh "$REPO/tools/selftest/queue_redo_test.sh" "$REPO" > /dev/null'

@@ -6,6 +6,9 @@
 #   記録だけのファイル(docs/・tools/selftest/・tools/world/・*.md)と書き出しの出力(Assets/SpaceHotel/Data/)は数えない
 # 使い方: python3 -I tools/world/route.py <リポジトリ> <候補のブランチ> <steps(,ref,export,…,)>  → GITHUB_OUTPUT 向けに steps= と floors= と route= を出す
 import fnmatch, json, os, re, subprocess, sys
+# 3) 見た目に効かないファイル(上げる印・確かめる印・曲)だけの直しは、Unity の比べ(floors)を省き、floors=none を judge に渡す
+#    (2026-12-21 指示 20261221144700178「最適化しとき」: 上げるだけの回 r の比べが 6 分、Unity の席を 1 つ使っていた)
+NOVIEW = re.compile(r"^(tools/cluster/(upload|run)\.env|Assets/SpaceHotel/Audio/)")
 IGN = re.compile(r"^(docs/|tools/selftest/|tools/world/|Assets/SpaceHotel/Data/)|\.md$")
 def ref_paths(R):
     t = open(os.path.join(R, ".github/workflows/seats.yml"), encoding="utf-8").read()
@@ -17,6 +20,8 @@ def decide(ch, steps, refp, fmap):
     if "ref" in st and not any(fnmatch.fnmatch(f, p) for f in ch for p in refp):
         st.remove("ref"); why.append("見本の画に効くファイルが無いので撮り直しを省く")
     rel = [f for f in ch if not IGN.search(f)]; fl = set()
+    if "floors" in st and rel and all(NOVIEW.search(f) for f in rel):
+        st.remove("floors"); why.append("見た目に効くファイルが無いので Unity の比べを省く"); return st, "none", "・".join(why)
     if rel and all(f in fmap for f in rel):
         for f in rel: fl |= set(fmap[f])
         why.append("比べる階: " + ",".join(sorted(fl)))

@@ -479,3 +479,4 @@
 - 2026-12-21 14:26 [予約表/バッチ化] 指示 20261221141200175・00176・00177: 候補に upload.env の指示の行と TEST=1 を足し、予約表で 4 つ向けに上げる(通常の後にテスト用)。確かめ: 未確かめ(上げの回の cluster_report で見る)
 - 2026-12-21 14:27 [予約表/バッチ化] 指示 20261221141200175: 予約表に上げる行を足した(check,floors,upload)。確かめ: 未確かめ(予約表の回で見る)
 - 2026-12-21 14:38 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 9 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-21-4f08bf3-r37。確かめ: docs/debug/pipeline/2026-12-21-4f08bf3-r37/judge.txt
+- 2026-12-21 14:54 [予約表/バッチ化] 指示 20261221144700178: 上げる回の Mac・iOS・Android の Library を残す(Unity の外側 Windows 48 秒・Mac 93 秒)・見た目に効かない直しは予約表の Unity の比べ(6 分)を省く(route.py の floors=none、judge が比べなしで採る)。確かめ: 未確かめ(次の上げの回の段ごとの時間で見る)

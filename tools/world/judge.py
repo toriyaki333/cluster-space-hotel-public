@@ -29,9 +29,12 @@ if base is None:   # 一番新しい ok の回のうち、比べた場所が一�
 cv, bv = c.get("views", {}), (base or {}).get("views", {})
 # 2026-12-21 軽い道(tools/world/route.py): 変わった階だけ撮った回は、相手もその階の場所だけと比べる(場所の数の見張りもその階だけで)
 FLR = [x for x in os.environ.get("JUDGE_FLOORS", "").split(",") if x]
-if FLR: bv = {k: v for k, v in bv.items() if v.get("floor") in FLR}
-if not cv: why.append("比べの数字が無い")
-if base is None or not bv: why.append("比べる相手(ok の回)が無い")
+# 2026-12-21 指示 20261221144700178: 見た目に効かない直し(route.py が floors=none)は、比べの数字が無くて当たり前なので見ない
+NOV = FLR == ["none"]
+if NOV: bv = {}
+elif FLR: bv = {k: v for k, v in bv.items() if v.get("floor") in FLR}
+if not cv and not NOV: why.append("比べの数字が無い")
+if (base is None or not bv) and not NOV: why.append("比べる相手(ok の回)が無い")
 # 2026-12-20 指示 20261220120400116: 見本の画が消えた回(ac1c4ec)で比べが4か所だけになり、それでも「採る」にした。比べた場所が相手より少なければ捨てる
 if bv and len(cv) < len(bv): why.append(f"比べた場所が {len(cv)} か所で、相手の {len(bv)} か所より少ない(見本の画が欠けている)")
 # 2026-12-20 指示 20261220131400126: 升目に分ける直し(r13)で描く回数が 最大 656→1676 に増えたのに、見た目だけを見て「採る」にして main に入った。
