@@ -515,3 +515,4 @@
 - 2026-12-21 19:27 [予約表/バッチ化] 指示 20261221192600183: Poly Haven(CC0)の絵を取る流れ fetch-texture.yml・tools/textures/fetch.py を足し、まず marble を探す(すじの素材選び)。確かめ: 未確かめ(docs/textures/search_marble.md で見る)
 - 2026-12-21 19:30 [予約表/バッチ化] 指示 20261221192600183: Poly Haven に黒い大理石は無かった(marble 17 個)。すじの候補 3 つ(marble_01・grey_cartago_01・marble_cliff_05)の 1k の絵を取る。確かめ: 未確かめ(docs/textures で見る)
 - 2026-12-21 19:35 [予約表/バッチ化] 指示 20261221192600183: 予約表に試しの行(Android・上げない)。確かめ: 未確かめ(予約表の回で見る)
+- 2026-12-21 19:48 [予約表 Actions] claude/project-thread-66ongx: 済(捨てる)・実測 10 分・Actions 13 分・Claude 0 回・docs/debug/pipeline/2026-12-21-c3f8536-r47。確かめ: docs/debug/pipeline/2026-12-21-c3f8536-r47/judge.txt
