@@ -8,7 +8,8 @@ float4 _Color, _EmissionColor; float _Metallic, _Glossiness, _EnvI, _Cutoff, _Fa
 #if defined(SH_NMAP)
 // 2026-12-20 指示 20261220185500154: 凹凸の絵(接線の向き、glTF と同じ +Y)・粗さの絵(緑)・金属の絵(青)。uv は色の絵と同じ(Poly Haven のモデルは1つの uv)
 sampler2D _BumpMap; sampler2D _RoughTex; sampler2D _MetalTex; float4 _BumpScale;
-struct Input { float2 uv_MainTex; float2 uv_EmisTex; float2 uv_AlphaTex; float4 color:COLOR; float3 worldPos; float3 worldNormal; INTERNAL_DATA };
+// 2026-12-21 指示 20261221092700167(軽くする): 両面の材質は形を裏返して2枚にせず Cull Off で1枚を両面に描く。裏の面は見本(three.js の DoubleSide)と同じく法線を裏返す(facing)
+struct Input { float2 uv_MainTex; float2 uv_EmisTex; float2 uv_AlphaTex; float4 color:COLOR; float3 worldPos; float3 worldNormal; float facing : VFACE; INTERNAL_DATA };
 #else
 struct Input { float2 uv_MainTex; float2 uv_EmisTex; float2 uv_AlphaTex; float4 color:COLOR; float3 worldPos; float3 worldNormal; };
 #endif
@@ -62,6 +63,7 @@ void surf(Input IN, inout SurfaceOutputSH o) {
 #if defined(SH_NMAP)
   float3 tn = tex2D(_BumpMap, IN.uv_MainTex).xyz * 2 - 1; tn.xy *= _BumpScale.xy;   // 絵は線形で取り込む(書き出しの srgb=false)。見本の normalScale を掛ける
   o.Normal = _BumpScale.z > .5 ? normalize(tn) : float3(0, 0, 1);
+  if (IN.facing < 0) o.Normal = -o.Normal;   // 裏の面(Cull Off の時だけ来る): 見本は法線と接線の向きを両方裏返す = 接線空間の法線を裏返すのと同じ
   o.Smoothness = 1 - (1 - _Glossiness) * tex2D(_RoughTex, IN.uv_MainTex).g;           // 見本: roughness × 絵の緑
   o.Metallic = _Metallic * tex2D(_MetalTex, IN.uv_MainTex).b;                         // 見本: metalness × 絵の青
 #endif

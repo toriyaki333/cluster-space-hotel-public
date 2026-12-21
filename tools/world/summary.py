@@ -55,6 +55,8 @@ if fd:
     if m: weight = {"draws": int(m.group(1)), "draws_max": int(m.group(2)), "tri": float(m.group(3)), "tri_max": float(m.group(4)), "tri_max_at": m.group(5)}
     m = re.search(r"^まとめる前の形なら.*?描く回数 平均 (\d+)・最大 (\d+) / 三角形 平均 ([\d.]+)M・最大 ([\d.]+)M\((\w+)\) / まとめた光の描き足し 平均 (\d+)", rep, re.M)
     if m and weight: weight["old"] = {"draws": int(m.group(1)), "draws_max": int(m.group(2)), "tri": float(m.group(3)), "tri_max": float(m.group(4)), "tri_max_at": m.group(5), "fold": int(m.group(6))}
+    m = re.search(r"^インスタンシングで1回にまとめた分.*?平均 (\d+)・最大 (\d+)", rep, re.M)   # 2026-12-21 指示 20261221092700167(SpaceHotelFloors の Measure)
+    if m and weight: weight["inst"] = {"avg": int(m.group(1)), "max": int(m.group(2))}
     st = rd(os.path.join(fl, "status.txt")).strip()
     if not st.startswith("ok"): look.append(f"比べ: {st[:60] or '報告なし'} → {os.path.relpath(fl, R)}/")
 
@@ -126,6 +128,7 @@ if views:
         if gd and gt: L.append(f"軽量化の目標(docs/weight-goals.md): 描く回数 最大 {weight['draws_max']} → {gd} 以下 {'済' if weight['draws_max'] <= float(gd) else 'まだ'}・三角形 最大 {weight['tri_max']:.2f}M → {gt}M 以下 {'済' if weight['tri_max'] <= float(gt) else 'まだ'}")
         m2 = re.search(r"^描く回数の内訳\((.*?)\): (.*)$", rep, re.M) if fd else None
         if m2: L.append(f"  描く回数の内訳({m2.group(1)}): {m2.group(2)[:150]}")
+        if weight.get("inst"): L.append(f"  インスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 {weight['inst']['avg']}・最大 {weight['inst']['max']}")
         if weight.get("old"):
             wo = weight["old"]; L.append(f"  まとめる前の形なら(光ごとに描き足す): 描く回数 平均 {wo['draws']}・最大 {wo['draws_max']} / 三角形 平均 {wo['tri']:.2f}M・最大 {wo['tri_max']:.2f}M({wo['tri_max_at']}) / まとめた光の描き足し 平均 {wo['fold']}")
     if fl: L.append(f"画: {os.path.relpath(fl, R)}/(左が見本・右が Unity)")

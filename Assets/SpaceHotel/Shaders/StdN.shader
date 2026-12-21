@@ -2,6 +2,7 @@
 Shader "SpaceHotel/StdN" {
  Properties {
   _Color ("color", Color) = (1,1,1,1)
+  [Enum(UnityEngine.Rendering.CullMode)] _Cull ("cull", Float) = 2
   _MainTex ("map", 2D) = "white" {}
   _EmissionColor ("emissive", Color) = (0,0,0,1)
   _EmisTex ("emissiveMap", 2D) = "white" {}
@@ -84,6 +85,7 @@ Shader "SpaceHotel/StdN" {
  }
  SubShader {
   Tags { "RenderType"="Opaque" }
+  Cull [_Cull]   // 両面の材質は 0(Builder の CullOffN)
   CGPROGRAM
   #pragma surface surf SH finalcolor:SHFog nofog
   #pragma multi_compile_fog   // 霧は SHFog(SpaceHotelStd.cginc)でカメラの高さを見て足す

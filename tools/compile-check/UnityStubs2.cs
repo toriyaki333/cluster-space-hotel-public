@@ -1,8 +1,8 @@
 // 2026-12-13 v8 の Builder(書き出しを読む方式)で使う Unity の関数の形だけ
 using System; using System.Collections.Generic;
 namespace UnityEngine {
-public struct Matrix4x4 { public float this[int r,int c]{get=>0;set{}} public Matrix4x4 inverse=>this; public Matrix4x4 transpose=>this; public float determinant=>0; public Vector3 MultiplyPoint3x4(Vector3 p)=>p; public Vector3 MultiplyVector(Vector3 v)=>v; public Vector3 MultiplyPoint(Vector3 p)=>p; public static Matrix4x4 identity; public float m11,m13; public static Matrix4x4 operator*(Matrix4x4 a,Matrix4x4 b)=>a; }
-public struct Vector4 { public float x,y,z,w; public Vector4(float x,float y,float z,float w){this.x=x;this.y=y;this.z=z;this.w=w;} public static Vector4 zero; }
+public partial struct Matrix4x4 { public float this[int r,int c]{get=>0;set{}} public Matrix4x4 inverse=>this; public Matrix4x4 transpose=>this; public float determinant=>0; public Vector3 MultiplyPoint3x4(Vector3 p)=>p; public Vector3 MultiplyVector(Vector3 v)=>v; public Vector3 MultiplyPoint(Vector3 p)=>p; public static Matrix4x4 identity; public float m11,m13; public static Matrix4x4 operator*(Matrix4x4 a,Matrix4x4 b)=>a; }
+public partial struct Vector4 { public float x,y,z,w; public Vector4(float x,float y,float z,float w){this.x=x;this.y=y;this.z=z;this.w=w;} public static Vector4 zero; }
 public enum MeshTopology{Triangles,Quads,Lines,LineStrip,Points}
 public enum TextureWrapMode{Repeat,Clamp,Mirror,MirrorOnce}
 public enum FilterMode{Point,Bilinear,Trilinear}
@@ -84,3 +84,5 @@ namespace UnityEngine { public enum QueryTriggerInteraction{UseGlobal,Ignore,Col
 namespace UnityEditor { public partial class SerializedProperty{ public string[] enumNames, enumDisplayNames; public int enumValueIndex; } }
 // 2026-12-20 指示 20261220150500133: 降りる所を動かす・クリックの線を4つの向きから(Transform.right)
 namespace UnityEngine { public partial class Transform{ public Vector3 right; } }
+// 2026-12-21 同じ形のモデルを置き場所ごとに描く(Builder の InstTRS・PlaceInstances)。Unity の本当の名前空間は UnityEngine(ScriptReference の Matrix4x4・Vector4・Material)
+namespace UnityEngine { public partial struct Matrix4x4 { public Vector4 GetColumn(int i)=>default(Vector4); public static Matrix4x4 Scale(Vector3 v)=>default(Matrix4x4); public static Matrix4x4 TRS(Vector3 p,Quaternion q,Vector3 s)=>default(Matrix4x4); } public partial struct Vector4 { public static implicit operator Vector3(Vector4 v)=>default(Vector3); } public partial class Material { public bool enableInstancing; } public partial struct Quaternion { public static Quaternion identity; } public partial class Object { public int GetInstanceID()=>0; } }
