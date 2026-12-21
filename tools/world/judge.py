@@ -27,6 +27,9 @@ if base is None:   # 一番新しい ok の回のうち、比べた場所が一�
         mx = max(len(j.get("views", {})) for _, j in oks)
         bp, base = next((p, j) for p, j in oks if len(j.get("views", {})) == mx)
 cv, bv = c.get("views", {}), (base or {}).get("views", {})
+# 2026-12-21 軽い道(tools/world/route.py): 変わった階だけ撮った回は、相手もその階の場所だけと比べる(場所の数の見張りもその階だけで)
+FLR = [x for x in os.environ.get("JUDGE_FLOORS", "").split(",") if x]
+if FLR: bv = {k: v for k, v in bv.items() if v.get("floor") in FLR}
 if not cv: why.append("比べの数字が無い")
 if base is None or not bv: why.append("比べる相手(ok の回)が無い")
 # 2026-12-20 指示 20261220120400116: 見本の画が消えた回(ac1c4ec)で比べが4か所だけになり、それでも「採る」にした。比べた場所が相手より少なければ捨てる

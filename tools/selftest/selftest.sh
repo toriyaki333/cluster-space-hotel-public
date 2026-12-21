@@ -439,6 +439,9 @@ chk "push.sh が候補への push で main と違う workflow があれば止め
 chk "push.sh が RTK の無い時・RTK を通した命令が増えていない時に止める" 'grep -q "push しない: RTK が入っていない" "$REPO/tools/selftest/push.sh" && grep -q "push しない: 前の push から RTK を通した命令が無い" "$REPO/tools/selftest/push.sh"'
 PB="$W/pushbin"; mkdir -p "$PB"; printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"
 chk "わざと RTK の無い道で push.sh を動かすと止まる" '! env -u CI PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/pb.txt" 2>&1 && grep -q "RTK が入っていない" "$W/pb.txt"'
+# 2026-12-21 本人「それは効率悪いやり方やな？」: 予約表の軽い道(見本の画に効かない直しは撮り直しを省く・変わった階だけ比べる)
+chk "予約表の軽い道(route.py)が段と階を正しく選ぶ" 'python3 -I "$REPO/tools/selftest/route_test.py" "$REPO" > /dev/null'
+chk "予約表が軽い道の段・階を使い、採否が変わった階だけ相手と比べる" 'grep -q "steps.r.outputs.steps" "$REPO/.github/workflows/world-queue.yml" && grep -q "floors: .\${{ needs.pick.outputs.floors }}" "$REPO/.github/workflows/world-queue.yml" && grep -q "JUDGE_FLOORS" "$REPO/tools/world/judge.py"'
 SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
 chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"

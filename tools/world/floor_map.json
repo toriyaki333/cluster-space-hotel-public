@@ -1,0 +1,7 @@
+{
+ "_説明": "予約表の軽い道(tools/world/route.py): 直しが変えたファイル → その直しで見た目が変わる階。全部のファイルがここに載っている時だけ、その階だけ Unity で比べる(載っていないファイルが1つでもあれば全部の階)",
+ "tools/export/armchair7f.js": ["7F"],
+ "tools/export/chairs7f_skip.json": ["7F"],
+ "tools/export/dining2f.js": ["2F"],
+ "tools/export/sofa2f.js": ["2F"]
+}

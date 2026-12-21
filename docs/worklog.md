@@ -468,3 +468,4 @@
 - 2026-12-21 12:49 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 27 分・Actions 38 分・Claude 0 回・docs/debug/pipeline/2026-12-21-ac83eee-r36。確かめ: docs/debug/pipeline/2026-12-21-ac83eee-r36/judge.txt
 - 2026-12-21 12:50 [予約表/バッチ化] 00170 main 入り(r36 採る・27 分・Actions 38 分)。予約表の取り込みは GITHUB_TOKEN の push なので shoot-top7f が走らなかった→world-queue が椅子の道具の変わった取り込みの後に shoot-top7f を呼ぶ形に。確かめ: この push で shoot-top7f が 1 回走る
 - 2026-12-21 12:56 [予約表/バッチ化] shoot-top7f が 3 分待って止まった(理由がログに出ない)。ページの console の失敗も出し、待ちを 5 分に。確かめ: 次の 1 回で見る
+- 2026-12-21 12:59 [予約表/バッチ化] 本人「それは効率悪いやり方やな？」: 予約表の軽い道 tools/world/route.py。候補と main の差を見て、見本の画に効くファイル(seats.yml の paths・見本の zip・shoot_ref)を変えていなければ見本の撮り直し(r35 で 13 分)を省き、変えたファイルが全部 floor_map.json に載っていればその階だけ Unity で比べる(judge.py は JUDGE_FLOORS の階だけ相手と比べる)。確かめ: selftest の route_test 6 個が合格

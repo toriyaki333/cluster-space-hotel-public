@@ -28,7 +28,9 @@ jobs:
       found: ${{ steps.p.outputs.found }}
       branch: ${{ steps.p.outputs.branch }}
       platforms: ${{ steps.p.outputs.platforms }}
-      steps: ${{ steps.p.outputs.steps }}
+      steps: ${{ steps.r.outputs.steps || steps.p.outputs.steps }}   # 軽い道(route.py)で減らした段
+      floors: ${{ steps.r.outputs.floors }}
+      route: ${{ steps.r.outputs.route }}
       grow: ${{ steps.p.outputs.grow }}
       trial: ${{ steps.p.outputs.trial }}
       growmb: ${{ steps.p.outputs.growmb }}
@@ -38,6 +40,12 @@ jobs:
       - name: 先頭の「待ち」を「回し中」にする
         id: p
         run: sh tools/world/pick.sh   # 中身と、なぜ外に出したかは pick.sh の頭(selftest が本当に動かす)
+      - name: 軽い道(見本の画に効かない直しは撮り直しを省く・変わった階だけ比べる、tools/world/route.py)
+        id: r
+        if: steps.p.outputs.found == '1'
+        run: |
+          python3 -I tools/world/route.py . "${{ steps.p.outputs.branch }}" "${{ steps.p.outputs.steps }}" | tee -a "$GITHUB_OUTPUT"
+          echo "軽い道: $(grep '^route=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2-)" >> "$GITHUB_STEP_SUMMARY"
   ref:
     needs: pick
     if: needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',ref,')
@@ -66,7 +74,7 @@ jobs:
     needs: [pick, ref, export, bgm]   # 見本との比べは撮り直した見本の画が要る
     if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',floors,') && needs.ref.result != 'failure' && needs.export.result != 'failure' && needs.bgm.result != 'failure' }}
     uses: ./.github/workflows/unity-floors.yml
-    with: { ref: '${{ needs.pick.outputs.branch }}', floors: '' }
+    with: { ref: '${{ needs.pick.outputs.branch }}', floors: '${{ needs.pick.outputs.floors }}' }   # 空なら全部の階
     secrets: inherit
   judge:
     needs: [pick, ref, export, bgm, check, floors]
@@ -87,7 +95,7 @@ jobs:
           git pull -q --rebase origin main || true
           D="docs/debug/pipeline/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
           python3 -I tools/world/summary.py . --sha "${{ github.sha }}" --run "${{ github.run_number }}" --results "$RES" --out "$D"
-          set +e; JUDGE_GROW="${{ needs.pick.outputs.grow }}" JUDGE_GROW_MB="${{ needs.pick.outputs.growmb }}" python3 -I tools/world/judge.py . "$D/summary.json" > "$D/judge.txt"; set -e   # 増えてよい:指示番号(指示 00154)
+          set +e; JUDGE_FLOORS="${{ needs.pick.outputs.floors }}" JUDGE_GROW="${{ needs.pick.outputs.grow }}" JUDGE_GROW_MB="${{ needs.pick.outputs.growmb }}" python3 -I tools/world/judge.py . "$D/summary.json" > "$D/judge.txt"; set -e   # 増えてよい:指示番号(指示 00154)
           # 効果の実測(Claude が別に出さない): 始めからの時間・この回の Actions の分・月の残りの見当・Claude が入った回数
           ST=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .run_started_at)
           MIN=$(python3 -I -c "import sys,datetime as D;print(int((D.datetime.now(D.timezone.utc)-D.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'))).total_seconds()//60))" "$ST")
