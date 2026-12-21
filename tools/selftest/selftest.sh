@@ -523,7 +523,10 @@ chk "座れる席の表を Builder と sit.js が両方読み、全部の席(308
 # 2026-12-20 指示 20261220150500133: ブラウザ版の試しは人と同じくマウスで画面の点を押す(座る・ワープの関数を直接呼ばない)
 chk "ブラウザ版の試しはマウスで押す(関数を直接呼んで数えない)" 'grep -q "pg.mouse.click" "$REPO/tools/export/test_hotel_sit.js" && ! grep -q "A.sit(i);if(window.__SIT)sat++" "$REPO/tools/export/test_hotel_sit.js"'
 # 2026-12-20 指示 20261220150600134: BGM はスクリプトで作る曲(tools/audio/lobby_bgm.py)。前の曲の大きさ(535KB)以下・つなぎ目の段差が普通の隣の音の差より小さい
-chk "BGM: lobby_bgm.py の曲で、600KB 以下・64 秒・つなぎ目の段差 0.04 未満" '[ "$(stat -c %s "$REPO/Assets/SpaceHotel/Audio/bgm_loop.ogg")" -le 614400 ] && python3 -c "import json,sys;j=json.load(open(sys.argv[1]));assert j[\"seconds\"]==64 and j[\"seam_jump\"]<0.04" "$REPO/docs/debug/bgm/lobby_bgm.json"'
+# 2026-12-21 指示 20261221141200176 本人「曲はおすすめ(ジムノペディ1番)」: BGM はパブリックドメインのピアノの録音(render-bgm・tools/audio/piano_bgm.py)。権利・長さ・つなぎ目を見る
+chk "BGM: ピアノの録音ならパブリックドメイン・つなぎ目で切れない・3 MB 以下(合成音の間は前の決まり)" 'python3 -I "$REPO/tools/selftest/bgm_check.py" "$REPO" > /dev/null'
+mkdir -p "$W/bg/Assets/SpaceHotel/Audio" "$W/bg/docs/debug/bgm" && printf x > "$W/bg/Assets/SpaceHotel/Audio/bgm_loop.ogg" && printf '{"source":"x","license":"Public domain","seconds":180,"seam_jump":0.3,"edge_rms":0.2,"bytes":1}' > "$W/bg/docs/debug/bgm/bgm_loop.ogg.json"
+chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/bg" > /dev/null'
 
 # 2026-12-20 指示 20261220150800135: 上げる大きさを目標に入れ、増えた回は捨てる
 CM="$W/cm"; mkdir -p "$CM/a" "$CM/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'

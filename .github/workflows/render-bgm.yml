@@ -1,14 +1,14 @@
-# 見本の「音を出す」の音を、GitHub の機械のブラウザで見本のコードのまま書き出し、くり返す 64 秒の ogg にする(2026-12-15 [色]、指示 20261215081600066)。
-# tools/export/render_bgm.js(見本の startAudio をそのまま動かす)→ tools/export/bgm_loop.py(32〜96 秒を切り、継ぎ目を重ねて消す)。Unity も cluster も使わない。
-# 置く物: Assets/SpaceHotel/Audio/bgm_loop.ogg と docs/debug/bgm/(大きさ・音量・継ぎ目の数字と手順の記録)。worklog にも1行足す。
-# 使うのは GitHub が用意する GITHUB_TOKEN だけ(このリポジトリへの書き込みのみ)
+# BGM をパブリックドメインのピアノの録音(今はジムノペディ1番)にする(2026-12-21 指示 20261221141200176 本人「曲はおすすめ(ジムノペディ1番)」)。
+# tools/audio/piano_bgm.py が Wikimedia Commons から録音を取り、権利を確かめ、つなぎ目を測る(切れていれば止まる)。Unity も cluster も使わない。
+# 前は見本の「音を出す」の合成音(2026-12-15 指示 20261215081600066)。本人「8ビットゲームみたいな音やめてね」(00163)で使わない。
+# 置く物: Assets/SpaceHotel/Audio/bgm_loop.ogg と docs/debug/bgm/(権利・長さ・つなぎ目の数字)。使うのは GITHUB_TOKEN だけ
 name: render-bgm
 on:
   push:
     branches: [main]
     paths:
-      - tools/export/render_bgm.js
-      - tools/export/bgm_loop.py
+      - tools/audio/piano_bgm.py
+      - tools/bgm/candidates.txt
       - .github/workflows/render-bgm.yml
   workflow_dispatch:
   # 2026-12-15 [道具] ワールドの流れ(world-pipeline.yml)から呼ぶ。ref は組み立てる版(空なら今まで通り)
@@ -25,25 +25,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ inputs.ref }}' }
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - name: playwright
-        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - name: ffmpeg
-        run: (command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)) && python3 -m pip install -q numpy && python3 -c "import numpy"   # -I を付けると pip が入れた numpy が見えない(2回目で止まった)
-      - name: site
-        run: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
-      - name: render
+      - name: ffmpeg と numpy
+        run: (command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)) && python3 -m pip install -q numpy && python3 -c "import numpy"   # -I を付けると pip が入れた numpy が見えない(selftest 7w)
+      - name: ピアノの録音から BGM を作る(つなぎ目を測り、切れていれば止まる)
         run: |
           set -o pipefail
           # 一度 /tmp に作り、うまくいった時だけ置く(selftest 7o: ほかの物も書くフォルダを消さない)
-          node tools/export/render_bgm.js /tmp/bgm_out 104 2>&1 | tee /tmp/bgm.log
-          python3 tools/export/bgm_loop.py /tmp/bgm_out /tmp/bgm_out/bgm_loop.ogg 2>&1 | tee -a /tmp/bgm.log
+          python3 tools/audio/piano_bgm.py /tmp/bgm_out gymnopedie 2>&1 | tee /tmp/bgm.log
           mkdir -p Assets/SpaceHotel/Audio docs/debug/bgm
           cp /tmp/bgm_out/bgm_loop.ogg Assets/SpaceHotel/Audio/
-          cp /tmp/bgm_out/bgm_loop.ogg.json /tmp/bgm_out/bgm_info.json docs/debug/bgm/ && cp /tmp/bgm.log docs/debug/bgm/render_log.txt
+          cp /tmp/bgm_out/bgm_loop.ogg.json docs/debug/bgm/ && cp /tmp/bgm.log docs/debug/bgm/render_log.txt
           KB=$(( $(stat -c %s Assets/SpaceHotel/Audio/bgm_loop.ogg) / 1024 ))
-          echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [色] 見本の音(startAudio)を GitHub のブラウザで書き出し bgm_loop.ogg ${KB}KB を置いた(render-bgm、指示 20261215081600066)" >> docs/worklog.md
+          echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [予約表/バッチ化] BGM をジムノペディ1番(Commons のパブリックドメインの録音)の bgm_loop.ogg ${KB}KB にした(render-bgm、指示 20261221141200176)。確かめ: docs/debug/bgm/bgm_loop.ogg.json の seam_jump・edge_rms" >> docs/worklog.md
       - name: push
         run: |
           # 2026-12-20 [予約表]: 呼ばれた時は ref のブランチ(予約表の候補)へ、ほかは今まで通り
@@ -51,7 +44,7 @@ jobs:
           git config user.name "render-bgm (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Assets/SpaceHotel/Audio docs/debug/bgm docs/worklog.md
-          git commit -q -m "見本の音を書き出してくり返す BGM にした(render-bgm、GitHub Actions)" || exit 0
+          git commit -q -m "BGM をピアノの録音(ジムノペディ1番)にした(render-bgm、GitHub Actions)" || exit 0
           # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(selftest 7t)
           ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$PB" && git push -q origin "HEAD:$PB"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
