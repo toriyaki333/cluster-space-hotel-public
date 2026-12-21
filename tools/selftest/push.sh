@@ -4,6 +4,15 @@
 # 使い方: sh tools/selftest/push.sh [git push に渡す引数…](既定 origin と今のブランチ)
 # 2026-12-15 [2F〜7F]: 落ちた時は「失敗:」の行を先に出し、全部を /tmp/selftest_last_fail.log に残す(休んだ後の1回目だけ 12 個落ち、すぐ回すと通ることが3回あり、どれが落ちたか tail 30 行では見えなかった)
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
+if [ $# -eq 0 ]; then set -- origin "$(git -C "$REPO" rev-parse --abbrev-ref HEAD)"; fi
+# 2026-12-21 指示 20261221172900180 の作業中のミス(2 回目): 候補の push が「push しない」で止まったのに、出力を「> log; tail -1」で読んで
+#   次の手(予約表の行の push)に進み、古い候補で Unity を回した。push.sh が止まったら、その push(同じ引数)が通るまで、ほかの push を止める。
+#   印は git の共通の所(worktree でも同じ)の push_failed。GitHub の機械(CI)では見ない
+if [ -z "$CI" ]; then
+  MK="$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/push_failed"; PA="$*"
+  if [ -f "$MK" ] && [ "$(cat "$MK")" != "$PA" ]; then echo "push しない: 前の push($(cat "$MK"))が止まったまま。先にそれを通す(やめるなら $MK を消す)"; exit 1; fi
+  trap 'rc=$?; if [ "$rc" -ne 0 ]; then printf "%s" "$PA" > "$MK"; else rm -f "$MK"; fi' EXIT
+fi
 # 2026-12-21 指示 20261221124000172(決まりの仕組み化): ワールド制作は 土曜 12:00〜日曜 8:00(日本時間)だけ(指示 20261218035200098)。
 #   ほかの時間は、本人がその時に言った指示を tools/world/allow.txt に「指示番号 期限(YYYY-MM-DDTHH:MM、日本時間) 本人の言葉」で書いた時だけ push する
 if [ -z "$CI" ]; then
@@ -20,16 +29,15 @@ fi
 #   GitHub の機械(CI)では見ない(RTK を入れていないため)
 if [ -z "$CI" ]; then
   if ! command -v rtk > /dev/null 2>&1; then echo "push しない: RTK が入っていない(sh tools/rtk/install.sh)"; exit 1; fi
-  N=$(RTK_TELEMETRY_DISABLED=1 rtk gain 2>/dev/null | sed -n 's/.*Total commands: *\([0-9][0-9]*\).*/\1/p' | head -1); L=$(cat "$(git -C "$REPO" rev-parse --git-common-dir)/rtk_last" 2>/dev/null || echo 0)
+  N=$(RTK_TELEMETRY_DISABLED=1 rtk gain 2>/dev/null | sed -n 's/.*Total commands: *\([0-9][0-9]*\).*/\1/p' | head -1); L=$(cat "$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/rtk_last" 2>/dev/null || echo 0)
   if [ -z "$N" ] || [ "$N" -le "$L" ]; then echo "push しない: 前の push から RTK を通した命令が無い(rtk gain ${N:-?} 回・前 $L 回)。コマンド出力は全部 RTK に通す"; exit 1; fi
-  echo "$N" > "$(git -C "$REPO" rev-parse --git-common-dir)/rtk_last"
+  echo "$N" > "$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/rtk_last"
 fi
 OUT=$(mktemp)
 if ! sh "$REPO/tools/selftest/selftest.sh" > "$OUT" 2>&1; then grep "失敗:" "$OUT"; cp "$OUT" /tmp/selftest_last_fail.log; tail -n 30 "$OUT"; echo "push しない: 自己テストが失敗"; exit 1; fi
 tail -n 1 "$OUT"
 if ! sh "$REPO/tools/compile-check/check.sh" > "$OUT" 2>&1; then tail -n 20 "$OUT"; echo "push しない: コンパイルの確かめが失敗"; exit 1; fi
 rm -f "$OUT"
-if [ $# -eq 0 ]; then set -- origin "$(git -C "$REPO" rev-parse --abbrev-ref HEAD)"; fi
 # 2026-12-21 指示 20261221120300170: 予約表の候補(claude/ のブランチ)に workflow の変更を入れて積み、予約表が「Actions からは push できない」で ng にした。
 #   候補へ push する時、main に無い .github/workflows の変更があれば止める(先に main へ入れてから候補に main を取り込む)
 case "$*" in *:claude/*) git -C "$REPO" fetch -q origin main 2>/dev/null
