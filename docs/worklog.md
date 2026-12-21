@@ -450,3 +450,5 @@
 - 2026-12-21 10:30 [予約表/バッチ化] r33(3222ea6): 三角形 最大 3.76M→3.01M・Windows 72.8→51.1MB に下がったが、描く回数 660→807 で捨てる。見積もりの数え方が椅子1脚ずつを1回と数え、GPU インスタンシングで1回にまとまる分を数えていなかった。SpaceHotelFloors の数え方を、同じ形・同じ材質で instancing の効く形(StdN)は2つ目から足さない形にし、足さなかった分を要約に別の行で出す(selftest の見本の報告に足した)。実機の数は未測(見当)。調べた所: https://docs.unity3d.com/2021.3/Documentation/Manual/gpu-instancing-shader.html。確かめ: 未確かめ
 - 2026-12-21 10:07 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 25 分・Actions 38 分・Claude 0 回・docs/debug/pipeline/2026-12-21-84d1a50-r32。確かめ: docs/debug/pipeline/2026-12-21-84d1a50-r32/judge.txt
 - 2026-12-21 10:15 [予約表/バッチ化] 予約表に積んだ: 00166・00167・00168 に軽くする直し(check,floors だけ。書き出しと見本の画は r32 の後の候補にある)。確かめ: 未確かめ
+- 2026-12-21 10:27 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 10 分・Actions 23 分・Claude 0 回・docs/debug/pipeline/2026-12-21-3222ea6-r33。確かめ: docs/debug/pipeline/2026-12-21-3222ea6-r33/judge.txt
+- 2026-12-21 10:32 [予約表/バッチ化] 予約表に積み直した(00166・00167・00168、数え方の直し入り、check,floors)。確かめ: 未確かめ
