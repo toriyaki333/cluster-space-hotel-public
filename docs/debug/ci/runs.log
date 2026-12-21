@@ -98,3 +98,4 @@
 2026-12-21 06:41(JST) cluster-upload r4 6369490 結果=ok  → docs/debug/ci/2026-12-21-6369490-cluster-upload-r4
 2026-12-21 08:55(JST) cluster-check windows r31 c575259 結果=ok  → docs/debug/ci/2026-12-21-c575259-cluster-windows-r31
 2026-12-21 10:05(JST) cluster-check windows r32 84d1a50 結果=ok  → docs/debug/ci/2026-12-21-84d1a50-cluster-windows-r32
+2026-12-21 10:25(JST) cluster-check windows r33 3222ea6 結果=ok  → docs/debug/ci/2026-12-21-3222ea6-cluster-windows-r33
