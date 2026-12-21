@@ -1,0 +1,5 @@
+#!/bin/sh
+# 2026-12-22 指示 20261222081800195 の作業中のミス: 予約表の行(tools/world/queue.txt)を素の git push で main に送り、
+#   push.sh の自己テスト(Assets/・tools/ を変えたら worklog の行)を通らずに main の selftest が落ちた。
+#   push.sh だけが PUSH_VIA_SH=1 を付けて git push する。GitHub の機械(CI)と、自己テストの中の試しのリポジトリ(この印が無い)は見ない
+[ -n "$CI" ] || [ "$PUSH_VIA_SH" = 1 ] || { echo "push しない: 素の git push は止める。sh tools/selftest/push.sh [origin ブランチ] で push する(自己テストとコンパイルの確かめを通すため)"; exit 1; }

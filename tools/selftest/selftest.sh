@@ -468,6 +468,9 @@ chk "push.sh が候補への push で main と違う workflow があれば止め
 # 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」・2026-12-22 指示 20261222060700188「RTK フックを .claude/settings.json に入れて」:
 #   push.sh が RTK の無い時と、命令ごとに RTK を通す見張り(.claude/settings.json → tools/rtk/hook.sh)が無い・書き換えない時に止める
 chk "push.sh が RTK の無い時・命令ごとの RTK の見張りが無い時に止める" 'grep -q "push しない: RTK が入っていない" "$REPO/tools/selftest/push.sh" && grep -q "push しない: 命令ごとに RTK を通す見張り" "$REPO/tools/selftest/push.sh" && ! grep -q "rtk_last" "$REPO/tools/selftest/push.sh"'
+# 2026-12-22 指示 20261222081800195 の作業中に見つけた: GitHub の selftest には RTK が無く、この2つが 00188 から毎回落ち、予約表の floors の段が回らなかった。
+#   ここで RTK を入れ(公式リリースを sha256 で確かめる、数秒)、~/.local/bin を PATH に足してから確かめる
+export PATH="$HOME/.local/bin:$PATH"; command -v rtk > /dev/null 2>&1 || sh "$REPO/tools/rtk/install.sh" > /dev/null 2>&1
 chk "命令ごとの見張りが git status を rtk git status に書き換え、RTK が無ければ止め、入れる命令だけ通す" 'printf "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}" | sh "$REPO/tools/rtk/hook.sh" | grep -q "\"rtk git status\"" && ! printf "{\"tool_input\":{\"command\":\"git status\"}}" | env PATH=/usr/bin:/bin HOME=/nonexist sh "$REPO/tools/rtk/hook.sh" 2>/dev/null && printf "{\"tool_input\":{\"command\":\"sh tools/rtk/install.sh\"}}" | env PATH=/usr/bin:/bin HOME=/nonexist sh "$REPO/tools/rtk/hook.sh" && grep -q "tools/rtk/hook.sh" "$REPO/.claude/settings.json"'
 RK="$W/rk"; mkdir -p "$RK/tools/selftest" "$RK/tools/rtk" "$RK/.claude"; cp "$REPO/tools/selftest/push.sh" "$REPO/tools/selftest/stash_check.sh" "$RK/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$RK/tools/rtk/"; echo "{}" > "$RK/.claude/settings.json"
 chk "わざと見張りの無い settings.json で push.sh を動かすと止まる" '! env -u CI PUSH_NOW="6 1300 2026-12-26T13:00" sh "$RK/tools/selftest/push.sh" origin x > "$W/rk.txt" 2>&1 && grep -q "命令ごとに RTK を通す見張り" "$W/rk.txt"'
@@ -577,6 +580,14 @@ chk "ブラウザ版の試しはマウスで押す(関数を直接呼んで数�
 chk "BGM: ピアノの録音ならパブリックドメイン・つなぎ目で切れない・3 MB 以下(合成音の間は前の決まり)" 'python3 -I "$REPO/tools/selftest/bgm_check.py" "$REPO" > /dev/null'
 mkdir -p "$W/bg/Assets/SpaceHotel/Audio" "$W/bg/docs/debug/bgm" && printf x > "$W/bg/Assets/SpaceHotel/Audio/bgm_loop.ogg" && printf '{"source":"x","license":"Public domain","seconds":180,"seam_jump":0.3,"edge_rms":0.2,"bytes":1}' > "$W/bg/docs/debug/bgm/bgm_loop.ogg.json"
 chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/bg" > /dev/null'
+# 2026-12-22 指示 20261222081800195 の作業中のミス: 予約表の行を素の git push で送り、main の selftest が落ちた。pre-push が push.sh の印の無い push を止める
+chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push.sh"'
+# 2026-12-22 指示 20261222081900197: iPhone の Claude Duet は ogg を鳴らせない。ogg ごとに聞く用の mp3 と <audio controls> の index.html、作る道具は listen.py を呼ぶ
+chk "BGM: ogg ごとに聞く用の mp3 と index.html があり、ogg を作る道具は tools/bgm/listen.py を呼ぶ" 'python3 -I "$REPO/tools/selftest/bgm_listen_check.py" "$REPO" > /dev/null'
+mkdir -p "$W/bl/docs/bgm/c" "$W/bl/tools/audio" && printf x > "$W/bl/docs/bgm/c/a.ogg"
+chk "わざと ogg だけ置くと見つかる" '! python3 -I "$REPO/tools/selftest/bgm_listen_check.py" "$W/bl" > /dev/null'
+printf x > "$W/bl/docs/bgm/c/a.mp3" && printf '<audio controls src="a.mp3"></audio>' > "$W/bl/docs/bgm/c/index.html" && printf 'subprocess.run(["ffmpeg","-c:a","libvorbis","x.ogg"])' > "$W/bl/tools/audio/x.py"
+chk "わざと listen.py を呼ばずに ogg を作る道具を置くと見つかる" '! python3 -I "$REPO/tools/selftest/bgm_listen_check.py" "$W/bl" > /dev/null'
 
 # 2026-12-20 指示 20261220150800135: 上げる大きさを目標に入れ、増えた回は捨てる
 CM="$W/cm"; mkdir -p "$CM/a" "$CM/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'
