@@ -85,9 +85,9 @@ jobs:
       - name: 場所を空ける・Unity の Docker(約6〜7GB)を裏で取り始める
         run: |
           # 2026-12-20 [予約表]: 消す前に Docker を取り始めると取り合って場所が足りず止まった(回5 windows: 残り 5.6G で層を広げられず)。消し終えてから取る
-          # 2026-12-21 指示 20261221151900179: 消すのに約 2 分かかり Docker を 259 秒待った(cluster-check android r1、取るのは 137 秒)。
-          #   取るのは消した後のまま(同時に取ると場所が足りず止まった、selftest の「場所を空けてから取る」)。消すのを大きい 4 つだけにし、消す秒を出す
-          nohup sh -c 't0=$(date +%s); sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1; echo "  消す: $(( $(date +%s) - t0 )) 秒・消した後の空き: $(df -h / | tail -1 | tr -s " " | cut -d" " -f4)" >> "$RUNNER_TEMP/host_times.txt"; t=$(date +%s); docker pull -q "$IMAGE" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.rc"; echo "  Docker を取る(裏で): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"' > /dev/null 2>&1 &
+          # 2026-12-21 指示 20261221151900179: 消すのに 2〜3 分かかり、Docker を 259・420 秒待った(cluster-check android r1・r2)。消した後の空きは 104〜116G で、
+          #   消す前から十分空いている。空きが 40G 未満の時だけ消し(同時に取ると場所が足りず止まった形はしない)、足りていればすぐ取る
+          nohup sh -c 'F=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); echo "  始めの空き: ${F}G" >> "$RUNNER_TEMP/host_times.txt"; if [ "$F" -lt 40 ]; then t0=$(date +%s); sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1; echo "  消す: $(( $(date +%s) - t0 )) 秒・消した後の空き: $(df -h / | tail -1 | tr -s " " | cut -d" " -f4)" >> "$RUNNER_TEMP/host_times.txt"; fi; t=$(date +%s); docker pull -q "$IMAGE" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.rc"; echo "  Docker を取る(裏で): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"' > /dev/null 2>&1 &
       - uses: actions/checkout@v4
         with: { ref: '${{ inputs.ref }}' }
       - name: Library を前の回から戻す
