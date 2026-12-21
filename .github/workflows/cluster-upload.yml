@@ -110,11 +110,13 @@ jobs:
           A=$(gh api "repos/${{ github.repository }}/actions/runs/$RID/artifacts?per_page=100" --jq '.artifacts[].name')
           for p in windows mac ios android; do echo "$A" | grep -qx "cluster-check-$p-$NUM" || { echo "予約表の組み立て物 cluster-check-$p-$NUM が無い。組み立て直す"; exit 0; }; done
           echo "bundles=$RID" >> "$GITHUB_OUTPUT"; echo "num=$NUM" >> "$GITHUB_OUTPUT"; echo "予約表の回 $RID の 4 つ向けの組み立て物を使う(組み立て直さない)" >> "$GITHUB_STEP_SUMMARY"
+      # 2026-12-21 指示 20261221151900179: 予約表から呼ばれた時(merge あり)は、その取り込みを予約表の採否の段がコンパイルと自己テストに通してから
+      #   main に入れているので、ここでは回さない(約 1 分)
       - name: mcs
-        if: steps.g.outputs.go == '1'
+        if: steps.g.outputs.go == '1' && inputs.merge == ''
         run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh > /tmp/mcs.txt 2>&1 || { tail -40 /tmp/mcs.txt; exit 1; }
       - name: selftest
-        if: steps.g.outputs.go == '1'
+        if: steps.g.outputs.go == '1' && inputs.merge == ''
         run: sh tools/selftest/selftest.sh
 
   register:
