@@ -130,3 +130,4 @@
 2026-12-21 20:44(JST) cluster-check mac r51 3dec234 結果=ok  → docs/debug/ci/2026-12-21-3dec234-cluster-mac-r51
 2026-12-21 20:45(JST) cluster-check windows r51 3dec234 結果=ok  → docs/debug/ci/2026-12-21-3dec234-cluster-windows-r51
 2026-12-21 20:49(JST) cluster-check ios r51 3dec234 結果=ok  → docs/debug/ci/2026-12-21-3dec234-cluster-ios-r51
+2026-12-21 20:50(JST) cluster-check android r51 3dec234 結果=ok  → docs/debug/ci/2026-12-21-3dec234-cluster-android-r51
