@@ -55,10 +55,25 @@ namespace SpaceHotel
         public static string LastTimes = "";   // 最後の Build() の段ごとの時間
         static readonly System.Text.StringBuilder BakeTimes = new System.Text.StringBuilder();   // 床の映り込みの焼き 1 回ごとの秒(指示 20261221151900179)
         [MenuItem("宇宙ホテル/シーンを作る")]
+        // 2026-12-21 指示 20261221151900179・20261221192400185: Android の HDR Cubemap Encoding を High にする。Normal のままだと Android で映り込みの焼き込みが約 5 倍遅い
+        //   (Unity の不具合の記録 UUM-1360、docs/optimizations.md の 00179 の行)。予約表 r44 で焼き 92 → 21.6 秒・作る 107 → 37 秒、大きさは 51.0 MB のまま。
+        //   関数が見つからなければ止める(黙って何もしない ?.Invoke は selftest が禁じている)
+        public static void SetAndroidHdrHigh()
+        {
+            var all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+            var m = System.Linq.Enumerable.FirstOrDefault(typeof(PlayerSettings).GetMethods(all), x => x.Name == "SetHDRCubemapEncodingQualityForPlatform" && x.GetParameters().Length == 2);
+            var g = System.Linq.Enumerable.FirstOrDefault(typeof(PlayerSettings).GetMethods(all), x => x.Name == "GetHDRCubemapEncodingQualityForPlatform" && x.GetParameters().Length == 1);
+            if (m == null || g == null) throw new Exception("HDR Cubemap Encoding を変える関数が無い");
+            var bt = Enum.Parse(m.GetParameters()[0].ParameterType, "Android");
+            m.Invoke(null, new[] { bt, Enum.Parse(m.GetParameters()[1].ParameterType, "High") });
+            var now = g.Invoke(null, new[] { bt }).ToString();
+            if (now != "High") throw new Exception($"Android の HDR Cubemap Encoding が High にならない({now})");
+        }
         public static void Build()
         {
             var t0 = DateTime.Now; var tm = new System.Text.StringBuilder(); var t = DateTime.Now;   // どこで時間を使ったかを残す(v8 で確認が遅かったため)
             Action<string> lap = name => { tm.AppendLine($"  {name}: {(DateTime.Now - t).TotalSeconds:0.0} 秒"); t = DateTime.Now; };
+            SetAndroidHdrHigh();   // 映り込みを焼く前に(指示 00179・00185)
             var old = GameObject.Find(ROOT); if (old != null) UnityEngine.Object.DestroyImmediate(old);
             if (AssetDatabase.IsValidFolder(BUILT)) AssetDatabase.DeleteAsset(BUILT);
             AssetDatabase.CreateFolder("Assets/SpaceHotel", "Built");
@@ -575,8 +590,12 @@ namespace SpaceHotel
 
         static Color MirrorTint()
         {
-            foreach (var d in S.draws) if (d.k == 4 && d.tint != null && d.tint.Length >= 3) return Lin(d.tint, 1);
-            return new Color(.165f, .173f, .235f);
+            // 2026-12-21 指示 20261221185200182・20261221192400185 本人「もっと黒に映り込む星々のほうが」「黒い床いれて、clusterに反映して」= 案5: 床の色を見本の 4 分の 1。
+            //   値の出どころ: 見本の床の tint(scene.json の k=4)× .25。予約表 r45 の 1F 3 か所の床の色の差(下の段 4×3 マス): 今の値 5.80・HDR High 4.62・×.5 4.03・×.25 3.89(見本に一番近い)。
+            //   Mirror.shader は映り込みに tint を重ねる(ov)ので、暗い所は黒く、星など明るい映り込みは残る
+            const float K = .25f;
+            foreach (var d in S.draws) if (d.k == 4 && d.tint != null && d.tint.Length >= 3) { var c = Lin(d.tint, 1); return new Color(c.r * K, c.g * K, c.b * K, 1); }
+            return new Color(.165f * K, .173f * K, .235f * K, 1);
         }
 
         // 見本の形を1つ足す。std は Unity の Standard と同じ光り方なので、両面・裏面は面を写して表にする

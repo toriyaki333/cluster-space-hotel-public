@@ -525,3 +525,4 @@
 - 2026-12-21 20:24 [予約表 Actions] claude/project-thread-66ongx: 済(捨てる)・実測 8 分・Actions 11 分・Claude 0 回・docs/debug/pipeline/2026-12-21-00173f0-r50。確かめ: docs/debug/pipeline/2026-12-21-00173f0-r50/judge.txt
 - 2026-12-21 20:31 [予約表/バッチ化] 指示 20261221192400185・00186・00187: 上げるだけの道(段に floors が無い行)は Unity の比べをしない(route.py)・cluster-check の Windows の回で tools/cluster/shots.txt の所を本番の撮り方で撮る(扉の階表示 1F・7F、2F の椅子)・全部の席が机を向くかを組み立てに入るデータで数える seat_face.py を selftest に(今 1F 60/60・2F 116/116・7F 37/37)。確かめ: route_test 10 とも合う・seat_face の外れ 0、撮った画は未確かめ
 - 2026-12-21 20:35 [予約表/バッチ化] 自己テストが 49 秒で 45 秒の線を超えた(main のままでも 49 秒)。pipeline_first.py の 3 回を始めから裏で回して 40 秒に。確かめ: 手元の selftest 合格 232・失敗 0(40 秒)
+- 2026-12-21 20:37 [予約表/バッチ化] 指示 20261221192400185: 候補に黒い床(床の色 ×.25・Android の HDR Cubemap Encoding High を Builder の組み立ての始めで)と upload.env の指示の行を入れた。すじの試しの変更は入れない(main aefa399 から作り直し)。確かめ: 未確かめ(予約表の回で)
