@@ -84,6 +84,20 @@ for o, n in [
 ]:
     assert s.count(o) == 1, o
     s = s.replace(o, n)
+# 2026-12-21 指示 20261221092700167(本人「モダンアートチェアーをさいよう」)・00168(「椅子の向きちがうよー」): 2F の食卓の椅子 116 脚(script.js 749〜751 行)を
+#   Modern Arm Chair 01 にする(tools/export/dining2f.js、前向きは形から求めて机へ向け、外れたら止まる)。見本の椅子の形は隠して入れ物に残す。1F の食卓の椅子は替えない
+# 2026-12-21 指示 20261221092700166(本人「エレベーターはあんに」): 扉のガラスに行き先の階を淡く光る細い数字と FLOOR で出す(tools/export/liftlabels.js)
+o = "g.position.set(cx,y,cz);g.rotation.y=Math.atan2(cx-x,cz-z);scene.add(g)}"
+assert s.count(o) == 1, o
+s = s.replace(o, "g.position.set(cx,y,cz);g.rotation.y=Math.atan2(cx-x,cz-z);scene.add(g);if(y===12){for(const q of g.children)q.visible=false;g.userData.seatKind='dining';(window.__DIN2=window.__DIN2||[]).push(g)}}")
+o = "Promise.all(window.__ML).then(()=>{"
+assert s.count(o) == 1, o
+s = s.replace(o, "window.__ML.push(import('./dining2f.js').then(M=>M.default({THREE,groups:window.__DIN2||[]})));window.__ML.push(import('./liftlabels.js').then(M=>M.default({THREE,scene,LIFTS,HK})));" + o)
+shutil.copy(os.path.join(R, 'tools/export/dining2f.js'), '/tmp/sh/site/dining2f.js')
+shutil.copy(os.path.join(R, 'tools/export/liftlabels.js'), '/tmp/sh/site/liftlabels.js')
+shutil.copy(os.path.join(R, 'tools/export/model_front.js'), '/tmp/sh/site/model_front.js')
+shutil.copytree(os.path.join(R, 'tools/fonts'), '/tmp/sh/site/fonts', dirs_exist_ok=True)
+shutil.copytree(os.path.join(R, 'docs/models/modern_arm_chair_01/original'), '/tmp/sh/site/models/modern_arm_chair_01', dirs_exist_ok=True)
 open('/tmp/sh/site/script.js', 'w').write(s)
 h = z.read('SpaceHotel_handoff/preview/index.html').decode()
 i = h.find('<script type="module">'); j = h.find('</script>', i)
