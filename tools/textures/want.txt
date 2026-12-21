@@ -2,3 +2,7 @@
 # 2026-12-21 指示 20261221192600183「すじも足して」: 黒い床に大理石のすじを足すため。
 #   「search 語」= 名前・タグ・種類にその語がある絵を docs/textures/search_語.md に並べる。「get 名前」= 1k の色の絵と作者・ライセンスを docs/textures/名前/ に置く
 search marble
+# すじの候補(黒い床に重ねるすじを、色の絵の明るさの差から取る。磨いた大理石は marble_01 だけ。cliff は岩肌)
+get marble_01
+get grey_cartago_01
+get marble_cliff_05
