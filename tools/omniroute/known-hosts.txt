@@ -1,0 +1,7 @@
+# OmniRoute 3.8.55 を外に出られない箱で起こした時に、出ようとすると分かっている先(届かない・止めるだけ)。
+# ここにも allow にも無い先が1つでも出たら、start.sh は本番を起こさずに止まる。
+# 形: ホスト名  なぜ出ようとするか(2026-12-22 の試しの起動で見た)
+registry.npmjs.org  ほかの道具(Codex・OpenCode・Copilot)の版の見当を取りに行く
+api.github.com  版の新しさの確かめ
+aihorde.net  AI Horde(無料の分散プロバイダ)の一覧。使わない。依頼文の「許可画面の原因」
+oai.aihorde.net  同じく AI Horde

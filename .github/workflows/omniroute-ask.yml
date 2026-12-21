@@ -1,0 +1,50 @@
+# 下請けの入口を GitHub の Actions で動かす(指示 20261222062500190)。OmniRoute は tools/omniroute/start.sh だけで起こす。
+# 送る文は依頼の入力から読み、ログにも要約にも出さない。返事は tools/omniroute/answer_pub.pem で鍵をかけて成果物(1日で消える)にする。
+# GEMINI_API_KEY の Secret が無い時は、出ようとする先の数え上げまでやって「キー待ち」で終わる。
+name: omniroute-ask
+run-name: omniroute-ask ${{ inputs.req }}
+on:
+  workflow_dispatch:
+    inputs:
+      req: { description: "依頼の番号(結果を見つけるため)", required: true }
+      jobs_gz_b64: { description: "1行1件の JSON を gzip して base64", required: false, default: "" }
+permissions: { contents: read }
+concurrency: { group: omniroute-ask, cancel-in-progress: false }   # 同時に1件
+jobs:
+  ask:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 入れる(版と印を確かめる)
+        run: S=$(date +%s); sh tools/omniroute/install.sh "$HOME/omni"; echo "install_sec=$(( $(date +%s) - S ))" >> "$RUNNER_TEMP/times.env"
+      - name: 箱で起こす(出ようとする先を数えてから)
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          set +e; sudo -E env "PATH=$PATH" RUN_AS=runner sh tools/omniroute/start.sh up "$HOME/omni" /tmp/omni-w > /tmp/omni-start.txt 2>&1; rc=$?; set -e
+          grep -v "^\s*$" /tmp/omni-start.txt | tail -n 40
+          { echo "## 起こした結果: 終わりのコード $rc"; cat /tmp/omni-w/hosts-probe.md 2>/dev/null; cat /tmp/omni-w/times.env 2>/dev/null; } >> "$GITHUB_STEP_SUMMARY"
+          if [ $rc = 4 ]; then echo "キー待ち: GEMINI_API_KEY の Secret が無い" >> "$GITHUB_STEP_SUMMARY"; echo "KEY_WAIT=1" >> "$GITHUB_ENV"; exit 0; fi
+          exit $rc
+      - name: 投げる(1件ずつ・60秒で時間切れ)
+        if: env.KEY_WAIT != '1'
+        run: |
+          python3 -I -c 'import json,os,base64,gzip;e=json.load(open(os.environ["GITHUB_EVENT_PATH"]));b=e["inputs"].get("jobs_gz_b64","");open("/tmp/omni-w/data/in.jsonl","wb").write(gzip.decompress(base64.b64decode(b)) if b else b"")'
+          S=$(date +%s)   # data は箱の中の利用者(runner)の場所
+          sudo ip netns exec omni runuser -u runner -- python3 -I tools/omniroute/ask.py /tmp/omni-w/data/in.jsonl /tmp/omni-w/data/out.jsonl
+          echo "ask_sec=$(( $(date +%s) - S ))" >> "$RUNNER_TEMP/times.env"
+          python3 -I tools/omniroute/summary.py /tmp/omni-w/data/out.jsonl >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p /tmp/omni-out && cd /tmp/omni-out && openssl rand -hex 32 > k && openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/omni-w/data/out.jsonl -out answer.enc -pass file:k && \
+            openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/tools/omniroute/answer_pub.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in k -out answer.key.enc && rm -f k /tmp/omni-w/data/out.jsonl /tmp/omni-w/data/in.jsonl
+      - name: 止めて全部の先を数える
+        if: always()
+        run: |
+          sudo env "PATH=$PATH" sh tools/omniroute/start.sh down /tmp/omni-w || true
+          { cat /tmp/omni-w/hosts-final.md 2>/dev/null; cat "$RUNNER_TEMP/times.env" 2>/dev/null; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p /tmp/omni-out
+          cp /tmp/omni-w/hosts-probe.md /tmp/omni-w/hosts-final.md "$RUNNER_TEMP/times.env" /tmp/omni-out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "omniroute-${{ inputs.req }}", path: /tmp/omni-out, retention-days: 1, if-no-files-found: ignore }

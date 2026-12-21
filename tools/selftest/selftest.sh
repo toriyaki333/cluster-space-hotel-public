@@ -95,6 +95,11 @@ chk "2つ目の keep_unity.sh は止まる(Unity は1つのまま)" '[ "$rc" = 1
 pkill -f "keep_unity_run" 2>/dev/null; cleanup; wait 2>/dev/null
 
 echo "6. 見本のシェーダー差し替え(v19: 太陽を外す差し替えを見落として v14〜v18 の床に白い筋。一覧に無い差し替えがあれば失敗)"
+# 2026-12-22 指示 20261222062500190: OmniRoute は start.sh(箱・出ようとする先の数え上げ)だけで起こす。素の serve・auto・TLS を切る設定を止める
+chk "OmniRoute の決まり(素の serve なし・入口1つ・TLS を切らない)" 'python3 -I "$REPO/tools/omniroute/check.py" "$REPO" > "$W/omni.txt" 2>&1'
+mkdir -p "$W/om/tools" && cp -r "$REPO/tools/omniroute" "$W/om/tools/" && echo 'npx omniroute serve' > "$W/om/tools/x.sh"
+chk "わざと素の omniroute serve を書くと失敗する" '! python3 -I "$REPO/tools/omniroute/check.py" "$W/om" > /dev/null 2>&1'
+chk "中身の見張りがメールアドレスを止め、ふつうの要約は通す" '! (echo "a@b.example を要約" | python3 -I "$REPO/tools/omniroute/content_guard.py" > /dev/null) && echo "床を黒くした、を要約" | python3 -I "$REPO/tools/omniroute/content_guard.py" > /dev/null'
 chk "見本の差し替えが全部 docs/ref-patches.txt に書いてある" 'python3 -I "$REPO/tools/selftest/ref_patches.py" "$REPO" > "$W/patch.txt" 2>&1'
 cat "$W/patch.txt"
 mkdir -p "$W/pt/docs/handoff" "$W/pt/tools/selftest"; cp "$REPO/docs/handoff/SpaceHotel_handoff.zip" "$W/pt/docs/handoff/"; grep -v "^m	" "$REPO/docs/ref-patches.txt" > "$W/pt/docs/ref-patches.txt"
