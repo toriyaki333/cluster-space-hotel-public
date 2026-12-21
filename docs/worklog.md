@@ -459,3 +459,4 @@
 - 2026-12-21 12:12 [予約表/バッチ化] 予約表に積んだ: 00170 7F の丸い背の椅子を机へ(ref,export,check,floors)。確かめ: 候補の seats の書き出しで 机 71 個・机の近くの席 213 個・向いていない席 0 個
 - 2026-12-21 12:14 [予約表/バッチ化] 00170: 予約表が「候補が workflow のファイルを変えている」で ng。seats.yml・shoot-top7f.yml の paths に tables.js を足す分だけ先に main へ入れ、候補に main を取り込んで積み直す。確かめ: 未確かめ
 - 2026-12-21 12:15 [予約表/バッチ化] ミス: 00170 の候補に workflow(seats.yml・shoot-top7f.yml)の変更を入れたまま予約表に積み、予約表が ng(Unity は回っていない)。なぜ: 積む前に候補の workflow の差を見ていなかった。記録: claude.ai の world-making.md。仕組み: push.sh が候補への push で main と違う workflow を止める・selftest。やり直し: workflow の分を main に入れて候補に取り込み積み直す。確かめ: 未確かめ
+- 2026-12-21 12:17 [予約表/バッチ化] selftest に push.sh の候補への workflow の見張りを見る行を足した(1 つ前の commit で足し漏れ)。確かめ: selftest の行が合格
