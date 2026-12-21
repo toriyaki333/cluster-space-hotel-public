@@ -5,7 +5,7 @@
 #   python3 -I tools/world/queue.py left FILE            「待ち」の数
 # 行の形: 状態 ブランチ 向け [段] # メモ   (状態 = 待ち・回し中・済・ng、向け = windows など、段 = ref,export,bgm,check,floors から。無ければ check,floors)
 #   ref・export・bgm は候補のブランチに書き出して push し、そのブランチで組み立てと比べをする(見本を直した時)
-import re, sys
+import os, re, sys
 A = sys.argv[1:]; F = A[1]
 L = open(F, encoding="utf-8").read().splitlines()
 ROW = re.compile(r"^(待ち|回し中|済|ng) +(\S+) +(\S+)((?: +[a-z,]+)?)(.*)$")
@@ -24,6 +24,16 @@ if A[0] == "pick":
             nng = sum(1 for x in L[:i] if (mm := ROW.match(x)) and mm.group(1) == "ng" and "捨てる" in mm.group(5) and ids & {y[-5:] for y in re.findall(r"(?<!\d)(?:20\d{15}|0\d{4})(?!\d)", mm.group(5))})
             if ids and nng >= 2 and "見直し:" not in m.group(5):
                 L[i] = f"ng {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)} / 同じ指示の直しが {nng} 回「捨てる」。やり方を見直し、メモに「見直し:」と何を変えたかを書いて積み直す"; save(); continue
+            # 2026-12-21 指示 20261221192800184 本人「うーん、見えないならもういいよ」: 大理石のすじの試し(試しだけ:00183)を、前の回で見えたかを数で見ずに
+            #   4 回組み立てた(試しの行は「捨てる」にならないので上の止めに数えられなかった)。同じ試しの番号の 3 回目からは、メモに「見直し:」(何を変えたか)と
+            #   「前の結果: docs/debug/…」(前の回の画・数の場所。リポジトリにある所)が無ければ回さない
+            tid = re.search(r"試しだけ:(20\d{15})", m.group(5))
+            if tid:
+                ntr = sum(1 for x in L[:i] if (mm := ROW.match(x)) and mm.group(1) in ("済", "ng") and f"試しだけ:{tid.group(1)}" in mm.group(5))
+                pr = re.search(r"前の結果:\s*(docs/debug/\S+)", m.group(5)); root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(F))))
+                prok = pr and (not F.endswith("tools/world/queue.txt") or os.path.exists(os.path.join(root, pr.group(1))))
+                if ntr >= 2 and not ("見直し:" in m.group(5) and prok):
+                    L[i] = f"ng {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)} / 同じ試しが {ntr} 回済。前の回の画・数を見て、メモに「見直し:」と「前の結果: docs/debug/…」を書いて積み直す"; save(); continue
             L[i] = f"回し中 {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)}"; save()
             gw = re.search(r"増えてよい:(20\d{15})", m.group(5))   # 2026-12-20 指示 00154: 本人が決めた重さの増え(judge.py の JUDGE_GROW)
             gm = re.search(r"大きさ上限:(\d{1,3}(?:\.\d)?)MB", m.group(5))   # 2026-12-20 指示 00157: 本人が見て決めた上げる大きさ(judge.py の JUDGE_GROW_MB)
