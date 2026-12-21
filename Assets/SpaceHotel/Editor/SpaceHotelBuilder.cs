@@ -194,6 +194,7 @@ namespace SpaceHotel
             if (mt.HasProperty("_BumpMap")) { SetTex(mt, "_BumpMap", m.nmap); SetTex(mt, "_RoughTex", m.rmap); SetTex(mt, "_MetalTex", m.mmap);
                 var ns = m.ns != null && m.ns.Length >= 2 ? m.ns : new float[] { 1, 1 }; mt.SetVector("_BumpScale", new Vector4(ns[0], ns[1], m.nmap >= 0 ? 1 : 0, 0)); }
             mt.SetFloat("_Cutoff", m.alphaTest);
+            if (IsStdN(m)) { if (CullOffN(m)) mt.SetFloat("_Cull", 0); mt.enableInstancing = !NOINST; }   // ①・②(上の MERGECOL の前の説明)
             mt.SetFloat("_Falloff", FALLOFF ? 1 : 0);
             mt.SetFloat("_Src", m.blend == 0 ? (float)BlendMode.One : (float)BlendMode.SrcAlpha);
             mt.SetFloat("_Dst", m.blend == 0 ? (float)BlendMode.Zero : m.blend == 2 ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
@@ -371,6 +372,14 @@ namespace SpaceHotel
         // 2026-12-20 指示 20261220150800135「44Mバイトか、、」「まあそうだな」: 絵の一番長い辺の上限。4096×2048 の絵が 6 枚(t1・t2・t8・t9・t15・t16)あり、
         //   上げる大きさ(Windows 42 MB)の多くを占める見当。2048 にして、見本との比べ(4項目)と上げる大きさを予約表で測る。SpaceHotelTexImport も同じ値を読む
         public static int TEXMAX => int.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TEXMAX") ?? "", out var v) ? v : 2048;
+        // 2026-12-21 指示 20261221092700167(「Unity で重さを測り、増えるなら分けて描く等の軽くする方法も一緒に」): 予約表 r32 で 2F の椅子 116 脚(Modern Arm Chair 01)が
+        //   三角形 最大 2.49M→3.76M・上げる大きさ Windows 51.9→72.8 MB になり捨てられた。原因は2つ(どちらも見た目は変えずに外せる):
+        //   ① 両面の材質(見本の side=2)を、裏返した写しを足して描いていた(三角形が2倍)。凹凸の絵付きのモデル(StdN)だけ Cull Off で1枚を両面に描く(NOCULLOFF=1 で前の形)
+        //   ② 同じ形を何脚も、1脚ずつ頂点を焼いて1つの形にまとめていた(116 脚分の頂点を持つ)。同じ形が2つ以上のモデルは形を1つだけ持ち、置き場所ごとに描く(GPU インスタンシング、NOINST=1 で前の形)
+        static bool NOCULLOFF => Environment.GetEnvironmentVariable("SPACEHOTEL_NOCULLOFF") == "1";
+        static bool NOINST => Environment.GetEnvironmentVariable("SPACEHOTEL_NOINST") == "1";
+        static bool IsStdN(Mat m) => m != null && m.kind == "std" && (m.nmap >= 0 || m.rmap >= 0 || m.mmap >= 0);
+        static bool CullOffN(Mat m) => !NOCULLOFF && IsStdN(m) && m.side == 2;
         static bool MERGECOL => Environment.GetEnvironmentVariable("SPACEHOTEL_MERGECOL") != "0";
         static readonly Dictionary<string, int> ColSig = new Dictionary<string, int>();
         static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
@@ -389,6 +398,8 @@ namespace SpaceHotel
         {
             MatCache.Clear(); ColSig.Clear(); ColMat.Clear(); matCount = 0;
             var groups = new Dictionary<string, Grp>(); var order = new List<Grp>();
+            var instN = new Dictionary<string, int>(); var inst = new List<Draw>();   // ② 同じ形のモデルを数える
+            foreach (var d in S.draws) if (InstOk(d)) { string ik = InstKey(d); instN[ik] = instN.TryGetValue(ik, out int q0) ? q0 + 1 : 1; }
             AssetDatabase.StartAssetEditing();
             try
             {
@@ -398,6 +409,7 @@ namespace SpaceHotel
                     if (d.k == 4) { var gm = new Grp { name = "Floor_Mirror", mirror = true, collide = true }; AddMesh(gm, d, null, false); order.Add(gm); continue; }
                     var m = S.mats[d.m];
                     bool gen = m.kind == "gen";
+                    if (InstOk(d) && instN[InstKey(d)] >= 2 && InstTRS(d, out _, out _, out _)) { inst.Add(d); continue; }   // ② 置き場所ごとに描く(下の PlaceInstances)
                     string key;
                     if (gen) key = "g" + di;
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
@@ -502,6 +514,59 @@ namespace SpaceHotel
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic);
                 if (G.collide) go.AddComponent<MeshCollider>().sharedMesh = mesh;
             }
+            PlaceInstances(root, inst, meshPath, ref first);
+        }
+
+        // ② 同じ形のモデル(凹凸の絵付き・不透明・動かない)を、形を1つだけ持って置き場所ごとに描く
+        static bool InstOk(Draw d)
+        {
+            if (NOINST || d.k != 0 || Mov(d)) return false;
+            var m = S.mats[d.m]; return IsStdN(m) && m.blend == 0;
+        }
+        static string InstKey(Draw d) => $"{d.g}_{d.m}_{d.s}_{d.c}";
+        static readonly Matrix4x4 ZF = Matrix4x4.Scale(new Vector3(1, 1, -1));
+        // 見本の行列 M を Unity の置き場所に直す: 焼く形は Fz(M·p) = ZF·M·p。形を ZF·p で持つので、置き場所は ZF·M·ZF。位置・回転・大きさに分けられない(斜めに歪む)時は false で前の形(焼く)
+        static bool InstTRS(Draw d, out Vector3 pos, out Quaternion rot, out Vector3 scl)
+        {
+            var T = ZF * ToM(d.M) * ZF;
+            Vector3 c0 = T.GetColumn(0), c1 = T.GetColumn(1), c2 = T.GetColumn(2);
+            pos = T.GetColumn(3); scl = new Vector3(c0.magnitude, c1.magnitude, c2.magnitude); rot = Quaternion.identity;
+            if (scl.x < 1e-6f || scl.y < 1e-6f || scl.z < 1e-6f) return false;
+            if (T.determinant < 0) { scl.x = -scl.x; c0 = -c0; }
+            rot = Quaternion.LookRotation(c2 / scl.z, c1 / scl.y);
+            var R = Matrix4x4.TRS(pos, rot, scl); float e = 0, mx = Mathf.Max(Mathf.Abs(scl.x), Mathf.Max(scl.y, scl.z));
+            for (int r = 0; r < 3; r++) for (int c = 0; c < 4; c++) e = Mathf.Max(e, Mathf.Abs(R[r, c] - T[r, c]));
+            return e < 1e-3f * Mathf.Max(1, mx);
+        }
+        static readonly float[] ID16 = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+        static void PlaceInstances(Transform root, List<Draw> inst, string meshPath, ref bool first)
+        {
+            if (inst.Count == 0) return;
+            var meshes = new Dictionary<string, Mesh>(); var holder = new GameObject("Instanced_Models"); holder.transform.SetParent(root, false);
+            foreach (var d in inst)
+            {
+                var m = S.mats[d.m]; string ik = InstKey(d);
+                if (!meshes.TryGetValue(ik, out var mesh))
+                {   // 形は1つだけ: 見本の形をそのまま(行列なし)で z を反転して作る
+                    var G = new Grp { name = "inst_" + ik };
+                    var di = new Draw { k = d.k, g = d.g, m = d.m, M = ID16, s = d.s, c = d.c, ic = d.ic, ext = d.ext, an = -1 };
+                    AddMesh(G, di, m, true);
+                    mesh = new Mesh { name = G.name, indexFormat = G.v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                    mesh.SetVertices(G.v); mesh.SetNormals(G.n); mesh.SetUVs(0, G.uv); mesh.SetColors(G.col);
+                    mesh.SetIndices(G.idx.ToArray(), MeshTopology.Triangles, 0); mesh.RecalculateBounds(); mesh.RecalculateTangents();
+                    if (first) { AssetDatabase.CreateAsset(mesh, meshPath); first = false; } else AssetDatabase.AddObjectToAsset(mesh, meshPath);
+                    meshes[ik] = mesh;
+                }
+                InstTRS(d, out var pos, out var rot, out var scl);
+                var go = new GameObject("inst_" + ik); go.transform.SetParent(holder.transform, false);
+                go.transform.localPosition = pos; go.transform.localRotation = rot; go.transform.localScale = scl;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = MakeMat(d.m, d);
+                mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false; mr.lightProbeUsage = LightProbeUsage.Off; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic);   // 焼いた形と同じ(BatchingStatic は付けない: 付けると Unity が形を焼き直して大きさが戻る)
+                if (m.kind == "std" && d.ext == 0) go.AddComponent<MeshCollider>().sharedMesh = mesh;   // 焼いた形と同じ当たり判定の決まり(G.collide)
+            }
+            Debug.Log($"[宇宙ホテル] 同じ形のモデルを置き場所ごとに描いた: 置き場所 {inst.Count}・形 {meshes.Count}");
         }
 
         static Color MirrorTint()
@@ -519,7 +584,7 @@ namespace SpaceHotel
             bool vcol = m != null && m.vcol == 1 && g.col >= 0;
             Color ic = d.ic != null && d.ic.Length >= 3 ? new Color(d.ic[0], d.ic[1], d.ic[2], 1) : Color.white;
             var passes = new List<bool>();   // true = 裏返した写し
-            if (!stdSides || side == 0) passes.Add(false); else if (side == 1) passes.Add(true); else { passes.Add(false); passes.Add(true); }
+            if (!stdSides || side == 0 || CullOffN(m)) passes.Add(false); else if (side == 1) passes.Add(true); else { passes.Add(false); passes.Add(true); }   // 両面の StdN は写しを足さない(①)
 
             int start = d.s, count;
             if (g.idx >= 0) count = d.c < 0 ? g.inum - start : Math.Min(d.c, g.inum - start);
