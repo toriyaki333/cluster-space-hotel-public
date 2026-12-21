@@ -53,6 +53,7 @@ namespace SpaceHotel
         static Texture2D[] TEX;
 
         public static string LastTimes = "";   // 最後の Build() の段ごとの時間
+        static readonly System.Text.StringBuilder BakeTimes = new System.Text.StringBuilder();   // 床の映り込みの焼き 1 回ごとの秒(指示 20261221151900179)
         [MenuItem("宇宙ホテル/シーンを作る")]
         public static void Build()
         {
@@ -94,7 +95,7 @@ namespace SpaceHotel
             if (!NOSKYBOX) SkyToSkybox(root);   // 2026-12-15 指示 20261215120000086: 遠すぎる空の形をスカイボックスに
             BuildLights(root);
             if (!NOFOLD) FoldLights(root);   // 2026-12-15 指示 20261215141000091: 動かない点光源をシェーダーで1回に(描き足しの回を無くす)
-            BuildMirrorProbe(root); lap("床の映り込みを焼く");
+            BakeTimes.Clear(); BuildMirrorProbe(root); lap("床の映り込みを焼く"); tm.AppendLine($"    焼き 1 回ごとの秒:{BakeTimes}");
             BuildPostProcess(root);
             SpaceHotelFloors.BuildUpperPost(root);   // 2F〜7F の場所ごとの後処理(見本 script.js 1687 行: 2F〜は仕上げ 1。2F〜7F のスレッド、SpaceHotelFloors.cs)
             // 2026-12-14 指示 20261214070400060: 見本の霧は 1F のカメラだけ(script.js 26 行 密度 0、1687 行 カメラの高さ 11 未満で .016)。
@@ -844,7 +845,7 @@ namespace SpaceHotel
             if (old != null) { rp.mode = ReflectionProbeMode.Custom; rp.customBakedTexture = old; }
             else
             {
-                try { Lightmapping.BakeReflectionProbe(rp, path); rp.mode = ReflectionProbeMode.Custom; rp.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(path); }
+                try { var tq = DateTime.Now; Lightmapping.BakeReflectionProbe(rp, path); BakeTimes.Append($" 主 {(DateTime.Now - tq).TotalSeconds:0.0}"); rp.mode = ReflectionProbeMode.Custom; rp.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(path); }
                 catch (Exception e) { Debug.LogWarning("[宇宙ホテル] 床の映り込みを焼けませんでした: " + e.Message); }
             }
             BuildOwnCubes(root, rp.transform.position + rp.center, rp.size);
@@ -869,7 +870,7 @@ namespace SpaceHotel
                 var tex = Fast ? AssetDatabase.LoadAssetAtPath<Texture>(path) : null;
                 if (tex == null)
                 {
-                    try { Lightmapping.BakeReflectionProbe(rp, path); tex = AssetDatabase.LoadAssetAtPath<Texture>(path); }
+                    try { var tq = DateTime.Now; Lightmapping.BakeReflectionProbe(rp, path); BakeTimes.Append($" {i} {(DateTime.Now - tq).TotalSeconds:0.0}"); tex = AssetDatabase.LoadAssetAtPath<Texture>(path); }
                     catch (Exception e) { Debug.LogWarning("[宇宙ホテル] 床の映り込み(場所ごと)を焼けませんでした: " + e.Message); }
                 }
                 if (tex == null) continue;
