@@ -1,0 +1,11 @@
+﻿cluster: 登録したワールドに上げる(非公開のまま)
+  StandaloneWindows: 52.0 MB
+  StandaloneOSX: 51.9 MB
+  iOS: 50.3 MB
+  Android: 51.0 MB
+上げる先: 「宇宙ホテル(試し)」(登録した物、ID が一致)
+サムネイル: もうある
+上げた(cluster の返事を受け取った)。ワールドは公開していない
+テスト用: CCK の引数 accessToken,venue,worldDescriptor,isBeta,isPreview,productUgcIds,renderPipelinePresetId,exportedAssetInfo
+テスト用: 上げた(isPreview=true、cluster の返事を受け取った)
+全体: 91 秒 / 結果: ok
