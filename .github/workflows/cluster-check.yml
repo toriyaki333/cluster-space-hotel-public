@@ -23,6 +23,8 @@ on:
     inputs:
       ref: { type: string, required: false, default: '' }
       platforms: { type: string, required: false, default: '' }
+      venue: { type: string, required: false, default: '' }   # secret なら上げる名前(秘密の CLUSTER_VENUE)で組み立てる(指示 00179)
+      par: { type: string, required: false, default: '1' }    # 同時に回す数(Unity の席は 2 つ。予約表が比べを回さない時だけ 2)
 permissions:
   contents: write
 # Unity を回す組は unity-diag と同じ(ライセンスの1席は同時に2台まで。selftest 7g)。順番待ちは消さない
@@ -71,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
-      max-parallel: 1
+      max-parallel: ${{ fromJSON(inputs.par || '1') }}
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.list) }}
@@ -108,6 +110,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           CLUSTER_PLATFORM: ${{ matrix.p }}
+          CLUSTER_VENUE_ID: ${{ inputs.venue == 'secret' && secrets.CLUSTER_VENUE || '' }}
           CI_BUILD_TARGET: ${{ matrix.bt }}
           CI_PROJECT: /work/.ci/cluster-${{ matrix.p }}
           CI_MANIFEST: tools/ci/cluster/manifest.json
@@ -121,7 +124,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out" ".ci/cluster-${{ matrix.p }}"
           t=$(date +%s); set +e
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
-            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE -e CLUSTER_PLATFORM -e CI_BUILD_TARGET -e CI_PROJECT \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE -e CLUSTER_PLATFORM -e CLUSTER_VENUE_ID -e CI_BUILD_TARGET -e CI_PROJECT \
             -e CI_MANIFEST -e CI_EXTRA_CS -e CI_METHOD -e CI_RESULT -e CI_REPORT -e CI_OK_GREP -e CI_UNITY_TIMEOUT \
             "$IMAGE" sh /work/tools/ci/unity_diag.sh
           rc=$?
@@ -160,11 +163,16 @@ jobs:
           if-no-files-found: ignore
       - name: 結果を docs/debug/ci に push(組み立てた物は入れない)
         if: always()
+        env:
+          CV: ${{ secrets.CLUSTER_VENUE }}
+          CG: ${{ secrets.CLUSTER_GROUP }}
         run: |
           O="$RUNNER_TEMP/out"; [ -f "$O/times.txt" ] || exit 0
           D="docs/debug/ci/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-cluster-${{ matrix.p }}-r${{ github.run_number }}"
           mkdir -p "$D"
           for f in cluster_report.txt times.txt status.txt unity_tail.txt unity_prepare_tail.txt license_try.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done
+          # 上げる名前で組み立てた回(指示 00179)は、結果のファイルに出た cluster の ID を公開しない形に置き換える(組み立てた物は入れない)
+          if [ -f tools/publish/PUBLIC ]; then python3 -I tools/cluster/mask_ids.py "$D" "$CV" "$CG"; fi
           git config user.name "cluster-check (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 結果はいつも main の今の上に置く(候補の commit を main へ運ばない。中身と理由は tools/ci/push_result.sh の頭、selftest が本当に動かす)

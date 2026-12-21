@@ -27,7 +27,9 @@ jobs:
     outputs:
       found: ${{ steps.p.outputs.found }}
       branch: ${{ steps.p.outputs.branch }}
-      platforms: ${{ steps.p.outputs.platforms }}
+      platforms: ${{ steps.u.outputs.platforms || steps.p.outputs.platforms }}
+      venue: ${{ steps.u.outputs.venue }}
+      par: ${{ steps.u.outputs.par || '1' }}
       steps: ${{ steps.r.outputs.steps || steps.p.outputs.steps }}   # 軽い道(route.py)で減らした段
       floors: ${{ steps.r.outputs.floors }}
       route: ${{ steps.r.outputs.route }}
@@ -46,6 +48,16 @@ jobs:
         run: |
           python3 -I tools/world/route.py . "${{ steps.p.outputs.branch }}" "${{ steps.p.outputs.steps }}" | tee -a "$GITHUB_OUTPUT"
           echo "軽い道: $(grep '^route=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2-)" >> "$GITHUB_STEP_SUMMARY"
+      # 2026-12-21 指示 20261221151900179(上げる段の最適化のやり直し): 上げる行は、確かめの段で 4 つ向けを上げる名前で組み立て、
+      #   cluster-upload はその組み立て物を使い回す(r5 は確かめで Windows、上げる回で 4 つを組み立て直していた。上げる回 23 分のうち 17 分が組み立て)
+      - name: 上げる行は確かめの段で 4 つ向けを組み立てる
+        id: u
+        if: steps.p.outputs.found == '1'
+        run: |
+          S=",${{ steps.r.outputs.steps || steps.p.outputs.steps }},"
+          if echo "$S" | grep -q ",upload," && git -c core.quotePath=false diff --name-only "origin/main...origin/${{ steps.p.outputs.branch }}" | grep -qx tools/cluster/upload.env; then
+            { echo "platforms=windows,mac,ios,android"; echo "venue=secret"; if echo "$S" | grep -q ",floors,"; then echo "par=1"; else echo "par=2"; fi; } | tee -a "$GITHUB_OUTPUT"
+          fi
   ref:
     needs: pick
     if: needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',ref,')
@@ -68,7 +80,7 @@ jobs:
     needs: [pick, export, bgm]
     if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',check,') && needs.export.result != 'failure' && needs.bgm.result != 'failure' }}
     uses: ./.github/workflows/cluster-check.yml
-    with: { ref: '${{ needs.pick.outputs.branch }}', platforms: '${{ needs.pick.outputs.platforms }}' }
+    with: { ref: '${{ needs.pick.outputs.branch }}', platforms: '${{ needs.pick.outputs.platforms }}', venue: '${{ needs.pick.outputs.venue }}', par: '${{ needs.pick.outputs.par }}' }
     secrets: inherit
   floors:
     needs: [pick, ref, export, bgm]   # 見本との比べは撮り直した見本の画が要る
@@ -139,7 +151,7 @@ jobs:
           if [ "$S" = 済 ] && [ -z "${{ needs.pick.outputs.trial }}" ]; then   # 試しだけの回は main が変わらないので後の段も呼ばない
             CH=$(git diff --name-only "$H" HEAD)
             if echo "$STEPS" | grep -q ",upload,"; then
-              if echo "$CH" | grep -qx "tools/cluster/upload.env"; then MG=$(git log --merges --format=%H -1 --grep "予約表から取り込み: $B"); gh api -X POST "repos/${{ github.repository }}/actions/workflows/cluster-upload.yml/dispatches" -f ref=main -f "inputs[merge]=$MG" && echo "cluster へ上げる段を呼んだ" >> "$GITHUB_STEP_SUMMARY"
+              if echo "$CH" | grep -qx "tools/cluster/upload.env"; then MG=$(git log --merges --format=%H -1 --grep "予約表から取り込み: $B"); gh api -X POST "repos/${{ github.repository }}/actions/workflows/cluster-upload.yml/dispatches" -f ref=main -f "inputs[merge]=$MG" -f "inputs[bundles]=$([ "${{ needs.pick.outputs.venue }}" = secret ] && [ "${{ needs.check.result }}" = success ] && echo "${{ github.run_id }}:${{ github.run_number }}")" && echo "cluster へ上げる段を呼んだ" >> "$GITHUB_STEP_SUMMARY"
               else echo "upload の印があるが、候補が upload.env を変えていない(ユーザーの「上げて」の 指示 行が無い)ので上げない" >> "$GITHUB_STEP_SUMMARY"; fi
             fi
             # 椅子の置き方・向きが変わったら 7F を上から撮り直す(2026-12-21 指示 20261221120300170: 予約表の取り込みは GITHUB_TOKEN の push で shoot-top7f が走らなかった)

@@ -450,6 +450,10 @@ chk "わざと RTK の無い道で push.sh を動かすと止まる" '! env -u C
 chk "予約表の軽い道(route.py)が段と階を正しく選ぶ" 'python3 -I "$REPO/tools/selftest/route_test.py" "$REPO" > /dev/null'
 mkdir -p "$W/jn" && echo '{"ok": true, "views": {}, "cluster": {}}' > "$W/jn/s.json"
 chk "見た目に効かない直し(floors=none)は比べの数字なしで採り、ふつうは捨てる(指示 20261221144700178)" 'JUDGE_FLOORS=none python3 -I "$REPO/tools/world/judge.py" "$REPO" "$W/jn/s.json" > /dev/null && ! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$W/jn/s.json" > /dev/null'
+chk "最適化の記録: 目標・前・後が数で書いてあり、worklog の最適化の指示に行がある(指示 20261221151900179)" 'python3 -I "$REPO/tools/selftest/opt_check.py" "$REPO" > /dev/null'
+mkdir -p "$W/op/docs" && printf "| 指示 | 何を | 目標 | 前 | 後 | 確かめ |\n| 20261222000000999 | 速くする | 速く | 遅い | した | - |\n" > "$W/op/docs/optimizations.md" && : > "$W/op/docs/worklog.md"
+chk "わざと数の無い最適化の行を書くと見つかる" '! python3 -I "$REPO/tools/selftest/opt_check.py" "$W/op" > /dev/null'
+chk "上げる回が予約表の組み立て物を使うのは、取り込みで組み立てに効くファイルが変わらず 4 つの成果物がそろい、BGM 入りの時だけ(指示 20261221151900179)" 'U="$REPO/.github/workflows/cluster-upload.yml"; grep -q "diff --name-only \"\$M^2\" \"\$M\" -- Assets tools/ci" "$U" && grep -q "for p in windows mac ios android; do echo \"\$A\" | grep -qx \"cluster-check-\$p-\$NUM\"" "$U" && grep -q "\[ \"\$n\" = 4 \]" "$U" && grep -q "needs.gate.outputs.bundles == .. && (needs.register" "$U" && grep -q "CLUSTER_VENUE_ID: \${{ inputs.venue == .secret. && secrets.CLUSTER_VENUE" "$REPO/.github/workflows/cluster-check.yml" && grep -q "mask_ids.py \"\$D\" \"\$CV\" \"\$CG\"" "$REPO/.github/workflows/cluster-check.yml"'
 chk "予約表が軽い道の段・階を使い、採否が変わった階だけ相手と比べる" 'grep -q "steps.r.outputs.steps" "$REPO/.github/workflows/world-queue.yml" && grep -q "floors: .\${{ needs.pick.outputs.floors }}" "$REPO/.github/workflows/world-queue.yml" && grep -q "JUDGE_FLOORS" "$REPO/tools/world/judge.py"'
 # 2026-12-21 指示 20261221124000172・00174(決まりの仕組み化・無駄を機械で見つける)
 chk "予約表が同じ指示の直しの3回目を「見直し:」無しで回さない(「違う」が2回続いたらやり方を見直す)" 'sh "$REPO/tools/selftest/queue_redo_test.sh" "$REPO" > /dev/null'

@@ -23,6 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       merge: { description: '予約表が main に入れた取り込みの commit(この commit で upload.env が変わった時だけ上げる)', required: true, type: string }
+      bundles: { description: '予約表の回(run_id:run_number)。確かめの段で 4 つ向けを上げる名前で組み立てていれば、組み立て直さずに使う(指示 00179)', required: false, type: string, default: '' }
 permissions:
   contents: write
   actions: read
@@ -45,6 +46,8 @@ jobs:
       reuse: ${{ steps.g.outputs.reuse }}
       venue: ${{ steps.g.outputs.venue }}
       group: ${{ steps.g.outputs.group }}
+      bundles: ${{ steps.b.outputs.bundles }}
+      num: ${{ steps.b.outputs.num }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -91,6 +94,22 @@ jobs:
           # unity-floors(2F〜7F)が回っている・待っていれば、Unity の席が足りなくなるので 1 つずつ
           n=$(GH_TOKEN="${{ github.token }}" gh api "repos/${{ github.repository }}/actions/workflows/unity-floors.yml/runs?per_page=20" --jq '[.workflow_runs[]|select(.status!="completed")]|length' 2>/dev/null || echo 1)
           if [ "$n" = 0 ]; then echo "par=2" >> "$GITHUB_OUTPUT"; else echo "par=1" >> "$GITHUB_OUTPUT"; fi; echo "unity-floors の回っている・待っている回: $n"
+      # 2026-12-21 指示 20261221151900179: 予約表の確かめの段が 4 つ向けを上げる名前で組み立てていれば、組み立て直さずに使う。
+      #   使うのは、4 つとも成果物があり、取り込みで main の側から組み立てに効くファイルが変わっていない時だけ(変わっていれば今まで通り組み立てる)
+      - name: 予約表の組み立て物を使えるか
+        id: b
+        if: steps.g.outputs.go == '1' && inputs.bundles != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BU: ${{ inputs.bundles }}
+          M: ${{ inputs.merge }}
+        run: |
+          RID=${BU%%:*}; NUM=${BU##*:}
+          CH=$(git -c core.quotePath=false diff --name-only "$M^2" "$M" -- Assets tools/ci tools/export tools/cluster/thumbnail.jpg docs/handoff 2>/dev/null) || CH="読めない"
+          [ -z "$CH" ] || { echo "取り込みで組み立てに効くファイルが変わった($CH)。組み立て直す"; exit 0; }
+          A=$(gh api "repos/${{ github.repository }}/actions/runs/$RID/artifacts?per_page=100" --jq '.artifacts[].name')
+          for p in windows mac ios android; do echo "$A" | grep -qx "cluster-check-$p-$NUM" || { echo "予約表の組み立て物 cluster-check-$p-$NUM が無い。組み立て直す"; exit 0; }; done
+          echo "bundles=$RID" >> "$GITHUB_OUTPUT"; echo "num=$NUM" >> "$GITHUB_OUTPUT"; echo "予約表の回 $RID の 4 つ向けの組み立て物を使う(組み立て直さない)" >> "$GITHUB_STEP_SUMMARY"
       - name: mcs
         if: steps.g.outputs.go == '1'
         run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh > /tmp/mcs.txt 2>&1 || { tail -40 /tmp/mcs.txt; exit 1; }
@@ -134,7 +153,7 @@ jobs:
 
   build:
     needs: [gate, register]
-    if: always() && needs.gate.outputs.go == '1' && needs.gate.outputs.reuse == '' && (needs.register.result == 'success' || (needs.register.result == 'skipped' && needs.gate.outputs.venue != ''))
+    if: always() && needs.gate.outputs.go == '1' && needs.gate.outputs.reuse == '' && needs.gate.outputs.bundles == '' && (needs.register.result == 'success' || (needs.register.result == 'skipped' && needs.gate.outputs.venue != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -209,7 +228,7 @@ jobs:
 
   upload:
     needs: [gate, register, build]
-    if: always() && needs.gate.outputs.go == '1' && (needs.gate.outputs.reuse != '' || ((needs.register.result == 'success' || (needs.register.result == 'skipped' && needs.gate.outputs.venue != '')) && needs.build.result == 'success'))
+    if: always() && needs.gate.outputs.go == '1' && (needs.gate.outputs.reuse != '' || needs.gate.outputs.bundles != '' || ((needs.register.result == 'success' || (needs.register.result == 'skipped' && needs.gate.outputs.venue != '')) && needs.build.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -217,6 +236,7 @@ jobs:
         run: nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: needs.gate.outputs.bundles == ''
         with:
           pattern: cluster-bundle-*
           run-id: ${{ needs.gate.outputs.reuse || github.run_id }}
@@ -224,12 +244,28 @@ jobs:
           merge-multiple: true
           path: .ci/upl
       - uses: actions/download-artifact@v4
+        if: needs.gate.outputs.bundles == ''
         with:
           pattern: cluster-report-*
           run-id: ${{ needs.gate.outputs.reuse || github.run_id }}
           github-token: ${{ github.token }}
           merge-multiple: true
           path: .ci/rep
+      - uses: actions/download-artifact@v4
+        if: needs.gate.outputs.bundles != ''
+        with:
+          pattern: cluster-check-*-${{ needs.gate.outputs.num }}
+          run-id: ${{ needs.gate.outputs.bundles }}
+          github-token: ${{ github.token }}
+          path: .ci/chk
+      - name: 予約表の組み立て物を並べる(4 つとも BGM 入りでなければ上げない)
+        if: needs.gate.outputs.bundles != ''
+        run: |
+          mkdir -p .ci/upl .ci/rep
+          n=0; for d in .ci/chk/cluster-check-*; do p=$(basename "$d" | sed 's/^cluster-check-//; s/-[0-9]*$//')
+            grep -q "結果: ok" "$d/cluster_report.txt" && grep -q "^音: BGM / bgm_loop" "$d/cluster_report.txt" || { echo "::error::$p の組み立てが ok でないか BGM が無い"; exit 1; }
+            cp -r "$d/bundles/." .ci/upl/ && cp "$d/cluster_report.txt" ".ci/rep/build_$p.txt" && n=$((n+1)); done
+          [ "$n" = 4 ] || { echo "::error::組み立て物が $n 個(4 つのはず)"; exit 1; }
       - name: 4 つを登録したワールドに上げる(非公開のまま)
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}

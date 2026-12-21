@@ -40,7 +40,7 @@ if not (R / "tools/cluster/thumbnail.jpg").exists():
 on = re.search(r"^on:\n((?:  .*\n)+)", wf, re.M)
 # 2026-12-20 指示 20261220142800131: 予約表からの呼び出し(workflow_dispatch)も許す。ただし、その取り込みで upload.env が変わった時だけ上げる確かめが gate にあること
 ol = [x.strip() for x in on.group(1).strip().splitlines() if not x.strip().startswith("#")] if on else []
-if ol[:3] != ["push:", "branches: [main]", "paths: [tools/cluster/upload.env]"] or any(x not in ("workflow_dispatch:", "inputs:") and not x.startswith("merge:") for x in ol[3:]):
+if ol[:3] != ["push:", "branches: [main]", "paths: [tools/cluster/upload.env]"] or any(x not in ("workflow_dispatch:", "inputs:") and not x.startswith(("merge:", "bundles:")) for x in ol[3:]):
     bad.append("cluster-upload.yml が upload.env の push(と予約表からの呼び出し)以外でも動く")
 if "workflow_dispatch:" in ol and 'git diff --name-only "$M^1" "$M"' not in wf:
     bad.append("予約表からの呼び出しで、取り込みで upload.env が変わったかを確かめていない")
