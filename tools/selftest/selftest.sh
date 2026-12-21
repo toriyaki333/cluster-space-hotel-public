@@ -455,8 +455,12 @@ mkdir -p "$W/tc/tools/export" && sed "s/deg <= MAXDEG ||/deg <= 180 ||/" "$REPO/
 chk "わざと向きを見ない tableCheck にすると見つかる" '! node "$REPO/tools/selftest/table_check_test.mjs" "$W/tc" > /dev/null'
 # 2026-12-21 指示 20261221120300170: 候補に workflow の変更を入れて積み、予約表が ng。push.sh が候補(claude/)への push で main と違う workflow を止める
 chk "push.sh が候補への push で main と違う workflow があれば止める" 'grep -q "push しない: 候補に main と違う workflow" "$REPO/tools/selftest/push.sh" && grep -q "\*:claude/\*)" "$REPO/tools/selftest/push.sh"'
-# 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」: push.sh が RTK の無い時と、前の push から RTK を通した命令が無い時に止める
-chk "push.sh が RTK の無い時・RTK を通した命令が増えていない時に止める" 'grep -q "push しない: RTK が入っていない" "$REPO/tools/selftest/push.sh" && grep -q "push しない: 前の push から RTK を通した命令が無い" "$REPO/tools/selftest/push.sh"'
+# 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」・2026-12-22 指示 20261222060700188「RTK フックを .claude/settings.json に入れて」:
+#   push.sh が RTK の無い時と、命令ごとに RTK を通す見張り(.claude/settings.json → tools/rtk/hook.sh)が無い・書き換えない時に止める
+chk "push.sh が RTK の無い時・命令ごとの RTK の見張りが無い時に止める" 'grep -q "push しない: RTK が入っていない" "$REPO/tools/selftest/push.sh" && grep -q "push しない: 命令ごとに RTK を通す見張り" "$REPO/tools/selftest/push.sh" && ! grep -q "rtk_last" "$REPO/tools/selftest/push.sh"'
+chk "命令ごとの見張りが git status を rtk git status に書き換え、RTK が無ければ止め、入れる命令だけ通す" 'printf "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}" | sh "$REPO/tools/rtk/hook.sh" | grep -q "\"rtk git status\"" && ! printf "{\"tool_input\":{\"command\":\"git status\"}}" | env PATH=/usr/bin:/bin HOME=/nonexist sh "$REPO/tools/rtk/hook.sh" 2>/dev/null && printf "{\"tool_input\":{\"command\":\"sh tools/rtk/install.sh\"}}" | env PATH=/usr/bin:/bin HOME=/nonexist sh "$REPO/tools/rtk/hook.sh" && grep -q "tools/rtk/hook.sh" "$REPO/.claude/settings.json"'
+RK="$W/rk"; mkdir -p "$RK/tools/selftest" "$RK/tools/rtk" "$RK/.claude"; cp "$REPO/tools/selftest/push.sh" "$RK/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$RK/tools/rtk/"; echo "{}" > "$RK/.claude/settings.json"
+chk "わざと見張りの無い settings.json で push.sh を動かすと止まる" '! env -u CI PUSH_NOW="6 1300 2026-12-26T13:00" sh "$RK/tools/selftest/push.sh" origin x > "$W/rk.txt" 2>&1 && grep -q "命令ごとに RTK を通す見張り" "$W/rk.txt"'
 PB="$W/pushbin"; mkdir -p "$PB"; printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"
 chk "わざと RTK の無い道で push.sh を動かすと止まる" '! env -u CI PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/pb.txt" 2>&1 && grep -q "RTK が入っていない" "$W/pb.txt"'
 # 2026-12-21 本人「それは効率悪いやり方やな？」: 予約表の軽い道(見本の画に効かない直しは撮り直しを省く・変わった階だけ比べる)

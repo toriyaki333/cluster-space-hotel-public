@@ -25,13 +25,13 @@ if [ -z "$CI" ]; then
   fi
 fi
 # 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」「言われるまで放置？」: RTK(コマンド出力を縮める道具、tools/rtk/install.sh)が入っていなければ push しない。
-#   さらに、前の push から今までに RTK を通した命令が 1 つも無ければ push しない(rtk gain の「Total commands」を .git/rtk_last と比べる)。
+#   2026-12-22 指示 20261222060700188: 「前の push から RTK を通した命令が 1 つでも増えていれば通す」形は、ほかの命令を素の出力のまま進められた(00185 の回で 9 回だけ)。
+#   命令ごとに RTK を通す見張り(.claude/settings.json の PreToolUse → tools/rtk/hook.sh)が入っていて、本当に書き換えるかを確かめる形に替えた。
 #   GitHub の機械(CI)では見ない(RTK を入れていないため)
 if [ -z "$CI" ]; then
   if ! command -v rtk > /dev/null 2>&1; then echo "push しない: RTK が入っていない(sh tools/rtk/install.sh)"; exit 1; fi
-  N=$(RTK_TELEMETRY_DISABLED=1 rtk gain 2>/dev/null | sed -n 's/.*Total commands: *\([0-9][0-9]*\).*/\1/p' | head -1); L=$(cat "$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/rtk_last" 2>/dev/null || echo 0)
-  if [ -z "$N" ] || [ "$N" -le "$L" ]; then echo "push しない: 前の push から RTK を通した命令が無い(rtk gain ${N:-?} 回・前 $L 回)。コマンド出力は全部 RTK に通す"; exit 1; fi
-  echo "$N" > "$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/rtk_last"
+  if ! grep -q 'tools/rtk/hook.sh' "$REPO/.claude/settings.json" 2>/dev/null || ! grep -q '"PreToolUse"' "$REPO/.claude/settings.json"; then echo "push しない: 命令ごとに RTK を通す見張り(.claude/settings.json の PreToolUse → tools/rtk/hook.sh)が無い"; exit 1; fi
+  if ! printf '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | sh "$REPO/tools/rtk/hook.sh" 2>/dev/null | grep -q '"rtk git status"'; then echo "push しない: tools/rtk/hook.sh が命令を RTK の形に書き換えない"; exit 1; fi
 fi
 OUT=$(mktemp)
 if ! sh "$REPO/tools/selftest/selftest.sh" > "$OUT" 2>&1; then grep "失敗:" "$OUT"; cp "$OUT" /tmp/selftest_last_fail.log; tail -n 30 "$OUT"; echo "push しない: 自己テストが失敗"; exit 1; fi
