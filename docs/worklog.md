@@ -541,3 +541,4 @@
 - 2026-12-22 08:35 [予約表/バッチ化] BGM をジムノペディ1番(Commons のパブリックドメインの録音)の bgm_loop.ogg 1347KB にした(render-bgm、指示 20261221141200176)。確かめ: docs/debug/bgm/bgm_loop.ogg.json の seam_jump・edge_rms
 - 2026-12-22 08:36 [軽量化] ミス: 指示 20261222081800195 の予約表の行を素の git push で main に送り、worklog の行が無く main の selftest が落ちた。なぜ: push.sh を通さない push を止める物が無く、手で git push を打てた。記録: docs/worklog.md(この行)。仕組み: tools/hooks/pre-push が push.sh の印(PUSH_VIA_SH=1)の無い push を止める・selftest の行(このコミット)。やり直し: 次の push(BGM の道具)は worklog の行を足して push.sh で通した(自己テスト 240 合格)
 - 2026-12-22 08:38 [軽量化] 指示 20261222081800195 の作業中に見つけた: GitHub の selftest に RTK が無く「命令ごとの見張り」の2つが 00188 から毎回落ち、予約表の floors の段(見本との比べ)が回っていなかった。selftest がその前に RTK を入れて PATH に足す形に。確かめ: RTK の無い HOME で2つとも通る
+- 2026-12-22 08:44 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 11 分・Actions 17 分・Claude 0 回・docs/debug/pipeline/2026-12-22-b265a83-r52。確かめ: docs/debug/pipeline/2026-12-22-b265a83-r52/judge.txt
