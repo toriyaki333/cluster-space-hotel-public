@@ -11,5 +11,5 @@
 | 20261221151900179 | Android の組み立てで Library を残して使う | Android の job 6 分以下 | Android の job 11 分(像 136 秒・起動と読み込み 約158 秒・作る 114 秒・組み立て 235 秒) | 回2: ジョブ 723 秒・Unity の中 289 秒(初回の準備 141→0 秒・組み立て 237→65 秒)。待ちが残り届かず | docs/debug/ci の cluster-android |
 | 20261221151900179 | 確かめ〜上げの全体と Actions 分 | 全体 25 分以下・Actions 26 分以下 | 全体 34 分・Actions 52 分 | 予約表 r40(上げない試し): 17.4 分・Actions 29 分(Mac・iOS は Library が初めて)。上げる回は測り中 | docs/debug/pipeline |
 | 20261221151900179 | cluster-check で消す所を大きい 4 つだけにする(取るのは消した後のまま) | Docker の待ち 140 秒以下 | Docker を待った 259 秒(android r1) | 待った 420 秒(消す 196 秒・取る 237 秒、回2)。届かず、次の行へ | docs/debug/ci/2026-12-21-3819a09-cluster-android-r1 |
-| 20261221151900179 | 空きが 40G 以上なら消さずにすぐ Docker を取る | Docker の待ち 240 秒以下・Android の job 8 分以下 | 待った 420 秒・Android の job 723 秒(回2) | 待った 150 秒・Android の job 408 秒(回3)、351 秒(回4)。待ちは届いた | docs/debug/ci/2026-12-21-f75c99c-cluster-android-r2 |
-| 20261221151900179 | 予約表から呼ばれた確かめ・上げる回で、重ねていたコンパイルと自己テストを省く | Actions 26 分以下(上げる行の全体) | 予約表 r40 の Actions 29 分 | 測り中(予約表の試し r41) | docs/debug/pipeline |
+| 20261221151900179 | 空きが 40G 以上なら消さずにすぐ Docker を取る | Docker の待ち 240 秒以下・Android の job 8 分以下 | 待った 420 秒・Android の job 723 秒(回2) | 待った 150 秒・Android の job 408 秒(回3)、351 秒(回4)、r41 で GitHub のジョブ 6.2 分(床の映り込みを焼く 96 秒、ほかの向けは 22〜39 秒)。待ちは届いた・Android は届かず | docs/debug/ci/2026-12-21-f75c99c-cluster-android-r2 |
+| 20261221151900179 | 予約表から呼ばれた確かめ・上げる回で、重ねていたコンパイルと自己テストを省く | Actions 26 分以下(上げる行の全体) | 予約表 r40 の Actions 29 分 | 予約表 r41: 13.4 分・Actions 21.3 分(下準備 1.1→0.3 分)。上げる回 約5 分(見当)を足して約 26 分 | docs/debug/pipeline |
