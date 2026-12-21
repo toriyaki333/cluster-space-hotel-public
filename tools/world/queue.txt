@@ -52,3 +52,4 @@ ng claude/project-thread-66ongx windows ref,export,check,floors # 00170 7F の�
 済 claude/project-thread-66ongx android check # 00183 すじを周りの光で上に足す形で撮り直す。上げない 試しだけ:20261221192600183 / 試しだけ(指示 20261221192600183、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-c70bcea-r48・実測 8 分・Actions 11 分
 済 claude/project-thread-66ongx android check # 00183 すじの明るさを 3 段で撮る。上げない 試しだけ:20261221192600183 / 試しだけ(指示 20261221192600183、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-f859e2e-r49・実測 7 分・Actions 10 分
 済 claude/project-thread-66ongx android check # 00183 手続き的な大理石のすじを 3 段で撮る。上げない 試しだけ:20261221192600183 / 試しだけ(指示 20261221192600183、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-00173f0-r50・実測 8 分・Actions 11 分
+待ち claude/project-thread-66ongx windows check,upload # 00185・00186・00187 黒い床(床の色 1/4・Android High、すじなし)を main に入れ「宇宙ホテル(試し)」に公開の状態を変えずに上げ、続けてテスト用にも。比べは済(r45)なので撮り直さない。Windows の回で扉の階表示(1F・7F)と 2F の椅子を撮る
