@@ -1,19 +1,14 @@
 {
- "sec": 64.0,
- "sr": 48000,
- "peak": 0.35339516401290894,
- "peak_db": -9.034787956598908,
- "rms_db": -22.324526606826684,
- "loop_jump": 0.0015390650369226933,
- "bytes": 548169,
- "cut": "32-96 秒、頭 4 秒に 96-100 秒を重ねた",
- "render": {
-  "sr": 48000,
-  "frames": 4992000,
-  "callbacks": 61,
-  "peak": 0.39183342456817627,
-  "rms": 0.07540917704923757,
-  "sec": 104,
-  "source": "script.js startAudio(見本 index.html 1773-1786)"
- }
+ "source": "File:Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg",
+ "name": "gymnopedie",
+ "license": "Public domain",
+ "performer": "Robin Alciatore",
+ "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+ "seconds": 181.4,
+ "seam_jump": 0.0,
+ "edge_rms": 0.01442,
+ "bytes": 1380084,
+ "fade_in_s": 0.3,
+ "fade_out_s": 2.0,
+ "loudness": "-18 LUFS"
 }
