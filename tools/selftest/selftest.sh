@@ -425,6 +425,14 @@ chk "わざと前向きを確かめない椅子の道具を作ると見つかる
 chk "前向きの求め方が置いているモデル3つで +z から 30 度以内(model_front.js を本当に動かす)" 'node "$REPO/tools/selftest/model_front_test.mjs" "$REPO" > /dev/null'
 mkdir -p "$W/mfb/tools/export" && ln -sfn "$REPO/docs" "$W/mfb/docs" && sed "s/const c = mid(low)/const c = mid(P)/" "$REPO/tools/export/model_front.js" > "$W/mfb/tools/export/model_front.js"
 chk "わざと全体の箱の真ん中へ向ける形(前の求め方)にすると Sofa 02 で見つかる" '! node "$REPO/tools/selftest/model_front_test.mjs" "$W/mfb" > /dev/null'
+# 2026-12-21 指示 20261221120300170 本人「背を向けたらあかんよ　机に背を向けておくなんておかしいやろ」: 向きの基準を「見本と同じか」から「いちばん近い机のほうを向いているか」に。
+#   7F の丸い背の椅子は見本どおり机に背を向けていて、見本と比べる確かめでは見つからなかった。全部の席を座る所の書き出し(seats.js)が机で確かめ、外れたら書かずに止める
+chk "席が机のほうを向いているかの確かめ(tables.js の tableCheck)が、背を向けた席を見つけ、向いた席を通す" 'node "$REPO/tools/selftest/table_check_test.mjs" "$REPO" > /dev/null'
+chk "座る所の書き出し(seats.js)が全部の席を机で確かめ、外れた席があれば seats.json を書く前に止まる" 'python3 -I "$REPO/tools/selftest/seats_table_guard.py" "$REPO/tools/export/seats.js"'
+sed "s/fs.writeFileSync(OUT,JSON.stringify(res));//" "$REPO/tools/export/seats.js" | sed "s/^const res=await pg.evaluate/fs.writeFileSync(OUT,1);const res=await pg.evaluate/" > "$W/seats_bad.js"
+chk "わざと確かめの前に seats.json を書く形にすると見つかる" '! python3 -I "$REPO/tools/selftest/seats_table_guard.py" "$W/seats_bad.js"'
+mkdir -p "$W/tc/tools/export" && sed "s/deg <= MAXDEG ||/deg <= 180 ||/" "$REPO/tools/export/tables.js" > "$W/tc/tools/export/tables.js"
+chk "わざと向きを見ない tableCheck にすると見つかる" '! node "$REPO/tools/selftest/table_check_test.mjs" "$W/tc" > /dev/null'
 # 2026-12-21 指示 20261221120300170: 候補に workflow の変更を入れて積み、予約表が ng。push.sh が候補(claude/)への push で main と違う workflow を止める
 chk "push.sh が候補への push で main と違う workflow があれば止める" 'grep -q "push しない: 候補に main と違う workflow" "$REPO/tools/selftest/push.sh" && grep -q "\*:claude/\*)" "$REPO/tools/selftest/push.sh"'
 # 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」: push.sh が RTK の無い時と、前の push から RTK を通した命令が無い時に止める

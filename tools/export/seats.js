@@ -35,7 +35,7 @@ pg.setDefaultTimeout(180000);pg.setDefaultNavigationTimeout(180000);
 await pg.addInitScript(()=>{window.__T=10});await pg.goto('http://localhost:8127/#high',{waitUntil:'domcontentloaded',timeout:180000});
 await pg.waitForFunction(()=>window.__S&&window.__heights,null,{timeout:180000});
 await pg.evaluate(()=>{window.requestAnimationFrame=()=>0});await pg.waitForTimeout(300);
-const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatrixWorld(true);
+const res=await pg.evaluate(async()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatrixWorld(true);
   const n4=(a,b)=>Math.abs(a-b)<1e-4,P=g=>g&&g.parameters||{};
   const box=(g,w,h,d)=>g&&g.type==='BoxGeometry'&&n4(P(g).width,w)&&n4(P(g).height,h)&&n4(P(g).depth,d);
   const cyl=(g,t,bt,h)=>g&&g.type==='CylinderGeometry'&&n4(P(g).radiusTop,t)&&n4(P(g).radiusBottom,bt)&&n4(P(g).height,h);
@@ -83,7 +83,13 @@ const res=await pg.evaluate(()=>{const {scene,THREE,HK,FL}=__S;scene.updateMatri
       // 1台に席が2つある時(2F の Sofa 02)は、その席の横 ±hw m の点だけで大きさを測る(r22: 1台の幅全部を2席が使い、クリックがとなりの席に当たった)
       const vs=pts(ms).filter(v=>!hw||Math.abs(v.clone().sub(hit.point).dot(Rr))<hw);add(o.userData.seatKind||'model',ms,hit.point,F,vs)}});
   const count={};for(const q of seats){const key=q.f+'F '+q.k;count[key]=(count[key]||0)+1}
-  return {seats,count,noexit:seats.filter(q=>!q.e.length).length}});
+  // 2026-12-21 指示 20261221120300170 本人「机に背を向けておくなんておかしいやろ」: 全部の席を、いちばん近い机のほうを向いているかで確かめる(tables.js)。
+  //   外れた席が1つでもあれば seats.json を書かずに止める(見本どおりでも机に背を向けた席は置かない)
+  const {tablesOf,tableCheck}=await import('./tables.js');const TB=tablesOf(THREE,scene),bad=[];let chk=0;
+  for(const q of seats){const t=tableCheck(TB,{x:q.s[0],y:q.s[1],z:q.s[2]},{x:q.fw[0],z:q.fw[1]});if(!t)continue;chk++;if(!t.ok)bad.push(`${q.f}F ${q.k} (${q.s[0]}, ${q.s[2]}) 机から ${t.deg} 度`)}
+  return {seats,count,noexit:seats.filter(q=>!q.e.length).length,tables:{n:TB.length,checked:chk,bad}}});
+console.log(`机 ${res.tables.n}・机の近くの席 ${res.tables.checked}・机のほうを向いていない席 ${res.tables.bad.length}`);
+if(res.tables.bad.length){console.log('机のほうを向いていない席(seats.json は書かない):\n'+res.tables.bad.join('\n'));process.exit(1)}
 fs.writeFileSync(OUT,JSON.stringify(res));
 console.log(`席 ${res.seats.length}・降りる所なし ${res.noexit}・${((Date.now()-t0)/1000).toFixed(1)} 秒`);console.log(JSON.stringify(res.count));
 await b.close();srv.close()})().catch(e=>{console.log('止まった:',e&&e.stack||e);process.exit(1)});
