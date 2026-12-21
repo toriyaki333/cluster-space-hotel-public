@@ -441,3 +441,4 @@
 - 2026-12-21 08:29 [予約表/バッチ化] 指示 00162: 手すりのすき間 96→24(エレベーターの間の短い手すりが大きさを保って 0.29 m 足りない)。手すりは長さによらず建物と一緒に広げるようにした。確かめ: 未確かめ(seats.yml の rails_gaps.json を待つ)
 - 2026-12-21 08:32 [予約表/バッチ化] 指示 00160・00162: 手すりのすき間が候補で 0 になった(docs/ref/extra/rails_gaps.json、端 144)。カゴと手すりの直しを予約表に積んだ(cluster には上げない)。確かめ: 候補の rails_gaps.json すき間 0、Unity は未確かめ(予約表の回を待つ)
 - 2026-12-21 08:34 [予約表/バッチ化] 指示 00159: 2F の食卓の椅子 116 脚を Poly Haven の椅子 3 つ(Dining Chair 02・Green Chair 01・Modern Arm Chair 01)に置き換えて撮る試し tools/models/2f_dining.json を足した(add_model.js が箱の形と階ごとの席でも探せるように)。確かめ: 未確かめ(try-model の回を待つ)
+- 2026-12-21 09:03 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 22 分・Actions 33 分・Claude 0 回・docs/debug/pipeline/2026-12-21-c575259-r31。確かめ: docs/debug/pipeline/2026-12-21-c575259-r31/judge.txt
