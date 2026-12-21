@@ -310,6 +310,13 @@ CG="$W/cg"; mkdir -p "$CG/tools/ci" "$CG/tools/cluster" "$CG/.github/workflows";
 chk "わざと「上げて」の指示なしで UPLOAD=1 にすると失敗する" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
 printf '# 指示: 20261215090000070 「上げて」\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"; sed -i "s/\"GetGroupVenues\"/\"PatchVenue\"/" "$CG/tools/ci/SpaceHotelClusterUpload.cs"
 chk "わざと公開の設定などを変える関数(PatchVenue)を呼ぶと失敗する" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
+cp "$REPO/tools/ci/SpaceHotelClusterUpload.cs" "$CG/tools/ci/"; sed -i "s/IndexOf(\"Preview\"/IndexOf(\"Name\"/" "$CG/tools/ci/SpaceHotelClusterUpload.cs"
+chk "わざとテスト用の上げで引数の名前(Preview)を確かめないと失敗する(指示 20261221141300177)" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
+chk "knowhow の「cluster の仕様」の行は全部、公式の出どころ(https)付き(00165 の訂正: 公式ガイドを読まずに「限定公開の道は無い」と答えた)" 'python3 -I "$REPO/tools/selftest/cluster_spec_check.py" "$REPO" > /dev/null'
+mkdir -p "$W/cs/docs" && printf "## 7. cluster の仕様\n- 限定公開は無い\n" > "$W/cs/docs/knowhow.md"
+chk "わざと出どころの無い cluster の仕様の行を書くと見つかる" '! python3 -I "$REPO/tools/selftest/cluster_spec_check.py" "$W/cs" > /dev/null'
+mkdir -p "$W/gg" && cp "$REPO/tools/rtk/git-guard.sh" "$W/gg/git" && chmod +x "$W/gg/git"
+chk "git の見張り: stash(pop など)を止め、stash list とほかの git は通す(2026-12-21 stash を分けて使ったミス)" '! PATH="$W/gg:$PATH" git stash pop 2>/dev/null && ! PATH="$W/gg:$PATH" git -C "$REPO" stash 2>/dev/null && PATH="$W/gg:$PATH" git -C "$REPO" stash list > /dev/null && PATH="$W/gg:$PATH" git --version > /dev/null && grep -q "git-guard.sh" "$REPO/tools/rtk/install.sh"'
 cp "$REPO/tools/ci/SpaceHotelClusterUpload.cs" "$CG/tools/ci/"; sed -i 's/Prop(venue, "Name"), Prop(venue, "Description"), urls/"別の名前", Prop(venue, "Description"), urls/' "$CG/tools/ci/SpaceHotelClusterUpload.cs"
 chk "わざとサムネイルを付ける時にワールドの名前を変えると失敗する" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
 printf '# 指示: 20261215090000070 「上げて」\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"; sed -i 's/if (has) {/if (true) {/; s/PatchVenueSettingService/XPatch/g' "$CG/tools/ci/SpaceHotelClusterUpload.cs"

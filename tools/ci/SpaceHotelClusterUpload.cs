@@ -163,7 +163,22 @@ namespace SpaceHotel
                         Wait(svc.GetType().GetMethod("RunAsync").Invoke(svc, new object[] { CancellationToken.None }), done =>
                         {
                             rep.AppendLine("上げた(cluster の返事を受け取った)。ワールドは公開していない");
-                            End("ok");
+                            // 2026-12-21 指示 20261221141300177「テスト用にアップロードしといて」: upload.env の TEST=1 の時だけ、
+                            //   通常の上げの後に同じ組み立てを「テスト用にアップロードする」でも上げる(CCK 2.14.0 から。
+                            //   出どころ: creator.cluster.mu/2024/05/24/testspace/「一度でも通常のアップロードを行なっている必要」)。
+                            //   CCK の引数の名前を読み、5 つ目が Preview の物でなければ上げない(当てずっぽうで true を渡さない)
+                            if (Environment.GetEnvironmentVariable("SPACEHOTEL_TEST_UPLOAD") != "1") { End("ok"); return; }
+                            var ct = T(Api("RPC.UploadVenueService")).GetConstructors().FirstOrDefault(c => c.GetParameters().Length == 8);
+                            var pn = ct == null ? new string[0] : ct.GetParameters().Select(q => q.Name).ToArray();
+                            rep.AppendLine("テスト用: CCK の引数 " + string.Join(",", pn));
+                            if (pn.Length != 8 || pn[4].IndexOf("Preview", StringComparison.OrdinalIgnoreCase) < 0 || pn[3].IndexOf("Beta", StringComparison.OrdinalIgnoreCase) < 0)
+                            { rep.AppendLine("テスト用: 上げない(引数の名前が CCK 3.4.0 の形と違う)"); End("ng テスト用の引数が違う"); return; }
+                            var tsv = Activator.CreateInstance(T(Api("RPC.UploadVenueService")), tok, venue, desc, false, true, ids ?? new string[0], rp, info);
+                            Wait(tsv.GetType().GetMethod("RunAsync").Invoke(tsv, new object[] { CancellationToken.None }), _ =>
+                            {
+                                rep.AppendLine("テスト用: 上げた(" + pn[4] + "=true、cluster の返事を受け取った)");
+                                End("ok");
+                            });
                         });
                     };
                     // サムネイル: cluster は無いワールドへの上げを断る(2026-12-15 r3「venue thumbnail is required」。

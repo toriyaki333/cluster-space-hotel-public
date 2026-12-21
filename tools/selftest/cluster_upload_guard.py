@@ -20,6 +20,15 @@ for a in pv:
 if code.count("PatchVenueSettingService") != len(pv): bad.append("PatchVenueSettingService を決めた形以外で作っている")
 m = re.search(r'RPC\.UploadVenueService"\)\)\s*,\s*tok\s*,\s*venue\s*,\s*desc\s*,\s*(\w+)\s*,\s*(\w+)', code)
 if not m or m.groups() != ("false", "false"): bad.append("UploadVenueService が isBeta false・isPreview false で作られていない")
+# 2026-12-21 指示 20261221141300177「テスト用にアップロードしといて」: 2 つ目はテスト用(isPreview true)だけ。
+#   通常の上げの後・TEST=1 の時だけ・CCK の引数の名前が Preview なのを読んでから(当てずっぽうで true を渡さない)
+ms = re.findall(r'RPC\.UploadVenueService"\)\)\s*,\s*tok\s*,\s*venue\s*,\s*desc\s*,\s*(\w+)\s*,\s*(\w+)', code)
+if len(ms) > 2 or (len(ms) == 2 and ms[1] != ("false", "true")): bad.append("UploadVenueService の 2 つ目がテスト用(isBeta false・isPreview true)ではない")
+wf = (R / ".github/workflows/cluster-upload.yml").read_text(encoding="utf-8")
+if len(ms) == 2:
+    i_t = code.find('"SPACEHOTEL_TEST_UPLOAD") != "1"'); i_n = code.find('IndexOf("Preview"'); i_2 = code.rfind('RPC.UploadVenueService")), tok')
+    if not (0 <= i_t < i_2 and 0 <= i_n < i_2): bad.append("テスト用の上げが TEST=1 と引数の名前(Preview)を確かめる前にある")
+    if "SPACEHOTEL_TEST_UPLOAD=$(sed -n 's/^TEST=//p' tools/cluster/upload.env)" not in wf: bad.append("cluster-upload.yml が upload.env の TEST を渡していない")
 wf = (R / ".github/workflows/cluster-upload.yml").read_text(encoding="utf-8")
 # 4) CCK の画面が上げる前に確かめる前提(3.4.0 UploadVenueView.cs IsVenueUploadSettingValid: サムネイルがあること)を満たしてから上げる
 #    (2026-12-15 r3: 前提を読まずに書き、cluster に「venue thumbnail is required」で断られた)

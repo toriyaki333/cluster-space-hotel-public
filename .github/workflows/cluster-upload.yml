@@ -232,9 +232,11 @@ jobs:
           CI_NO_QUIT: '1'
         run: |
           mkdir -p "$RUNNER_TEMP/out" .ci/cluster-base; ls -lR .ci/upl
+          # 2026-12-21 指示 20261221141300177: upload.env の TEST=1 で、通常の上げの後に「テスト用にアップロード」でも上げる
+          SPACEHOTEL_TEST_UPLOAD=$(sed -n 's/^TEST=//p' tools/cluster/upload.env); export SPACEHOTEL_TEST_UPLOAD
           set +e
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
-            -e UNITY_EMAIL -e UNITY_PASSWORD -e CLUSTER_ACCESS_TOKEN -e CLUSTER_VENUE_ID -e CLUSTER_GROUP_ID -e CLUSTER_BUNDLES_DIR -e CLUSTER_THUMBNAIL \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e CLUSTER_ACCESS_TOKEN -e CLUSTER_VENUE_ID -e CLUSTER_GROUP_ID -e CLUSTER_BUNDLES_DIR -e CLUSTER_THUMBNAIL -e SPACEHOTEL_TEST_UPLOAD \
             -e CI_PROJECT -e CI_MANIFEST -e CI_EXTRA_CS -e CI_METHOD -e CI_RESULT -e CI_REPORT -e CI_OK_GREP -e CI_UNITY_TIMEOUT -e CI_NO_QUIT \
             "$IMAGE_BASE-base-4" sh /work/tools/ci/unity_diag.sh
           echo $? > "$RUNNER_TEMP/rc"

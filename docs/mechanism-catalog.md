@@ -13,6 +13,9 @@
 6. 道具が別の言語の計算や文字の grep でしか確かめられていない → **G. 本物のコードを本物の入力で動かす**
 7. どれでも見分けられない → 〔人の判断: 理由〕と書いて残す(理由が無いと rules_gate_check が止める)
 
+## I. 仕様の答えに出どころを付ける(`tools/selftest/cluster_spec_check.py`)
+- 使う時: 外のサービス(cluster など)の仕様を答える・頼る時。仕様の行は docs/knowhow.md の「cluster の仕様」に公式の https 付きで書き、出どころの無い行は自己テストが落とす。
+
 ## A. push の前に止める(`tools/selftest/push.sh`)
 - **何を防ぐ:** 確かめの抜けたまま外へ出すこと
 - **どう止める:** push.sh が自己テスト・コンパイルの確かめ・RTK の有無と使った数・ワールド制作の時間(`tools/world/allow.txt`)・候補への workflow の差を見て、だめなら push しない

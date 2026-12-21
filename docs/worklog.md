@@ -473,3 +473,6 @@
 - 2026-12-21 13:14 [予約表/バッチ化] 公開側の仕組み図鑑を確かめ: 本人の言葉・記録の文・非公開側の中身は 0 か所(非公開側の一覧の名前だけ)。今後入ったら privacy_guard が止める(pre-commit・selftest)。確かめ: privacy_guard --public が今の図鑑で 0 か所・わざと 1 行足すと 1 か所
 - 2026-12-21 14:14 [予約表/バッチ化] 指示 20261221141200176: BGM をジムノペディ1番(Wikimedia Commons のパブリックドメインの録音)にする道具 tools/audio/piano_bgm.py と render-bgm.yml(権利・つなぎ目を測り、切れていれば止まる)、selftest の bgm_check.py。確かめ: 未確かめ(render-bgm の 1 回目で bgm_loop.ogg.json を見る)
 - 2026-12-21 14:18 [予約表/バッチ化] BGM をジムノペディ1番(Commons のパブリックドメインの録音)の bgm_loop.ogg 1347KB にした(render-bgm、指示 20261221141200176)。確かめ: docs/debug/bgm/bgm_loop.ogg.json の seam_jump・edge_rms
+- 2026-12-21 14:21 [予約表/バッチ化] 指示 20261221141200176: render-bgm(GitHub Actions)がジムノペディ1番を BGM に入れた。確かめ: docs/debug/bgm/bgm_loop.ogg.json(181.4 秒・つなぎ目の跳び 0.0・端の強さ 0.0144・1,380,084 バイト・Public domain)
+- 2026-12-21 14:21 [予約表/バッチ化] 指示 20261221141300177: 上げる道具にテスト用の上げを足した(upload.env の TEST=1、CCK の引数の名前 Preview を読んでから isPreview true)。cluster の仕様を docs/knowhow.md の 7 に出どころ付きで足し、cluster_spec_check と図鑑の I を足した。確かめ: 未確かめ(次の上げの回の cluster_report の「テスト用:」の行で見る)
+- 2026-12-21 14:21 [予約表/バッチ化] ミス: main を取り込む時に git stash と stash pop を分けて使った(CLAUDE.md の決まり)。なぜ: 決まりが「人の判断」のままで止める物が無かった。記録: この行。仕組み: tools/rtk/git-guard.sh を install.sh が git の前に置き、stash を止める・selftest(この commit)。やり直し: stash の一覧は空で、変更はそのまま残った

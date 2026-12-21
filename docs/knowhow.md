@@ -193,3 +193,11 @@ Unity
 4. 光の弱まり方・後処理(色の仕上げ・にじみ)が見本と同じ式かを、作る前に確かめる
 5. 1視点の短い試しで数字を合わせてから、全部の視点を撮る
 6. 渡す前に MB と時間を段ごとに見積もる
+
+## 7. cluster の仕様(公式の出どころ付き。答える前にここと公式を見る。selftest の cluster_spec_check が出どころの無い行で失敗する)
+- テスト用にアップロード: CCK 2.14.0 から。ワールドアップロードの画面で向けを選び「テスト用にアップロードする」。一度でも通常の上げをしたワールドだけ。出どころ: https://creator.cluster.mu/2024/05/24/testspace/
+- テスト用スペース: 未公開のワールドでも使え、他の人を呼べる(最初は URL を直接渡す。フレンドの招待は最初は使えない)。未公開の時に入れるのは Windows・Mac・PC VR・Quest で、テスト用に上げた向けだけ。出どころ: https://creator.cluster.mu/2024/05/24/testspace/
+- 食い違い: 公式の資料(2024/9 時点)は「テスト用のスペースはプライベートでしか作成できず」、ヘルプは「招待はワールドが公開中の時だけ」と書く。ガイドと食い違うので、入れるかは本人の現地で確かめる。出どころ: https://docs.cluster.mu/creatorkit/world/testing/test-space/ ・ https://help.cluster.mu/hc/en-us/articles/32415814110361-Testing-Space
+- テスト用スペースを立てる: アプリの開発者メニューを有効にし、開き、「新しいテスト用スペースを始める」→ 設定でポータルや URL からの参加を許すかを選ぶ→「開始」。出どころ: https://help.cluster.mu/hc/en-us/articles/32415814110361-Testing-Space
+- この道具でのテスト用の上げ: upload.env の TEST=1 で、通常の上げの後に CCK の UploadVenueService を isPreview(5 つ目の引数、名前を読んで確かめる)true で呼ぶ。出どころ: https://creator.cluster.mu/2024/05/24/testspace/
+

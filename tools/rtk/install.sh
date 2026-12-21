@@ -5,6 +5,8 @@
 # 入れた後の RTK は送る機能(telemetry)が初期で切れている(README)。ここでも RTK_TELEMETRY_DISABLED=1 で切る。llm-proxy は使わない。
 # 使い方: sh tools/rtk/install.sh && export PATH="$HOME/.local/bin:$PATH" RTK_TELEMETRY_DISABLED=1
 set -e
+# git の見張り(stash を分けて使わない)も入れる。RTK が入っていても毎回入れ直す(2026-12-21 指示 20261221141300177 の作業中のミス)
+mkdir -p "$HOME/.local/bin" && install -m755 "$(dirname "$0")/git-guard.sh" "$HOME/.local/bin/git"
 V=v1.4.0; F=rtk-x86_64-unknown-linux-musl.tar.gz; B=https://github.com/rtk-ai/rtk/releases/download/$V
 command -v rtk > /dev/null && rtk --version | grep -q "${V#v}" && { echo "入っている: $(rtk --version)"; exit 0; }
 D=$(mktemp -d); cd "$D"
