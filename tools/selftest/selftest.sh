@@ -577,6 +577,12 @@ chk "ブラウザ版の試しはマウスで押す(関数を直接呼んで数�
 chk "BGM: ピアノの録音ならパブリックドメイン・つなぎ目で切れない・3 MB 以下(合成音の間は前の決まり)" 'python3 -I "$REPO/tools/selftest/bgm_check.py" "$REPO" > /dev/null'
 mkdir -p "$W/bg/Assets/SpaceHotel/Audio" "$W/bg/docs/debug/bgm" && printf x > "$W/bg/Assets/SpaceHotel/Audio/bgm_loop.ogg" && printf '{"source":"x","license":"Public domain","seconds":180,"seam_jump":0.3,"edge_rms":0.2,"bytes":1}' > "$W/bg/docs/debug/bgm/bgm_loop.ogg.json"
 chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/bg" > /dev/null'
+# 2026-12-22 指示 20261222081900197: iPhone の Claude Duet は ogg を鳴らせない。ogg ごとに聞く用の mp3 と <audio controls> の index.html、作る道具は listen.py を呼ぶ
+chk "BGM: ogg ごとに聞く用の mp3 と index.html があり、ogg を作る道具は tools/bgm/listen.py を呼ぶ" 'python3 -I "$REPO/tools/selftest/bgm_listen_check.py" "$REPO" > /dev/null'
+mkdir -p "$W/bl/docs/bgm/c" "$W/bl/tools/audio" && printf x > "$W/bl/docs/bgm/c/a.ogg"
+chk "わざと ogg だけ置くと見つかる" '! python3 -I "$REPO/tools/selftest/bgm_listen_check.py" "$W/bl" > /dev/null'
+printf x > "$W/bl/docs/bgm/c/a.mp3" && printf '<audio controls src="a.mp3"></audio>' > "$W/bl/docs/bgm/c/index.html" && printf 'subprocess.run(["ffmpeg","-c:a","libvorbis","x.ogg"])' > "$W/bl/tools/audio/x.py"
+chk "わざと listen.py を呼ばずに ogg を作る道具を置くと見つかる" '! python3 -I "$REPO/tools/selftest/bgm_listen_check.py" "$W/bl" > /dev/null'
 
 # 2026-12-20 指示 20261220150800135: 上げる大きさを目標に入れ、増えた回は捨てる
 CM="$W/cm"; mkdir -p "$CM/a" "$CM/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'

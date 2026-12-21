@@ -35,6 +35,8 @@ jobs:
           mkdir -p Assets/SpaceHotel/Audio docs/debug/bgm
           cp /tmp/bgm_out/bgm_loop.ogg Assets/SpaceHotel/Audio/
           cp /tmp/bgm_out/bgm_loop.ogg.json docs/debug/bgm/ && cp /tmp/bgm.log docs/debug/bgm/render_log.txt
+          # 本人に聞かせる用(piano_bgm.py が listen.py で作る mp3 と index.html、指示 20261222081900197)。Assets には置かない
+          mkdir -p docs/debug/bgm/listen && cp /tmp/bgm_out/bgm_loop.mp3 /tmp/bgm_out/index.html docs/debug/bgm/listen/
           KB=$(( $(stat -c %s Assets/SpaceHotel/Audio/bgm_loop.ogg) / 1024 ))
           echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [予約表/バッチ化] BGM をジムノペディ1番(Commons のパブリックドメインの録音)の bgm_loop.ogg ${KB}KB にした(render-bgm、指示 20261221141200176)。確かめ: docs/debug/bgm/bgm_loop.ogg.json の seam_jump・edge_rms" >> docs/worklog.md
       - name: push

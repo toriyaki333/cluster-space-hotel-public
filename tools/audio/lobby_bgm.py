@@ -83,6 +83,8 @@ if __name__ == "__main__":
     import wave
     with wave.open(wav, "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-b:a", "64k", out], check=True)
+    # 本人に聞かせる用の mp3 と index.html(指示 20261222081900197)。Assets の中には置かない(Unity が音として読み込むため)
+    import os; od = os.path.dirname(os.path.abspath(out)); subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../bgm/listen.py"), od, "ワールドの BGM(聞く用)", "docs/debug/bgm/listen" if "Assets" in od else od], check=True)
     seam = float(np.abs(loop[:, 0] - loop[:, -1]).max()); rms = float(20 * np.log10(np.sqrt((loop ** 2).mean())))
     info = {"seconds": round(L, 2), "sr": SR, "kb": round(__import__("os").path.getsize(out) / 1024), "seam_jump": round(seam, 4), "rms_db": round(rms, 1), "song": SONG}
     json.dump(info, open(out + ".json", "w"), ensure_ascii=False, indent=1); print(json.dumps(info, ensure_ascii=False))

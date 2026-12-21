@@ -28,4 +28,6 @@ with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8") as f:
     f.write("| 名前 | Commons のファイル | 録音の権利 | 作者(演奏) | 結果 |\n|---|---|---|---|---|\n")
     for r in rows: f.write(f"| {r[0]} | [{r[1]}]({r[4]}) | {r[2]} | {r[3]} | {r[5]} |\n")
 print(open(os.path.join(OUT, "README.md"), encoding="utf-8").read())
+# 本人に聞かせる用の mp3 と index.html(指示 20261222081900197、iPhone の Claude Duet は ogg を鳴らせない)
+if any(f.endswith(".ogg") for f in os.listdir(OUT)): subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "listen.py"), OUT, "ホテルのピアノ曲の候補(聞く用)"], check=True)
 if not any("残した" in r[5] for r in rows): sys.exit("残せる候補が無い")

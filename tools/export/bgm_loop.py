@@ -20,6 +20,8 @@ with wave.open(wav, 'wb') as f:
     f.setnchannels(2); f.setsampwidth(2); f.setframerate(sr)
     f.writeframes((np.clip(out, -1, 1) * 32767).round().astype('<i2').tobytes())
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libvorbis', '-q:a', '4', dst], check=True); os.remove(wav)
+# 本人に聞かせる用の mp3 と index.html(指示 20261222081900197)。Assets の中には置かない
+od = os.path.dirname(os.path.abspath(dst)); subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../bgm/listen.py"), od, 'ワールドの BGM(聞く用)', 'docs/debug/bgm/listen' if 'Assets' in od else od], check=True)
 r = {'sec': len(out) / sr, 'sr': sr, 'peak': pk, 'peak_db': 20 * np.log10(pk + 1e-12), 'rms_db': 20 * np.log10(rms + 1e-12),
      'loop_jump': jump, 'bytes': os.path.getsize(dst), 'cut': '32-96 秒、頭 4 秒に 96-100 秒を重ねた', 'render': info}
 print(json.dumps(r, ensure_ascii=False, indent=1)); json.dump(r, open(dst + '.json', 'w'), ensure_ascii=False, indent=1)

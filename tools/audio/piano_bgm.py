@@ -32,6 +32,8 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-
 j = {"source": title, "name": NAME, "license": lic, "performer": artist, "url": info["url"], "seconds": round(len(x) / SR, 1), "seam_jump": round(seam, 5), "edge_rms": round(edge, 5),
      "bytes": os.path.getsize(out), "fade_in_s": .3, "fade_out_s": 2.0, "loudness": "-18 LUFS"}
 open(out + ".json", "w", encoding="utf-8").write(json.dumps(j, ensure_ascii=False, indent=1))
+# 本人に聞かせる用の mp3 と index.html(指示 20261222081900197、iPhone の Claude Duet は ogg を鳴らせない)
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../bgm/listen.py"), OUT, "ワールドの BGM(聞く用)"], check=True)
 print(json.dumps(j, ensure_ascii=False))
 if seam >= .04 or edge >= .02: sys.exit(f"つなぎ目で音が切れる: seam_jump {seam:.4f}・edge_rms {edge:.4f}")
 os.remove(src)
