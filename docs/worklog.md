@@ -453,3 +453,4 @@
 - 2026-12-21 10:27 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 10 分・Actions 23 分・Claude 0 回・docs/debug/pipeline/2026-12-21-3222ea6-r33。確かめ: docs/debug/pipeline/2026-12-21-3222ea6-r33/judge.txt
 - 2026-12-21 10:32 [予約表/バッチ化] 予約表に積み直した(00166・00167・00168、数え方の直し入り、check,floors)。確かめ: 未確かめ
 - 2026-12-21 10:43 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 8 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-21-eda7990-r34。確かめ: docs/debug/pipeline/2026-12-21-eda7990-r34/judge.txt
+- 2026-12-21 11:18 [予約表/バッチ化] 指示 20261221111600169「7階の椅子も大丈夫？むき」: 00168 の向きの確かめは 2F(dining2f.js)だけで 7F(armchair7f.js)を見ていなかった。7F にも同じ確かめ(形から前向き、入れ物の前から 30 度より外れたら止める)を足し、上から撮って椅子ごとのずれを数える shoot_top7f.js・shoot-top7f.yml を足した(見た目は変えない)。確かめ: 未確かめ(shoot-top7f の結果を待つ)

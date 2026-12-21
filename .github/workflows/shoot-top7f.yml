@@ -1,0 +1,45 @@
+# 7F の椅子の向きを上から撮って数で確かめる(2026-12-21 指示 20261221111600169 本人「7階の椅子も大丈夫？むき」)。Unity は使わない。
+# tools/export/shoot_top7f.js が 7f_top.jpg・7f_top.txt を /tmp に出し、撮れた時だけ docs/debug/chairs/ に上書きして push する(ほかのファイルは消さない)。
+# 30 度より外れた椅子があれば段が失敗し、何も push しない。使うのは GITHUB_TOKEN だけ(このリポジトリへの書き込みのみ)
+name: shoot-top7f
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/export/shoot_top7f.js
+      - tools/export/armchair7f.js
+      - tools/export/model_front.js
+      - tools/export/chairs7f_skip.json
+      - .github/workflows/shoot-top7f.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: shoot-top7f-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: playwright
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: site
+        run: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+      - name: shoot
+        run: |
+          set -o pipefail
+          node tools/export/shoot_top7f.js /tmp/top7f 2>&1 | tee /tmp/top7f.log
+          mkdir -p docs/debug/chairs && cp /tmp/top7f/7f_top.jpg /tmp/top7f/7f_top.txt docs/debug/chairs/
+      - name: push
+        run: |
+          git config user.name "shoot-top7f (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/debug/chairs
+          git commit -q -m "7F の椅子の向きを上から撮った(docs/debug/chairs、GitHub Actions) [skip ci]" || exit 0
+          # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(selftest 7t)
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
