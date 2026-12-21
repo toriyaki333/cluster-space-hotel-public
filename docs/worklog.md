@@ -509,3 +509,4 @@
 - 2026-12-21 18:23 [予約表 Actions] claude/project-thread-66ongx: 済(捨てる)・実測 6 分・Actions 9 分・Claude 0 回・docs/debug/pipeline/2026-12-21-219985a-r44。確かめ: docs/debug/pipeline/2026-12-21-219985a-r44/judge.txt
 - 2026-12-21 18:24 [予約表/バッチ化] 指示 20261221151900179: 予約表 r44(試しだけ・上げない) Android の HDR Cubemap Encoding を High にすると、床の映り込みを焼く 92→21.6 秒・作る 107→37 秒・Android のジョブ 370→322 秒、絵は ASTC HDR、大きさ 51.0 MB、今の形との色の差 全体 0.95〜1.17・床 2.4〜2.7。入れるかは本人が画を見て決める。確かめ: docs/debug/ci/2026-12-21-219985a-cluster-android-r44
 - 2026-12-21 18:54 [予約表/バッチ化] 指示 20261221185200182: 予約表に試しの行(Android・上げない)。確かめ: 未確かめ(予約表の回で見る)
+- 2026-12-21 19:06 [予約表 Actions] claude/project-thread-66ongx: 済(捨てる)・実測 9 分・Actions 12 分・Claude 0 回・docs/debug/pipeline/2026-12-21-c5faefc-r45。確かめ: docs/debug/pipeline/2026-12-21-c5faefc-r45/judge.txt
