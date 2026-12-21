@@ -7,6 +7,8 @@
 set -u
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
+# 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
+( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
 export HOME="$W" GIT_AUTHOR_NAME=selftest GIT_AUTHOR_EMAIL=selftest@example.invalid GIT_COMMITTER_NAME=selftest GIT_COMMITTER_EMAIL=selftest@example.invalid
 export SPACEHOTEL_SS="$W/ss" FAKE_LOG="$W/fake.log" UNITY_BIN="$FAKE"
 P="$W/proj"; mkdir -p "$P/Assets/SpaceHotel/Editor" "$W/ss"; : > "$FAKE_LOG"
@@ -397,7 +399,7 @@ chk "予約表: 先頭の待ちを回し中にし、形の違う行は ng にす
 printf '#x\n待ち claude/b windows export,check,floors # m\n待ち claude/c windows rm # bad\n' > "$QT"
 chk "予約表: 段(export など)を読み、知らない段の行は ng にする" 'python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^steps=,export,check,floors," && python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^found=0" && grep -q "^ng claude/c" "$QT"'
 # 2026-12-20 指示 20261220103700111: 取り込みの段を文字の grep だけで見張り、公開用の1回目で止まった。pick.sh を手元の origin で本当に動かす
-chk "予約表: 候補に main を取り込む pick.sh が本当に動く(queue.txt が違う候補・食い違う候補)" 'sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$CW/pick.txt" 2>&1 && grep -q "sh tools/world/pick.sh" "$REPO/.github/workflows/world-queue.yml"'
+chk "予約表: 候補に main を取り込む pick.sh が本当に動く(queue.txt が違う候補・食い違う候補)" 'while [ ! -f "$W/pick_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/pick_bg.rc")" = 0 ] && cp "$W/pick_bg.txt" "$CW/pick.txt" && grep -q "sh tools/world/pick.sh" "$REPO/.github/workflows/world-queue.yml"'
 chk "予約表: 実測を自動で書く" 'grep -q "minutes.py . --run" "$REPO/.github/workflows/world-queue.yml" && grep -q "予約表 Actions" "$REPO/.github/workflows/world-queue.yml"'
 # 2026-12-20 [予約表]: 回5 windows は場所を空ける rm と Docker を取るのを同時に始め、残り 5.6G で層を広げられず止まった。消し終えてから取る形を見張る
 chk "Docker を取る手順は、場所を空けてから取る(別々の nohup にしない)" '! grep -l "nohup sudo rm -rf" "$REPO"/.github/workflows/*.yml | xargs -r grep -l "docker pull" | grep -q .'
