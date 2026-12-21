@@ -15,6 +15,10 @@ on:
       - tools/export/sofa2f.js
       - tools/export/armchair7f.js
       - tools/export/chairs7f_skip.json
+      - tools/export/dining2f.js
+      - tools/export/liftlabels.js
+      - tools/export/model_front.js
+      - tools/fonts/**
       - docs/models/**
       - .github/workflows/seats.yml
   workflow_dispatch:

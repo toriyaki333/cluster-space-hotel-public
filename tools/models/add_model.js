@@ -108,14 +108,21 @@ if(CFG.variants){const SW=CFG.swap,Y=CFG.floorY;
   lines.push(`床 ${Y} m の前後の三角形(見本の数): 今 ${t0}・椅子 ${seatN} 脚を外すと ${tHid}・座れる所 ${seatN}(seats.json と場所を照らした)`);
   lines.push(`今の見本の近くの画: 描く回数 ${i0.map(x=>x.calls).join('・')}・画に写る三角形 ${i0.map(x=>x.tri).join('・')}(ブラウザの数、${SW.map(x=>x.label).join('・')} の順)`);
   for(const [vi,va] of CFG.variants.entries()){
-    const r=await pg.evaluate(async ([va,cylS])=>{const S=window.__S,T=S.THREE;const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+    // 2026-12-21 指示 20261221092700168 本人「椅子の向きちがうよー」: モデルごとに前向きの軸が違う。形から前向きを求め(tools/export/model_front.js)、
+    //   座る向きの表(seats.json の fw)に合わせて回し、置いた後に 30 度より外れていたら撮らずに止まる
+    const FW=(SW.flatMap(it=>it.seatKind?JSON.parse(fs.readFileSync(path.join(__dirname,'../../Assets/SpaceHotel/Data/seats.json'),'utf8')).seats.filter(x=>x.k===it.seatKind&&(!it.seatFloor||x.f===it.seatFloor)):[]));
+    const FRONT=fs.readFileSync(path.join(__dirname,'../export/model_front.js'),'utf8').replace(/^export /m,'');
+    const r=await pg.evaluate(async ([va,cylS,FW,FRONT])=>{const S=window.__S,T=S.THREE;const frontOf=eval('('+FRONT.slice(FRONT.indexOf('function'))+')');const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
       const g=await new Promise((ok,ng)=>new GLTFLoader().load(va.model,ok,undefined,ng));let tri=0,imgs=new Set();
       g.scene.traverse(m=>{if(!m.isMesh)return;const gg=m.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3;for(const mt of [].concat(m.material))for(const k of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'])if(mt[k]&&mt[k].image)imgs.add(mt[k].image)});
       const ray=new T.Raycaster();ray.camera=S.camera;const placed=[];let off=0;
       for(const us of window.__VU)for(const u of us){ray.set(new T.Vector3(u.p.x,u.p.y+1.5,u.p.z),new T.Vector3(0,-1,0));const h=ray.intersectObjects(S.scene.children,true).find(h=>h.object.visible&&h.distance<3);
-        const o=g.scene.clone(true);o.name='TRY_'+va.label;o.position.set(u.p.x,h?h.point.y:u.p.y,u.p.z);o.rotation.set(0,u.ry,0);S.scene.add(o);placed.push(o);o.updateMatrixWorld(true);
+        const o=g.scene.clone(true);o.name='TRY_'+va.label;o.position.set(u.p.x,h?h.point.y:u.p.y,u.p.z);
+        const sw=FW.length?FW.reduce((a,b)=>Math.hypot(b.c[0]-u.p.x,b.c[2]-u.p.z)<Math.hypot(a.c[0]-u.p.x,a.c[2]-u.p.z)?b:a):null,mf=frontOf(T,g.scene);
+        o.rotation.set(0,sw&&mf?Math.atan2(sw.fw[0],sw.fw[1])-Math.atan2(mf.x,mf.z):u.ry,0);S.scene.add(o);placed.push(o);o.updateMatrixWorld(true);
+        if(sw){const wf=frontOf(T,o),q=o.getWorldQuaternion(new T.Quaternion()),d=new T.Vector3(wf?wf.x:0,0,wf?wf.z:0).applyQuaternion(q);if(!wf||d.x*sw.fw[0]+d.z*sw.fw[1]<Math.cos(Math.PI/6))throw new Error(`${va.label}: 座る面の向きが座る向きの表と ${wf?Math.round(Math.acos(Math.max(-1,Math.min(1,d.x*sw.fw[0]+d.z*sw.fw[1])))*180/Math.PI):'?'} 度ずれている`)}
         const c=new T.Box3().setFromObject(o).getCenter(new T.Vector3());off=Math.max(off,Math.hypot(c.x-u.p.x,c.z-u.p.z))}
-      window.__VP=placed;return {tri:Math.round(tri),imgs:imgs.size,src:(g.parser.json.images||[]).length,off:+off.toFixed(2),n:placed.length}},[va,cylIs.toString()]);
+      window.__VP=placed;return {tri:Math.round(tri),imgs:imgs.size,src:(g.parser.json.images||[]).length,off:+off.toFixed(2),n:placed.length}},[va,cylIs.toString(),FW,FRONT]);
     console.log('候補',va.label,JSON.stringify(r));
     if(r.imgs<r.src)throw new Error(`${va.label}: 元の絵 ${r.src} 枚のうち ${r.imgs} 枚しか使っていない`);
     if(r.off>.6)throw new Error(`${va.label}: 置いた物が元の場所から ${r.off} m ずれている`);
