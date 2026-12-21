@@ -18,6 +18,14 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 # 候補に main を取り込んでから組む(古い main の上で比べない。食い違えば ng、手で直すのはその時だけ)
 # 2026-12-20 指示 20261220110700114: Actions の権限(GITHUB_TOKEN)は workflow のファイルを変える push ができない。候補が main と違う workflow を持つと、
 #   候補への取り込みの push も、採った後の main への取り込みも断られる(公開用の3回目で取り込みの push が断られ、古い候補のまま組んだ)。先に見分けて ng にする
+# 2026-12-21 指示 20261221151900179: Claude が候補の push に失敗したまま予約表の行を push し、main に入り済みの古い候補で Unity を回した(r39)。
+#   候補の先が main に入り済み(新しい直しが無い)なら、組まずに ng にする
+if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
+  git fetch -q origin "$B"
+  if git merge-base --is-ancestor FETCH_HEAD origin/main; then
+    python3 -I tools/world/queue.py mark "$Q" "$B" ng "候補の先が main に入り済み(新しい直しが無い)。候補を push してから積み直す"; echo "found=0" >> "$OUT"
+  fi
+fi
 if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   git fetch -q origin "$B"
   # 候補が自分で workflow を変えた時だけ ng(main 側だけが変えた時は、組むのは main の workflow なので進める。4回目で、main を後から直しただけで ng にしていた)

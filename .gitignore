@@ -139,3 +139,6 @@ crashlytics-build.properties
 .ci/
 !docs/debug/ci/runs.log
 !docs/debug/pipeline/runs.log
+
+# Python が作る物(2026-12-21: selftest の route_test が tools/world/__pycache__ を作り、commit に入って候補の作業場の checkout を止めた)
+__pycache__/
