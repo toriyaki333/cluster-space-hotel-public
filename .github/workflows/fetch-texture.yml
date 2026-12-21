@@ -1,0 +1,24 @@
+# Poly Haven(CC0)から絵を取って docs/textures に置く(2026-12-21 指示 20261221192600183「すじも足して」)。
+# いつ動くか: tools/textures/want.txt か tools/textures/fetch.py が main で変わった時。接続先は Poly Haven の配布元だけ(fetch.py の頭)
+name: fetch-texture
+on:
+  push:
+    branches: [main]
+    paths: [tools/textures/want.txt, tools/textures/fetch.py]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 絵を取る
+        run: python3 -I tools/textures/fetch.py .
+      - name: docs/textures に push
+        run: |
+          git config user.name "fetch-texture (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/textures; git commit -q -m "Poly Haven の絵(CC0)を docs/textures に [skip ci]" || exit 0
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "push できなかった"; exit 1; }

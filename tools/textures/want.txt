@@ -1,0 +1,4 @@
+# Poly Haven(CC0、https://polyhaven.com/license)から絵を取る印(.github/workflows/fetch-texture.yml)。main で変わると回る。
+# 2026-12-21 指示 20261221192600183「すじも足して」: 黒い床に大理石のすじを足すため。
+#   「search 語」= 名前・タグ・種類にその語がある絵を docs/textures/search_語.md に並べる。「get 名前」= 1k の色の絵と作者・ライセンスを docs/textures/名前/ に置く
+search marble
