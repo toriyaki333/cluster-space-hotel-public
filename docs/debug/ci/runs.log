@@ -115,3 +115,4 @@
 2026-12-21 16:56(JST) cluster-check android r4 454b7a3 結果=ok  → docs/debug/ci/2026-12-21-454b7a3-cluster-android-r4
 2026-12-21 17:07(JST) cluster-check mac r41 9a172a4 結果=ok  → docs/debug/ci/2026-12-21-9a172a4-cluster-mac-r41
 2026-12-21 17:07(JST) cluster-check windows r41 9a172a4 結果=ok  → docs/debug/ci/2026-12-21-9a172a4-cluster-windows-r41
+2026-12-21 17:12(JST) cluster-check ios r41 9a172a4 結果=ok  → docs/debug/ci/2026-12-21-9a172a4-cluster-ios-r41
