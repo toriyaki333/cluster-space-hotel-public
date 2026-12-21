@@ -9,6 +9,18 @@ REPO=$(cd "$(dirname "$0")/../.." && pwd)
 W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
 # 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
 ( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
+# 2026-12-21 指示 20261221192500187: 自己テストが 49 秒になり 45 秒の線で push が止まった。重い pipeline_first.py の 3 回(約 9 秒)を始めから裏で回して重ねる
+( WP="$W/wp2"; mkdir -p "$WP/.github/workflows"; cp "$REPO"/.github/workflows/*.yml "$WP/.github/workflows/"; cp "$REPO/CLAUDE.md" "$WP/"; printf 'jobs:\n  a:\n    steps:\n      - run: npx playwright install\n' > "$WP/.github/workflows/new-shoot.yml"
+  GI="$W/gi"; mkdir -p "$GI"; cp -r "$REPO/.github" "$REPO/CLAUDE.md" "$GI/"; grep -v "^!docs/debug/pipeline/runs.log" "$REPO/.gitignore" > "$GI/.gitignore"; git -C "$GI" init -q
+  python3 -I "$REPO/tools/selftest/pipeline_first.py" "$REPO" > "$W/pf_bg.txt" 2>&1; a=$?
+  python3 -I "$REPO/tools/selftest/pipeline_first.py" "$WP" > /dev/null 2>&1; b=$?
+  python3 -I "$REPO/tools/selftest/pipeline_first.py" "$GI" > /dev/null 2>&1; c=$?
+  echo "$a $b $c" > "$W/pf_bg.rc" ) &
+# 2026-12-21 指示 20261221192500187「椅子の向きは全部治った？」: 組み立てに入るデータで全部の席が机を向くか(seat_face.py、約 1.2 秒)と、わざと 1 席を逆にすると見つかるかを裏で回す
+( python3 -I "$REPO/tools/world/seat_face.py" "$REPO" > "$W/seat_bg.txt" 2>&1; r1=$?
+  python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));q=next(q for q in d["seats"] if q["f"]==2 and q["k"]=="dining");q["fw"]=[-q["fw"][0],-q["fw"][1]];json.dump(d,open(sys.argv[2],"w"))' "$REPO/Assets/SpaceHotel/Data/seats.json" "$W/seats_flip.json"
+  python3 -I "$REPO/tools/world/seat_face.py" "$REPO" "$W/seats_flip.json" > /dev/null 2>&1; r2=$?
+  echo "$r1 $r2" > "$W/seat_bg.rc" ) &
 export HOME="$W" GIT_AUTHOR_NAME=selftest GIT_AUTHOR_EMAIL=selftest@example.invalid GIT_COMMITTER_NAME=selftest GIT_COMMITTER_EMAIL=selftest@example.invalid
 export SPACEHOTEL_SS="$W/ss" FAKE_LOG="$W/fake.log" UNITY_BIN="$FAKE"
 P="$W/proj"; mkdir -p "$P/Assets/SpaceHotel/Editor" "$W/ss"; : > "$FAKE_LOG"
@@ -337,11 +349,9 @@ SG="$W/sg"; mkdir -p "$SG/Assets/SpaceHotel/Editor"; cp -r "$REPO/tools" "$REPO/
 chk "わざと空を形のまま置くと失敗する" '! python3 -I "$REPO/tools/selftest/sky_guard.py" "$SG" > /dev/null'
 
 # 2026-12-15 [道具] 指示 20261215122900083: くり返す作業は流れ(world-pipeline)に入れてから。要約は 60 行まで・欠けた行と悪くなった所を拾う
-chk "ブラウザ・Unity の手順は流れから呼ばれるか「流れの外」に理由付き・CLAUDE.md に決まり" 'python3 -I "$REPO/tools/selftest/pipeline_first.py" "$REPO"'
-WP="$W/wp2"; mkdir -p "$WP/.github/workflows"; cp "$REPO"/.github/workflows/*.yml "$WP/.github/workflows/"; cp "$REPO/CLAUDE.md" "$WP/"; printf 'jobs:\n  a:\n    steps:\n      - run: npx playwright install\n' > "$WP/.github/workflows/new-shoot.yml"
-chk "わざと流れに入れないブラウザの手順を足すと失敗する" '! python3 -I "$REPO/tools/selftest/pipeline_first.py" "$WP" > /dev/null'
-GI="$W/gi"; mkdir -p "$GI"; cp -r "$REPO/.github" "$REPO/CLAUDE.md" "$GI/"; grep -v "^!docs/debug/pipeline/runs.log" "$REPO/.gitignore" > "$GI/.gitignore"; git -C "$GI" init -q
-chk "わざと要約の記録 runs.log を .gitignore で外すと失敗する(world-pipeline 回1 の形)" '! python3 -I "$REPO/tools/selftest/pipeline_first.py" "$GI" > /dev/null'
+chk "ブラウザ・Unity の手順は流れから呼ばれるか「流れの外」に理由付き・CLAUDE.md に決まり" 'while [ ! -f "$W/pf_bg.rc" ]; do sleep .2; done; [ "$(cut -d" " -f1 "$W/pf_bg.rc")" = 0 ]'
+chk "わざと流れに入れないブラウザの手順を足すと失敗する" '[ "$(cut -d" " -f2 "$W/pf_bg.rc")" != 0 ]'
+chk "わざと要約の記録 runs.log を .gitignore で外すと失敗する(world-pipeline 回1 の形)" '[ "$(cut -d" " -f3 "$W/pf_bg.rc")" != 0 ]'
 # 2026-12-15 [道具] 指示 20261215125900090: 公開してよいのはワールドの話だけ。クレジット額・プランの使用率・呼び名・claude.ai の URL はリポジトリに入れない
 #   (額の記録はリポジトリの外の CREDIT_LOG)。公開用の写し(tools/publish/snapshot.py)は cluster の ID も置き換え、--public で確かめる
 chk "リポジトリにクレジット額・使用率・呼び名・claude.ai の URL が無い" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" > "$W/pg.txt" || { cat "$W/pg.txt"; false; }'
@@ -399,6 +409,7 @@ chk "予約表: 先頭の待ちを回し中にし、形の違う行は ng にす
 printf '#x\n待ち claude/b windows export,check,floors # m\n待ち claude/c windows rm # bad\n' > "$QT"
 chk "予約表: 段(export など)を読み、知らない段の行は ng にする" 'python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^steps=,export,check,floors," && python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^found=0" && grep -q "^ng claude/c" "$QT"'
 # 2026-12-20 指示 20261220103700111: 取り込みの段を文字の grep だけで見張り、公開用の1回目で止まった。pick.sh を手元の origin で本当に動かす
+chk "全部の席が近くの机を向いている(組み立てに入るデータで数える seat_face.py。2026-12-21 指示 00187)、わざと 1 席を逆にすると見つかる" 'while [ ! -f "$W/seat_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/seat_bg.rc")" = "0 1" ]'
 chk "予約表: 候補に main を取り込む pick.sh が本当に動く(queue.txt が違う候補・食い違う候補)" 'while [ ! -f "$W/pick_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/pick_bg.rc")" = 0 ] && cp "$W/pick_bg.txt" "$CW/pick.txt" && grep -q "sh tools/world/pick.sh" "$REPO/.github/workflows/world-queue.yml"'
 chk "予約表: 実測を自動で書く" 'grep -q "minutes.py . --run" "$REPO/.github/workflows/world-queue.yml" && grep -q "予約表 Actions" "$REPO/.github/workflows/world-queue.yml"'
 # 2026-12-20 [予約表]: 回5 windows は場所を空ける rm と Docker を取るのを同時に始め、残り 5.6G で層を広げられず止まった。消し終えてから取る形を見張る

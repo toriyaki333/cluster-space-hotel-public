@@ -16,9 +16,12 @@ def ref_paths(R):
     return re.findall(r"^\s+- (\S+)\s*$", blk, re.M) + ["docs/handoff/**", "tools/export/shoot_ref.js", ".github/workflows/shoot-ref.yml"]
 def decide(ch, steps, refp, fmap):
     st = [s for s in steps.strip(",").split(",") if s]; why = []
-    if not ch: return st, "", "差が読めないので全部"
+    # 2026-12-21 指示 20261221192400185「黒い床いれて、clusterに反映して」(比べ済みは撮り直さない): 段に floors が無い行は Unity の比べをしない(judge に none を渡す)
+    nofl = "floors" not in st
+    if not ch: return st, ("none" if nofl else ""), "差が読めないので全部" + ("(段に floors が無いので比べはしない)" if nofl else "")
     if "ref" in st and not any(fnmatch.fnmatch(f, p) for f in ch for p in refp):
         st.remove("ref"); why.append("見本の画に効くファイルが無いので撮り直しを省く")
+    if nofl: why.append("段に floors が無いので Unity の比べはしない"); return st, "none", "・".join(why)
     rel = [f for f in ch if not IGN.search(f)]; fl = set()
     if "floors" in st and rel and all(NOVIEW.search(f) for f in rel):
         st.remove("floors"); why.append("見た目に効くファイルが無いので Unity の比べを省く"); return st, "none", "・".join(why)

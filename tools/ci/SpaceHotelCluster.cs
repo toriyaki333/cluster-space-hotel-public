@@ -186,6 +186,42 @@ namespace SpaceHotel
             return sb.ToString();
         }
 
+        // 撮る所の一覧: tools/cluster/shots.txt の「名前 カメラx y z 見る所x y z」(Unity の世界の座標。scene.json の値なら z を反転)。
+        //   撮り方は Diag と同じ(800×450・画角 64・全体の後処理あり・16bit の的を sRGB に直す: CLAUDE.md・selftest 7m)
+        static void Shots(StringBuilder rep, string dir)
+        {
+            var f = new[] { Path.GetFullPath("../../tools/cluster/shots.txt"), "/work/tools/cluster/shots.txt" }.FirstOrDefault(File.Exists);   // Unity の今のフォルダは /work/.ci/cluster-向け
+            if (f == null) return;
+            var go = new GameObject("_ShotCam"); var cam = go.AddComponent<Camera>(); cam.allowHDR = true; cam.nearClipPlane = .05f; cam.farClipPlane = 6000; cam.fieldOfView = 64;
+#if UNITY_POST_PROCESSING_STACK_V2
+            var ids = AssetDatabase.FindAssets("t:PostProcessResources");
+            if (ids.Length > 0)
+            {
+                var res = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.PostProcessing.PostProcessResources>(AssetDatabase.GUIDToAssetPath(ids[0]));
+                var pl = go.AddComponent<UnityEngine.Rendering.PostProcessing.PostProcessLayer>(); pl.Init(res);
+                int pp = LayerMask.NameToLayer("PostProcessing"); pl.volumeLayer = pp >= 0 ? (1 << pp) : 1; pl.volumeTrigger = go.transform;
+            }
+#endif
+            const int W = 800, H = 450;
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGBHalf) { antiAliasing = 1 }; cam.targetTexture = rt;
+            var ft = new Texture2D(W, H, TextureFormat.RGBAFloat, false, true); var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            int n = 0;
+            foreach (var line in File.ReadAllLines(f))
+            {
+                var w = line.Split('#')[0].Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (w.Length != 7) continue;
+                var v = w.Skip(1).Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                go.transform.position = new Vector3(v[0], v[1], v[2]); go.transform.LookAt(new Vector3(v[3], v[4], v[5]));
+                cam.Render(); cam.Render();   // 後処理の明るさ合わせが1回目で落ち着かないことがあるので2回描く
+                RenderTexture.active = rt; ft.ReadPixels(new Rect(0, 0, W, H), 0, 0); ft.Apply();
+                var px = ft.GetPixels();
+                for (int k = 0; k < px.Length; k++) px[k] = new Color(Mathf.LinearToGammaSpace(Mathf.Clamp01(px[k].r)), Mathf.LinearToGammaSpace(Mathf.Clamp01(px[k].g)), Mathf.LinearToGammaSpace(Mathf.Clamp01(px[k].b)), 1);
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(Path.Combine(dir, $"shot_{w[0]}.jpg"), tex.EncodeToJPG(90)); n++;
+            }
+            RenderTexture.active = null; cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(go); rt.Release();
+            rep.AppendLine($"撮った画: {n} 枚(tools/cluster/shots.txt)");
+        }
         public static void Check()
         {
             var t0 = DateTime.Now; var rep = new StringBuilder(); string status = "ng";
@@ -227,6 +263,9 @@ namespace SpaceHotel
                 SpaceHotelBuilder.Build();
                 rep.AppendLine($"作る: {(DateTime.Now - tb).TotalSeconds:0} 秒");
                 rep.Append(SpaceHotelBuilder.LastTimes);   // 段ごとの時間(指示 20261221151900179)
+                // 2026-12-21 指示 20261221192400186「エレベーターの表示はできた？みせてよ」・20261221192500187「椅子の向きは全部治った？」:
+                //   tools/cluster/shots.txt に書いた所を、組み立てた本番の場面で Windows の回だけ撮る(別の組み立てを回さない)。shot_名前.jpg は cluster-check.yml が docs/debug/ci まで写す
+                if (plat == "windows") Shots(rep, dir);
                 if (GameObject.Find("SpaceHotel_1F") == null && UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Length == 0)
                     throw new Exception("Builder が何も作らなかった");
 
