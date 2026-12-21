@@ -447,3 +447,5 @@
 - 2026-12-21 09:33 [予約表/バッチ化] 指示 00166・00167・00168: 2F の食卓の椅子 116 脚を Modern Arm Chair 01 に(dining2f.js、前向きを形から求めて机へ向け、30 度より外れたら止まる)・止まる階のエレベーターの扉 8 枚に行き先の階を Poiret One の細い数字と FLOOR で出す(liftlabels.js、OFL の字体を tools/fonts に)。確かめ: 未確かめ(seats.yml と予約表の回を待つ)
 - 2026-12-21 09:40 [予約表/バッチ化] 指示 00166・00167・00168: 候補の席の表が 281(2F の食卓 116)で作り直せたので、予約表に積んだ(通れば main、cluster には上げない)。確かめ: 候補の seats_log.txt 席 281・すき間 0、Unity は未確かめ
 - 2026-12-21 10:14 [予約表/バッチ化] 指示 20261221092700167 r32 が重さで捨てられた(三角形 最大 2.49M→3.76M・Windows 51.9→72.8MB)ので、見た目を変えずに軽くする直し: 両面の凹凸付きモデル(StdN)は裏返した写しを足さず Cull Off で1枚を両面に(三角形が半分)・同じ形が2つ以上のモデル(2F の椅子116・7F の椅子37)は形を1つだけ持ち置き場所ごとに描く(GPU インスタンシング)。調べた所: https://docs.unity3d.com/2021.3/Documentation/Manual/gpu-instancing-shader.html(Surface Shader は instancing の版を既定で作る)。確かめ: 未確かめ(予約表で Unity の数を測る)
+- 2026-12-21 10:07 [予約表 Actions] claude/project-thread-66ongx: ng(捨てる)・実測 25 分・Actions 38 分・Claude 0 回・docs/debug/pipeline/2026-12-21-84d1a50-r32。確かめ: docs/debug/pipeline/2026-12-21-84d1a50-r32/judge.txt
+- 2026-12-21 10:15 [予約表/バッチ化] 予約表に積んだ: 00166・00167・00168 に軽くする直し(check,floors だけ。書き出しと見本の画は r32 の後の候補にある)。確かめ: 未確かめ
