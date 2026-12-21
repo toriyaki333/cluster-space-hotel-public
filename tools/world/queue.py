@@ -18,6 +18,12 @@ if A[0] == "pick":
             st = m.group(4).strip() or "check,floors"
             if not re.fullmatch(r"[\w./-]+", m.group(2)) or not re.fullmatch(r"(windows|mac|ios|android)(,(windows|mac|ios|android))*", m.group(3)) or not set(st.split(",")) <= STEPS:
                 L[i] = f"ng {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)} / 行の形が違う"; save(); continue
+            # 2026-12-21 本人「じゃあさ、ルールに書いたやつ全部仕組み化すればええやん」: CLAUDE.md「『違う』が2回続いたら、直し方ではなくやり方そのものを見直す」を予約表で止める。
+            #   同じ指示番号の直しが採否で2回「捨てる」になっていたら、メモに「見直し:」(何を変えたか)が無い3回目は回さない(r32・r33 の 00167 のように)
+            ids = {x[-5:] for x in re.findall(r"(?<!\d)(?:20\d{15}|0\d{4})(?!\d)", m.group(5))}
+            nng = sum(1 for x in L[:i] if (mm := ROW.match(x)) and mm.group(1) == "ng" and "捨てる" in mm.group(5) and ids & {y[-5:] for y in re.findall(r"(?<!\d)(?:20\d{15}|0\d{4})(?!\d)", mm.group(5))})
+            if ids and nng >= 2 and "見直し:" not in m.group(5):
+                L[i] = f"ng {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)} / 同じ指示の直しが {nng} 回「捨てる」。やり方を見直し、メモに「見直し:」と何を変えたかを書いて積み直す"; save(); continue
             L[i] = f"回し中 {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)}"; save()
             gw = re.search(r"増えてよい:(20\d{15})", m.group(5))   # 2026-12-20 指示 00154: 本人が決めた重さの増え(judge.py の JUDGE_GROW)
             gm = re.search(r"大きさ上限:(\d{1,3}(?:\.\d)?)MB", m.group(5))   # 2026-12-20 指示 00157: 本人が見て決めた上げる大きさ(judge.py の JUDGE_GROW_MB)

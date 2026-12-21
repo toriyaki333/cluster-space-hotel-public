@@ -442,6 +442,18 @@ chk "わざと RTK の無い道で push.sh を動かすと止まる" '! env -u C
 # 2026-12-21 本人「それは効率悪いやり方やな？」: 予約表の軽い道(見本の画に効かない直しは撮り直しを省く・変わった階だけ比べる)
 chk "予約表の軽い道(route.py)が段と階を正しく選ぶ" 'python3 -I "$REPO/tools/selftest/route_test.py" "$REPO" > /dev/null'
 chk "予約表が軽い道の段・階を使い、採否が変わった階だけ相手と比べる" 'grep -q "steps.r.outputs.steps" "$REPO/.github/workflows/world-queue.yml" && grep -q "floors: .\${{ needs.pick.outputs.floors }}" "$REPO/.github/workflows/world-queue.yml" && grep -q "JUDGE_FLOORS" "$REPO/tools/world/judge.py"'
+# 2026-12-21 指示 20261221124000172・00174(決まりの仕組み化・無駄を機械で見つける)
+chk "予約表が同じ指示の直しの3回目を「見直し:」無しで回さない(「違う」が2回続いたらやり方を見直す)" 'sh "$REPO/tools/selftest/queue_redo_test.sh" "$REPO" > /dev/null'
+chk "無駄を見つける道具(waste.py)が長くなった段・やり直し・同じ確かめの2回目を出し、3 つ以上で止める" 'sh "$REPO/tools/selftest/waste_test.sh" "$REPO" > /dev/null && grep -q "waste.py" "$REPO/.github/workflows/world-queue.yml" && grep -q "STOP" "$REPO/.github/workflows/world-queue.yml"'
+printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"; : > "$W/allow0.txt"; echo "20261221124000172 2099-01-01T00:00 試し" > "$W/allow1.txt"
+chk "push.sh がワールド制作の時間の外で allow.txt に指示が無ければ止める" '! env -u CI PUSH_NOW="1 1300 2026-12-21T13:00" PUSH_ALLOW="$W/allow0.txt" PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/tw.txt" 2>&1 && grep -q "ワールド制作の時間" "$W/tw.txt"'
+chk "push.sh が allow.txt に期限内の指示があれば時間の確かめを通す(その先の RTK で止まる)" '! env -u CI PUSH_NOW="1 1300 2026-12-21T13:00" PUSH_ALLOW="$W/allow1.txt" PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/tw2.txt" 2>&1 && grep -q "RTK が入っていない" "$W/tw2.txt"'
+chk "push.sh が土曜の昼は allow.txt 無しで時間の確かめを通す" '! env -u CI PUSH_NOW="6 1300 2026-12-26T13:00" PUSH_ALLOW="$W/allow0.txt" PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/tw3.txt" 2>&1 && grep -q "RTK が入っていない" "$W/tw3.txt"'
+GS="$W/gs"; mkdir -p "$GS"; git -C "$GS" init -q; mkdir -p "$GS/Assets/SpaceHotel/Shaders"; echo x > "$GS/Assets/SpaceHotel/Shaders/G1.shader"; git -C "$GS" add -A
+chk "pre-commit が生成したシェーダーだけを手で変えた commit を止める" '(cd "$GS" && ! sh "$REPO/tools/hooks/pre-commit" > /dev/null 2>&1)'
+chk "CLAUDE.md の決まりの行は全部、止める仕組み・人の判断・案内の印を持ち、名指したファイルが在る(指示 20261221124000172)" 'python3 -I "$REPO/tools/selftest/rules_gate_check.py" "$REPO" > /dev/null'
+printf -- "- 印の無い決まり\n" > "$W/rg/CLAUDE.md" 2>/dev/null || { mkdir -p "$W/rg"; printf -- "- 印の無い決まり\n" > "$W/rg/CLAUDE.md"; }
+chk "わざと印の無い決まりを足すと見つかる" '! python3 -I "$REPO/tools/selftest/rules_gate_check.py" "$W/rg" > /dev/null'
 SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
 chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"

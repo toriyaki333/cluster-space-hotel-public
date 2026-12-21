@@ -4,6 +4,17 @@
 # 使い方: sh tools/selftest/push.sh [git push に渡す引数…](既定 origin と今のブランチ)
 # 2026-12-15 [2F〜7F]: 落ちた時は「失敗:」の行を先に出し、全部を /tmp/selftest_last_fail.log に残す(休んだ後の1回目だけ 12 個落ち、すぐ回すと通ることが3回あり、どれが落ちたか tail 30 行では見えなかった)
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
+# 2026-12-21 指示 20261221124000172(決まりの仕組み化): ワールド制作は 土曜 12:00〜日曜 8:00(日本時間)だけ(指示 20261218035200098)。
+#   ほかの時間は、本人がその時に言った指示を tools/world/allow.txt に「指示番号 期限(YYYY-MM-DDTHH:MM、日本時間) 本人の言葉」で書いた時だけ push する
+if [ -z "$CI" ]; then
+  NW=${PUSH_NOW:-$(TZ=Asia/Tokyo date '+%u %H%M %Y-%m-%dT%H:%M')}; set -- "$@"
+  DW=$(echo "$NW" | cut -d' ' -f1); HM=$(echo "$NW" | cut -d' ' -f2); TS=$(echo "$NW" | cut -d' ' -f3)
+  if ! { [ "$DW" = 6 ] && [ "$HM" -ge 1200 ]; } && ! { [ "$DW" = 7 ] && [ "$HM" -lt 800 ]; }; then
+    AL=${PUSH_ALLOW:-$REPO/tools/world/allow.txt}
+    if ! awk -v t="$TS" '$1 ~ /^20[0-9]{15}$/ && $2 >= t {ok=1} END {exit !ok}' "$AL" 2>/dev/null; then
+      echo "push しない: ワールド制作の時間(土曜 12:00〜日曜 8:00)の外で、tools/world/allow.txt に今の本人の指示が無い"; exit 1; fi
+  fi
+fi
 # 2026-12-21 本人「RTけーつかってる？」「通さなあかんやろ」「言われるまで放置？」: RTK(コマンド出力を縮める道具、tools/rtk/install.sh)が入っていなければ push しない。
 #   さらに、前の push から今までに RTK を通した命令が 1 つも無ければ push しない(rtk gain の「Total commands」を .git/rtk_last と比べる)。
 #   GitHub の機械(CI)では見ない(RTK を入れていないため)

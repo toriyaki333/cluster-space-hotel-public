@@ -103,13 +103,16 @@ jobs:
           LEFT=$(python3 -I tools/world/minutes.py . --left 2>/dev/null || echo '?')
           echo "実測: ${MIN} 分・Actions ${AM} 分(採否の段は数え中で、終わりまで 1〜2 分足りない)・Claude はこの回の中で 0 回(予約表に積んだ push の 1 回だけ)・$LEFT" >> "$D/judge.txt"
           echo "M=実測 ${MIN} 分・Actions ${AM} 分" >> "$GITHUB_ENV"
+          # 2026-12-21 指示 20261221125000174: 段ごとの時間・やり直しを stages.tsv に記録し、無駄(前より長い段・やり直し・同じ確かめの2回目など)を要約に出す。3 つ以上なら STOP
+          python3 -I tools/world/waste.py . --run "${{ github.run_id }}" --branch "$B" --steps "$STEPS" --sha "$(git rev-parse "origin/$B" 2>/dev/null)" --out "$D" > /dev/null || echo "無駄の記録が止まった" >> "$D/summary.md"
+          [ -f "$D/waste.md" ] && cat "$D/waste.md" >> "$D/summary.md"
           { cat "$D/judge.txt"; echo; cat "$D/summary.md"; } >> "$GITHUB_STEP_SUMMARY"
           echo "D=$D" >> "$GITHUB_ENV"; echo "V=$(head -1 "$D/judge.txt")" >> "$GITHUB_ENV"
       - name: 採るなら main に取り込み、自己テストを通す
         run: |
           git config user.name "world-queue (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$D" docs/debug/pipeline/runs.log; git commit -q -m "予約表 r${{ github.run_number }} の要約($B: $V)"
+          git add "$D" docs/debug/pipeline/runs.log docs/debug/pipeline/stages.tsv; git commit -q -m "予約表 r${{ github.run_number }} の要約($B: $V)"
           S=ng; N="$V: $D/judge.txt"
           if [ -n "${{ needs.pick.outputs.trial }}" ]; then S=済; N="試しだけ(指示 ${{ needs.pick.outputs.trial }}、main に入れない・判定は $V): $D"   # 2026-12-20 指示 00156
           elif [ "$V" = 採る ]; then
@@ -159,4 +162,6 @@ jobs:
         run: |
           git pull -q origin main || true
           [ "$(python3 -I tools/world/queue.py left tools/world/queue.txt)" -gt 0 ] || exit 0
+          # 無駄が線を越えた回(waste.py の STOP)の後は次を呼ばない(Claude が見て直すまで止める、指示 20261221125000174)
+          if ls docs/debug/pipeline/*-r${{ github.run_number }}/STOP > /dev/null 2>&1; then echo "無駄が 3 つ以上で止めた(waste.md)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/world-queue.yml/dispatches" -f ref=main
