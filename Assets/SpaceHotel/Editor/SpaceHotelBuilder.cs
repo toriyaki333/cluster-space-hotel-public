@@ -263,7 +263,7 @@ namespace SpaceHotel
             for (int i = 0; i < list.Length; i++)
             {
                 var a = list[i];
-                bool sk = a.sk == 1 && (a.par < 0 || (SK[a.par] && list[a.par].grp == a.grp));   // 親が別の群れなら今までどおり1つずつ
+                bool sk = (a.sk == 1 || XSKIN.Contains(a.grp)) && (a.par < 0 || (SK[a.par] && list[a.par].grp == a.grp));   // 親が別の群れなら今までどおり1つずつ
                 SK[i] = sk;
                 Transform up = a.par >= 0 ? AN[a.par] : top;
                 if (sk && a.par < 0)
@@ -412,6 +412,9 @@ namespace SpaceHotel
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
         static int SigNo(string sg) { if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; } return si; }
         static bool ColKind(Mat m) => m.kind == "basic" || m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext";
+        // ⑤ 2026-12-22 00195 の2回目: エレベーターのカゴ2つ(lift0・lift1)と天球儀(armi)も、海の生き物と同じく群れごとの骨で動かす形にする(動く物ごと・材質ごとに描いていた 01 の 102 回の多く)。
+        //   動きは同じ記録(位置・向き・大きさ)を骨に掛けるだけ。濃さも動く流れ星(meteor)と看板(sign)はそのまま。骨で動かす形は色だけ違う材質も1つに(色は頂点へ)
+        static readonly HashSet<string> XSKIN = new HashSet<string>((Environment.GetEnvironmentVariable("SPACEHOTEL_XSKIN") ?? (DRAWMERGE ? "lift0,lift1,armi" : "")).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
         static string GenSig(Mat m) => "gen|" + Sig(m) + "|" + string.Join(";", Array.ConvertAll(m.u ?? new Uni[0], u => u.n + "=" + u.tex + ":" + string.Join(",", u.v)));
         static readonly Dictionary<string, int> ColSig = new Dictionary<string, int>();
         static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
@@ -445,6 +448,7 @@ namespace SpaceHotel
                     string key;
                     if (gen && DRAWMERGE && !Mov(d) && (d.k == 0 || d.k == 1 || d.k == 2)) key = $"g{SigNo(GenSig(m))}_{d.k}_{d.ro}" + (m.blend == 1 ? "_" + Cell(d, TCELL) : "");   // ④
                     else if (gen) key = "g" + di;
+                    else if (Skin(d, m) && DRAWMERGE && MERGECOL && ColKind(m)) key = $"cK{SigNo("K|" + Sig(m))}_{S.anim[d.an].grp}_{d.k}_{d.ro}";   // ⑤ 骨で動かす形の色まとめ(c で始まる鍵は色を頂点へ)
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
                     else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
                     else if (DRAWMERGE && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
