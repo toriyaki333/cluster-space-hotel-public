@@ -478,3 +478,4 @@
 - 2026-12-21 14:21 [予約表/バッチ化] ミス: main を取り込む時に git stash と stash pop を分けて使った(CLAUDE.md の決まり)。なぜ: 決まりが「人の判断」のままで止める物が無かった。記録: この行。仕組み: tools/rtk/git-guard.sh を install.sh が git の前に置き、stash を止める・selftest(この commit)。やり直し: stash の一覧は空で、変更はそのまま残った
 - 2026-12-21 14:26 [予約表/バッチ化] 指示 20261221141200175・00176・00177: 候補に upload.env の指示の行と TEST=1 を足し、予約表で 4 つ向けに上げる(通常の後にテスト用)。確かめ: 未確かめ(上げの回の cluster_report で見る)
 - 2026-12-21 14:27 [予約表/バッチ化] 指示 20261221141200175: 予約表に上げる行を足した(check,floors,upload)。確かめ: 未確かめ(予約表の回で見る)
+- 2026-12-21 14:38 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 9 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-21-4f08bf3-r37。確かめ: docs/debug/pipeline/2026-12-21-4f08bf3-r37/judge.txt
