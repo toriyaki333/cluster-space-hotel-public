@@ -127,7 +127,8 @@ jobs:
       group: ${{ steps.ids.outputs.group }}
     steps:
       - name: 場所を空ける(Unity の像は大きく、無いと場所が足りない。2026-12-15 r2 の登録が残り 73 MB で止まった)
-        run: nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+        # 2026-12-21 指示 20261221151900179: 消す前から空きは 86G あり(cluster-check android r3)、消すのに 2〜3 分かかって取るのと取り合っていた。40G 未満の時だけ消す
+        run: F=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); echo "始めの空き ${F}G"; if [ "$F" -lt 40 ]; then sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; fi
       - uses: actions/checkout@v4
       - name: 新しいワールドを登録(Unity・CCK)
         env:
@@ -167,7 +168,8 @@ jobs:
           - { p: android, img: android-4, bt: Android }
     steps:
       - name: 場所を空ける
-        run: nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+        # 2026-12-21 指示 20261221151900179: 消す前から空きは 86G あり(cluster-check android r3)、消すのに 2〜3 分かかって取るのと取り合っていた。40G 未満の時だけ消す
+        run: F=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); echo "始めの空き ${F}G"; if [ "$F" -lt 40 ]; then sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; fi
       - uses: actions/checkout@v4
       - id: lib
         uses: actions/cache/restore@v4
@@ -233,7 +235,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: 場所を空ける(Unity の像は大きく、無いと場所が足りない。2026-12-15 r2 の登録が残り 73 MB で止まった)
-        run: nohup sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+        # 2026-12-21 指示 20261221151900179: 消す前から空きは 86G あり(cluster-check android r3)、消すのに 2〜3 分かかって取るのと取り合っていた。40G 未満の時だけ消す
+        run: F=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); echo "始めの空き ${F}G"; if [ "$F" -lt 40 ]; then sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; fi
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         if: needs.gate.outputs.bundles == ''
