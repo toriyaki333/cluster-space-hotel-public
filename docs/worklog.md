@@ -488,3 +488,4 @@
 - 2026-12-21 16:04 [予約表/バッチ化] 指示 20261221151900179: 実測の回3 Android ジョブ 408 秒(791→723→408)・Docker を待った 150 秒・Unity の中 246 秒(作る 115・組み立て 58)。cluster-upload も空きが 40G 未満の時だけ消す形に。確かめ: docs/debug/ci/2026-12-21-edcc425-cluster-android-r3
 - 2026-12-21 16:07 [予約表/バッチ化] 指示 20261221151900179: 予約表に試しの行(上げない)。確かめ: 未確かめ(予約表の回で見る)
 - 2026-12-21 16:10 [予約表/バッチ化] 指示 20261221151900179: ミス: 候補の push が断られたのに予約表の行を push し、main に入り済みの古い候補で r39 が回った(試しだけなので main は変わらない)。なぜ: 候補の push と行の push を「;」でつなぎ、行を積む時に候補が新しいかを見る物が無かった。記録: claude.ai のメモリ。仕組み: pick.sh が main に入り済みの候補を組まずに ng・pick_test.sh で本当に動かす(この commit)。また selftest が作る __pycache__ が commit に入って候補の作業場の checkout を止めた→ .gitignore に足し外した。やり直し: 候補を push し直し(3ab2392)、行を積み直した。確かめ: 未確かめ(予約表の回で見る)
+- 2026-12-21 16:17 [予約表 Actions] claude/project-thread-66ongx: 済(採る)・実測 9 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-21-4deaf93-r38。確かめ: docs/debug/pipeline/2026-12-21-4deaf93-r38/judge.txt
