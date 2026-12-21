@@ -1,48 +1,47 @@
 #!/usr/bin/env python3
 """Claude のセッションから下請けに出す入口(指示 20261222062500190)。
- 1) 送る前に content_guard で見張る(外の言葉の一覧 = リポジトリに書かない私的な言葉。既定は下の PRIVATE_TERMS)
- 2) 公開用リポジトリの omniroute-ask(Actions)を1回だけ起こし、何件でもまとめて送る(1件ずつ順に投げる)
- 3) 終わるのを待ち、鍵のかかった返事を取り、外に置いた鍵(ANSWER_KEY)で開けて表示する
-使い方: python3 tools/omniroute/ask_remote.py 入力.jsonl [出力.jsonl]
+ 1) 送る前に content_guard で見張る(外の言葉の一覧 = リポジトリに書かない私的な言葉)
+ 2) 依頼をまとめて1つの鍵つきファイル tools/omniroute/req/<番号>.enc にし、今のブランチ(claude/…)に push.sh で push する
+    → Actions の omniroute-ask が動く(この連携では Actions を API で起こせず、成果物も取り出せないため、git で運ぶ)
+ 3) 同じブランチに返事 tools/omniroute/ans/<番号>.md・.enc が来るのを待ち、外に置いた鍵で開けて表示する
+使い方: python3 tools/omniroute/ask_remote.py 入力.jsonl [出力.jsonl]   (公開用リポジトリの作業場で)
 入力: 1行1件 {"id": "...", "prompt": "...", "system": "(なくてよい)"}"""
-import base64, gzip, io, json, os, subprocess, sys, time, zipfile
-here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
+import json, os, subprocess, sys, time
+here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.dirname(os.path.dirname(here)); sys.path.insert(0, here)
 from content_guard import check
-REPO = os.environ.get("OMNI_REPO", "toriyaki333/cluster-space-hotel-public")
-PRIVATE_TERMS = os.environ.get("OMNI_PRIVATE_TERMS", "/mnt/project-files/omniroute/private-terms.txt")
-ANSWER_KEY = os.environ.get("OMNI_ANSWER_KEY", "/mnt/project-files/omniroute/answer_key.pem")
-def gh(*a, raw=False):
-    r = subprocess.run(["gh", "api", *a], capture_output=True)
-    if r.returncode: sys.exit(f"止める: gh api {' '.join(a[:2])} が失敗 {r.stderr[:300]!r}")
-    return r.stdout if raw else json.loads(r.stdout or b"null")
+K = os.environ.get("OMNI_KEYS", "/mnt/project-files/omniroute")
+PRIVATE_TERMS, ANSWER_KEY, INPUT_KEY = f"{K}/private-terms.txt", f"{K}/answer_key.pem", f"{K}/input-key.txt"
+git = lambda *a, **k: subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True, **k).stdout
 src = sys.argv[1]; dst = sys.argv[2] if len(sys.argv) > 2 else None
 extra = [l.strip() for l in open(PRIVATE_TERMS, encoding="utf-8") if l.strip() and not l.startswith("#")] if os.path.exists(PRIVATE_TERMS) else []
 jobs = [json.loads(l) for l in open(src, encoding="utf-8") if l.strip()]
 for j in jobs:
     h = check(j.get("prompt", "") + "\n" + j.get("system", ""), extra)
     if h: sys.exit(f"止める: 件 {j.get('id')} に {'・'.join(h)}。送らない")
-payload = base64.b64encode(gzip.compress("\n".join(json.dumps(j, ensure_ascii=False) for j in jobs).encode())).decode()
-if len(payload) > 60000: sys.exit("止める: まとめた入力が大きすぎる(分ける)")
-req = time.strftime("%Y%m%d%H%M%S") + f"-{os.getpid()}"; t0 = time.time()
-gh("-X", "POST", f"repos/{REPO}/actions/workflows/omniroute-ask.yml/dispatches", "-f", "ref=main", "-f", f"inputs[req]={req}", "-f", f"inputs[jobs_gz_b64]={payload}", raw=True)
-run = None
-for _ in range(120):
-    time.sleep(10 if run else 5)
-    runs = gh(f"repos/{REPO}/actions/workflows/omniroute-ask.yml/runs?per_page=10")["workflow_runs"]
-    run = next((r for r in runs if r.get("display_title", "").endswith(req)), None)
-    if run and run["status"] == "completed": break
-if not run or run["status"] != "completed": sys.exit(f"止める: 20分で終わらない(req {req})")
-print(f"回: {run['html_url']} 結果: {run['conclusion']} 全体 {round(time.time() - t0)} 秒")
-arts = gh(f"repos/{REPO}/actions/runs/{run['id']}/artifacts")["artifacts"]
-if not arts: sys.exit("止める: 成果物が無い")
-z = zipfile.ZipFile(io.BytesIO(gh(f"repos/{REPO}/actions/artifacts/{arts[0]['id']}/zip", raw=True)))
-names = z.namelist()
-for n in ("hosts-final.md", "times.env"):
-    if n in names: print(z.read(n).decode())
-if "answer.enc" not in names: sys.exit("返事なし(キー待ちか、起こす前に止まった。上の表を見る)")
-k = subprocess.run(["openssl", "pkeyutl", "-decrypt", "-inkey", ANSWER_KEY, "-pkeyopt", "rsa_padding_mode:oaep", "-pkeyopt", "rsa_oaep_md:sha256"], input=z.read("answer.key.enc"), capture_output=True, check=True).stdout
+br = git("rev-parse", "--abbrev-ref", "HEAD").decode().strip()
+if not br.startswith("claude/"): sys.exit(f"止める: claude/ のブランチで動かす(今 {br})")
+req = time.strftime("%Y%m%d%H%M%S") + f"-{os.getpid()}"; rel = f"tools/omniroute/req/{req}.enc"
+os.makedirs(os.path.join(repo, "tools/omniroute/req"), exist_ok=True)
+plain = "\n".join(json.dumps(j, ensure_ascii=False) for j in jobs).encode()
+subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-salt", "-pass", f"file:{INPUT_KEY}", "-out", os.path.join(repo, rel)], input=plain, check=True)
+git("add", rel); git("-c", "user.name=Claude", "-c", "user.email=noreply@anthropic.com", "commit", "-q", "-m", f"OmniRoute の下請けの依頼 {req}(鍵つき)")
+t0 = time.time(); p = subprocess.run(["sh", os.path.join(repo, "tools/selftest/push.sh"), "origin", br], capture_output=True, text=True)
+print(p.stdout.strip().splitlines()[-1] if p.stdout.strip() else p.stderr[-300:])
+if p.returncode: sys.exit("止める: 依頼を push できない")
+ans = f"tools/omniroute/ans/{req}"
+for _ in range(100):
+    time.sleep(15)
+    subprocess.run(["git", "-C", repo, "fetch", "-q", "origin", br], capture_output=True)
+    if subprocess.run(["git", "-C", repo, "cat-file", "-e", f"origin/{br}:{ans}.md"], capture_output=True).returncode == 0: break
+else: sys.exit(f"止める: 25 分で返事が来ない(依頼 {req})")
+print(f"返事まで {round(time.time() - t0)} 秒(push から)")
+print(git("show", f"origin/{br}:{ans}.md").decode())
+subprocess.run(["git", "-C", repo, "pull", "-q", "--rebase", "--autostash", "origin", br], capture_output=True)
+try: enc, kenc = git("show", f"origin/{br}:{ans}.enc"), git("show", f"origin/{br}:{ans}.key.enc")
+except subprocess.CalledProcessError: sys.exit("返事の中身なし(キー待ち・鍵待ちか、起こす前に止まった。上の表を見る)")
+k = subprocess.run(["openssl", "pkeyutl", "-decrypt", "-inkey", ANSWER_KEY, "-pkeyopt", "rsa_padding_mode:oaep", "-pkeyopt", "rsa_oaep_md:sha256"], input=kenc, capture_output=True, check=True).stdout
 kf = f"/tmp/omni-k-{os.getpid()}"; open(kf, "wb").write(k)
-out = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-pass", f"file:{kf}"], input=z.read("answer.enc"), capture_output=True, check=True).stdout.decode(); os.remove(kf)
+out = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-pass", f"file:{kf}"], input=enc, capture_output=True, check=True).stdout.decode(); os.remove(kf)
 if dst: open(dst, "w", encoding="utf-8").write(out)
 for l in out.splitlines():
     d = json.loads(l); print(f"[{d.get('id')}] HTTP {d.get('http')} {d.get('seconds')} 秒 {d.get('tries')} 回: {d.get('text') or d.get('error')}")
