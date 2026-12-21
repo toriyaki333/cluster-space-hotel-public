@@ -543,3 +543,4 @@
 - 2026-12-22 08:38 [軽量化] 指示 20261222081800195 の作業中に見つけた: GitHub の selftest に RTK が無く「命令ごとの見張り」の2つが 00188 から毎回落ち、予約表の floors の段(見本との比べ)が回っていなかった。selftest がその前に RTK を入れて PATH に足す形に。確かめ: RTK の無い HOME で2つとも通る
 - 2026-12-22 08:44 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 11 分・Actions 17 分・Claude 0 回・docs/debug/pipeline/2026-12-22-b265a83-r52。確かめ: docs/debug/pipeline/2026-12-22-b265a83-r52/judge.txt
 - 2026-12-22 08:45 [軽量化] 指示 20261222081800195: 予約表に積み直した(check,floors。書き出しは r52 で済)
+- 2026-12-22 08:55 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-c3f6ee1-r53。確かめ: docs/debug/pipeline/2026-12-22-c3f6ee1-r53/judge.txt

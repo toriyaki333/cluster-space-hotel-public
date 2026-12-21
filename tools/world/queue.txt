@@ -54,4 +54,4 @@ ng claude/project-thread-66ongx windows ref,export,check,floors # 00170 7F の�
 済 claude/project-thread-66ongx android check # 00183 手続き的な大理石のすじを 3 段で撮る。上げない 試しだけ:20261221192600183 / 試しだけ(指示 20261221192600183、main に入れない・判定は 捨てる): docs/debug/pipeline/2026-12-21-00173f0-r50・実測 8 分・Actions 11 分
 済 claude/project-thread-66ongx windows check,upload # 00185・00186・00187 黒い床(床の色 1/4・Android High、すじなし)を main に入れ「宇宙ホテル(試し)」に公開の状態を変えずに上げ、続けてテスト用にも。比べは済(r45)なので撮り直さない。Windows の回で扉の階表示(1F・7F)と 2F の椅子を撮る / main に入れた: docs/debug/pipeline/2026-12-21-3dec234-r51・実測 11 分・Actions 25 分
 ng claude/project-thread-y05h9f android export,check,floors # 00195 軽量化: 色だけ違う半透明・足し合わせの光・板をまとめ、止まった自作シェーダーの形をまとめる(描く回数を減らす、見た目は同じのはず) / 捨てる: docs/debug/pipeline/2026-12-22-b265a83-r52/judge.txt・実測 11 分・Actions 17 分
-回し中 claude/project-thread-y05h9f android check,floors # 00195 軽量化(積み直し): 色だけ違う半透明・光・板・骨で動く形をまとめ、止まった自作シェーダーの形とエレベーター・天球儀をまとめる(描く回数を減らす、見た目は同じのはず)
+ng claude/project-thread-y05h9f android check,floors # 00195 軽量化(積み直し): 色だけ違う半透明・光・板・骨で動く形をまとめ、止まった自作シェーダーの形とエレベーター・天球儀をまとめる(描く回数を減らす、見た目は同じのはず) / 捨てる: docs/debug/pipeline/2026-12-22-c3f6ee1-r53/judge.txt・実測 8 分・Actions 18 分
