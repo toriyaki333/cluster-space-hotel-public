@@ -54,7 +54,8 @@ jobs:
       - name: 止めて全部の先を数え、返事を同じブランチに置く
         if: always()
         run: |
-          sudo env "PATH=$PATH" sh tools/omniroute/start.sh down /tmp/omni-w || true
+          set +e   # 無いファイル(キー待ちの時の表など)で止まらない。push の繰り返しは下で ok を見て失敗にする
+          sudo env "PATH=$PATH" sh tools/omniroute/start.sh down /tmp/omni-w
           mkdir -p tools/omniroute/ans
           while read -r n; do
             { echo "# 依頼 $n の結果(中身は $n.enc に鍵をかけて置いた)"; echo; cat /tmp/times.env "/tmp/omni-out/$n.times" 2>/dev/null; echo; cat "/tmp/omni-out/$n.table" 2>/dev/null; echo; cat /tmp/omni-w/hosts-final.md 2>/dev/null || cat /tmp/omni-w/hosts-probe.md 2>/dev/null; } > "tools/omniroute/ans/$n.md"
