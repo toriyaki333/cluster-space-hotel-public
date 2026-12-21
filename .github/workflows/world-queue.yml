@@ -45,14 +45,14 @@ jobs:
     with: { ref: '${{ needs.pick.outputs.branch }}' }
     secrets: inherit
   export:
-    needs: [pick, ref]
-    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',export,') && needs.ref.result != 'failure' }}
+    needs: pick   # 2026-12-21 本人「おそい」: 見本の撮り直し(ref、r35 で 13 分)を待たずに同時に回す。ref と書き出しは別のフォルダに push し、どちらも取り込み直して 4 回まで push し直す
+    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',export,') }}
     uses: ./.github/workflows/export-scene.yml
     with: { ref: '${{ needs.pick.outputs.branch }}' }
     secrets: inherit
   bgm:
-    needs: [pick, ref]
-    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',bgm,') && needs.ref.result != 'failure' }}
+    needs: pick   # 2026-12-21 本人「おそい」: 見本の撮り直し(ref、r35 で 13 分)を待たずに同時に回す。ref と書き出しは別のフォルダに push し、どちらも取り込み直して 4 回まで push し直す
+    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',bgm,') }}
     uses: ./.github/workflows/render-bgm.yml
     with: { ref: '${{ needs.pick.outputs.branch }}' }
     secrets: inherit
@@ -63,8 +63,8 @@ jobs:
     with: { ref: '${{ needs.pick.outputs.branch }}', platforms: '${{ needs.pick.outputs.platforms }}' }
     secrets: inherit
   floors:
-    needs: [pick, export, bgm]
-    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',floors,') && needs.export.result != 'failure' && needs.bgm.result != 'failure' }}
+    needs: [pick, ref, export, bgm]   # 見本との比べは撮り直した見本の画が要る
+    if: ${{ !cancelled() && needs.pick.outputs.found == '1' && contains(needs.pick.outputs.steps, ',floors,') && needs.ref.result != 'failure' && needs.export.result != 'failure' && needs.bgm.result != 'failure' }}
     uses: ./.github/workflows/unity-floors.yml
     with: { ref: '${{ needs.pick.outputs.branch }}', floors: '' }
     secrets: inherit
