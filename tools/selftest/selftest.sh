@@ -416,6 +416,11 @@ CS=$(mktemp -d); printf '%s\n' '    imp.maxTextureSize = X;   // 説明 imp.text
 chk "わざと行の途中のコメントで設定を飲ませると見つかる(TexImport の形)" '! python3 -I "$REPO/tools/selftest/comment_swallow.py" "$REPO" "$CS/a.cs" > /dev/null'
 printf '%s\n' '  U=$(git diff --name-only)   # 説明; [ -n "$U" ] || return 1' > "$CS/b.sh"
 chk "わざとシェルの行の途中のコメントで判定を飲ませると見つかる(pick.sh の形、指示 20261220223700157)" '! python3 -I "$REPO/tools/selftest/comment_swallow.py" "$REPO" "$CS/b.sh" > /dev/null'
+# 2026-12-21 指示 20261221111600169「7階の椅子も大丈夫？むき」: 椅子の向きの確かめを 2F(dining2f.js)だけに足し、7F(armchair7f.js)・2F のソファ(sofa2f.js)を照らしていなかった。
+#   配布元のモデルを読んで座る所を出す書き出しの道具は、全部 model_front.js で前向きを求めて、外れたら止める(throw)
+chk "モデルを読んで座る所を出す書き出しの道具は全部、前向きを形から確かめて外れたら止める(指示 00169)" 'for f in "$REPO"/tools/export/*.js; do grep -q GLTFLoader "$f" && grep -q "userData.seats" "$f" || continue; grep -q "frontOf(THREE" "$f" && grep -q "throw new Error(.*度" "$f" || { echo "$f"; exit 1; }; done'
+mkdir -p "$W/mf/tools/export" && printf "const L=GLTFLoader;G.userData.seats=[];\n" > "$W/mf/tools/export/x.js"
+chk "わざと前向きを確かめない椅子の道具を作ると見つかる" '! (REPO="$W/mf"; for f in "$REPO"/tools/export/*.js; do grep -q GLTFLoader "$f" && grep -q "userData.seats" "$f" || continue; grep -q "frontOf(THREE" "$f" && grep -q "throw new Error(.*度" "$f" || { echo "$f"; exit 1; }; done)'
 SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
 chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"

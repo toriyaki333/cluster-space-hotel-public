@@ -5,6 +5,7 @@
 // 曲げ方: 横(x)を角度に、長さそのまま(角度 = x / 3.15)。前後(z)を半径に(背 = -z が水槽側)。法線も同じ向きに回す(右手系のまま、裏返さない)
 // 色: 元の材質を写し、色の絵だけ「柄の明暗を残して平均が紫・金になる」ように染める(tools/models/try_model.js の dye と同じ)。凹凸・粗さ・金属の絵はそのまま
 // 座る所: 1台に2席(横 ±0.45 m)。seats.js が userData.seats を読む
+import {frontOf} from './model_front.js';
 export default async function({THREE, scene, c, y}) {
   const {GLTFLoader} = await import('three/addons/loaders/GLTFLoader.js');
   const g = await new Promise((ok, ng) => new GLTFLoader().load('models/sofa_02/sofa_02_1k.gltf', ok, undefined, ng));
@@ -23,6 +24,9 @@ export default async function({THREE, scene, c, y}) {
   const parts = []; g.scene.updateMatrixWorld(true);
   g.scene.traverse(m => { if (m.isMesh) parts.push(m) });
   const bb = new THREE.Box3().setFromObject(g.scene), mid = bb.getCenter(new THREE.Vector3());
+  // 向き(2026-12-21 指示 20261221111600169): 下の曲げは「背 = -z」を水槽側に置く。配布元のモデルの前向きを形から求め(model_front.js)、+z から 30 度より外れていたら止める
+  const mf = frontOf(THREE, g.scene);
+  if (!mf || mf.z < Math.cos(Math.PI / 6)) throw new Error(`Sofa 02 の前向きが +z から ${mf ? Math.round(Math.acos(Math.max(-1, Math.min(1, mf.z))) * 180 / Math.PI) : '?'} 度ずれている(背が水槽側にならない)`);
   const mats = new Map();
   const matOf = (mt, gold) => { const k = mt.uuid + gold; if (!mats.has(k)) mats.set(k, recolor(mt, gold ? GOLD : VEL, gold ? 'gold' : 'velvet')); return mats.get(k) };
   const SG = new THREE.Group(); SG.name = 'Sofa02_2F'; const seats = [];
