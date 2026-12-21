@@ -538,3 +538,4 @@
 - 2026-12-22 07:24 [OmniRoute] 指示 20261222062500190: 下請けの依頼 1 件(tools/omniroute/req/20261221222216-24778.enc、鍵つき)を送り、Actions の omniroute-ask がキー無しで箱と数え上げまで回るかを確かめる。確かめ: 未確かめ(返事の ans の md で見る)
 - 2026-12-22 07:27 [OmniRoute] 指示 20261222062500190: Actions の 1 回目(run 50914001655): 入れる 62 秒・数え上げの起動 27 秒・知らない先 0・キー待ちで止まった所までは形どおり。返事を置く段が、キー待ちで無い表のファイルを cat して bash -e で止まったので set +e にした。ask_remote.py が依頼の worklog の行を足す形に。確かめ: 次の依頼で返事が置かれるかを見る
 - 2026-12-22 08:34 [軽量化] 指示 20261222081900197: BGM を作る・候補を出す道具(fetch_candidates・piano_bgm・lobby_bgm・bgm_loop)が ogg を出したら tools/bgm/listen.py で聞く用の mp3(128k)と <audio controls> の index.html も作る形に。今の候補3曲と BGM の mp3 も作った。selftest の bgm_listen_check.py が ogg だけで終わる物と listen.py を呼ばない道具で止まる。確かめ: 手元で bgm_listen_check 合格・nocturne.mp3 128 kb/s 75 秒
+- 2026-12-22 08:35 [予約表/バッチ化] BGM をジムノペディ1番(Commons のパブリックドメインの録音)の bgm_loop.ogg 1347KB にした(render-bgm、指示 20261221141200176)。確かめ: docs/debug/bgm/bgm_loop.ogg.json の seam_jump・edge_rms

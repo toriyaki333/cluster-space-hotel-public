@@ -1,1 +1,2 @@
+聞く用: /tmp/bgm_out に mp3 1 本と index.html
 {"source": "File:Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg", "name": "gymnopedie", "license": "Public domain", "performer": "Robin Alciatore", "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original", "seconds": 181.4, "seam_jump": 0.0, "edge_rms": 0.01442, "bytes": 1380084, "fade_in_s": 0.3, "fade_out_s": 2.0, "loudness": "-18 LUFS"}
