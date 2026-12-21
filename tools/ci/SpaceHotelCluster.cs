@@ -226,6 +226,7 @@ namespace SpaceHotel
                 var tb = DateTime.Now;
                 SpaceHotelBuilder.Build();
                 rep.AppendLine($"作る: {(DateTime.Now - tb).TotalSeconds:0} 秒");
+                rep.Append(SpaceHotelBuilder.LastTimes);   // 段ごとの時間(指示 20261221151900179)
                 if (GameObject.Find("SpaceHotel_1F") == null && UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Length == 0)
                     throw new Exception("Builder が何も作らなかった");
 

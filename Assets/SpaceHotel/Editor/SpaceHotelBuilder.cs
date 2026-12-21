@@ -52,6 +52,7 @@ namespace SpaceHotel
         static SceneData S; static byte[] BIN;
         static Texture2D[] TEX;
 
+        public static string LastTimes = "";   // 最後の Build() の段ごとの時間
         [MenuItem("宇宙ホテル/シーンを作る")]
         public static void Build()
         {
@@ -101,12 +102,14 @@ namespace SpaceHotel
             // (00055 で 29 か所の平均 1 つで全体を霧なしにしたのはミス: 1F は霧あり 5.15・霧なし 6.32、2F〜7F は霧なしが近く、階で向きが逆だった。docs/look-decisions.md)
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = S.fogD; RenderSettings.fogColor = Lin(S.fogCol, 1);
+            lap("後処理と霧");
             BuildAudio(root);   // 2026-12-15 [色] 見本の「音を出す」の音(指示 20261215081600066)
             BuildSeats(root);   // 2026-12-15 [2F〜7F] 椅子に座れるように(指示 20261215090800068)
             BuildLiftButtons(root);   // 2026-12-15 [2F〜7F] エレベーターのボタンで階へワープ(指示 20261215121400076)
-            PlaceSpawn();
-            AssetDatabase.SaveAssets(); lap("後処理・保存");
+            PlaceSpawn(); lap("音・席・エレベーター・出現場所");
+            AssetDatabase.SaveAssets(); lap("保存");
             tm.AppendLine($"  合計: {(DateTime.Now - t0).TotalSeconds:0.0} 秒(終わった時刻 {DateTime.Now:HH:mm:ss})");
+            LastTimes = tm.ToString();   // 2026-12-21 指示 20261221151900179: cluster の確かめの報告に段ごとの時間を出す(Android の「作る」110 秒の中を見るため)
             try
             {
                 var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "宇宙ホテルSS", "Unity_1F");
