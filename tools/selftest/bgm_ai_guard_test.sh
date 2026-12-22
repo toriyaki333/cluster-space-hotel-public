@@ -12,3 +12,4 @@ grep -q "eta(per, FIX)" "$R/tools/bgm/ai_generate.py" && grep -q "eta(per, dur \
 grep -q 'v\["gen_minutes"\] / v\["eta_minutes"\]' "$R/tools/bgm/ai_generate.py" && grep -q 'max(rs + \[3.0\])' "$R/tools/bgm/ai_generate.py" && grep -q '"eta_minutes": round(ETA_MIN' "$R/tools/bgm/ai_generate.py" || { echo "見込みがこれまでの外れを掛けていない"; exit 1; }
 # (8) 00217: ffmpeg を使う BGM の自己テストがある間は、selftest.sh が GitHub で ffmpeg を入れる(workflow ごとに入れずに 7 つの workflow で落ちた)
 grep -q 'install -y -q --no-install-recommends ffmpeg' "$R/tools/selftest/selftest.sh" || { echo "失敗: selftest.sh が GitHub で ffmpeg を入れていない(自己テストを回す workflow 全部で BGM の自己テストが落ちる)"; exit 1; }
+grep -q 'import mido, numpy" >/dev/null 2>&1 && \[ -n "${CI:-}" \]' "$R/tools/selftest/selftest.sh" || { echo "失敗: selftest.sh が GitHub で mido・numpy を入れていない(編曲の自己テストが落ちる)"; exit 1; }

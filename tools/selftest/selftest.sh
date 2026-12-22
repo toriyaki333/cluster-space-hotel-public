@@ -12,6 +12,10 @@ W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
 if ! command -v ffmpeg >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
   { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg; } >/dev/null 2>&1 || echo "ffmpeg を入れられなかった(BGM の自己テストが落ちる)"
 fi
+#   同じく編曲の自己テスト(bgm_arrange_test.sh)の mido・numpy も、無い時だけ入れる(selftest.yml の pip で入れた物が見えず main で落ちていた)
+if ! python3 -c "import mido, numpy" >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
+  python3 -m pip install -q --user mido numpy >/dev/null 2>&1 || python3 -m pip install -q --break-system-packages mido numpy >/dev/null 2>&1 || echo "mido・numpy を入れられなかった(編曲の自己テストが落ちる)"
+fi
 # 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
 ( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
 # 2026-12-21 指示 20261221192500187: 自己テストが 49 秒になり 45 秒の線で push が止まった。重い pipeline_first.py の 3 回(約 9 秒)を始めから裏で回して重ねる
