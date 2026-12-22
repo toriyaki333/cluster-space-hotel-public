@@ -37,11 +37,14 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p docs/debug/export
+          PREV=$(sed -n '1s/.*コミット \([0-9a-f]\{40\}\).*/\1/p' docs/debug/export/export_log.txt 2>/dev/null)   # 前の書き出しの元のコミット(keep_data.sh が使う)
           { python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
             mkdir -p /tmp/sh/out/tex && node tools/export/export.js
             python3 tools/export/gen_shaders.py /tmp/sh/out/progs.json Assets/SpaceHotel/Shaders
             python3 tools/export/to_unity.py /tmp/sh/out/scene.json Assets/SpaceHotel/Data/scene.json.gz
             rm -f Assets/SpaceHotel/Data/Tex/*.png && cp /tmp/sh/out/geo.bin Assets/SpaceHotel/Data/ && cp /tmp/sh/out/tex/*.png Assets/SpaceHotel/Data/Tex/
+            # 2026-12-22 指示 20261222081800195: 書き出しの元が変わっていなければ Data は前のまま(シェーダーだけ置く。動きの記録は回ごとにずれる)
+            sh tools/export/keep_data.sh "$PREV"
           } 2>&1 | tee /tmp/export.log
       # 2026-12-15 [色]: 書き出した素の記録(動きの記録 anim.json.gz と scene.json)を 3 日残す。to_unity.py を直した時に手元で同じ物から試せるように(失敗した時も残す)
       - name: keep raw
