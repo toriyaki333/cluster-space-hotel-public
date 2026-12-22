@@ -6,7 +6,11 @@
 #   2026-12-22 本人「曲は？できましたかね」: 3 本まとめて作ると 30 分たっても 1 本も出ない。ONLY=名前 と DUR=秒 で 1 本だけ作り、出力はその名前のフォルダに分ける
 #   (workflow が 1 本ずつ別の機械で同時に回し、できた物から push する)。DUR を決めた時は試しを省く
 # 使い方(GitHub の機械で): [ONLY=ai_felt DUR=90] python3 tools/bgm/ai_generate.py <出力フォルダ> [予算の分 = 300]
-import json, os, subprocess, sys, time
+import json, os, shutil, subprocess, sys, time
+# 2026-12-22 指示 20261222184400209 の作業中のミス: GPU の無い機械で 3 本をまとめて作る形にし、30 分たっても 1 本も出ず本人を待たせた。
+#   GPU が無い時は 1 本ずつ(ONLY=名前)でないと、重い部品を読む前に止まる(tools/selftest/bgm_ai_guard_test.sh が本当に動かして確かめる)
+if not shutil.which("nvidia-smi") and not os.environ.get("ONLY"):
+    sys.exit("止める: GPU が無いので、1 本ずつ別の機械に分けて回す(ONLY=曲の名前、workflow の matrix)。まとめて作ると 1 本目が出るまでが長すぎる")
 import numpy as np, torch, soundfile as sf
 from diffusers import AceStepPipeline
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); R = os.path.dirname(os.path.dirname(HERE))
@@ -34,17 +38,26 @@ def gen(s, dur):
     a = pipe(prompt=s["prompt"], lyrics="[Instrumental]", audio_duration=dur, num_inference_steps=8, bpm=s["bpm"], keyscale=s["key"], timesignature=s["sig"],
              reference_audio=load_ref(s["ref"]), generator=g).audios
     return a[0].float().cpu().numpy().T   # [samples, 2]
-if FIX: dur, n, per = FIX, len(SONGS), 0.0
+def eta(per, dur):
+    # 10 秒の試しで測った速さから、本番が終わる時刻の見当を出し、作業のブランチに先に push する(終わるまで GitHub の記録が見えないため)
+    end = time.time() + per * dur; msg = f"{SONGS[0]['name']}: 1 秒の曲に {per:.1f} 秒、{dur:.0f} 秒の曲は約 {per * dur / 60:.0f} 分、終わる見込み {time.strftime('%H:%M', time.gmtime(end + 9 * 3600))} (日本時間の見当)"
+    print(msg); open(os.path.join(OUT, "eta.txt"), "w", encoding="utf-8").write(msg + "\n")
+    if os.environ.get("CI"):
+        b = os.environ.get("GITHUB_REF_NAME", "")
+        subprocess.run(f'git config user.name "bgm-ai (GitHub Actions)" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add "{OUT}/eta.txt" && git commit -q -m "作曲AI の終わる見込み [skip ci]" && for i in 1 2 3; do git pull -q --rebase --autostash origin "{b}" && git push -q origin "HEAD:{b}" && break; git rebase --abort 2>/dev/null; sleep 3; done', shell=True)
+if FIX:
+    t = time.time(); gen(SONGS[0], 10.0); per = (time.time() - t) / 10.0; eta(per, FIX); dur, n = FIX, len(SONGS)
 else:
     t = time.time(); gen(SONGS[0], 10.0); per = (time.time() - t) / 10.0; print(f"試し: 10 秒の曲に {per * 10:.0f} 秒(1 秒あたり {per:.1f} 秒)")
     left = BUDGET - (time.time() - T0) - 15 * 60; dur = float(np.clip(left / len(SONGS) / max(per, 1e-3), 0, 180))
     n = len(SONGS)
     while dur < 120 and n > 1: n -= 1; dur = float(np.clip(left / n / per, 0, 180))
     if dur < 60: sys.exit(f"時間に入らない: 1 秒あたり {per:.1f} 秒、残り {left / 60:.0f} 分")
+    eta(per, dur * n)
 print(f"長さ {dur:.0f} 秒 × {n} 曲(見込み {dur * per * n / 60:.0f} 分)")
 REFM = measure(os.path.join(R, "docs/bgm/candidates/clairdelune.ogg")); res = {"model": MODEL, "license": "MIT(text_encoder は Apache 2.0)", "元のピアノ候補": REFM}; rows = []
 for s in SONGS[:n]:
-    t = time.time(); y = gen(s, dur); took = time.time() - t; sr = pipe.sample_rate; per = per or took / dur; print(f"{s['name']}: {dur:.0f} 秒の曲に {took / 60:.1f} 分")
+    t = time.time(); y = gen(s, dur); took = time.time() - t; sr = pipe.sample_rate; print(f"{s['name']}: {dur:.0f} 秒の曲に {took / 60:.1f} 分")
     xf = int(3 * sr); y = y.astype(np.float32); loop = y[:-xf].copy(); w = np.linspace(0, 1, xf)[:, None]; loop[:xf] = loop[:xf] * w + y[-xf:] * (1 - w)   # 終わり 3 秒を頭に重ねてループ
     raw = f"/tmp/{s['name']}.wav"; sf.write(raw, loop, sr, subtype="FLOAT")
     for cut in (None, 6000, 4500, 3500, 2800, 2200, 1800):

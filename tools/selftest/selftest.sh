@@ -571,6 +571,9 @@ chk "BGM の編曲: 最初の音より前のペダルや同じ高さの重なり
 # 2026-12-22 [ロイヤルBGM] 指示 20261222125200204「耳痛かったわぁ」: 聞かせるページに、元の候補より高い音・大きさ・山が上回る版を載せない
 chk "BGM のページ: 元の候補より高い音・大きさ・音割れの版は載らず、全部だめなら止まる" 'sh "$REPO/tools/selftest/bgm_page_gate_test.sh" "$REPO" "$W"'
 
+# 2026-12-22 [ロイヤルBGM] 指示 20261222184400209 の作業中のミス: GPU 無しで 3 本まとめて作り、30 分たっても出なかった
+chk "作曲AI: GPU 無しでまとめて作ると止まり、1 本ずつ別の機械に分け、本番の前に終わる見込みを出す" 'sh "$REPO/tools/selftest/bgm_ai_guard_test.sh" "$REPO" "$W"'
+
 # 2026-12-20 コーディネーター(ミス1 の仕組みを確かめる): わざと「中身を入れる前に使う変数」(r14 と同じ形)を入れると、mcs は通り Roslyn の段で止まる。dotnet の無い所(手元)は飛ばした旨を出す
 RS="$W/rs"; mkdir -p "$RS/tools" "$RS/Assets/SpaceHotel"; cp -r "$REPO/tools/compile-check" "$REPO/tools/ci" "$RS/tools/"; cp -r "$REPO/Assets/SpaceHotel/Editor" "$RS/Assets/SpaceHotel/"
 printf 'public static class BadWhy { static bool S(out string w){w="";return true;} public static string F(object to){ if (to != null && S(out var why)) return "ok"; else return (to == null ? "x" : why); } }\n' > "$RS/tools/ci/BadWhy.cs"
