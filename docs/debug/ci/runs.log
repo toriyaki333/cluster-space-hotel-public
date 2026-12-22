@@ -160,3 +160,4 @@
 2026-12-22 16:00(JST) cluster-check android r78 c9d70ff 結果=ok  → docs/debug/ci/2026-12-22-c9d70ff-cluster-android-r78
 2026-12-22 16:16(JST) cluster-check android r79 8cc9a35 結果=ok  → docs/debug/ci/2026-12-22-8cc9a35-cluster-android-r79
 2026-12-22 16:32(JST) r6 266e1b2 版? 結果=ok  全体=275秒 Docker=73秒 Unity=77.9秒 画=0枚 → docs/debug/ci/2026-12-22-266e1b2-r6
+2026-12-22 16:38(JST) cluster-check android r80 0a030f2 結果=ok  → docs/debug/ci/2026-12-22-0a030f2-cluster-android-r80
