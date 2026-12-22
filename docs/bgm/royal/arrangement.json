@@ -44,6 +44,55 @@
     "クラリネット": 32,
     "ホルン": 35
    }
+  },
+  "clairdelune_royal_d": {
+   "desc": "ラウンジ・ジャズ(ピアノ＋ウッドベース＋ブラシのドラム＋ごく薄いエレピ)",
+   "seconds": 326.2,
+   "instruments_notes": {
+    "ピアノ": 1109,
+    "ウッドベース": 298,
+    "ブラシのドラム": 663,
+    "エレピ(ごく薄く)": 889
+   },
+   "measure": {
+    "lufs": -19.5,
+    "lra": 4.1,
+    "true_peak_db": -2.7,
+    "hi2k_pct": 0.282,
+    "hi5k_pct": 0.0004,
+    "clip": 0,
+    "lowpass_hz": 3200,
+    "clip_in_synth": 0
+   },
+   "beat_fit": 0.717,
+   "beats": 622,
+   "eighth_s": 0.48,
+   "phase": 1,
+   "chords": 221
+  },
+  "clairdelune_royal_e": {
+   "desc": "ラウンジ・ジャズ 静かめ(ピアノ＋ウッドベース＋ブラシ、音数少なめ)",
+   "seconds": 326.2,
+   "instruments_notes": {
+    "ピアノ": 886,
+    "ウッドベース": 166,
+    "ブラシのドラム": 332
+   },
+   "measure": {
+    "lufs": -19.7,
+    "lra": 6.2,
+    "true_peak_db": -2.7,
+    "hi2k_pct": 0.183,
+    "hi5k_pct": 0.0001,
+    "clip": 0,
+    "lowpass_hz": 2600,
+    "clip_in_synth": 0
+   },
+   "beat_fit": 0.717,
+   "beats": 622,
+   "eighth_s": 0.48,
+   "phase": 1,
+   "chords": 221
   }
  },
  "roles": {
@@ -52,5 +101,59 @@
   "inner": 1178,
   "arpeggio_notes": 1032,
   "all": 1489
+ },
+ "compare": {
+  "元のピアノ候補": {
+   "lufs": -15.2,
+   "lra": 6.4,
+   "true_peak_db": -1.2,
+   "hi2k_pct": 0.332,
+   "hi5k_pct": 0.0026,
+   "clip": 0
+  },
+  "clairdelune_royal_a": {
+   "lufs": -16.6,
+   "lra": 9.5,
+   "true_peak_db": -1.4,
+   "hi2k_pct": 9.667,
+   "hi5k_pct": 0.5133,
+   "clip": 47
+  },
+  "clairdelune_royal_b": {
+   "lufs": -16.5,
+   "lra": 9.5,
+   "true_peak_db": -1.3,
+   "hi2k_pct": 9.251,
+   "hi5k_pct": 0.4321,
+   "clip": 30
+  },
+  "clairdelune_royal_c": {
+   "lufs": -16.3,
+   "lra": 8.9,
+   "true_peak_db": -1.4,
+   "hi2k_pct": 11.541,
+   "hi5k_pct": 0.5569,
+   "clip": 30
+  },
+  "clairdelune_royal_d": {
+   "lufs": -19.5,
+   "lra": 4.1,
+   "true_peak_db": -2.7,
+   "hi2k_pct": 0.282,
+   "hi5k_pct": 0.0004,
+   "clip": 0,
+   "lowpass_hz": 3200,
+   "clip_in_synth": 0
+  },
+  "clairdelune_royal_e": {
+   "lufs": -19.7,
+   "lra": 6.2,
+   "true_peak_db": -2.7,
+   "hi2k_pct": 0.183,
+   "hi5k_pct": 0.0001,
+   "clip": 0,
+   "lowpass_hz": 2600,
+   "clip_in_synth": 0
+  }
  }
 }
