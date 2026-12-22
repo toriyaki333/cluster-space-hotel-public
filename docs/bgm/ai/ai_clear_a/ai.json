@@ -1,0 +1,43 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "license": "MIT(text_encoder は Apache 2.0)",
+ "元のピアノ候補": {
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_clear_a": {
+  "title": "作り直し A:澄んだ音のラウンジ(テンポ 52、手本なし)",
+  "prompt": "slow lounge jazz piano trio ballad at 52 bpm, high fidelity studio recording, crisp clear grand piano with natural bright tone, warm upright bass, soft brushed drums, wide stereo, spacious and relaxed, elegant luxury hotel lobby at night, no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine",
+  "bpm": 52,
+  "key": "F major",
+  "sig": "4",
+  "seed": 2111,
+  "ref": null,
+  "seconds": 87.0,
+  "gen_minutes": 17.2,
+  "eta_minutes": 3.1,
+  "measure": {
+   "lufs": -17.2,
+   "lra": 2.2,
+   "true_peak_db": -4.8,
+   "hi2k_pct": 0.014,
+   "hi5k_pct": 0.0021,
+   "clip": 0,
+   "tone_db": 22.3,
+   "tone_hz": 1324,
+   "bright48_db": -57.6,
+   "bright816_db": -59.7,
+   "notch_hz": 1324,
+   "notch_db": 4,
+   "gain_db": -3.8
+  },
+  "外した理由": [
+   "こもり 4〜8 kHz -57.6 dB < 下限 -49.5"
+  ]
+ },
+ "sec_per_audio_sec": 2.05
+}
