@@ -647,6 +647,12 @@ chk "偽の Unity が残っていない" '[ "$(leftovers)" = 0 ]'
 rm -f /tmp/keep_unity_run.??????; [ -n "${KEEP_W:-}" ] || rm -rf "$W"
 el=$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.0f", b-a}')
 # 2026-12-13: 合格でも 58 秒かかっていて、印が外れず毎回 30 秒待つ不具合を隠していた。いつもは約 17 秒なので 45 秒を超えたら失敗にする
+# 2026-12-22 指示 20261222120100199(軽量化 V): vert だけで使う数1つは頂点(ex.y)から読める形にし、frag でも使う数は今のまま(frag には頂点の値が届かない)
+UPT=$(mktemp -d); printf '%s' '[{"vs":"uniform float time;uniform float H;uniform float K;varying float vf;void main(){vec3 p=position;p.y=H*K;vf=1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}","fs":"uniform float K;varying float vf;void main(){gl_FragColor=vec4(vf*K);}"}]' > "$UPT/p.json"
+python3 tools/export/gen_shaders.py "$UPT/p.json" "$UPT" >/dev/null 2>&1
+chk "自作シェーダーの vert だけの数を頂点から読める(_UPV_H と ex.y)・frag でも使う数は材質のまま" 'grep -q "_UPV_H>.5) UPV1_=v.ex.y" "$UPT/G0.shader" && grep -q "#define K K_" "$UPT/G0.shader" && ! grep -q "_UPV_K" "$UPT/G0.shader"'
+chk "Builder が V で値を頂点の ex.y に入れ、まとめた材質に _UPV_ を立てる" '[ $(grep -c "UpvVal(m)" Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs) -ge 2 ] && grep -q "SetFloat(\"_UPV_\" + UpvName(m), 1)" Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs'
+rm -rf "$UPT"
 # 2026-12-22 指示 20261222120100199: 見張りが 243 個に増え、待ちの無いままいつも 44〜47 秒になった(遅い上位は古い Muse の run.sh の試し 2.2 秒×2・privacy_guard 3 回 5.5 秒)。
 #   見つけたいのは隠れた 30 秒の待ち(合格でも 58 秒だった 12-13 の形)なので、いつもの約 45 秒 + 15 秒の 60 秒で止める(30 秒の待ちが入れば 75 秒前後で必ず落ちる)
 chk "自己テスト全体が 60 秒以内(${el} 秒。長いのは待ちが隠れている印)" '[ "$el" -le 60 ]'
