@@ -1,0 +1,4 @@
+﻿cluster に上げる前の確かめ(上げない): 向け android / 名前 spacehotelcheck / Unity 6000.2.6f2
+カメラの描く範囲: 0.05 m から 6000 m(見本と同じ。cluster の既定は 1000 m まで)
+止まった: IndexOutOfRangeException: Index was outside the bounds of the array.
+全体: 5 秒 / 結果: ng

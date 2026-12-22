@@ -146,3 +146,4 @@
 2026-12-22 12:14(JST) cluster-check android r64 c707782 結果=ok  → docs/debug/ci/2026-12-22-c707782-cluster-android-r64
 2026-12-22 12:29(JST) cluster-check android r65 cf7e256 結果=ok  → docs/debug/ci/2026-12-22-cf7e256-cluster-android-r65
 2026-12-22 12:47(JST) cluster-check android r66 fcd3ea0 結果=ok  → docs/debug/ci/2026-12-22-fcd3ea0-cluster-android-r66
+2026-12-22 13:03(JST) cluster-check android r67 84616b8 結果=ng(cluster_report.txt に「結果: ok」が無い)  → docs/debug/ci/2026-12-22-84616b8-cluster-android-r67
