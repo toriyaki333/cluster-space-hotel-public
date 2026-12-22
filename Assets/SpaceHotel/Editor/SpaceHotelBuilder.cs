@@ -417,6 +417,8 @@ namespace SpaceHotel
         static float PCY => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_PCY") ?? "", out var c) && c > 0 ? c : 13f;
         static long PCYBIG => long.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_PCYBIG") ?? "", out var c) && c > 0 ? c : 200000;
         static readonly Dictionary<string, long> FamTri = new Dictionary<string, long>();
+        // r67: 全部の draw を回す所で S.mats[d.m] を直に読み、床の鏡(k=4、材質の番号が無い)で IndexOutOfRange になって組み立てが止まった。全部を回す所は MatOf を使う(selftest が見張る)
+        static Mat MatOf(Draw d) => d.m >= 0 && d.m < S.mats.Length ? S.mats[d.m] : null;
         static string ColSg(Mat m) => PVOK(m) ? "P|" + SigPV(m) : Sig(m);
         static long DrawTri(Draw d, Mat m)
         {
@@ -454,7 +456,7 @@ namespace SpaceHotel
             var groups = new Dictionary<string, Grp>(); var order = new List<Grp>();
             var instN = new Dictionary<string, int>(); var inst = new List<Draw>();   // ② 同じ形のモデルを数える
             foreach (var d in S.draws) if (InstOk(d)) { string ik = InstKey(d); instN[ik] = instN.TryGetValue(ik, out int q0) ? q0 + 1 : 1; }
-            FamTri.Clear(); if (DM('Y')) foreach (var d in S.draws) { var m0 = S.mats[d.m]; if (ColMergeable(m0, d)) { string f0 = ColSg(m0); FamTri[f0] = (FamTri.TryGetValue(f0, out long t0) ? t0 : 0) + DrawTri(d, m0); } }
+            FamTri.Clear(); if (DM('Y')) foreach (var d in S.draws) { var m0 = MatOf(d); if (m0 != null && ColMergeable(m0, d)) { string f0 = ColSg(m0); FamTri[f0] = (FamTri.TryGetValue(f0, out long t0) ? t0 : 0) + DrawTri(d, m0); } }
             AssetDatabase.StartAssetEditing();
             try
             {
