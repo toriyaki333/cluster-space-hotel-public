@@ -94,7 +94,7 @@ def eta(per, dur):
     import glob
     rs = [v["gen_minutes"] / v["eta_minutes"] for f in glob.glob(os.path.join(R, "docs/bgm/ai/*/ai.json")) for v in json.load(open(f, encoding="utf-8")).values()
           if isinstance(v, dict) and v.get("eta_minutes")]
-    k = max(rs + [3.0]); global ETA_MIN; ETA_MIN = per * dur / 60
+    k = max(rs + [3.0]); global ETA_MIN, ETA_K; ETA_MIN = per * dur / 60; ETA_K = k
     end = time.time() + per * dur * k; msg = f"{SONGS[0]['name']}: 試しで 1 秒の曲に {per:.1f} 秒、これまでの外れ {k:.1f} 倍を掛けて {dur:.0f} 秒の曲は約 {per * dur * k / 60:.0f} 分、終わる見込み {time.strftime('%H:%M', time.gmtime(end + 9 * 3600))} (日本時間の見当)"
     print(msg); open(os.path.join(OUT, "eta.txt"), "w", encoding="utf-8").write(msg + "\n")
     if os.environ.get("CI"):
@@ -104,8 +104,9 @@ if FIX:
     t = time.time(); gen(SONGS[0], 10.0); per = (time.time() - t) / 10.0; eta(per, FIX); dur, n = FIX, len(SONGS)
     # 2026-12-23 指示 20261223074700231 の作業中: クラシック A・B の機械が、10 秒の試しに 56 分(1 秒の曲に 335 秒、いつもは 2 秒)かかり、
     #   残り時間で終わらない見込みのまま本番に進んで、上限の 150 分まで回り続けた。見込みが予算を超えたら本番に進まず止める(別の機械で回し直す)
-    if per * FIX * 3 / 60 > BUDGET / 60 - (time.time() - T0) / 60:
-        sys.exit(f"止める: この機械は遅い(1 秒の曲に {per:.0f} 秒、{FIX:.0f} 秒の曲に約 {per * FIX * 3 / 60:.0f} 分の見込みで、残りの予算に入らない)。回し直す")
+    #   見込みは知らせる行(eta.txt)と同じ倍率 ETA_K で出す(3 倍で見ると 163 分の見込みの機械が本番に進んだ)
+    if per * FIX * ETA_K / 60 > BUDGET / 60 - (time.time() - T0) / 60:
+        sys.exit(f"止める: この機械は遅い(1 秒の曲に {per:.0f} 秒、{FIX:.0f} 秒の曲に約 {per * FIX * ETA_K / 60:.0f} 分の見込みで、残りの予算に入らない)。回し直す")
 else:
     t = time.time(); gen(SONGS[0], 10.0); per = (time.time() - t) / 10.0; print(f"試し: 10 秒の曲に {per * 10:.0f} 秒(1 秒あたり {per:.1f} 秒)")
     left = BUDGET - (time.time() - T0) - 15 * 60; dur = float(np.clip(left / len(SONGS) / max(per, 1e-3), 0, 180))
