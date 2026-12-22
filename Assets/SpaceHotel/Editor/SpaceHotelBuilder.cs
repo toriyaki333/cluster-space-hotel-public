@@ -410,7 +410,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TAGLK";   // r61: ③ 板のまとめだけで 06 が 4.8→6.2(③ は本人の選び待ち)。r62 で ④ とエレベーター・天球儀を main に入れた。⑤ 骨で動く形の色まとめを足して確かめる(全部入りは "TASGKL")
+        const string DMDEF = "TASGKL";   // 全部入り。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 24 : 6);   // r54(6 m)でも 06 の色の差は 6.2 のままで、升目は元でなかった(描く回数は 302→415 に増えた)。24 m に戻す
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
