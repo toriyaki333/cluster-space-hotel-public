@@ -44,6 +44,9 @@ SONGS = [
     {"name": "ai_clear_b", "title": "作り直し B:澄んだ音のラウンジ(テンポ 54、手本なし)", "ref": None, "bpm": 54, "key": "Bb major", "sig": "4", "seed": 2112,
      "prompt": "smooth jazz piano trio at 54 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
 
+    # 00213: A は 2〜4 kHz が -38.9 dB(元の ai_lounge -37.8 よりこもる)で関門が止めた。通った B の指示文で、テンポ 52・別の種で作り直す
+    {"name": "ai_clear_c", "title": "作り直し C:澄んだ音のラウンジ(テンポ 52、B の指示文)", "ref": None, "bpm": 52, "key": "F major", "sig": "4", "seed": 2113,
+     "prompt": "smooth jazz piano trio at 52 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
 ]
 ONLY, FIX = os.environ.get("ONLY"), float(os.environ.get("DUR", "0"))
 if ONLY: SONGS = [x for x in SONGS if x["name"] == ONLY]; OUT = os.path.join(OUT, ONLY); os.makedirs(OUT, exist_ok=True)
