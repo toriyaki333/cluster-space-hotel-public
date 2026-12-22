@@ -626,3 +626,4 @@
 - 2026-12-22 15:28 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-b4d578e-r76。確かめ: docs/debug/pipeline/2026-12-22-b4d578e-r76/judge.txt
 - 2026-12-22 15:34 [軽量化] 予約表に D の試し(試しだけ)を積んだ。確かめ: 未確かめ
 - 2026-12-22 15:46 [予約表 Actions] claude/project-thread-y05h9f: 済(捨てる)・実測 10 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-22-ecc2d9b-r77。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
+- 2026-12-22 15:48 [軽量化] docs/optimizations.md に r74〜r77 の数を足した。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
