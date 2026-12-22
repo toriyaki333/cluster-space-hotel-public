@@ -685,3 +685,5 @@
 - 2026-12-23 06:55 [BGM] 00217 続き: mido・numpy は sudo 無しの pip だと家のフォルダに入り見えなかったので、sudo で全体の場所に入れる形に。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:59 [BGM] 00217 続き: mido・numpy は selftest.yml の pip が家のフォルダに入れていて、始めの確かめでは見え、後で HOME を替えると見えなかった。始めの確かめを HOME を替えた形にした。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 07:18 [2F〜7F] 指示 20261223070500223 扉の階表示: liftlabels.js の板の描く順を 1 つ後(renderOrder 1)に。軽量化でエレベーターの扉のガラスが全部の階で1つの半透明の形になり、階によってはガラスが板の後に描かれる見当。shots.txt に 3F の扉を2枚。予約表 windows export,check,floors。確かめ: 未確かめ
+- 2026-12-23 07:10 [BGM] 00222 cluster「宇宙ホテル(試し)」に ①-b の版を非公開のまま4つ上げた(cluster-upload r8、main 3a58c8f)。確かめ: docs/debug/ci の r8 の cluster_report で Windows 52.9 MB・Mac 52.7 MB・iOS 51.4 MB・Android 52.2 MB・音 bgm_loop 87.0 秒・結果 ok。続けてテスト用にも上げた
+- 2026-12-23 07:20 [2F〜7F] 予約表に扉の階表示の直し(指示 20261223070500223、claude/project-thread-234rox windows export,check,floors)を積んだ。確かめ: 未確かめ(予約表の結果待ち)
