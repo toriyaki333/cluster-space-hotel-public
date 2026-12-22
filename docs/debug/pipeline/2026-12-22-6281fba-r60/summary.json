@@ -1,0 +1,281 @@
+{
+ "run": "60",
+ "sha": "6281fba0ac4f188f1eb6e3fbf609fe7a021ae1b2",
+ "ok": true,
+ "results": {
+  "ref": "skipped",
+  "export": "skipped",
+  "bgm": "skipped",
+  "check": "success",
+  "floors": "success"
+ },
+ "cluster": {
+  "android": {
+   "ok": true,
+   "mb": 51.0,
+   "cck": "通った",
+   "seats": 281,
+   "miss": [],
+   "play_ng": 0,
+   "stats": [
+    "物の数(実測、組み立て前のシーン): GameObject 6845 個・形(MeshRenderer 658・骨の形 49、骨 1394)・描く回数の上限 707 回(全部が見えた時、光の描き足しは別)・三角形 3,951,663・頂点 3,609,987・光 1(点 0・スポット 1)・Animator 13・当たり判定 646",
+    "空: スカイボックス SpaceHotel/G0Sky・まわりの光 Trilight・描く範囲 6000 m を超える形 0 個",
+    "動きの確かめ(Play しない): 席 281(座るギミック Ridable Item・Item 281・当たり判定 281・一緒に付けられない物 0・降りられる 281・降りる所なし 0・足元がだめ 0) / ボタン 8(行き先あり 8) / ワープ 8(着く所よし 8) / 動く物 Animator 13(動きあり 13) / クリックの線: ボタン 8(届く 8)・席 281(届く 281)"
+   ]
+  }
+ },
+ "views": {
+  "01": {
+   "floor": "1F",
+   "name": "ロビー入口から",
+   "shape": 0.935,
+   "color": 4.2,
+   "light": -0.7,
+   "cells": 0
+  },
+  "02": {
+   "floor": "1F",
+   "name": "入口の廊下",
+   "shape": 0.917,
+   "color": 4.5,
+   "light": -1.3,
+   "cells": 0
+  },
+  "03": {
+   "floor": "2F",
+   "name": "天球儀",
+   "shape": 0.886,
+   "color": 9.0,
+   "light": 3.0,
+   "cells": 0
+  },
+  "04": {
+   "floor": "4F",
+   "name": "吹き抜けの星座",
+   "shape": 0.957,
+   "color": 15.1,
+   "light": -15.2,
+   "cells": 0
+  },
+  "05": {
+   "floor": "1F",
+   "name": "1F水槽バー",
+   "shape": 0.959,
+   "color": 5.0,
+   "light": 2.2,
+   "cells": 0
+  },
+  "06": {
+   "floor": "1F",
+   "name": "バーの天井のクラゲ",
+   "shape": 0.985,
+   "color": 6.2,
+   "light": 4.9,
+   "cells": 0
+  },
+  "07": {
+   "floor": "1F",
+   "name": "バーのお酒の棚",
+   "shape": 0.966,
+   "color": 5.5,
+   "light": 3.8,
+   "cells": 0
+  },
+  "08": {
+   "floor": "1F",
+   "name": "バーのケーキと飲み物",
+   "shape": 0.769,
+   "color": 8.9,
+   "light": -7.8,
+   "cells": 4
+  },
+  "09": {
+   "floor": "1F",
+   "name": "1F窓ぎわのくぼみ席",
+   "shape": 0.914,
+   "color": 4.5,
+   "light": 1.2,
+   "cells": 0
+  },
+  "10": {
+   "floor": "1F",
+   "name": "1F青のラウンジ",
+   "shape": 0.963,
+   "color": 1.7,
+   "light": 1.2,
+   "cells": 0
+  },
+  "11": {
+   "floor": "1F",
+   "name": "1F受付",
+   "shape": 0.97,
+   "color": 4.3,
+   "light": 2.6,
+   "cells": 0
+  },
+  "12": {
+   "floor": "1F",
+   "name": "1F売店",
+   "shape": 0.97,
+   "color": 4.4,
+   "light": 0.9,
+   "cells": 0
+  },
+  "13": {
+   "floor": "7F",
+   "name": "窓の外のホテル棟",
+   "shape": 0.832,
+   "color": 11.0,
+   "light": -5.1,
+   "cells": 1
+  },
+  "14": {
+   "floor": "2F",
+   "name": "外の棟のバルコニー",
+   "shape": 0.976,
+   "color": 5.4,
+   "light": -3.4,
+   "cells": 0
+  },
+  "15": {
+   "floor": "1F",
+   "name": "吹き抜けを見上げる",
+   "shape": 0.947,
+   "color": 3.0,
+   "light": -0.6,
+   "cells": 0
+  },
+  "16": {
+   "floor": "1F",
+   "name": "エレベーター",
+   "shape": 0.928,
+   "color": 5.8,
+   "light": -3.2,
+   "cells": 0
+  },
+  "17": {
+   "floor": "4F",
+   "name": "吹き抜けのバルコニー",
+   "shape": 0.904,
+   "color": 8.4,
+   "light": -5.6,
+   "cells": 0
+  },
+  "18": {
+   "floor": "2F",
+   "name": "2F結晶の天井",
+   "shape": 0.909,
+   "color": 9.8,
+   "light": -7.9,
+   "cells": 0
+  },
+  "19": {
+   "floor": "2F",
+   "name": "2Fクラゲの水槽",
+   "shape": 0.966,
+   "color": 5.8,
+   "light": 4.2,
+   "cells": 0
+  },
+  "20": {
+   "floor": "3F",
+   "name": "客室フロア",
+   "shape": 0.906,
+   "color": 2.6,
+   "light": -0.3,
+   "cells": 0
+  },
+  "21": {
+   "floor": "3F",
+   "name": "客室の扉",
+   "shape": 0.92,
+   "color": 3.9,
+   "light": -1.5,
+   "cells": 0
+  },
+  "22": {
+   "floor": "7F",
+   "name": "7Fソファ席",
+   "shape": 0.95,
+   "color": 2.4,
+   "light": 0.9,
+   "cells": 0
+  },
+  "23": {
+   "floor": "7F",
+   "name": "7Fピアノのステージ",
+   "shape": 0.901,
+   "color": 3.6,
+   "light": 2.3,
+   "cells": 0
+  },
+  "24": {
+   "floor": "7F",
+   "name": "7F二段の展望フロア",
+   "shape": 0.957,
+   "color": 2.2,
+   "light": 1.0,
+   "cells": 0
+  },
+  "25": {
+   "floor": "7F",
+   "name": "7F展望ラウンジ",
+   "shape": 0.929,
+   "color": 4.9,
+   "light": 2.3,
+   "cells": 0
+  },
+  "26": {
+   "floor": "5F",
+   "name": "5F吹き抜けのバルコニー",
+   "shape": 0.918,
+   "color": 5.5,
+   "light": 0.4,
+   "cells": 0
+  },
+  "27": {
+   "floor": "5F",
+   "name": "5F吹き抜けの向かい側",
+   "shape": 0.932,
+   "color": 5.5,
+   "light": 0.1,
+   "cells": 0
+  },
+  "28": {
+   "floor": "6F",
+   "name": "6F吹き抜けのバルコニー",
+   "shape": 0.93,
+   "color": 6.3,
+   "light": -0.9,
+   "cells": 0
+  },
+  "29": {
+   "floor": "6F",
+   "name": "6F吹き抜けの向かい側",
+   "shape": 0.921,
+   "color": 6.6,
+   "light": -2.9,
+   "cells": 0
+  }
+ },
+ "weight": {
+  "draws": 166,
+  "draws_max": 342,
+  "tri": 2.2,
+  "tri_max": 3.06,
+  "tri_max_at": "01",
+  "old": {
+   "draws": 1144,
+   "draws_max": 2116,
+   "tri": 15.38,
+   "tri_max": 19.51,
+   "tri_max_at": "01",
+   "fold": 978
+  },
+  "inst": {
+   "avg": 33,
+   "max": 138
+  }
+ },
+ "look": []
+}
