@@ -410,8 +410,19 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLP";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPY";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
+        // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
+        //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
+        static float PCY => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_PCY") ?? "", out var c) && c > 0 ? c : 13f;
+        static long PCYBIG => long.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_PCYBIG") ?? "", out var c) && c > 0 ? c : 200000;
+        static readonly Dictionary<string, long> FamTri = new Dictionary<string, long>();
+        static string ColSg(Mat m) => PVOK(m) ? "P|" + SigPV(m) : Sig(m);
+        static long DrawTri(Draw d, Mat m)
+        {
+            if (d.k != 0) return 0; var g = S.geos[d.g]; int n = g.idx >= 0 ? g.inum : g.vn;
+            int c = d.c < 0 ? n - d.s : Math.Min(d.c, n - d.s); return c / 3 * (m.side == 2 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext") && !IsStdN(m) ? 2 : 1);
+        }
         static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 24 : 6);   // r54(6 m)でも 06 の色の差は 6.2 のままで、升目は元でなかった(描く回数は 302→415 に増えた)。24 m に戻す
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
         static int SigNo(string sg) { if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; } return si; }
@@ -443,6 +454,7 @@ namespace SpaceHotel
             var groups = new Dictionary<string, Grp>(); var order = new List<Grp>();
             var instN = new Dictionary<string, int>(); var inst = new List<Draw>();   // ② 同じ形のモデルを数える
             foreach (var d in S.draws) if (InstOk(d)) { string ik = InstKey(d); instN[ik] = instN.TryGetValue(ik, out int q0) ? q0 + 1 : 1; }
+            FamTri.Clear(); if (DM('Y')) foreach (var d in S.draws) { var m0 = S.mats[d.m]; if (ColMergeable(m0, d)) { string f0 = ColSg(m0); FamTri[f0] = (FamTri.TryGetValue(f0, out long t0) ? t0 : 0) + DrawTri(d, m0); } }
             AssetDatabase.StartAssetEditing();
             try
             {
@@ -483,8 +495,9 @@ namespace SpaceHotel
                     }
                     else if (ColMergeable(m, d))
                     {   // 色だけ違う材質をまとめる(MERGECOL、上の説明)
-                        string sg = PVOK(m) ? "P|" + SigPV(m) : Sig(m); if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; }   // ⑥
+                        string sg = ColSg(m); if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; }   // ⑥
                         key = $"c{si}_{d.k}";
+                        if (DM('Y') && FamTri.TryGetValue(sg, out long ft) && ft >= PCYBIG) key += "_y" + Mathf.FloorToInt(d.M[13] / PCY);   // Y(上の説明)
                     }
                     else key = $"m{d.m}_{d.k}";
                     if (!groups.TryGetValue(key, out var G))
