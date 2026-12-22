@@ -588,3 +588,4 @@
 - 2026-12-22 12:49 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 7 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-fcd3ea0-r66。確かめ: docs/debug/pipeline/2026-12-22-fcd3ea0-r66/judge.txt
 - 2026-12-22 12:48 [軽量化] 指示 20261222081800195 の作業中のミス: push.sh を「| tail -4」でつないだ(2026-12-14 の決まりに反す)。なぜ: 決まりが記録の行だけで止める物が無かった。記録: claude.ai メモリ world-making.md。仕組み: push.sh が出力の先がパイプなら止める・rtk_out_test.sh。やり直し: 以後はつながずに打つ。確かめ: rtk_out ok
 - 2026-12-22 12:56 [軽量化] 予約表に 00199 Y(大きな群れを高さで分ける)を積んだ。確かめ: 未確かめ
+- 2026-12-22 13:04 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 7 分・Actions 11 分・Claude 0 回・docs/debug/pipeline/2026-12-22-84616b8-r67。確かめ: docs/debug/pipeline/2026-12-22-84616b8-r67/judge.txt
