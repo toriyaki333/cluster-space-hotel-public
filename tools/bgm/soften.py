@@ -20,6 +20,7 @@ def soften(src, head, ref):
         print(os.path.basename(head), g, m, bad)
         if b["tone_db"] <= TONE_MAX or not bad: break
     os.remove(tmp)
+    if bad: os.remove(ogg)   # 関門で止まった曲の音は残さない(聞く用の mp3 も無いまま push され、自己テストの聞く用の見張りで止まった、00213)。記録は ai.json に残る
     if not bad and not os.environ.get("SOFTEN_FAST"):   # 自己テストは ogg だけ(時間の上限 60 秒)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ogg, "-c:a", "aac", "-b:a", "256k", head + ".m4a"], check=True)
     return m, bad
