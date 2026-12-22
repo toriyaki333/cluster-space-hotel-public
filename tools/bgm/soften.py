@@ -8,8 +8,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from loudness import measure, ok, band_peaks, ok_band, TONE_MAX
 
 def soften(src, head, ref):
-    hz = band_peaks(src)["tone_hz"]; tmp = head + ".tmp.wav"
-    for g in (0, 4, 8, 12, 16):
+    b0 = band_peaks(src); hz = b0["tone_hz"]; tmp = head + ".tmp.wav"
+    # 始めの深さ: 上限を超えた分の約 3 倍(ai_lounge は 3.2 dB 超えに 12 dB 要った)を 4 dB 刻みに。足りなければ 4 dB ずつ深く、24 dB まで
+    g0 = 0 if b0["tone_db"] <= TONE_MAX else min(24, 4 * -(-int((b0["tone_db"] - TONE_MAX) * 3) // 4))
+    for g in range(g0, 25, 4):
         af = f"equalizer=f={hz}:t=q:w=6:g=-{g}" if g else "anull"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", af, "-ar", "44100", "-c:a", "pcm_f32le", tmp], check=True)
         m = measure(tmp); gain = min(ref["lufs"] - 2 - m["lufs"], ref["true_peak_db"] - 1.5 - m["true_peak_db"])
