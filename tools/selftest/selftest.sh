@@ -7,6 +7,11 @@
 set -u
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
+# 2026-12-23 00217 の作業中のミス: BGM の自己テストは ffmpeg で音を測るのに、自己テストを回す GitHub の workflow 7 つが ffmpeg を入れておらず、
+#   main の selftest と cluster へ上げる段の確かめが落ちた。workflow ごとに足すと抜けるので、ここ(全部が通る所)で、無い時だけ入れる(時間の線の前)
+if ! command -v ffmpeg >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
+  { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg; } >/dev/null 2>&1 || echo "ffmpeg を入れられなかった(BGM の自己テストが落ちる)"
+fi
 # 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
 ( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
 # 2026-12-21 指示 20261221192500187: 自己テストが 49 秒になり 45 秒の線で push が止まった。重い pipeline_first.py の 3 回(約 9 秒)を始めから裏で回して重ねる
