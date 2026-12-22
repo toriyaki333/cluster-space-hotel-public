@@ -66,4 +66,4 @@ ng claude/project-thread-y05h9f android check,floors # 00195 軽量化(9回目) 
 済 claude/project-thread-y05h9f android check,floors # 00195 軽量化(10回目) 見直し: 06 を変える元は ③ 板のまとめと r61 で分かった。③ を外し、④ 自作シェーダーとエレベーター・天球儀のまとめを入れる / main に入れた: docs/debug/pipeline/2026-12-22-7518216-r62・実測 8 分・Actions 18 分
 済 claude/project-thread-y05h9f android check,floors # 00195 軽量化(11回目) 見直し: ③ 板は本人の選び待ちで外し、まだ単独で確かめていない ⑤ 骨で動く形の色まとめを足す / main に入れた: docs/debug/pipeline/2026-12-22-65f1249-r63・実測 7 分・Actions 17 分
 済 claude/project-thread-y05h9f android check,floors # 00199 光の板のまとめを入れる 見直し: 06 を変える元は ③ と r61 で確かめ、本人が画で見て入れると決めた 見た目よい:20261222120100199:06=6.2 / main に入れた: docs/debug/pipeline/2026-12-22-c707782-r64・実測 8 分・Actions 19 分
-回し中 claude/project-thread-y05h9f android check,floors # 00199 軽量化の続き: ⑥ 金属感・光沢・映り込み・発光だけ違う材質を1つに(値は頂点、見た目は同じのはず) 見た目よい:20261222120100199:06=6.2
+ng claude/project-thread-y05h9f android check,floors # 00199 軽量化の続き: ⑥ 金属感・光沢・映り込み・発光だけ違う材質を1つに(値は頂点、見た目は同じのはず) 見た目よい:20261222120100199:06=6.2 / 捨てる: docs/debug/pipeline/2026-12-22-cf7e256-r65/judge.txt・実測 10 分・Actions 22 分
