@@ -584,6 +584,11 @@ chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 
 chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push.sh"'
 # 2026-12-22 指示 20261222081800195 の作業中のミス: シェーダーの道具だけ直して書き出しを回し、動きの記録がずれて 06 の色の差が変わり、まとめ方のせいと読み違えた
 chk "書き出しの元が前と同じなら Data は前のまま・元が変われば書き出し直した物(keep_data.sh を本当に動かす)" 'sh "$REPO/tools/selftest/keep_data_test.sh" "$REPO" && grep -q "keep_data.sh" "$REPO/.github/workflows/export-scene.yml"'
+# 2026-12-22 指示 20261222120100199: 本人が画で決めた場所の色の差は「見た目よい:指示番号:場所=数」で許す(見せた数まで)。無ければ今までどおり捨てる
+LK="$W/lk"; mkdir -p "$LK/a" "$LK/b"; LV='"cluster": {"windows": {"mb": 42.0}}'
+printf '{"ok": true, "views": {"06": {"floor": "1F", "name": "x", "shape": 0.9, "color": 6.2, "light": 0, "cells": 0}, "07": {"floor": "1F", "name": "y", "shape": 0.9, "color": 5.5, "light": 0, "cells": 0}}, %s}' "$LV" > "$LK/a/summary.json"
+printf '{"ok": true, "views": {"06": {"floor": "1F", "name": "x", "shape": 0.9, "color": 4.8, "light": 0, "cells": 0}, "07": {"floor": "1F", "name": "y", "shape": 0.9, "color": 8.9, "light": 0, "cells": 0}}, %s}' "$LV" > "$LK/b/summary.json"
+chk "採否: 本人が画で決めた場所(見た目よい)だけ、見せた数までの色の差を許す" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$LK/a/summary.json" "$LK/b/summary.json" > /dev/null && JUDGE_LOOK="20261222120100199:06=6.2" python3 -I "$REPO/tools/world/judge.py" "$REPO" "$LK/a/summary.json" "$LK/b/summary.json" > /dev/null && ! JUDGE_LOOK="20261222120100199:06=5.5" python3 -I "$REPO/tools/world/judge.py" "$REPO" "$LK/a/summary.json" "$LK/b/summary.json" > /dev/null && printf "待ち b android check # 見た目よい:20261222120100199:06=6.2\n" > "$LK/q.txt" && python3 -I "$REPO/tools/world/queue.py" pick "$LK/q.txt" | grep -q "^look=20261222120100199:06=6.2$"'
 # 2026-12-22 指示 20261222081900197: iPhone の Claude Duet は ogg を鳴らせない。ogg ごとに聞く用の mp3 と <audio controls> の index.html、作る道具は listen.py を呼ぶ
 chk "BGM: ogg ごとに聞く用の mp3 と index.html があり、ogg を作る道具は tools/bgm/listen.py を呼ぶ" 'python3 -I "$REPO/tools/selftest/bgm_listen_check.py" "$REPO" > /dev/null'
 mkdir -p "$W/bl/docs/bgm/c" "$W/bl/tools/audio" && printf x > "$W/bl/docs/bgm/c/a.ogg"
