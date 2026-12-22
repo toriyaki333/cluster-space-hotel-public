@@ -40,7 +40,7 @@ namespace SpaceHotel
         // 1つの Unity の形にまとめる単位
         class Grp
         {
-            public string name; public Material mat; public MeshTopology topo = MeshTopology.Triangles; public bool gen, collide, mirror, colIn, genMerge, pv, arr; public Transform parent;
+            public string name; public Material mat; public MeshTopology topo = MeshTopology.Triangles; public bool gen, collide, mirror, colIn, genMerge, pv, arr, small; public Transform parent;
             public List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
             public List<Vector2> uv = new List<Vector2>(), uv1 = new List<Vector2>(), sl = new List<Vector2>();
             public List<Vector4> lp = new List<Vector4>(), ln = new List<Vector4>(), ex = new List<Vector4>(), mr0 = new List<Vector4>(), mr1 = new List<Vector4>(), mr2 = new List<Vector4>(), pv2 = new List<Vector4>(), pv3 = new List<Vector4>();
@@ -413,7 +413,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLPYXWO";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPYXWOI";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
         //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
@@ -500,7 +500,7 @@ namespace SpaceHotel
             var groups = new Dictionary<string, Grp>(); var order = new List<Grp>();
             var instN = new Dictionary<string, int>(); var inst = new List<Draw>();   // ② 同じ形のモデルを数える
             foreach (var d in S.draws) if (InstOk(d)) { string ik = InstKey(d); instN[ik] = instN.TryGetValue(ik, out int q0) ? q0 + 1 : 1; }
-            ArrPlan();   // X(上の説明)
+            ArrPlan(); FarMesh.Clear();   // X(上の説明)・I
             FamTri.Clear(); if (DM('Y')) foreach (var d in S.draws) { var m0 = MatOf(d); if (m0 != null && ColMergeable(m0, d)) { string f0 = ColSg(m0); FamTri[f0] = (FamTri.TryGetValue(f0, out long t0) ? t0 : 0) + DrawTri(d, m0); } }
             AssetDatabase.StartAssetEditing();
             try
@@ -541,6 +541,11 @@ namespace SpaceHotel
                         Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
                         key = $"n{d.m}_{Mathf.FloorToInt(c.x / MODELCELL)}_{Mathf.FloorToInt(c.y / MODELCELL)}_{Mathf.FloorToInt(c.z / MODELCELL)}";
                     }
+                    else if ((DM('D') || DM('R')) && d.k == 0 && m.blend == 0 && ColMergeable(m, d) && DrawDiag(d) < SMALL)
+                    {   // D・R(試し、指示 20261222120100199): 小物(差し渡し SMALL m 未満)を 8 m の升目ごとにまとめ、遠くで消す(D)か粗い形にする(R)
+                        Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14]));
+                        key = $"cq{SigNo(ColSg(m))}_{Mathf.FloorToInt(c.x / 8)}_{Mathf.FloorToInt(c.y / 8)}_{Mathf.FloorToInt(c.z / 8)}";
+                    }
                     else if (ColMergeable(m, d))
                     {   // 色だけ違う材質をまとめる(MERGECOL、上の説明)
                         string sg = ColSg(m); if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; }   // ⑥
@@ -560,7 +565,7 @@ namespace SpaceHotel
                         }
                         if (G.pv) G.mat.SetFloat("_PV", 1);   // ⑥ 金属感・光沢・映り込み・発光は頂点から
                         if (gm) G.mat.SetFloat("_MRV", 1);   // ④ 見本の modelMatrix は頂点から(同じ材質を写した形どうしでは _MR が違うため)
-                        G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles;
+                        G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles; G.small = key.StartsWith("cq");
                         G.collide = d.k == 0 && m.kind == "std" && d.ext == 0 && !Mov(d);   // 歩く・ぶつかるための当たり判定(不透明の止まった物だけ)
                         if (Skin(d, m)) G.skin = true; else if (Mov(d)) G.parent = AN[d.an];
                         groups[key] = G; order.Add(G);
@@ -636,6 +641,7 @@ namespace SpaceHotel
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic
                     | (DM('O') && !G.skin && G.parent == null ? StaticEditorFlags.OccludeeStatic | (G.mat != null && G.mat.renderQueue < 2500 ? StaticEditorFlags.OccluderStatic : 0) : 0));   // O(下の説明)
                 if (G.collide) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                if (G.small) AddFarLod(go, mr, mesh, QH, DM('R'), meshPath, ref first);   // D・R
             }
             PlaceInstances(root, inst, meshPath, ref first);
         }
@@ -688,8 +694,62 @@ namespace SpaceHotel
                 mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false; mr.lightProbeUsage = LightProbeUsage.Off; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic);   // 焼いた形と同じ(BatchingStatic は付けない: 付けると Unity が形を焼き直して大きさが戻る)
                 if (m.kind == "std" && d.ext == 0) go.AddComponent<MeshCollider>().sharedMesh = mesh;   // 焼いた形と同じ当たり判定の決まり(G.collide)
+                if (DM('I') || DM('D')) AddFarLod(go, mr, mesh, QHI, DM('I'), meshPath, ref first);   // I(本人「まぁ軽いならええよ？」指示 20261222120100199): 置き場所ごとの家具(椅子など)を遠くで粗い形に。D の試しは消す
             }
             Debug.Log($"[宇宙ホテル] 同じ形のモデルを置き場所ごとに描いた: 置き場所 {inst.Count}・形 {meshes.Count}");
+        }
+
+        // ---------- D・R(試し、指示 20261222120100199 のコーディネーター「遠くの小物を消す形と粗い形に切り替える形の両方で比べ画と数」) ----------
+        //   D: 遠くで消す(LODGroup の LOD を1つだけ、画面の高さの QH 割より小さくなったら描かない)。R: 遠くで粗い形(格子 RCS m で頂点をまとめた形)に切り替え、もっと遠くで消す。
+        //   資料: Unity LODGroup https://docs.unity3d.com/Manual/class-LODGroup.html 。見た目が変わるので main には入れず、本人に比べ画を見せて決める
+        const float SMALL = 1.2f;
+        static float QH => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_QH") ?? "", out var c) && c > 0 ? c : .2f;
+        static float QHI => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_QHI") ?? "", out var c) && c > 0 ? c : .03f;
+        const float RCS = .08f;
+        static readonly Dictionary<string, Vector2> GeoBox = new Dictionary<string, Vector2>();
+        static float DrawDiag(Draw d)
+        {   // 形の頂点を置き場所の行列で写した箱の差し渡し(m、見本の大きさ。横は 1.3 倍前)
+            var g = S.geos[d.g]; var M = ToM(d.M); Vector3 lo = Vector3.one * 1e9f, hi = -lo;
+            for (int i = 0; i < g.vn; i++) { var p = M.MultiplyPoint3x4(new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2))); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+            return g.vn > 0 ? (hi - lo).magnitude : 0;
+        }
+        static readonly Dictionary<Mesh, Mesh> FarMesh = new Dictionary<Mesh, Mesh>();
+        static void AddFarLod(GameObject go, Renderer mr, Mesh mesh, float h, bool coarse, string meshPath, ref bool first)
+        {
+            var lg = go.AddComponent<LODGroup>();
+            if (coarse)
+            {
+                // r75: 置き場所ごとに粗い形を作り直し、同じ形のまとめ描き(インスタンシング)が効かず描く回数が 214→352 に増えた。粗い形は元の形ごとに1つ
+                if (!FarMesh.TryGetValue(mesh, out var lo))
+                {
+                    lo = Decimate(mesh, RCS); lo.name = mesh.name + "_far"; FarMesh[mesh] = lo;
+                    if (first) { AssetDatabase.CreateAsset(lo, meshPath); first = false; } else AssetDatabase.AddObjectToAsset(lo, meshPath);
+                }
+                var g2 = new GameObject(go.name + "_far"); g2.transform.SetParent(go.transform, false);
+                g2.AddComponent<MeshFilter>().sharedMesh = lo; var r2 = g2.AddComponent<MeshRenderer>(); r2.sharedMaterial = mr.sharedMaterial;
+                r2.shadowCastingMode = ShadowCastingMode.Off; r2.receiveShadows = false; r2.lightProbeUsage = LightProbeUsage.Off; r2.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                lg.SetLODs(new[] { new LOD(h * 1.5f, new Renderer[] { mr }), new LOD(h * .15f, new Renderer[] { r2 }) });
+            }
+            else lg.SetLODs(new[] { new LOD(h, new Renderer[] { mr }) });
+            lg.RecalculateBounds();
+        }
+        static Mesh Decimate(Mesh src, float cs)
+        {   // 格子 cs m ごとに頂点を1つにまとめ、つぶれた三角形を外す(色・絵の座標・頂点の値はまとめ先の頂点の物を使う)
+            var v = src.vertices; var tri = src.triangles; var map = new int[v.Length]; var cell = new Dictionary<Vector3Int, int>(); var keep = new List<int>();
+            for (int i = 0; i < v.Length; i++)
+            {
+                var k = new Vector3Int(Mathf.FloorToInt(v[i].x / cs), Mathf.FloorToInt(v[i].y / cs), Mathf.FloorToInt(v[i].z / cs));
+                if (!cell.TryGetValue(k, out int j)) { j = keep.Count; cell[k] = j; keep.Add(i); }
+                map[i] = j;
+            }
+            var nt = new List<int>();
+            for (int t = 0; t + 2 < tri.Length; t += 3) { int a = map[tri[t]], b = map[tri[t + 1]], c = map[tri[t + 2]]; if (a != b && b != c && a != c) { nt.Add(a); nt.Add(b); nt.Add(c); } }
+            var o = new Mesh { indexFormat = keep.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            var nv = new List<Vector3>(); foreach (int i in keep) nv.Add(v[i]); o.SetVertices(nv);
+            var nn = src.normals; if (nn != null && nn.Length == v.Length) { var l = new List<Vector3>(); foreach (int i in keep) l.Add(nn[i]); o.SetNormals(l); }
+            var cc = src.colors; if (cc != null && cc.Length == v.Length) { var l = new List<Color>(); foreach (int i in keep) l.Add(cc[i]); o.SetColors(l); }
+            for (int ch = 0; ch < 8; ch++) { var u = new List<Vector4>(); src.GetUVs(ch, u); if (u.Count != v.Length) continue; var l = new List<Vector4>(); foreach (int i in keep) l.Add(u[i]); o.SetUVs(ch, l); }
+            o.SetIndices(nt.ToArray(), MeshTopology.Triangles, 0); o.RecalculateBounds(); return o;
         }
 
         static Color MirrorTint()
