@@ -1,0 +1,9 @@
+﻿シーン: Assets/SpaceHotel_1F.unity(組み立て 89 秒)
+プレイヤーの組み立て: Succeeded・112 秒・誤り 0
+プレイヤー: 25 分で止めた・1500 秒
+画面 320x1080・描く道 OpenGLCore・llvmpipe (LLVM 20.1.2, 256 bits)・数えが有るか SetPass True・Draw True
+プレイヤーのログ(SetPassProbe・誤りの行):
+  RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_A
+  _equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separa
+  _texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_trans
+  [SetPassProbe] 起動
