@@ -1,0 +1,136 @@
+# 宇宙ホテル: 試し用の小さな Linux プレイヤーで、本当の SetPass(描き方の切り替えの回数)を比べの 29 か所で測る(2026-12-22 指示 20261222120100199、
+#   コーディネーター「試し用の小さなプレイヤーで本当の SetPass を測る形を作る」)。エディタの Render では Unity の数えが増えなかった(予約表 r78)ため。
+# 中身は unity-floors.yml と同じ段で、Unity の入口だけ SpaceHotel.SpaceHotelProbe.RunCi(プレイヤーを作り xvfb-run で起こす)。
+# 回す: tools/ci/probe.env を main に push(または Actions の画面)。結果は docs/debug/probe/日付-コミット-r回/probe_report.txt に push。
+# 使う権限: GitHub が用意する GITHUB_TOKEN(このリポジトリへの書き込みだけ)。トークンや秘密はどこにも書かない
+name: setpass-probe
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/ci/probe.env
+      - .github/workflows/setpass-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+# Unity Personal の席を同時に2つ使わない(前の回が終わるまで待つ)
+# 順番待ちは消さずに全部残す(queue: max。unity-diag.yml と同じ。既定の single だと、この回の待ちが色のスレッドの待ちを消した 2026-12-13)
+concurrency: { group: unity-floors, cancel-in-progress: false, queue: max }
+env:
+  IMAGE: unityci/editor:ubuntu-6000.2.6f2-base-4
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      lic: ${{ steps.sec.outputs.ok }}
+    steps:
+      - name: ライセンスの秘密があるか(無ければ Unity の段を飛ばす。赤にはしない)
+        id: sec
+        env:
+          E: ${{ secrets.UNITY_EMAIL }}
+          PW: ${{ secrets.UNITY_PASSWORD }}
+          L: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if { [ -n "$E" ] && [ -n "$PW" ]; } || [ -n "$L" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Unity のライセンスの秘密がまだ無いので、Unity の段は飛ばします(Settings → Secrets and variables → Actions に UNITY_EMAIL と UNITY_PASSWORD)"; fi
+      - uses: actions/checkout@v4
+        
+      - name: mcs
+        run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh > /tmp/mcs.txt 2>&1 || { tail -40 /tmp/mcs.txt; exit 1; }
+      - name: selftest
+        run: sh tools/selftest/selftest.sh
+
+  diag:
+    needs: selftest
+    if: needs.selftest.outputs.lic == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 始めの時刻
+        run: date +%s > "$RUNNER_TEMP/t_start"
+      - name: 場所を空ける・Unity の Docker(約5GB)を裏で取り始める(取り出しと Library の戻しに重ねて待ちを減らす)
+        run: |
+          # 2026-12-20 [予約表]: 消す前に Docker を取り始めると取り合って場所が足りず止まった(回5 windows: 残り 5.6G で層を広げられず)。消し終えてから取る
+          nohup sh -c 'sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup > /dev/null 2>&1; echo "  消した後の空き: $(df -h / | tail -1 | tr -s " " | cut -d" " -f4)" >> "$RUNNER_TEMP/host_times.txt"; t=$(date +%s); docker pull -q "$IMAGE" > "$RUNNER_TEMP/pull.log" 2>&1; echo $? > "$RUNNER_TEMP/pull.rc"; echo "  Docker を取る(裏で): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"' > /dev/null 2>&1 &
+      - uses: actions/checkout@v4
+        
+      - name: Library を前の回から戻す
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ci/project/Library
+            .ci/project/ProjectSettings
+            .ci/project/Packages/packages-lock.json
+          key: unity-lib-6000.2.6f2-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/project/**') }}
+          restore-keys: unity-lib-6000.2.6f2-
+      - name: Unity の Docker を待つ
+        run: |
+          t=$(date +%s); while [ ! -f "$RUNNER_TEMP/pull.rc" ]; do sleep 2; done
+          echo "  Docker を待った(取り出し・Library の後): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+          df -h / | tail -1
+          [ "$(cat "$RUNNER_TEMP/pull.rc")" = 0 ] || { cat "$RUNNER_TEMP/pull.log"; exit 1; }
+      - name: Unity で短い試し
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          CI_METHOD: SpaceHotel.SpaceHotelProbe.RunCi
+          CI_RESULT: Unity_probe
+          CI_REPORT: probe_report.txt
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" .ci/project
+          t=$(date +%s); set +e
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE -e CI_METHOD -e CI_RESULT -e CI_REPORT \
+            "$IMAGE" sh /work/tools/ci/unity_diag.sh
+          rc=$?
+          echo "  Docker の中(合計): $(( $(date +%s) - t )) 秒" >> "$RUNNER_TEMP/host_times.txt"
+          exit $rc
+      - name: 持ち主を戻す
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .ci "$RUNNER_TEMP/out" 2>/dev/null || true
+      - name: Library を次の回のために残す
+        if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.ci/project/ProjectSettings/ProjectSettings.asset') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .ci/project/Library
+            .ci/project/ProjectSettings
+            .ci/project/Packages/packages-lock.json
+          key: unity-lib-6000.2.6f2-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/project/**') }}
+      - name: 時間をまとめる
+        if: always()
+        run: |
+          set +e  # 無いファイルがあっても(失敗の回でも)まとめは最後まで書く
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"
+          { echo "GitHub の機械(${{ runner.os }}、CI 回 ${{ github.run_number }}、${{ github.sha }})"
+            HIT='${{ steps.cache.outputs.cache-hit }}'; MK='${{ steps.cache.outputs.cache-matched-key }}'
+            if [ "$HIT" = true ]; then echo "Library: そのまま戻った"; elif [ -n "$MK" ]; then echo "Library: 前の版から戻った"; else echo "Library: 無し(初回)"; fi
+            cat "$RUNNER_TEMP/host_times.txt" 2>/dev/null
+            cat "$O/ci_times.txt" 2>/dev/null
+            echo "  ジョブ全体(始め〜ここ): $(( $(date +%s) - $(cat "$RUNNER_TEMP/t_start") )) 秒"
+          } > "$O/times.txt"
+          { echo '```'; cat "$O/times.txt"; echo; cat "$O/status.txt" 2>/dev/null; echo; cat "$O/probe_report.txt" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat "$O/times.txt"
+      - name: 成果物(7日で消える)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: setpass-probe-${{ github.run_number }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: 結果を docs/debug/ci に push
+        if: always()
+        run: |
+          O="$RUNNER_TEMP/out"; [ -f "$O/times.txt" ] || exit 0
+          D="docs/debug/probe/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
+          mkdir -p "$D"
+          for f in probe_report.txt times.txt status.txt ci_project.txt run_diag.txt unity_tail.txt unity_prepare_tail.txt license_try.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done
+          cp "$O"/*.jpg "$D/" 2>/dev/null || true
+          git config user.name "setpass-probe (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 結果はいつも main の今の上に置く(候補の commit を main へ運ばない。中身と理由は tools/ci/push_result.sh の頭、selftest が本当に動かす)
+          git fetch -q origin "${{ github.ref_name }}" && git show FETCH_HEAD:tools/ci/push_result.sh > "$RUNNER_TEMP/push_result.sh" && sh "$RUNNER_TEMP/push_result.sh" "${{ github.ref_name }}" "SetPass の試しのプレイヤー r${{ github.run_number }}($(cat "$O/status.txt" 2>/dev/null | head -c 60))" "$D"

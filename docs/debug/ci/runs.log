@@ -146,3 +146,27 @@
 2026-12-22 12:14(JST) cluster-check android r64 c707782 結果=ok  → docs/debug/ci/2026-12-22-c707782-cluster-android-r64
 2026-12-22 12:29(JST) cluster-check android r65 cf7e256 結果=ok  → docs/debug/ci/2026-12-22-cf7e256-cluster-android-r65
 2026-12-22 12:47(JST) cluster-check android r66 fcd3ea0 結果=ok  → docs/debug/ci/2026-12-22-fcd3ea0-cluster-android-r66
+2026-12-22 13:03(JST) cluster-check android r67 84616b8 結果=ng(cluster_report.txt に「結果: ok」が無い)  → docs/debug/ci/2026-12-22-84616b8-cluster-android-r67
+2026-12-22 13:16(JST) cluster-check android r68 c382f8d 結果=ok  → docs/debug/ci/2026-12-22-c382f8d-cluster-android-r68
+2026-12-22 13:30(JST) cluster-check android r69 33163b3 結果=ok  → docs/debug/ci/2026-12-22-33163b3-cluster-android-r69
+2026-12-22 13:49(JST) cluster-check android r70 ab4a612 結果=ok  → docs/debug/ci/2026-12-22-ab4a612-cluster-android-r70
+2026-12-22 14:08(JST) cluster-check android r71 3ab4898 結果=ok  → docs/debug/ci/2026-12-22-3ab4898-cluster-android-r71
+2026-12-22 14:22(JST) cluster-check android r72 527e7ba 結果=ok  → docs/debug/ci/2026-12-22-527e7ba-cluster-android-r72
+2026-12-22 14:37(JST) cluster-check android r73 eef5bf6 結果=ok  → docs/debug/ci/2026-12-22-eef5bf6-cluster-android-r73
+2026-12-22 14:55(JST) cluster-check android r74 4c7890a 結果=ok  → docs/debug/ci/2026-12-22-4c7890a-cluster-android-r74
+2026-12-22 15:11(JST) cluster-check android r75 d57c966 結果=ok  → docs/debug/ci/2026-12-22-d57c966-cluster-android-r75
+2026-12-22 15:26(JST) cluster-check android r76 b4d578e 結果=ok  → docs/debug/ci/2026-12-22-b4d578e-cluster-android-r76
+2026-12-22 15:42(JST) cluster-check android r77 ecc2d9b 結果=ok  → docs/debug/ci/2026-12-22-ecc2d9b-cluster-android-r77
+2026-12-22 16:00(JST) cluster-check android r78 c9d70ff 結果=ok  → docs/debug/ci/2026-12-22-c9d70ff-cluster-android-r78
+2026-12-22 16:16(JST) cluster-check android r79 8cc9a35 結果=ok  → docs/debug/ci/2026-12-22-8cc9a35-cluster-android-r79
+2026-12-22 16:32(JST) r6 266e1b2 版? 結果=ok  全体=275秒 Docker=73秒 Unity=77.9秒 画=0枚 → docs/debug/ci/2026-12-22-266e1b2-r6
+2026-12-22 16:38(JST) cluster-check android r80 0a030f2 結果=ok  → docs/debug/ci/2026-12-22-0a030f2-cluster-android-r80
+2026-12-22 16:53(JST) r7 24a6e1b 版? 結果=ok  全体=348秒 Docker=99秒 Unity=118.8秒 画=0枚 → docs/debug/ci/2026-12-22-24a6e1b-r7
+2026-12-22 17:37(JST) r8 3d9ebb6 版? 結果=ok  全体=337秒 Docker=90秒 Unity=87.2秒 画=0枚 → docs/debug/ci/2026-12-22-3d9ebb6-r8
+2026-12-22 17:43(JST) cluster-check android r81 04aa9c1 結果=ok  → docs/debug/ci/2026-12-22-04aa9c1-cluster-android-r81
+2026-12-22 18:07(JST) cluster-check android r82 8289efc 結果=ok  → docs/debug/ci/2026-12-22-8289efc-cluster-android-r82
+2026-12-22 18:23(JST) cluster-check android r83 48a8982 結果=ok  → docs/debug/ci/2026-12-22-48a8982-cluster-android-r83
+2026-12-22 18:37(JST) cluster-check android r84 990c59e 結果=ok  → docs/debug/ci/2026-12-22-990c59e-cluster-android-r84
+2026-12-22 18:51(JST) r9 285b7d3 版? 結果=ok  全体=350秒 Docker=102秒 Unity=83.2秒 画=0枚 → docs/debug/ci/2026-12-22-285b7d3-r9
+2026-12-22 20:54(JST) cluster-upload r7 62e2478 結果=ok  → docs/debug/ci/2026-12-22-62e2478-cluster-upload-r7
+2026-12-22 21:01(JST) r10 62e2478 版? 結果=ok  全体=257秒 Docker=74秒 Unity=72.6秒 画=0枚 → docs/debug/ci/2026-12-22-62e2478-r10

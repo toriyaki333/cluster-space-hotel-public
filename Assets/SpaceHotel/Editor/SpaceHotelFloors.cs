@@ -38,6 +38,8 @@ namespace SpaceHotel
         const float RY = 19.5f + 1.7f;         // script.js 1594 行 RY=ROOMY+1.7
 
         // (番号, 名前, 見本の位置 x,y,z, yaw, pitch)。見本の画は docs/ref/番号_*.jpg、26〜は docs/ref/extra/番号_*.jpg
+        // 2026-12-22 指示 20261222120100199: 試しのプレイヤー(SpaceHotelProbe)に同じ場所を渡す(番号・x・y・z・yaw・pitch をタブ区切り)
+        public static string ViewsText() => string.Join("\n", Array.ConvertAll(Views, v => string.Join("\t", v.no, v.x.ToString("R", System.Globalization.CultureInfo.InvariantCulture), v.y.ToString("R", System.Globalization.CultureInfo.InvariantCulture), v.z.ToString("R", System.Globalization.CultureInfo.InvariantCulture), v.yaw.ToString("R", System.Globalization.CultureInfo.InvariantCulture), v.pitch.ToString("R", System.Globalization.CultureInfo.InvariantCulture))));
         static readonly (string no, string name, float x, float y, float z, float yaw, float pitch)[] Views =
         {
             ("01", "ロビー入口から", 0, 1.7f, -29, PI, .06f),
@@ -121,7 +123,7 @@ namespace SpaceHotel
         //   光の描き足し = 光を受ける材質(ForwardAdd の段がある shader)の形の箱に、範囲が届く点・スポットの光の数(Important の光は
         //   みなピクセル単位で、光ごとに描き直す。Unity 2022.3 の資料 RenderTech-ForwardRendering「Lights that have their Render Mode set to Important are always per-pixel」)。
         //   描く回数 = 形の材質の数 + 光の描き足し。三角形は描き足しも足す。UnityStats は同じ Render の後に読めた時だけ並べる(読めなければ「-」)。
-        public class Weight { public int vis, add, draws, fold, inst; public long tri, triOld; public string stats = "-"; public Dictionary<string, int> by = new Dictionary<string, int>(); }
+        public class Weight { public int vis, add, draws, fold, inst, occ; public long tri, triOld, triVis, setp = -1, dcall = -1, batch = -1; public int matN; public Dictionary<string, int> matBy = new Dictionary<string, int>(); public string stats = "-"; public Dictionary<string, int> by = new Dictionary<string, int>(); }
         static Weight Measure(Camera cam)
         {
             var w = new Weight(); var planes = GeometryUtility.CalculateFrustumPlanes(cam);
@@ -129,10 +131,11 @@ namespace SpaceHotel
             // 2026-12-21 指示 20261221092700167: 同じ形・同じ材質で GPU インスタンシングが効く形(材質の enableInstancing と、instancing の版を既定で作る Surface Shader の StdN。ShaderUtil.HasInstancing は公開されていない)は、
             //   Unity がまとめて1回で描く(Unity 2021.3 の資料 GPUInstancing「draw multiple copies of the same mesh at once」・gpu-instancing-shader)。2つ目からは描く回数に足さず w.inst に数える。
             //   実機の回数は未測(この Unity は UnityStats が 0 のまま)なので、まとめた分は報告に分けて出す
-            var instSeen = new HashSet<string>();
+            var instSeen = new HashSet<string>(); var matSeen = new HashSet<int>();   // SetPass の見当: 描く形の材質の種類(Built-in の描き方は材質が変わるたびに切り替える)
             foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
                 if (!r.enabled || !r.gameObject.activeInHierarchy || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue;
+                if (!r.isVisible && r.GetComponentInParent<LODGroup>() != null) continue;   // 2026-12-22 指示 20261222120100199: 遠くで切り替える形(LOD)は、この Render で Unity が描いた段だけ数える(近い形と粗い形を両方数えない)
                 Mesh m = r is SkinnedMeshRenderer sk ? sk.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh; if (m == null) continue;
                 long t = 0; for (int i = 0; i < m.subMeshCount; i++) t += m.GetIndexCount(i) / 3;
                 int nm = Math.Max(1, r.sharedMaterials.Length), na = 0;
@@ -144,11 +147,19 @@ namespace SpaceHotel
                 int nd = nm + na;
                 if (r is MeshRenderer && r.sharedMaterials.Length > 0 && r.sharedMaterials.All(x => x != null && x.enableInstancing && x.shader != null && x.shader.name == "SpaceHotel/StdN")
                     && !instSeen.Add(m.GetInstanceID() + "|" + string.Join(",", r.sharedMaterials.Select(x => x.GetInstanceID())) + "|" + na)) { w.inst += nd; nd = 0; }
+                if (r.isVisible) { w.occ += nd; w.triVis += t * (1 + na); }   // O の試し: この Render で Unity が描いた形(隠れた物の省きも入る)
+                foreach (var mm in r.sharedMaterials) if (mm != null && matSeen.Add(mm.GetInstanceID()))
+                {   // 材質の種類の内訳(どこを減らせば SetPass の見当が下がるか): シェーダーの名前の後ろ/材質の名前の頭(まとめの種類)
+                    string sh = mm.shader != null ? mm.shader.name.Replace("SpaceHotel/", "") : "-"; sh = System.Text.RegularExpressions.Regex.Replace(sh, @"^G\d+(Sky)?$", "G");
+                    string kk = sh + "/" + System.Text.RegularExpressions.Regex.Match(mm.name, @"^(cT|cA|cS|cK|cq|c|m|inst)").Value;
+                    w.matBy.TryGetValue(kk, out int q); w.matBy[kk] = q + 1;
+                }
                 w.vis++; w.add += na; w.fold += nf; w.draws += nd; w.tri += t * (1 + na); w.triOld += t * (1 + na + nf);
                 // 2026-12-20 指示 20261220120400116「目標もきめてね」: 描く回数の内訳(一番上の1つ下の子の名前ごと、末尾の番号は外してまとめる)。どこを削れば目標に届くかを数字で選ぶため
                 var tt = r.transform; while (tt.parent != null && tt.parent.parent != null) tt = tt.parent;   // 一番上(SpaceHotel_1F など)の1つ下の子。一番上だけでは全部が1つにまとまった(予約表 r9)
                 string top = System.Text.RegularExpressions.Regex.Replace(tt.name, @"[\d_#().-]+$", ""); int cur; w.by.TryGetValue(top, out cur); w.by[top] = cur + nd;
             }
+            w.matN = matSeen.Count;
             var us = typeof(Editor).Assembly.GetType("UnityEditor.UnityStats");
             if (us != null)
             {
@@ -165,7 +176,16 @@ namespace SpaceHotel
             sb.AppendLine($"重さ(全 {ws.Count} か所): 描く回数 平均 {ws.Average(x => x.w.draws):0}・最大 {ws.Max(x => x.w.draws)} / 三角形(光の描き足し込み) 平均 {ws.Average(x => x.w.tri) / 1e6:0.00}M・最大 {mx.w.tri / 1e6:0.00}M({mx.no}) / 光の描き足し 平均 {ws.Average(x => x.w.add):0}");
             var mo = ws.OrderByDescending(x => x.w.triOld).First();
             if (ws.Any(x => x.w.fold > 0)) sb.AppendLine($"まとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 {ws.Average(x => x.w.draws + x.w.fold):0}・最大 {ws.Max(x => x.w.draws + x.w.fold)} / 三角形 平均 {ws.Average(x => x.w.triOld) / 1e6:0.00}M・最大 {mo.w.triOld / 1e6:0.00}M({mo.no}) / まとめた光の描き足し 平均 {ws.Average(x => x.w.fold):0}");
+            sb.AppendLine($"隠れた物・遠くで消えた物を省いた描く回数(Unity が描いた形 isVisible): 平均 {ws.Average(x => x.w.occ):0}・最大 {ws.Max(x => x.w.occ)}({ws.OrderByDescending(x => x.w.occ).First().no}) / 三角形 平均 {ws.Average(x => x.w.triVis) / 1e6:0.00}M・最大 {ws.Max(x => x.w.triVis) / 1e6:0.00}M");
+            sb.AppendLine("場所ごと(Unity が描いた形): " + string.Join("・", ws.Select(x => $"{x.no} {x.w.occ}回 {x.w.triVis / 1e6:0.00}M")));
             if (ws.Any(x => x.w.inst > 0)) sb.AppendLine($"インスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 {ws.Average(x => x.w.inst):0}・最大 {ws.Max(x => x.w.inst)}");
+            var wsp = ws.Where(x => x.w.setp >= 0).ToList();
+            if (wsp.Count > 0) { var ms = wsp.OrderByDescending(x => x.w.setp).First();
+                sb.AppendLine($"Unity の数え(ProfilerRecorder、Render 1 回ずつ、{wsp.Count} か所): SetPass 平均 {wsp.Average(x => x.w.setp):0}・最大 {ms.w.setp}({ms.no}) / Draw Calls 平均 {wsp.Average(x => x.w.dcall):0}・最大 {wsp.Max(x => x.w.dcall)} / Batches 平均 {wsp.Average(x => x.w.batch):0}・最大 {wsp.Max(x => x.w.batch)}");
+                sb.AppendLine("Unity の数え 場所ごと: " + string.Join("・", wsp.Select(x => $"{x.no} SetPass {x.w.setp}・Draw {x.w.dcall}・Batch {x.w.batch}"))); }
+            else sb.AppendLine("Unity の数え(ProfilerRecorder): 読めない(Render の前後で数が増えない)");
+            { var mm = ws.OrderByDescending(x => x.w.matN).First(); sb.AppendLine($"SetPass の見当(計算、描く形の材質の種類の数): 平均 {ws.Average(x => x.w.matN):0}・最大 {mm.w.matN}({mm.no})");
+              sb.AppendLine($"材質の種類の内訳({mm.no}、シェーダー/まとめの種類、多い順): " + string.Join("・", mm.w.matBy.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}"))); }
             var md = ws.OrderByDescending(x => x.w.draws).First();
             sb.AppendLine($"描く回数の内訳({md.no} {md.name}、多い順): " + string.Join("・", md.w.by.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value}")));
             sb.AppendLine("| 場所 | 名前 | 見える形 | 光の描き足し | まとめた光 | 描く回数 | 三角形 | UnityStats |");
@@ -270,6 +290,12 @@ namespace SpaceHotel
 #endif
                 r.AppendLine($"後処理: {(pp ? "あり" : "無い(見本と比べる色は参考)")}");
                 cam.targetTexture = rt;
+                // 2026-12-22 指示 20261222120100199(コーディネーター「GitHub の Unity で SetPass の回数を測り、採否と要約にも」): Unity の Rendering の数え
+                //   (ProfilerRecorder、ProfilerCategory.Render の "SetPass Calls Count"・"Draw Calls Count"・"Batches Count")を、Render の前と後の CurrentValue の差で1か所ずつ読む。
+                //   資料: https://docs.unity.com/en-us/engine/6000.0/manual/analysis/graphics-performance-profiling/profile-rendering/profiler-rendering(ProfilerRecorder.StartNew の例)。読めなければ -1 のまま「読めない」と出す
+                var rSp = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
+                var rDc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+                var rBt = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Batches Count");
                 foreach (var v in Views)
                 {
                     string floor = FloorOf(v.y);
@@ -278,9 +304,12 @@ namespace SpaceHotel
                     go.transform.rotation = Quaternion.Euler(-v.pitch * Mathf.Rad2Deg, -v.yaw * Mathf.Rad2Deg, 0);
                     bool fixOn = UPPERFIX && floor != "1F" && UpperApply();   // 上の階の直しの試し(頭の説明)
                     var ts = DateTime.Now;
+                    long sp0 = rSp.Valid ? rSp.CurrentValue : -1, dc0 = rDc.Valid ? rDc.CurrentValue : -1, bt0 = rBt.Valid ? rBt.CurrentValue : -1;
                     cam.Render();
+                    long sp1 = rSp.Valid ? rSp.CurrentValue : -1, dc1 = rDc.Valid ? rDc.CurrentValue : -1, bt1 = rBt.Valid ? rBt.CurrentValue : -1;
                     grab();
                     var s = new Shot { no = v.no, name = v.name, floor = floor, sec = (DateTime.Now - ts).TotalSeconds, w = Measure(cam) };
+                    if (sp0 >= 0 && sp1 > sp0) { s.w.setp = sp1 - sp0; s.w.dcall = dc1 - dc0; s.w.batch = bt1 - bt0; }
                     var up = tex.GetPixels32();   // 下の行から
                     s.edge = Edge(up, SW, SH); s.lum = Small(up, SW, SH, LW, LH); s.uStat = Stats(up);
                     var refFile = FindRef(refDir, v.no);

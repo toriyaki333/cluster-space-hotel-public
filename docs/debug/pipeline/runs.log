@@ -85,3 +85,27 @@
 2026-12-22 12:30(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-cf7e256-r65
 2026-12-22 12:48(JST) world-pipeline r66 fcd3ea0 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-fcd3ea0-r66
 2026-12-22 12:49(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-fcd3ea0-r66
+2026-12-22 13:04(JST) world-pipeline r67 84616b8 結果=ng 見る所=3 → docs/debug/pipeline/2026-12-22-84616b8-r67
+2026-12-22 13:04(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-84616b8-r67
+2026-12-22 13:17(JST) world-pipeline r68 c382f8d 結果=ng 見る所=1 → docs/debug/pipeline/2026-12-22-c382f8d-r68
+2026-12-22 13:17(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-c382f8d-r68
+2026-12-22 13:31(JST) world-pipeline r69 33163b3 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-33163b3-r69
+2026-12-22 13:51(JST) world-pipeline r70 ab4a612 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-ab4a612-r70
+2026-12-22 14:09(JST) world-pipeline r71 3ab4898 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-3ab4898-r71
+2026-12-22 14:10(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-3ab4898-r71
+2026-12-22 14:23(JST) world-pipeline r72 527e7ba 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-527e7ba-r72
+2026-12-22 14:39(JST) world-pipeline r73 eef5bf6 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-eef5bf6-r73
+2026-12-22 14:55(JST) world-pipeline r74 4c7890a 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-4c7890a-r74
+2026-12-22 15:14(JST) world-pipeline r75 d57c966 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-d57c966-r75
+2026-12-22 15:15(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-d57c966-r75
+2026-12-22 15:27(JST) world-pipeline r76 b4d578e 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-b4d578e-r76
+2026-12-22 15:45(JST) world-pipeline r77 ecc2d9b 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-ecc2d9b-r77
+2026-12-22 15:46(JST) 戻した (main に入れていない: 済) → docs/debug/pipeline/2026-12-22-ecc2d9b-r77
+2026-12-22 16:02(JST) world-pipeline r78 c9d70ff 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-c9d70ff-r78
+2026-12-22 16:18(JST) world-pipeline r79 8cc9a35 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-8cc9a35-r79
+2026-12-22 16:54(JST) world-pipeline r80 0a030f2 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-0a030f2-r80
+2026-12-22 17:46(JST) world-pipeline r81 04aa9c1 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-04aa9c1-r81
+2026-12-22 18:10(JST) world-pipeline r82 8289efc 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-8289efc-r82
+2026-12-22 18:25(JST) world-pipeline r83 48a8982 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-48a8982-r83
+2026-12-22 18:40(JST) world-pipeline r84 990c59e 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-990c59e-r84
+2026-12-22 18:41(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-990c59e-r84

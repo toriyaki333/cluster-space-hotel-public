@@ -391,12 +391,14 @@ echo bad.env >> "$W/po.list"
 chk "見張りの --only に悪い物を並べると失敗する" '! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PO" --public --only "$W/po.list" > /dev/null'
 # 2026-12-15 [道具] 指示 20261215125900089「品質下げずに軽量化」: 場所ごとの重さが要約に出る(数字の目標を決めて削るため)
 WG="$W/wg"; mkdir -p "$WG/tools/world" "$WG/docs/debug/floors/2026-12-15-abcdef1-r9"; cp "$REPO/tools/world/world.env" "$WG/tools/world/"; echo ok > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/status.txt"
-printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n重さ(全 1 か所): 描く回数 平均 50・最大 50 / 三角形(光の描き足し込み) 平均 1.00M・最大 1.00M(01) / 光の描き足し 平均 3\n描く回数の内訳(01 入口、多い順): Seats 30・Building 20\nインスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 7・最大 9\nまとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 90・最大 90 / 三角形 平均 4.00M・最大 4.00M(01) / まとめた光の描き足し 平均 40\n' > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"
+printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n重さ(全 1 か所): 描く回数 平均 50・最大 50 / 三角形(光の描き足し込み) 平均 1.00M・最大 1.00M(01) / 光の描き足し 平均 3\n描く回数の内訳(01 入口、多い順): Seats 30・Building 20\nインスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 7・最大 9\nUnity の数え(ProfilerRecorder、Render 1 回ずつ、1 か所): SetPass 平均 40・最大 40(01) / Draw Calls 平均 60・最大 60 / Batches 平均 55・最大 55\nSetPass の見当(計算、描く形の材質の種類の数): 平均 45・最大 45(01)\nまとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 90・最大 90 / 三角形 平均 4.00M・最大 4.00M(01) / まとめた光の描き足し 平均 40\n' > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"
 python3 -I "$REPO/tools/world/summary.py" "$WG" --sha abcdef1 --run 9 --results '{"floors":"success"}' --out "$WG/o" > /dev/null 2>&1
 chk "要約に場所ごとの重さ(描く回数・三角形)の行が出る" 'grep -q "^重さ(見本と比べた全部の場所): 描く回数 平均 50" "$WG/o/summary.md"'
 # 2026-12-15 [道具] 回4: summary.py の「まとめる前」の行で引数の名前 o を上書きし、要約の段が止まった。報告に出る行は全部ここの見本の報告にも入れて通す
 chk "要約に光をまとめる前の重さの行が出る(回4 の要約の段の止まり)" 'grep -q "^  まとめる前の形なら(光ごとに描き足す): 描く回数 平均 90" "$WG/o/summary.md"'
 chk "要約にインスタンシングでまとめた分の行が出る(指示 20261221092700167、描く回数に足さない分を隠さない)" 'grep -q "^  インスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 7・最大 9" "$WG/o/summary.md"'
+chk "要約に SetPass(Unity の数え)の行が出る(指示 20261222120100199、目安 100 回と比べる)" 'grep -q "^  SetPass(Unity の数え): 平均 40・最大 40(01) → 100 以下 済 / Draw Calls 平均 60・最大 60 / Batches 平均 55・最大 55" "$WG/o/summary.md"'
+chk "要約に SetPass の見当(材質の種類)の行が出る(r78 で Unity の数えが読めなかった代わり)" 'grep -q "^  SetPass の見当(計算、描く形の材質の種類): 平均 45・最大 45(01) → 100 以下 済" "$WG/o/summary.md"'
 chk "要約に軽量化の目標の行と描く回数の内訳が出る(指示 00116)" 'grep -q "^軽量化の目標(docs/weight-goals.md): 描く回数 最大 50 → 100 以下 済" "$WG/o/summary.md" && grep -q "^  描く回数の内訳(01 入口、多い順): Seats 30" "$WG/o/summary.md"'
 chk "比べの段(SpaceHotelFloors)が場所ごとの重さを数えて報告に書く" 'grep -q "static Weight Measure(Camera cam)" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs" && grep -q "重さ(全 {ws.Count} か所)" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs"'
 SM="$W/sm"; mkdir -p "$SM/tools/world" "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9" "$SM/docs/debug/floors/2026-12-15-abcdef1-r9"; cp "$REPO/tools/world/world.env" "$SM/tools/world/"
@@ -590,11 +592,17 @@ chk "ブラウザ版の試しはマウスで押す(関数を直接呼んで数�
 chk "BGM: ピアノの録音ならパブリックドメイン・つなぎ目で切れない・3 MB 以下(合成音の間は前の決まり)" 'python3 -I "$REPO/tools/selftest/bgm_check.py" "$REPO" > /dev/null'
 mkdir -p "$W/bg/Assets/SpaceHotel/Audio" "$W/bg/docs/debug/bgm" && printf x > "$W/bg/Assets/SpaceHotel/Audio/bgm_loop.ogg" && printf '{"source":"x","license":"Public domain","seconds":180,"seam_jump":0.3,"edge_rms":0.2,"bytes":1}' > "$W/bg/docs/debug/bgm/bgm_loop.ogg.json"
 chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/bg" > /dev/null'
+# 2026-12-22 指示 20261222202700211: 作曲AI の曲は ai_model とモデルの MIT がそろう時だけ通す(使えない権利の曲を入れない)
+mkdir -p "$W/ba/Assets/SpaceHotel/Audio" "$W/ba/docs/debug/bgm" && printf x > "$W/ba/Assets/SpaceHotel/Audio/bgm_loop.ogg" && printf '{"source":"x","ai_model":"m","license":"CC BY-NC","seconds":87,"seam_jump":0,"edge_rms":0,"bytes":1}' > "$W/ba/docs/debug/bgm/bgm_loop.ogg.json"
+chk "わざと作曲AI の曲を使えない権利(CC BY-NC)にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/ba" > /dev/null' 
 # 2026-12-22 指示 20261222081800195 の作業中のミス: 予約表の行を素の git push で送り、main の selftest が落ちた。pre-push が push.sh の印の無い push を止める
 chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push.sh"'
 # 2026-12-22 指示 20261222081800195 の作業中のミス: シェーダーの道具だけ直して書き出しを回し、動きの記録がずれて 06 の色の差が変わり、まとめ方のせいと読み違えた
 chk "書き出しの元が前と同じなら Data は前のまま・元が変われば書き出し直した物(keep_data.sh を本当に動かす)" 'sh "$REPO/tools/selftest/keep_data_test.sh" "$REPO" && grep -q "keep_data.sh" "$REPO/.github/workflows/export-scene.yml"'
 chk "道具(push.sh・予約表の待ち wait.sh)が自分の出力を中で rtk に通し、RTK が無ければ止まる(にせの rtk で本当に動かす。指示 20261222081800195)" 'sh "$REPO/tools/selftest/rtk_out_test.sh"'
+chk "全部の draw を回す所(foreach (var d in S.draws))で材質を S.mats[d.m] と直に読まない(床の鏡 k=4 は材質の番号が無く r67 が止まった。MatOf を使う)" '! grep -n "foreach (var d in S.draws)" "$REPO"/Assets/SpaceHotel/Editor/*.cs | grep -q "S.mats\[d.m\]"'
+chk "材質のシェーダーを差し替える行(.shader =)は同じ行で描く順(renderQueue)を残す(差し替えで既定に戻り、r71 で足し合わせの光が消えた見当。Unity の課題 selecting shader for a material resets custom render queue)" '! grep -n "\.shader = " "$REPO"/Assets/SpaceHotel/Editor/*.cs | grep -v "renderQueue" | grep -q .'
+chk "遠くの粗い形(Decimate)は元の形ごとに1つだけ作る(置き場所ごとに作るとインスタンシングが効かず r75 で描く回数 214→352)" '! grep -n "= Decimate(" "$REPO"/Assets/SpaceHotel/Editor/*.cs | grep -v "FarMesh\[" | grep -q .'
 # 2026-12-22 指示 20261222120100199: 本人が画で決めた場所の色の差は「見た目よい:指示番号:場所=数」で許す(見せた数まで)。無ければ今までどおり捨てる
 LK="$W/lk"; mkdir -p "$LK/a" "$LK/b"; LV='"cluster": {"windows": {"mb": 42.0}}'
 printf '{"ok": true, "views": {"06": {"floor": "1F", "name": "x", "shape": 0.9, "color": 6.2, "light": 0, "cells": 0}, "07": {"floor": "1F", "name": "y", "shape": 0.9, "color": 5.5, "light": 0, "cells": 0}}, %s}' "$LV" > "$LK/a/summary.json"
@@ -652,6 +660,12 @@ chk "偽の Unity が残っていない" '[ "$(leftovers)" = 0 ]'
 rm -f /tmp/keep_unity_run.??????; [ -n "${KEEP_W:-}" ] || rm -rf "$W"
 el=$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.0f", b-a}')
 # 2026-12-13: 合格でも 58 秒かかっていて、印が外れず毎回 30 秒待つ不具合を隠していた。いつもは約 17 秒なので 45 秒を超えたら失敗にする
+# 2026-12-22 指示 20261222120100199(軽量化 V): vert だけで使う数1つは頂点(ex.y)から読める形にし、frag でも使う数は今のまま(frag には頂点の値が届かない)
+UPT=$(mktemp -d); printf '%s' '[{"vs":"uniform float time;uniform float H;uniform float K;varying float vf;void main(){vec3 p=position;p.y=H*K;vf=1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}","fs":"uniform float K;varying float vf;void main(){gl_FragColor=vec4(vf*K);}"}]' > "$UPT/p.json"
+python3 tools/export/gen_shaders.py "$UPT/p.json" "$UPT" >/dev/null 2>&1
+chk "自作シェーダーの vert だけの数を頂点から読める(_UPV_H と ex.y)・frag でも使う数は材質のまま" 'grep -q "_UPV_H>.5) UPV1_=v.ex.y" "$UPT/G0.shader" && grep -q "#define K K_" "$UPT/G0.shader" && ! grep -q "_UPV_K" "$UPT/G0.shader"'
+chk "Builder が V で値を頂点の ex.y に入れ、まとめた材質に _UPV_ を立てる" '[ $(grep -c "UpvVal(m)" Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs) -ge 2 ] && grep -q "SetFloat(\"_UPV_\" + UpvName(m), 1)" Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs'
+rm -rf "$UPT"
 # 2026-12-22 指示 20261222120100199: 見張りが 243 個に増え、待ちの無いままいつも 44〜47 秒になった(遅い上位は古い Muse の run.sh の試し 2.2 秒×2・privacy_guard 3 回 5.5 秒)。
 #   見つけたいのは隠れた 30 秒の待ち(合格でも 58 秒だった 12-13 の形)なので、いつもの約 45 秒 + 15 秒の 60 秒で止める(30 秒の待ちが入れば 75 秒前後で必ず落ちる)
 chk "自己テスト全体が 60 秒以内(${el} 秒。長いのは待ちが隠れている印)" '[ "$el" -le 60 ]'

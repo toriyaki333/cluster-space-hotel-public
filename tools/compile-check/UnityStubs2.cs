@@ -50,7 +50,7 @@ namespace UnityEditor { public partial class AnimationClipSettings{ public float
 // 2026-12-15 [色] cluster に上げる前の確かめ(tools/ci/SpaceHotelCluster.cs。名前空間は ScriptReference の EditorSceneManager.NewScene のとおり)
 namespace UnityEditor.SceneManagement { public enum NewSceneSetup{EmptyScene=0,DefaultGameObjects=1} public enum NewSceneMode{Single=0,Additive=1} }
 // 2026-12-15 [色] cluster に上げる(tools/ci/SpaceHotelClusterUpload.cs。BuildTarget は UnityEditor。値は ScriptReference の BuildTarget)
-namespace UnityEditor { public enum BuildTarget{StandaloneOSX=2,StandaloneWindows=5,iOS=9,Android=13} }
+namespace UnityEditor { public enum BuildTarget{StandaloneOSX=2,StandaloneWindows=5,iOS=9,Android=13,StandaloneLinux64=24} }
 // 2026-12-15 [色] BGM(SpaceHotelBuilder.BuildAudio、指示 20261215081600066)。名前空間は ScriptReference の AudioSource・AudioClipLoadType(UnityEngine)、AudioImporter・AudioImporterSampleSettings(UnityEditor)
 namespace UnityEngine { public class AudioClip:Object{ public float length; } public class AudioSource:Behaviour{ public AudioClip clip; public bool loop, playOnAwake; public float spatialBlend, volume; } public enum AudioClipLoadType{DecompressOnLoad=0,CompressedInMemory=1,Streaming=2} }
 namespace UnityEditor { public struct AudioImporterSampleSettings{ public UnityEngine.AudioClipLoadType loadType; } public class AudioImporter:AssetImporter{ public AudioImporterSampleSettings defaultSampleSettings; } }
@@ -86,3 +86,15 @@ namespace UnityEditor { public partial class SerializedProperty{ public string[]
 namespace UnityEngine { public partial class Transform{ public Vector3 right; } }
 // 2026-12-21 同じ形のモデルを置き場所ごとに描く(Builder の InstTRS・PlaceInstances)。Unity の本当の名前空間は UnityEngine(ScriptReference の Matrix4x4・Vector4・Material)
 namespace UnityEngine { public partial struct Matrix4x4 { public Vector4 GetColumn(int i)=>default(Vector4); public static Matrix4x4 Scale(Vector3 v)=>default(Matrix4x4); public static Matrix4x4 TRS(Vector3 p,Quaternion q,Vector3 s)=>default(Matrix4x4); } public partial struct Vector4 { public static implicit operator Vector3(Vector4 v)=>default(Vector3); } public partial class Material { public bool enableInstancing; } public partial struct Quaternion { public static Quaternion identity; } public partial class Object { public int GetInstanceID()=>0; } }
+// 2026-12-22 軽量化 X: 絵の束(Texture2DArray)
+namespace UnityEngine { public partial class Texture2DArray : Texture { public Texture2DArray(int w, int h, int d, TextureFormat f, bool mip, bool linear) {} public string name; public TextureWrapMode wrapModeU, wrapModeV; public FilterMode filterMode; public int anisoLevel; public void SetPixels32(Color32[] c, int slice, int mip) {} public void Apply(bool mip, bool nolonger) {} } }
+// 2026-12-22 軽量化 O: 壁の向こうを描かない(オクルージョンカリング)の焼き込み
+namespace UnityEditor { public static class StaticOcclusionCulling { public static float smallestOccluder, smallestHole, backfaceThreshold; public static bool Compute() => true; } }
+// 2026-12-22 軽量化の試し D・R: 遠くで消す・粗い形(LODGroup)
+namespace UnityEngine { public struct LOD { public LOD(float h, Renderer[] r) {} } public class LODGroup : Component { public void SetLODs(LOD[] l) {} public void RecalculateBounds() {} } public struct Vector3Int { public Vector3Int(int x, int y, int z) {} } public partial class Mesh { public Vector3[] normals; public Color[] colors; public void GetUVs(int ch, System.Collections.Generic.List<Vector4> u) {} } }
+// 2026-12-22 SetPass の数え(ProfilerRecorder)
+namespace Unity.Profiling { public enum ProfilerCategoryEnum { } public struct ProfilerCategory { public static ProfilerCategory Render; } public struct ProfilerRecorder : System.IDisposable { public static ProfilerRecorder StartNew(ProfilerCategory c, string n) => default(ProfilerRecorder); public bool Valid; public long CurrentValue; public long LastValue; public void Dispose() {} } }
+// 2026-12-22 SetPass の試しのプレイヤー(SpaceHotelProbe)
+namespace UnityEditor { public enum BuildOptions { None = 0 } public struct BuildPlayerOptions { public string[] scenes; public string locationPathName; public BuildTarget target; public BuildOptions options; public string[] extraScriptingDefines; } public static class BuildPipeline { public static UnityEditor.Build.Reporting.BuildReport BuildPlayer(BuildPlayerOptions o) => null; } }
+namespace UnityEditor.Build.Reporting { public enum BuildResult { Unknown, Succeeded, Failed, Cancelled } public struct BuildSummary { public BuildResult result; public int totalErrors; } public struct BuildStepMessage { public UnityEngine.LogType type; public string content; } public struct BuildStep { public BuildStepMessage[] messages; } public class BuildReport { public BuildSummary summary; public BuildStep[] steps; } }
+namespace UnityEngine { public enum LogType { Error = 0, Assert = 1, Warning = 2, Log = 3, Exception = 4 } }

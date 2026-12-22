@@ -2,6 +2,7 @@
 Shader "SpaceHotel/G18" {
  Properties {
   H_ ("H", Float) = 0
+  _UPV_H ("H per vertex (ex.y)", Float) = 0
   _MR0 ("m0", Vector) = (1,0,0,0)
   _MR1 ("m1", Vector) = (0,1,0,0)
   _MR2 ("m2", Vector) = (0,0,1,0)
@@ -43,8 +44,8 @@ float4x4 MV_(){return mul(VIEW3_(),M3_());}
 float _SHFixT;   // 比べの時だけ Diag が時刻を止める(0 のままなら本番どおり _Time.y)。見本の画は時刻 10 秒で撮る(make_site.py)
 #define time (_SHFixT>0?_SHFixT:_Time.y)
 
-float H_;
-#define H H_
+float H_; float _UPV_H; static float UPV1_=0;
+#define H (_UPV_H>.5?UPV1_:H_)
 
 struct appdata { float4 vertex:POSITION; float2 uv:TEXCOORD0; float4 lp:TEXCOORD2; float4 ln:TEXCOORD3; float4 ex:TEXCOORD4; float4 mr0:TEXCOORD5; float4 mr1:TEXCOORD6; float4 mr2:TEXCOORD7; };
 struct v2f {
@@ -55,6 +56,7 @@ struct v2f {
 
 v2f vert(appdata v) {
   if(_MRV>.5) MRV_=float4x4(v.mr0,v.mr1,v.mr2,float4(0,0,0,1));
+  if(_UPV_H>.5) UPV1_=v.ex.y;
   v2f OUT_; float3 position=v.lp.xyz; float3 normal=v.ln.xyz; float2 uv=v.uv; float seedA=v.ex.x; float seed=v.ex.x;
   float4 gl_Position=0; float gl_PointSize=1;
   float vf=(float)0;
