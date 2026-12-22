@@ -41,6 +41,14 @@ def ok_band(b):
     if b["presence_db"] < PRESENCE_MIN: bad.append(f"こもり 2〜4 kHz {b['presence_db']} dB < 下限 {PRESENCE_MIN}")
     return bad
 
+def world_bgm_ok(path, repo):
+    """聞き比べ用に、関門を通らない元の曲をページに載せてよいか: 今ワールドに入っている曲(Assets/SpaceHotel/Audio/bgm_loop.ogg)と同じ中身の時だけ
+    (2026-12-22 指示 20261222222400214 本人「1から作ったやつと比べたい」)。mp3 なら隣の ogg で比べる"""
+    import hashlib, os
+    h = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+    ogg = os.path.splitext(path)[0] + ".ogg"; w = os.path.join(repo, "Assets/SpaceHotel/Audio/bgm_loop.ogg")
+    return os.path.exists(ogg) and os.path.exists(w) and h(ogg) == h(w)
+
 def ok(m, ref):
     bad = []
     if m["hi2k_pct"] > ref["hi2k_pct"]: bad.append(f"高い音(2 kHz 以上) {m['hi2k_pct']}% > 元 {ref['hi2k_pct']}%")

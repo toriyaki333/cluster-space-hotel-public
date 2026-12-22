@@ -26,4 +26,8 @@ grep -q "^from soften import soften" tools/bgm/ai_generate.py || { echo "失敗:
 grep -q "m, bad = soften(raw" tools/bgm/ai_generate.py || { echo "失敗: 作曲AIの出力を soften に通さず測っている"; exit 1; }
 grep -q "音色の手本 .* がこもっている" tools/bgm/ai_generate.py || { echo "失敗: 作曲AIの道具が暗い手本を止めない"; exit 1; }
 grep -q 'startswith("ai_"): b = band_peaks(p)' tools/bgm/page_gate.py || { echo "失敗: ページの関門が作曲AIの曲を見ていない"; exit 1; }
+python3 -c "
+import sys; sys.path.insert(0,'tools/bgm'); from loudness import world_bgm_ok
+assert not world_bgm_ok('docs/bgm/ai/quiet/ai_lounge_quiet.mp3', '.'), '今ワールドに無い曲を聞き比べ用に通してしまう'" || exit 1
+grep -q 'if now and not world_bgm_ok' tools/bgm/page_gate.py || { echo "失敗: ページの関門が聞き比べ用の曲をワールドの曲と照らしていない"; exit 1; }
 rm -rf "$T"; echo "合格: 作曲AIの曲の高い音の見張り"

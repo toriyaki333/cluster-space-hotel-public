@@ -4,12 +4,15 @@
 #   出力: <出力フォルダ>/index.html・載せた mp3 の写し・gate.json(全部の数と、載せた/外した理由)
 import html, json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from loudness import measure, ok, band_peaks, ok_band
+from loudness import measure, ok, band_peaks, ok_band, world_bgm_ok
 ref_p, out, title = sys.argv[1], sys.argv[2], sys.argv[3]; os.makedirs(out, exist_ok=True)
 ref = measure(ref_p); rows, res = [], {"元の候補": {"file": os.path.basename(ref_p), **ref}}
 for a in sys.argv[4:]:
+    now = a.startswith("now:"); a = a[4:] if now else a   # now:<mp3>=見出し は今ワールドに入っている曲を聞き比べ用に載せる(00214)。中身が違えば止める
     p, label = a.split("=", 1); m = measure(p); bad = ok(m, ref); name = os.path.basename(p)
-    if name.startswith("ai_"): b = band_peaks(p); m.update(b); bad += ok_band(b)  # 作曲AIの曲は高い音の山も見る(00212)
+    if now and not world_bgm_ok(p, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))): sys.exit(f"止める: {name} は今ワールドに入っている曲と中身が違うので、聞き比べ用には載せない")
+    if now: label = "今ワールドに入っている曲(比べる用、手を加えていない元)：" + label
+    elif name.startswith("ai_"): b = band_peaks(p); m.update(b); bad += ok_band(b)  # 作曲AIの曲は高い音の山も見る(00212)
     res[name] = {**m, "label": label, "載せた": not bad, "外した理由": bad}
     print(("載せる " if not bad else "外す   ") + f"{name}: {m}" + (f" ← {' / '.join(bad)}" if bad else ""))
     if bad: continue
