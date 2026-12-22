@@ -608,3 +608,4 @@
 - 2026-12-22 14:13 [軽量化] 指示 20261222120100199 の作業中のミス: X(絵の束)でシェーダーを差し替え、描く順(renderQueue)が既定に戻った見当。r71 は描く回数 最大 249→219 だが 1F バーの色の差 07 5.5→15.8 などで捨てられた。なぜ: 差し替えで描く順が戻る Unity の動き(課題 selecting shader for a material resets custom render queue)を確かめずに書いた。記録: claude.ai メモリ world-making.md。仕組み: selftest「.shader = の行は同じ行で renderQueue を残す」。やり直し: 描く順を残して積み直す。確かめ: 古い候補で見張りが当たる
 - 2026-12-22 14:13 [軽量化] X の直し: シェーダーを差し替える時に描く順(renderQueue)を残す。確かめ: 未確かめ(予約表で回す)
 - 2026-12-22 14:14 [軽量化] 予約表に X の積み直しを積んだ。確かめ: 未確かめ
+- 2026-12-22 14:25 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-527e7ba-r72。確かめ: docs/debug/pipeline/2026-12-22-527e7ba-r72/judge.txt
