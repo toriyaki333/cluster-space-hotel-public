@@ -1,6 +1,7 @@
 # cluster-space-hotel(Claude 向けの決まり)
 
 ## 最初に(2026-12-15 指示 20261215122900083 ユーザー「最高効率でやる仕組みの開発から始めなかったのはミス」)
+- 総点検(全階の当たり判定・めり込み・浮き・面・動き・扉・外へ出られる所)は `tools/inspect/run.env` を書き換えて main に push → `docs/debug/inspect/<最新>/inspect.md` を読む。直しの push が止まったら inspect_gate.py の出力どおり commit に一覧の行か「本人の写真」を書く 〔案内〕
 - **ワールド制作の最適化には「決まりを機械的な仕組みで必ず守らせること」も入る。再発防止は全部仕組みで止め、記録の行に頼らない。まず `docs/mechanism-catalog.md`(仕組み図鑑)から型を選ぶ。決まりの行には必ず終わりに〔止め: ファイル〕〔人の判断: 理由〕〔案内〕のどれかを付ける。ルールの仕組み化の続きは非公開側の `docs/rules-gates.md` から**(2026-12-21 指示 20261221124000172・00173 本人「ルールに書いたやつ全部仕組み化すればええやん」「機械的な仕組み図鑑をギットハブにつくらんかい」) 〔止め: tools/selftest/rules_gate_check.py〕
 - **新しいワールド・新しい依頼は、手で回す前に道具(`.github/workflows/world-pipeline.yml`)から始める。** 回すのは `tools/world/run.env` の push 1回、読むのは `docs/debug/pipeline/*/summary.md` 1枚だけ。くり返す作業を手で回していたら止めて、先に流れに入れる。手順は `docs/new-world.md`、工程と目標は `docs/world-pipeline.md`(selftest の pipeline_first が、流れにも「流れの外」にも無いブラウザ・Unity の手順で失敗する)。 〔止め: tools/selftest/pipeline_first.py〕
 

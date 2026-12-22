@@ -510,6 +510,8 @@ chk "上げる回が予約表の組み立て物を使うのは、取り込みで
 chk "予約表が軽い道の段・階を使い、採否が変わった階だけ相手と比べる" 'grep -q "steps.r.outputs.steps" "$REPO/.github/workflows/world-queue.yml" && grep -q "floors: .\${{ needs.pick.outputs.floors }}" "$REPO/.github/workflows/world-queue.yml" && grep -q "JUDGE_FLOORS" "$REPO/tools/world/judge.py"'
 # 2026-12-21 指示 20261221124000172・00174(決まりの仕組み化・無駄を機械で見つける)
 chk "予約表が同じ指示の直しの3回目を「見直し:」無しで回さない(「違う」が2回続いたらやり方を見直す)" 'sh "$REPO/tools/selftest/queue_redo_test.sh" "$REPO" > /dev/null'
+# 2026-12-23 指示 20261223071400230: 全階の点検は総点検バッチ(Unity の batchmode)で回し、一覧と全部の行を docs/debug/inspect に置く
+chk "総点検バッチ: inspect.yml が SpaceHotelInspect.RunCi を回し、inspect.md と inspect_all.tsv を docs/debug/inspect に置く" 'grep -q "SpaceHotel.SpaceHotelInspect.RunCi" "$REPO/.github/workflows/inspect.yml" && grep -q "inspect_all.tsv" "$REPO/.github/workflows/inspect.yml" && grep -q "docs/debug/inspect/" "$REPO/.github/workflows/inspect.yml" && grep -q "tools/inspect/run.env" "$REPO/.github/workflows/inspect.yml" && grep -q "\*.tsv" "$REPO/tools/ci/unity_diag.sh" && grep -q "public static void RunCi" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs"'
 # 2026-12-23 指示 20261223071400230 本人「機械的な再発防止しろ」: 見た目・当たり判定・家具の直しは総点検の一覧の行か「本人の写真」が無いと push.sh が止める。わざと違反して止まるか確かめる
 chk "直しの commit が総点検の一覧に結びつかない・一覧が古いと push.sh が止める(inspect_gate_test.sh)" 'sh "$REPO/tools/selftest/inspect_gate_test.sh" > "$W/ig.txt" 2>&1 && grep -q "inspect_gate.py" "$REPO/tools/selftest/push.sh" || { cat "$W/ig.txt"; false; }'
 chk "無駄を見つける道具(waste.py)が長くなった段・やり直し・同じ確かめの2回目を出し、3 つ以上で止める・手で探した回数を数える" 'sh "$REPO/tools/selftest/waste_test.sh" "$REPO" > /dev/null && grep -q "waste.py" "$REPO/.github/workflows/world-queue.yml" && grep -q "STOP" "$REPO/.github/workflows/world-queue.yml"'

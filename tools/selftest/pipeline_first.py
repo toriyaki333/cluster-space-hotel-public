@@ -7,6 +7,7 @@
 import re, sys, pathlib
 R = pathlib.Path(sys.argv[1]); W = R / ".github/workflows"; bad = []
 OUTSIDE = {  # 流れの外に置く手順と理由
+    "inspect.yml": "仕上げの総点検(全階を数えて一覧1枚)。run.env の push で回し、直しの commit は一覧の行に結びつける(inspect_gate.py、指示 20261223071400230)",
     "setpass-probe.yml": "本当の SetPass を試しのプレイヤーで測る調べ(エディタの Render では Unity の数えが増えない、予約表 r78)。probe.env の push で回す",
     "cluster-upload.yml": "上げるはユーザーの「上げて」の後に upload.env の push だけで動く(cluster_upload_guard)",
     "unity-diag.yml": "1F の見た目の試し(diag.env の版ごとの調べ)。流れの比べは floors",

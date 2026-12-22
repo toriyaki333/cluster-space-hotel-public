@@ -131,7 +131,7 @@ CI_OUT="$OUT" timeout "${CI_UNITY_TIMEOUT:-2400}" "$UNITY" $Q -projectPath "$P" 
 lap "Unity で撮る(起動・取り込み・作る・撮る)"
 D="$SS/${CI_RESULT:-Unity_1F_diag}"
 if [ ! -f "$SS/run_diag_done.txt" ] || [ ! -f "$D/$REP" ]; then status "終わりの印か $REP がありません(unity_tail.txt)"; exit 6; fi
-cp "$D/$REP" "$OUT/"; cp "$D"/*.jpg "$OUT/" 2>/dev/null || true
+cp "$D/$REP" "$OUT/"; cp "$D"/*.jpg "$OUT/" 2>/dev/null || true; cp "$D"/*.tsv "$OUT/" 2>/dev/null || true   # 2026-12-23 総点検の全部の行(inspect_all.tsv)
 cp "$D"/*_hdr.f16.gz "$OUT/" 2>/dev/null || true   # v43: 後処理の前の HDR(Diag の SET hdr=1)
 if [ -n "${CI_OK_GREP:-}" ] && ! grep -qF -- "$CI_OK_GREP" "$D/$REP"; then status "ng($REP に「$CI_OK_GREP」が無い)"; exit 7; fi
 status "ok"
