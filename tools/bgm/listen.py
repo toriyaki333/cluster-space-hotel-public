@@ -18,7 +18,7 @@ def make(d, title="宇宙ホテルの BGM(聞く用)", to=None):
     rows = []
     for f in oggs:
         base = f[:-4]; mp3 = base + ".mp3"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(d, f), "-ac", "2", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "128k", os.path.join(to, mp3)], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(d, f), "-ac", "2", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", os.environ.get("LISTEN_BITRATE", "128k"), os.path.join(to, mp3)], check=True)
         jp = next((x for x in (os.path.join(d, f + ".json"), os.path.join(to, "..", f + ".json")) if os.path.exists(x)), ""); label = names.get(base) or (json.load(open(jp, encoding="utf-8")).get("name") if jp else "") or base
         rows.append(f'<section><h2>{html.escape(label)}</h2><audio controls preload="none" src="{html.escape(mp3)}"></audio></section>')
     page = ('<!DOCTYPE html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'

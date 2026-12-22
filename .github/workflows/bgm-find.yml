@@ -1,0 +1,31 @@
+# 曲の本物の演奏の録音とロビーの空気の音を、使ってよい条件の物だけ探して取り、聞く用の mp3(256k)と表を docs/bgm/found に置く
+# (2026-12-22 指示 20261222135700205 本人「生演奏みたいな音質がいい」「ホテルのロビーっぽくしてくれ」)。作業のブランチへの push で回り、結果は同じブランチへ
+name: bgm-find
+on:
+  push:
+    branches: ['claude/**']
+    paths: [tools/bgm/find_recordings.py, .github/workflows/bgm-find.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 道具
+        run: sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null && python3 -m pip install -q --break-system-packages numpy && python3 -c "import numpy"
+      - name: 探して取る
+        run: |
+          set -o pipefail
+          mkdir -p docs/bgm/found
+          LISTEN_BITRATE=256k python3 tools/bgm/find_recordings.py docs/bgm/found | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: push(同じブランチへ)
+        if: always()
+        run: |
+          git config user.name "bgm-find (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/bgm/found; git commit -q -m "本物の演奏の録音とロビーの空気の音の候補(GitHub Actions、指示 20261222135700205) [skip ci]" || exit 0
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
