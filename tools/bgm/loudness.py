@@ -11,6 +11,15 @@ import re, subprocess
 #   最初の線(4〜8 kHz・8〜16 kHz を 20〜500 Hz と比べる)は、ウッドベースのあるトリオほど低い帯が大きく出て暗いと出る形で、
 #     中の帯と比べると高い帯が月の光と同じ(4〜8 kHz -48.0、月の光 -46.8)の作り直し B を止めてしまった(2026-12-22 00213 の作業中のミス)ので替えた。
 TONE_MAX, PRESENCE_MIN = 22.7, -33.0
+# 音の大きさ(2026-12-23 指示 20261223062000217 本人「音うるさない？音圧？がでかい」「耳痛いわ」: 音割れ 0 だけ見て、全体の大きさと強弱の潰れを測らず、
+#   元の候補(月の光 -15.2 LUFS)に 2 dB 下でそろえていた。BGM は静かに): 全体の大きさ -20 LUFS より大きい・強弱の幅(LRA)5 LU 未満は止める。
+#   LRA の下限 5 は、聞いた本物の録音 5 つ(月の光 6.4・ジムノペディ 7.2・ノクターン 7.1・フェルト 10.9・アンビエント 5.9)の一番小さい値より少し下。
+#   作り直し E は 2.8、E に響きを足した物は 3.8・2.7(潰れて聞こえる見当)。そろえる先は -23 LUFS・一瞬の最大 -3 dBTP(音量を下げるだけ、持ち上げない・潰さない)
+LUFS_MAX, LRA_MIN, TARGET_LUFS, TARGET_PEAK = -20.0, 5.0, -23.0, -3.0
+
+def level_gain(m):
+    """そろえる先までの音量の差(dB)。下げるだけ(0 より大きくしない)で、リミッターは使わない"""
+    return min(0.0, TARGET_LUFS - m["lufs"], TARGET_PEAK - m["true_peak_db"])
 import numpy as np
 SR = 44100
 
@@ -35,10 +44,12 @@ def band_peaks(path):
     e = P.sum(1); A = P[e > e.max() * 1e-4].mean(0); db = lambda a, b: 10 * np.log10(A[(fr >= a) & (fr < b)].mean() + 1e-20)
     return {"tone_db": round(float(r[i]), 1), "tone_hz": int(np.fft.rfftfreq(8192, 1 / SR)[sel][i]), "presence_db": round(float(db(2000, 4000) - db(500, 1000)), 1)}
 
-def ok_band(b):
+def ok_band(b, skip_presence=False):
+    """skip_presence: 今ワールドに入っている曲(本人が「いいね」と言った元)をそのまま元にする候補だけ、こもりの線を見ない
+    (2026-12-23 指示 20261223062000216 本人「最初にいいねって言ったやつに対して海っぽくして」。元の曲がこの線より下なので)。キーンの線は見る"""
     bad = []
     if b["tone_db"] > TONE_MAX: bad.append(f"細い高い山(キーン) {b['tone_hz']} Hz {b['tone_db']} dB > 上限 {TONE_MAX}")
-    if b["presence_db"] < PRESENCE_MIN: bad.append(f"こもり 2〜4 kHz {b['presence_db']} dB < 下限 {PRESENCE_MIN}")
+    if b["presence_db"] < PRESENCE_MIN and not skip_presence: bad.append(f"こもり 2〜4 kHz {b['presence_db']} dB < 下限 {PRESENCE_MIN}")
     return bad
 
 def world_bgm_ok(path, repo):
@@ -52,7 +63,8 @@ def world_bgm_ok(path, repo):
 def ok(m, ref):
     bad = []
     if m["hi2k_pct"] > ref["hi2k_pct"]: bad.append(f"高い音(2 kHz 以上) {m['hi2k_pct']}% > 元 {ref['hi2k_pct']}%")
-    if m["lufs"] > ref["lufs"]: bad.append(f"大きさ {m['lufs']} LUFS > 元 {ref['lufs']}")
-    if m["true_peak_db"] > ref["true_peak_db"]: bad.append(f"山 {m['true_peak_db']} dB > 元 {ref['true_peak_db']}")
+    if m["lufs"] > LUFS_MAX: bad.append(f"大きさ {m['lufs']} LUFS > 上限 {LUFS_MAX}(BGM は静かに)")
+    if m["lra"] < LRA_MIN: bad.append(f"強弱の幅 {m['lra']} LU < 下限 {LRA_MIN}(潰れている)")
+    if m["true_peak_db"] > TARGET_PEAK: bad.append(f"一瞬の最大 {m['true_peak_db']} dB > 上限 {TARGET_PEAK}")
     if m["clip"]: bad.append(f"音割れ {m['clip']} か所")
     return bad

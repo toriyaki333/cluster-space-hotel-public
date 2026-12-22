@@ -1,0 +1,145 @@
+{
+ "元の候補": {
+  "file": "clairdelune.ogg",
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_lounge_sea_reverb.mp3": {
+  "lufs": -23.0,
+  "lra": 8.5,
+  "true_peak_db": -7.0,
+  "hi2k_pct": 0.002,
+  "hi5k_pct": 0.0007,
+  "clip": 0,
+  "level_gain_db": 0.0,
+  "tone_db": 22.7,
+  "tone_hz": 1399,
+  "presence_db": -37.9,
+  "label": "2本目＋海っぽさ①：長めの響きと、ゆっくり揺れる重ね（水の揺らぎ）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_lounge_sea_waves.mp3": {
+  "lufs": -23.0,
+  "lra": 5.1,
+  "true_peak_db": -7.8,
+  "hi2k_pct": 0.014,
+  "hi5k_pct": 0.0007,
+  "clip": 0,
+  "level_gain_db": 0.0,
+  "tone_db": 6.4,
+  "tone_hz": 1668,
+  "presence_db": -34.9,
+  "label": "2本目＋海っぽさ②：下に波の音（自分で作った音、曲から 6 dB 下）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_lounge.mp3": {
+  "lufs": -23.0,
+  "lra": 6.3,
+  "true_peak_db": -8.1,
+  "hi2k_pct": 0.004,
+  "hi5k_pct": 0.0008,
+  "clip": 0,
+  "level_gain_db": -5.5,
+  "label": "今ワールドに入っている曲(比べる用、音量だけ下げた)：2本目のラウンジ（テンポ68）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_clear_e_sea_reverb.mp3": {
+  "lufs": -23.0,
+  "lra": 3.8,
+  "true_peak_db": -9.0,
+  "hi2k_pct": 0.082,
+  "hi5k_pct": 0.0175,
+  "clip": 0,
+  "level_gain_db": -5.8,
+  "tone_db": 8.0,
+  "tone_hz": 1399,
+  "presence_db": -26.2,
+  "label": "作り直し E＋響き",
+  "載せた": false,
+  "外した理由": [
+   "強弱の幅 3.8 LU < 下限 5.0(潰れている)"
+  ]
+ },
+ "ai_clear_e_sea_waves.mp3": {
+  "lufs": -23.0,
+  "lra": 2.7,
+  "true_peak_db": -10.4,
+  "hi2k_pct": 0.139,
+  "hi5k_pct": 0.0292,
+  "clip": 0,
+  "level_gain_db": -5.8,
+  "tone_db": 7.5,
+  "tone_hz": 1399,
+  "presence_db": -25.9,
+  "label": "作り直し E＋波",
+  "載せた": false,
+  "外した理由": [
+   "強弱の幅 2.7 LU < 下限 5.0(潰れている)"
+  ]
+ },
+ "ai_clear_e.mp3": {
+  "lufs": -23.0,
+  "lra": 2.8,
+  "true_peak_db": -11.3,
+  "hi2k_pct": 0.15,
+  "hi5k_pct": 0.0317,
+  "clip": 0,
+  "level_gain_db": -5.9,
+  "tone_db": 7.9,
+  "tone_hz": 1399,
+  "presence_db": -25.6,
+  "label": "作り直し E（テンポ52）",
+  "載せた": false,
+  "外した理由": [
+   "強弱の幅 2.8 LU < 下限 5.0(潰れている)"
+  ]
+ },
+ "ai_clear_b.mp3": {
+  "lufs": -23.0,
+  "lra": 6.0,
+  "true_peak_db": -9.1,
+  "hi2k_pct": 0.06,
+  "hi5k_pct": 0.0021,
+  "clip": 0,
+  "level_gain_db": -5.9,
+  "tone_db": 20.9,
+  "tone_hz": 7052,
+  "presence_db": -31.1,
+  "label": "作り直し B（テンポ54）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "felted.mp3": {
+  "lufs": -23.0,
+  "lra": 10.9,
+  "true_peak_db": -11.4,
+  "hi2k_pct": 0.019,
+  "hi5k_pct": 0.003,
+  "clip": 0,
+  "level_gain_db": -5.8,
+  "label": "参考の録音：月の光 フェルトピアノ（Felted Classics・CC BY 3.0）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ambient.mp3": {
+  "lufs": -23.0,
+  "lra": 5.9,
+  "true_peak_db": -4.4,
+  "hi2k_pct": 0.333,
+  "hi5k_pct": 0.0034,
+  "clip": 0,
+  "level_gain_db": -1.8,
+  "label": "参考の録音：月の光 アンビエント編曲（Toby Darling・CC BY 3.0）",
+  "載せた": false,
+  "外した理由": [
+   "高い音(2 kHz 以上) 0.333% > 元 0.332%"
+  ]
+ }
+}

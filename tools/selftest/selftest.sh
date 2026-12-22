@@ -443,11 +443,13 @@ chk "わざと元の絵 3 枚から 1 枚に減らした glb を出すと失敗�
 chk "モデルを塗る道具は元の材質を写して絵を残す(新しい材質を作らない)・try-model が見張りを呼ぶ・CLAUDE.md に決まり" '! grep -q "new THREE.MeshStandardMaterial" "$REPO/tools/models/try_model.js" && grep -q "mt.clone()" "$REPO/tools/models/try_model.js" && grep -q "image_guard.py" "$REPO/.github/workflows/try-model.yml" && grep -q "元のテクスチャを本人に聞かずに外さない" "$REPO/CLAUDE.md"'
 chk "家具の入れ替えは見本と同じ種類から(設定の swap に shapeMatch・道具が見張る・CLAUDE.md に決まり)" 'python3 -I -c "import json,glob,sys;b=[(f,x.get(\"label\")) for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];print(b);sys.exit(1 if b else 0)" "$REPO" > /dev/null && grep -q "shapeMatch" "$REPO/tools/models/add_model.js" && grep -q "見本のその場所の物の形と同じ種類から選ぶ" "$REPO/CLAUDE.md"'
 # 2026-12-20: 行の途中に「// 説明」を差し込み、後ろのコードがコメントに飲まれた(sit.js・SpaceHotelTexImport.cs・add_model.js の3回)
-chk "コメントに飲まれたコードが無い(js・cs・sh)" 'python3 -I "$REPO/tools/selftest/comment_swallow.py" "$REPO" > /dev/null'
+chk "コメントに飲まれたコードが無い(js・cs・sh・py)" 'python3 -I "$REPO/tools/selftest/comment_swallow.py" "$REPO" > /dev/null'
 CS=$(mktemp -d); printf '%s\n' '    imp.maxTextureSize = X;   // 説明 imp.textureCompression = Y; imp.alphaIsTransparency = false;' > "$CS/a.cs"
 chk "わざと行の途中のコメントで設定を飲ませると見つかる(TexImport の形)" '! python3 -I "$REPO/tools/selftest/comment_swallow.py" "$REPO" "$CS/a.cs" > /dev/null'
 printf '%s\n' '  U=$(git diff --name-only)   # 説明; [ -n "$U" ] || return 1' > "$CS/b.sh"
 chk "わざとシェルの行の途中のコメントで判定を飲ませると見つかる(pick.sh の形、指示 20261220223700157)" '! python3 -I "$REPO/tools/selftest/comment_swallow.py" "$REPO" "$CS/b.sh" > /dev/null'
+printf '%s\n' '    m = measure(wav); gain = level_gain(m)   # 説明; ogg = head + ".ogg"' 'from loudness import measure, ok   # 説明, TARGET_LUFS, TARGET_PEAK' > "$CS/c.py"
+chk "わざと Python の行の途中のコメントで代入・import を飲ませると見つかる(sea.py・arrange.py の形、指示 20261223062000217)" '! python3 -I "$REPO/tools/selftest/comment_swallow.py" "$REPO" "$CS/c.py" > /dev/null'
 # 2026-12-21 指示 20261221111600169「7階の椅子も大丈夫？むき」: 椅子の向きの確かめを 2F(dining2f.js)だけに足し、7F(armchair7f.js)・2F のソファ(sofa2f.js)を照らしていなかった。
 #   配布元のモデルを読んで座る所を出す書き出しの道具は、全部 model_front.js で前向きを求めて、外れたら止める(throw)
 chk "モデルを読んで座る所を出す書き出しの道具は全部、前向きを形から確かめて外れたら止める(指示 00169)" 'for f in "$REPO"/tools/export/*.js; do grep -q GLTFLoader "$f" && grep -q "userData.seats" "$f" || continue; grep -q "frontOf(THREE" "$f" && grep -q "throw new Error(.*度" "$f" || { echo "$f"; exit 1; }; done'

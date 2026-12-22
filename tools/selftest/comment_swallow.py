@@ -14,8 +14,20 @@ def scan_sh(p):
         if m and t[:m.start()].strip() and SHCODE.search(t[m.end():]):
             bad.append(f"{p}:{i}: {l.strip()[:120]}")
     return bad
+# 2026-12-23 指示 20261223062000217 の作業中: Python でも sea.py で「gain = …   # 説明; ogg = …」と書き、ogg の代入が飲まれた。
+#   同じ時に arrange.py の import の行の説明の後ろへ名前を足して飲ませた(置き換えの道具の正規表現が行の終わりに足した)。Python も見る
+PYCODE = re.compile(r"(;\s*[A-Za-z_][\w.\[\]\"']*\s*(=|\()|,\s*[A-Z_][A-Z0-9_]+\s*(,|$))")
+def scan_py(p):
+    bad = []
+    for i, l in enumerate(open(p, encoding='utf-8', errors='replace'), 1):
+        t = strip_strings(l); m = re.search(r"\s#", t)
+        if l.lstrip().startswith('#'): continue
+        if m and t[:m.start()].strip() and PYCODE.search(t[m.end():]):
+            bad.append(f"{p}:{i}: {l.strip()[:120]}")
+    return bad
 def scan(p):
     if str(p).endswith('.sh'): return scan_sh(p)
+    if str(p).endswith('.py'): return scan_py(p)
     bad = []
     for i, l in enumerate(open(p, encoding='utf-8', errors='replace'), 1):
         t = strip_strings(l)
@@ -28,7 +40,7 @@ def scan(p):
             bad.append(f"{p}:{i}: {l.strip()[:120]}")
     return bad
 root = pathlib.Path(sys.argv[1])
-files = [pathlib.Path(f) for f in sys.argv[2:]] or [f for g in ('tools/**/*.js', 'templates/**/*.js', 'Assets/SpaceHotel/**/*.cs', 'tools/ci/*.cs', 'tools/**/*.sh') for f in root.glob(g)]
+files = [pathlib.Path(f) for f in sys.argv[2:]] or [f for g in ('tools/**/*.js', 'templates/**/*.js', 'Assets/SpaceHotel/**/*.cs', 'tools/ci/*.cs', 'tools/**/*.sh', 'tools/**/*.py') for f in root.glob(g)]
 bad = [b for f in files for b in scan(f)]
 print('\n'.join(bad) or 'コメントに飲まれたコードは無い')
 sys.exit(1 if bad else 0)

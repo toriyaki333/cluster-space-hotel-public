@@ -5,7 +5,7 @@
 # 使い方(GitHub の機械で): python3 tools/bgm/use_recording.py tools/bgm/use.txt <出力フォルダ>
 import json, os, subprocess, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); R = os.path.dirname(os.path.dirname(HERE))
-from loudness import measure, ok
+from loudness import measure, ok, level_gain
 LST, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); TMP = "/tmp/use"; os.makedirs(TMP, exist_ok=True)
 REFM = measure(os.path.join(R, "docs/bgm/candidates/clairdelune.ogg")); UA = {"User-Agent": "space-hotel-bgm/1.0 (world build tool)"}
 rows, res = [], {"元のピアノ候補": REFM}
@@ -17,7 +17,7 @@ for l in open(LST, encoding="utf-8"):
     for cut in (None, 6000, 4500, 3500, 2800, 2200, 1800, 1500):
         af = "" if cut is None else f"lowpass=f={cut},lowpass=f={cut},"
         eq = os.path.join(TMP, name + "_eq.wav"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af", (af or "anull,").rstrip(","), "-c:a", "pcm_f32le", eq], check=True)
-        m = measure(eq); gain = min(REFM["lufs"] - 2 - m["lufs"], REFM["true_peak_db"] - 1.5 - m["true_peak_db"])
+        m = measure(eq); gain = level_gain(m)
         ogg = os.path.join(TMP, name + ".ogg")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", eq, "-af", f"volume={gain:.2f}dB", "-c:a", "libvorbis", "-q:a", "7", ogg], check=True)
         m = measure(ogg); m["lowpass_hz"] = cut; m["gain_db"] = round(gain, 2); bad = ok(m, REFM); print(name, cut, m, bad)

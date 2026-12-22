@@ -221,7 +221,7 @@ def read_wav(p):
     w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768; return a.reshape(-1, w.getnchannels())
 
 sys.path.insert(0, HERE)
-from loudness import measure, ok   # 聞かせるページの関門(page_gate.py)と同じ物差し
+from loudness import measure, ok, TARGET_LUFS, TARGET_PEAK   # 聞かせるページの関門(page_gate.py)と同じ物差し
 REF = os.path.join(R, "docs/bgm/candidates", NAME + ".ogg")   # 本人が「いいね」と言った元のピアノ候補
 REFM = measure(REF) if os.path.exists(REF) else None
 
@@ -234,7 +234,7 @@ def finish_soft(mix, base, L):
     # ジャズ版の仕上げ: 高い音を落とし(低域通過＋2.5 kHz から上を -4 dB)、音量は伸び縮みさせず 1 つの倍率で、元の候補より 2 dB 小さく・山は元より 1.5 dB 下に。
     # 元の候補より高い音が多ければ低域通過を下げて作り直す(5000 → 1500 Hz)。最後まで超えたら止める
     raw = os.path.join(TMP, base + "_raw.wav"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_f32le", raw], input=mix.tobytes(), check=True)
-    tl, tp = (REFM["lufs"] - 2, REFM["true_peak_db"] - 1.5) if REFM else (-18, -3)
+    tl, tp = TARGET_LUFS, TARGET_PEAK   # BGM は静かに(00217)
     for cut in (5000, 4000, 3200, 2600, 2200, 1800, 1500):
         eq = os.path.join(TMP, base + "_eq.wav"); af = f"lowpass=f={cut},lowpass=f={cut},treble=g=-4:f=2500"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-c:a", "pcm_f32le", eq], check=True)

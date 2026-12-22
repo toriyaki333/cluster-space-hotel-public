@@ -1,0 +1,14 @@
+{
+ "lufs": -23.0,
+ "lra": 8.5,
+ "true_peak_db": -7.0,
+ "hi2k_pct": 0.002,
+ "hi5k_pct": 0.0007,
+ "clip": 0,
+ "tone_db": 22.7,
+ "tone_hz": 1399,
+ "presence_db": -37.9,
+ "gain_db": -1.5,
+ "base_world": true,
+ "外した理由": []
+}
