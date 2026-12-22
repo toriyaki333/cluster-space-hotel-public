@@ -548,3 +548,4 @@
 - 2026-12-22 09:07 [軽量化] 指示 20261222081800195: 3回目を「見直し:」付きで積み直した(同じ指示が2回捨てられた時の止め)
 - 2026-12-22 09:17 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-06efdd1-r55。確かめ: docs/debug/pipeline/2026-12-22-06efdd1-r55/judge.txt
 - 2026-12-22 09:19 [軽量化] 指示 20261222081800195: 4回目(① を外した切り分け)を積んだ
+- 2026-12-22 09:30 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 9 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-22-77e287f-r56。確かめ: docs/debug/pipeline/2026-12-22-77e287f-r56/judge.txt
