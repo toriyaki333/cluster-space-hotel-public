@@ -631,3 +631,4 @@
 - 2026-12-22 15:48 [軽量化] docs/optimizations.md に r74〜r77 の数を足した。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
 - 2026-12-22 15:51 [軽量化] 指示 20261222120100199(コーディネーター「2 で進めて、実機の測りは本人に頼まない」): 要約に SetPass(Unity の数え、ProfilerRecorder の SetPass Calls Count・Draw Calls Count・Batches Count)の行、採否に SetPass 最大が 5% より増えたら捨てる行を足した。selftest に見本の行。確かめ: 手元の selftest・judge.py の試し(80→90 で捨てる)
 - 2026-12-22 15:52 [軽量化] 比べの段(SpaceHotelFloors)が Render 1 回ずつ Unity の数え(SetPass・Draw Calls・Batches)を前後の差で読み、報告に出す。確かめ: 未確かめ(予約表で回す)
+- 2026-12-22 15:53 [軽量化] 予約表に SetPass の数えを積んだ。確かめ: 未確かめ
