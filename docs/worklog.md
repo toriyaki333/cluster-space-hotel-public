@@ -687,3 +687,4 @@
 - 2026-12-23 07:10 [BGM] 00222 cluster「宇宙ホテル(試し)」に ①-b の版を非公開のまま4つ上げた(cluster-upload r8、main 3a58c8f)。確かめ: docs/debug/ci の r8 の cluster_report で Windows 52.9 MB・Mac 52.7 MB・iOS 51.4 MB・Android 52.2 MB・音 bgm_loop 87.0 秒・結果 ok。続けてテスト用にも上げた
 - 2026-12-23 07:20 [2F〜7F] 予約表に扉の階表示の直し(指示 20261223070500223、claude/project-thread-234rox windows export,check,floors)を積んだ。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-23 07:24 [色] 予約表に当たり判定の直し(claude/col-00228、指示 20261223070900227・00228)を入れた。allow.txt に今日の4つの指示の行。結果は未確かめ
+- 2026-12-23 07:23 [道具] 指示 20261223071400230(本人「機械的な再発防止しろ」「今すぐ入れろ」): 見た目・当たり判定・家具の直しの commit に総点検の一覧の行か「本人の写真」が無い・一覧が古いと push.sh が止める(tools/selftest/inspect_gate.py)、関門が止めた「手で探した」記録を push.sh が docs/debug/pipeline/manual-search.tsv に写し waste.py が数える。確かめ: inspect_gate_test.sh 7 個・waste_test.sh が合う

@@ -44,6 +44,19 @@ if [ -z "$CI" ] && [ -z "$RTK_WRAPPED" ]; then
 fi
 unset RTK_WRAPPED   # 自己テストに受け継がせない(r68: 手元だけ印が受け継がれ、GitHub と違う道で自己テストが通った)
 if [ -n "$PUSH_RTK_TEST" ]; then echo "rtk の試し(push しない)"; exit 0; fi
+# 2026-12-23 指示 20261223071400230 本人「機械的な再発防止しろ」「今すぐ入れろ」: 全階の点検は総点検バッチの一覧だけで行う。
+#   (1) 関門(非公開側 tools/gates/search_gate.py)が止めた「手で探した」記録を docs/debug/pipeline/manual-search.tsv に写して一緒に送る(waste.py が数える)
+#   (2) 見た目・当たり判定・家具の直しの commit に総点検の一覧の行か「本人の写真」が無い・一覧が古い時は止める(inspect_gate.py)。GitHub の機械(CI)では見ない
+if [ -z "$CI" ]; then
+  ML=${MANUAL_SEARCH_LOG:-/mnt/project-files/space-hotel/manual-search.tsv}; MT="$REPO/docs/debug/pipeline/manual-search.tsv"
+  if [ -s "$ML" ]; then
+    mkdir -p "$(dirname "$MT")"; [ -f "$MT" ] || printf '日時\t種類\t理由\t会話\t命令\n' > "$MT"
+    N=$(python3 -c 'import sys;a=open(sys.argv[1],encoding="utf-8").read().splitlines();b=set(open(sys.argv[2],encoding="utf-8").read().splitlines());n=[l for l in a if l and l not in b];open(sys.argv[2],"a",encoding="utf-8").write("".join(l+"\n" for l in n));print(len(n))' "$ML" "$MT")
+    if [ "$N" != 0 ]; then git -C "$REPO" add "$MT" && git -C "$REPO" commit -q -m "記録: 関門が止めた「手で探した」$N 回(tools/gates/search_gate.py) [skip ci]" -- "$MT" || { echo "push しない: 手で探した記録を commit できなかった"; exit 1; }; fi
+  fi
+  git -C "$REPO" fetch -q origin main 2>/dev/null
+  python3 "$REPO/tools/selftest/inspect_gate.py" "$REPO" origin/main || exit 1
+fi
 OUT=$(mktemp)
 if ! sh "$REPO/tools/selftest/selftest.sh" > "$OUT" 2>&1; then grep "失敗:" "$OUT"; cp "$OUT" /tmp/selftest_last_fail.log; tail -n 30 "$OUT"; echo "push しない: 自己テストが失敗"; exit 1; fi
 tail -n 1 "$OUT"

@@ -510,7 +510,9 @@ chk "上げる回が予約表の組み立て物を使うのは、取り込みで
 chk "予約表が軽い道の段・階を使い、採否が変わった階だけ相手と比べる" 'grep -q "steps.r.outputs.steps" "$REPO/.github/workflows/world-queue.yml" && grep -q "floors: .\${{ needs.pick.outputs.floors }}" "$REPO/.github/workflows/world-queue.yml" && grep -q "JUDGE_FLOORS" "$REPO/tools/world/judge.py"'
 # 2026-12-21 指示 20261221124000172・00174(決まりの仕組み化・無駄を機械で見つける)
 chk "予約表が同じ指示の直しの3回目を「見直し:」無しで回さない(「違う」が2回続いたらやり方を見直す)" 'sh "$REPO/tools/selftest/queue_redo_test.sh" "$REPO" > /dev/null'
-chk "無駄を見つける道具(waste.py)が長くなった段・やり直し・同じ確かめの2回目を出し、3 つ以上で止める" 'sh "$REPO/tools/selftest/waste_test.sh" "$REPO" > /dev/null && grep -q "waste.py" "$REPO/.github/workflows/world-queue.yml" && grep -q "STOP" "$REPO/.github/workflows/world-queue.yml"'
+# 2026-12-23 指示 20261223071400230 本人「機械的な再発防止しろ」: 見た目・当たり判定・家具の直しは総点検の一覧の行か「本人の写真」が無いと push.sh が止める。わざと違反して止まるか確かめる
+chk "直しの commit が総点検の一覧に結びつかない・一覧が古いと push.sh が止める(inspect_gate_test.sh)" 'sh "$REPO/tools/selftest/inspect_gate_test.sh" > "$W/ig.txt" 2>&1 && grep -q "inspect_gate.py" "$REPO/tools/selftest/push.sh" || { cat "$W/ig.txt"; false; }'
+chk "無駄を見つける道具(waste.py)が長くなった段・やり直し・同じ確かめの2回目を出し、3 つ以上で止める・手で探した回数を数える" 'sh "$REPO/tools/selftest/waste_test.sh" "$REPO" > /dev/null && grep -q "waste.py" "$REPO/.github/workflows/world-queue.yml" && grep -q "STOP" "$REPO/.github/workflows/world-queue.yml"'
 printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"; : > "$W/allow0.txt"; echo "20261221124000172 2099-01-01T00:00 試し" > "$W/allow1.txt"
 chk "push.sh がワールド制作の時間の外で allow.txt に指示が無ければ止める" '! env -u CI PUSH_NOW="1 1300 2026-12-21T13:00" PUSH_ALLOW="$W/allow0.txt" PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/tw.txt" 2>&1 && grep -q "ワールド制作の時間" "$W/tw.txt"'
 chk "push.sh が allow.txt に期限内の指示があれば時間の確かめを通す(その先の RTK で止まる)" '! env -u CI PUSH_NOW="1 1300 2026-12-21T13:00" PUSH_ALLOW="$W/allow1.txt" PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/tw2.txt" 2>&1 && grep -q "RTK が入っていない" "$W/tw2.txt"'

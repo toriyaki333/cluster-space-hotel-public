@@ -7,3 +7,4 @@ docs/worklog.md merge=union
 # ワールドの流れの記録も同じく両方残す(2026-12-15 [道具])
 docs/debug/pipeline/runs.log merge=union
 docs/debug/pipeline/stages.tsv merge=union
+docs/debug/pipeline/manual-search.tsv merge=union

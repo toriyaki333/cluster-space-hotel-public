@@ -1,0 +1,17 @@
+#!/bin/sh
+# tools/selftest/inspect_gate.py の試し(2026-12-23 指示 20261223071400230 本人「機械的な再発防止しろ」)。使い捨ての git で、わざと違反して止まる(1)・正しく書けば通る(0)
+G="$(cd "$(dirname "$0")" && pwd)/inspect_gate.py"; T=$(mktemp -d); F=0; cd "$T" || exit 1
+git init -q --bare o.git && git init -q -b main w && cd w && git config user.email a@b && git config user.name t
+mkdir -p Assets/SpaceHotel/Data tools && echo a > Assets/SpaceHotel/Data/x.json && echo t > tools/t.py && git add -A && git commit -qm base && git remote add origin ../o.git && git push -q origin main && git fetch -q origin
+B0=$(git rev-parse --short HEAD)
+t() { python3 "$G" . origin/main > /dev/null 2>&1; R=$?; if [ "$R" = "$1" ]; then echo "OK   期待$1 実際$R: $2"; else echo "NG   期待$1 実際$R: $2"; F=1; fi; }
+echo t2 > tools/t.py && git commit -qam "道具だけ"; t 0 "直しのファイルを変えない commit は通る"
+echo b > Assets/SpaceHotel/Data/x.json && git commit -qam "床を直した"; t 1 "直しに総点検の行も本人の写真も無い(一覧がまだ無い)"
+git commit -q --amend -m "床を直した(本人の写真 12/23 1F)"; t 0 "本人の写真と書けば一覧が無くても通る"
+git reset -q --soft HEAD~1 && git commit -qm "床を直した 総点検: docs/debug/inspect/2026-12-23-$B0-r1/inspect.md#L5"; t 1 "一覧が木に無い"
+D="docs/debug/inspect/2026-12-23-$B0-r1"; mkdir -p "$D" && printf '1\n2\n3\n4\n5 床の傷\n' > "$D/inspect.md" && git add -A && git commit -q --amend --no-edit; t 0 "一覧の行があれば通る"
+git reset -q --soft HEAD~1 && git commit -qm "床を直した 総点検: $D/inspect.md#L9"; t 1 "一覧に無い行"
+git reset -q --hard origin/main 2>/dev/null || git checkout -q -f origin/main -B main
+echo c > Assets/SpaceHotel/Data/x.json && git commit -qam "ほかのスレッドの直し(本人の写真)" && git push -q origin main && git fetch -q origin
+mkdir -p "$D" && printf '1\n2\n3\n4\n5 床の傷\n' > "$D/inspect.md" && echo d > Assets/SpaceHotel/Data/x.json && git add -A && git commit -qm "床を直した 総点検: $D/inspect.md#L5"; t 1 "一覧の後に main で直しのファイルが変わった(古い一覧)"
+cd /; rm -rf "$T"; [ "$F" = 0 ] && echo "全部OK" || { echo "失敗あり"; exit 1; }
