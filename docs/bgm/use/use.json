@@ -1,0 +1,38 @@
+{
+ "元のピアノ候補": {
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "felted": {
+  "lufs": -17.2,
+  "lra": 10.9,
+  "true_peak_db": -5.6,
+  "hi2k_pct": 0.019,
+  "hi5k_pct": 0.0029,
+  "clip": 0,
+  "lowpass_hz": null,
+  "gain_db": -3.0,
+  "label": "月の光 フェルトピアノの演奏(やわらかく落ち着いた音)",
+  "license": "CC BY 3.0",
+  "credit": "\"Clair de Lune (Debussy)\" Felted Classics, album \"Felted Memories\"(Jamendo 638850, archive.org jamendo-638850), CC BY 3.0 https://creativecommons.org/licenses/by/3.0/",
+  "外した理由": []
+ },
+ "ambient": {
+  "lufs": -21.2,
+  "lra": 5.9,
+  "true_peak_db": -2.6,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0033,
+  "clip": 0,
+  "lowpass_hz": 4500,
+  "gain_db": -2.6,
+  "label": "月の光 アンビエント編曲(包みこむ響き)",
+  "license": "CC BY 3.0",
+  "credit": "\"Claire de Lune Ambient\" Toby Darling(Jamendo 324635, archive.org jamendo-324635), CC BY 3.0 https://creativecommons.org/licenses/by/3.0/",
+  "外した理由": []
+ }
+}
