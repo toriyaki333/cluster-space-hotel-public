@@ -644,3 +644,4 @@
 - 2026-12-22 16:45 [軽量化] SetPass の試しのプレイヤー r1: GitHub でプレイヤーは作れ(74 秒)、xvfb-run と Mesa の OpenGL 4.5(llvmpipe)で起動したが、10 分で数えを書かずに止めた(ソフト描きで遅い見当)。2回目: 場所ごとに書き足す・進みをログに・画面 320x180・待つフレームを 2 に・25 分まで待つ。確かめ: docs/debug/probe/2026-12-22-266e1b2-r1/probe_report.txt
 - 2026-12-22 16:56 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 24 分・Actions 21 分・Claude 0 回・docs/debug/pipeline/2026-12-22-0a030f2-r80。確かめ: docs/debug/pipeline/2026-12-22-0a030f2-r80/judge.txt
 - 2026-12-22 17:29 [軽量化] SetPass の試しのプレイヤー r2: 起動し Unity の数えは有る(SetPass True)が、起動の後フレームが進まず 25 分止まった。前に出ていない画面は止まる見当で、3回目は runInBackground を入れる。確かめ: docs/debug/probe/2026-12-22-24a6e1b-r2/probe_report.txt
+- 2026-12-22 17:31 [軽量化] 予約表に Q を積んだ。確かめ: 未確かめ
