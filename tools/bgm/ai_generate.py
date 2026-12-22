@@ -14,7 +14,7 @@ if not shutil.which("nvidia-smi") and not os.environ.get("ONLY"):
 import numpy as np, torch, soundfile as sf
 from diffusers import AceStepPipeline
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); R = os.path.dirname(os.path.dirname(HERE))
-from loudness import measure, ok
+from loudness import measure, ok, band_peaks, BRIGHT48_MIN, BRIGHT816_MIN
 from soften import soften
 OUT = sys.argv[1]; BUDGET = float(sys.argv[2]) * 60 if len(sys.argv) > 2 else 300 * 60; os.makedirs(OUT, exist_ok=True); T0 = time.time()
 MODEL = "ACE-Step/acestep-v15-xl-turbo-diffusers"
@@ -32,12 +32,25 @@ SONGS = [
      "prompt": "slow lounge jazz piano trio ballad at 52 bpm, sparse and spacious, long pauses between phrases, mellow acoustic grand piano, upright bass with long soft notes, very soft brushed snare swishes, relaxed and elegant late-night hotel lounge, live acoustic recording, " + NEG},
     {"name": "ai_lounge_slower", "title": "作曲AI 5:もっとゆったりラウンジ(テンポ 46、音少なめ)", "ref": "docs/bgm/ai/ai_lounge/ai_lounge.mp3", "bpm": 46, "key": "Db major", "sig": "4", "seed": 2102,
      "prompt": "very slow jazz ballad piano trio at 46 bpm, few notes, gentle and dreamy, warm soft acoustic piano chords, soft upright bass, barely audible brush sweeps, quiet luxury hotel lobby at night, intimate live recording, " + NEG},
+    # 2026-12-22 指示 20261222222100213 本人「なーんかおんしつわるいなぁ」「古いスピーカーから出た音」: 1〜5 は音色の手本に、こもったフェルトピアノの録音
+    #   (またはそれを写した ai_lounge)を渡し、作曲AIがその暗い帯の形を写した見当。手本は渡さず、指示文で澄んだ高音質を頼む。
+    #   段数は公式の turbo の推奨 8 のまま(diffusers の資料「The turbo model is designed for 8 steps」)。
+    {"name": "ai_clear_a", "title": "作り直し A:澄んだ音のラウンジ(テンポ 52、手本なし)", "ref": None, "bpm": 52, "key": "F major", "sig": "4", "seed": 2111,
+     "prompt": "slow lounge jazz piano trio ballad at 52 bpm, high fidelity studio recording, crisp clear grand piano with natural bright tone, warm upright bass, soft brushed drums, wide stereo, spacious and relaxed, elegant luxury hotel lobby at night, " + NEG},
+    {"name": "ai_clear_b", "title": "作り直し B:澄んだ音のラウンジ(テンポ 54、手本なし)", "ref": None, "bpm": 54, "key": "Bb major", "sig": "4", "seed": 2112,
+     "prompt": "smooth jazz piano trio at 54 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
+
 ]
 ONLY, FIX = os.environ.get("ONLY"), float(os.environ.get("DUR", "0"))
 if ONLY: SONGS = [x for x in SONGS if x["name"] == ONLY]; OUT = os.path.join(OUT, ONLY); os.makedirs(OUT, exist_ok=True)
+for s_ in SONGS:   # 暗い(こもった)音色の手本は渡さない(00213)。重い部品を読む前に止める
+    if s_["ref"]:
+        b = band_peaks(os.path.join(R, s_["ref"]))
+        if b["bright48_db"] < BRIGHT48_MIN or b["bright816_db"] < BRIGHT816_MIN: sys.exit(f"止める: 音色の手本 {s_['ref']} がこもっている(4〜8 kHz {b['bright48_db']}・8〜16 kHz {b['bright816_db']} dB)。手本を外すか明るい録音にする")
 torch.set_num_threads(os.cpu_count() or 4)
 pipe = AceStepPipeline.from_pretrained(MODEL, torch_dtype=torch.bfloat16).to("cpu"); print(f"読み込み {time.time() - T0:.0f} 秒")
 def load_ref(p):
+    if p is None: return None
     x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(R, p), "-ac", "2", "-ar", str(pipe.sample_rate), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
     return torch.from_numpy(x.reshape(-1, 2).T.copy())
 def gen(s, dur):

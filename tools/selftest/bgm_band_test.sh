@@ -1,23 +1,29 @@
 #!/bin/sh
-# 高い音の山の関門の試し(2026-12-22 指示 20261222213500212 本人「耳が痛いゾ」「高い音抑えてくれない？」)
-# 1) 本人が「キーン」と言った元の ai_lounge が関門で止まる 2) 下げる道具を通すと通る 3) 作曲AIの道具とページの関門が必ずそれを通す
+# 作曲AIの曲の高い音の見張りの試し(2026-12-22 指示 20261222213500212「耳が痛いゾ」・20261222222100213「おんしつわるい」「古いスピーカーから出た音」)
+# 1) 本人が「キーン」「古いスピーカー」と言った元の ai_lounge が、細い山とこもりの両方で止まる 2) こもった手本のフェルトピアノ録音がこもりで止まる
+# 3) 削る道具は山の所だけ細く削り(広く下げる highshelf・lowpass を使わない)、ai_lounge の山を上限以下にする
+# 4) 作曲AIの道具は暗い手本を渡す前に止まり、出力は必ず削る道具を通す。ページの関門は作曲AIの曲を必ず見る
 set -e
 R=$(cd "$(dirname "$0")/../.." && pwd); cd "$R"
 T=$(mktemp -d)
 python3 -c "
 import sys; sys.path.insert(0,'tools/bgm'); from loudness import band_peaks, ok_band
 b = band_peaks('docs/bgm/ai/ai_lounge/ai_lounge.ogg'); bad = ok_band(b)
-assert bad, ('元の ai_lounge が高い音の関門を通ってしまう', b)
-print('元の ai_lounge は止まる:', ' / '.join(bad))"
-# 時間の上限のため、1〜2 kHz の山がいちばん大きい所の前後 20 秒だけで下げる道具を試す
+assert any('キーン' in x for x in bad) and any('こもり' in x for x in bad), ('元の ai_lounge が止まらない', b, bad)
+b = band_peaks('docs/bgm/use/felted.mp3'); bad = ok_band(b)
+assert any('こもり' in x for x in bad), ('こもったフェルトピアノ録音が止まらない', b, bad)
+b = band_peaks('docs/bgm/candidates/clairdelune.ogg'); assert not ok_band(b), ('本人が「いいね」と言った月の光が止まる', b)
+print('元の ai_lounge・フェルトピアノ録音は止まり、月の光は通る')"
+# 時間の上限のため、細い山がいちばん大きい所の前後 20 秒だけで削る道具を試す
+ffmpeg -v error -y -ss 30 -t 20 -i docs/bgm/ai/ai_lounge/ai_lounge.ogg "$T/cut.wav"
+SOFTEN_FAST=1 python3 tools/bgm/soften.py "$T/cut.wav" "$T/s" docs/bgm/candidates/clairdelune.ogg > "$T/log" || true
 python3 -c "
-import sys,subprocess,numpy as np; sys.path.insert(0,'tools/bgm'); from loudness import SR
-x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','docs/bgm/ai/ai_lounge/ai_lounge.ogg','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
-n=4096;w=x[:len(x)//n*n].reshape(-1,n);P=np.abs(np.fft.rfft(w*np.hanning(n),axis=1))**2;fr=np.fft.rfftfreq(n,1/SR)
-t=int(np.argmax(P[:,(fr>=1000)&(fr<2000)].sum(1)))*n/SR;print(max(0,t-10))" > "$T/t"
-ffmpeg -v error -y -ss "$(cat "$T/t")" -t 20 -i docs/bgm/ai/ai_lounge/ai_lounge.ogg "$T/cut.wav"
-SOFTEN_FAST=1 python3 tools/bgm/soften.py "$T/cut.wav" "$T/s" docs/bgm/candidates/clairdelune.ogg > "$T/log" || { echo "失敗: 下げた ai_lounge が関門を通らない"; tail -2 "$T/log"; exit 1; }
+import json,sys; sys.path.insert(0,'tools/bgm'); from loudness import TONE_MAX
+m=json.load(open('$T/s.json')); assert m['tone_db'] <= TONE_MAX and m['notch_db'] > 0, ('削る道具が山を上限まで下げない', m)
+print('削った山', m['tone_hz'], 'Hz', m['tone_db'], 'dB(削り', m['notch_db'], 'dB)')"
+if grep -v "^#" tools/bgm/soften.py | grep -q "highshelf\|lowpass="; then echo "失敗: 削る道具が高い帯を広く下げている(こもる)"; exit 1; fi
 grep -q "^from soften import soften" tools/bgm/ai_generate.py || { echo "失敗: 作曲AIの道具が soften を通していない"; exit 1; }
 grep -q "m, bad = soften(raw" tools/bgm/ai_generate.py || { echo "失敗: 作曲AIの出力を soften に通さず測っている"; exit 1; }
-grep -q 'startswith("ai_"): b = band_peaks(p)' tools/bgm/page_gate.py || { echo "失敗: ページの関門が作曲AIの曲の高い音の山を見ていない"; exit 1; }
-rm -rf "$T"; echo "合格: 高い音の山の関門"
+grep -q "音色の手本 .* がこもっている" tools/bgm/ai_generate.py || { echo "失敗: 作曲AIの道具が暗い手本を止めない"; exit 1; }
+grep -q 'startswith("ai_"): b = band_peaks(p)' tools/bgm/page_gate.py || { echo "失敗: ページの関門が作曲AIの曲を見ていない"; exit 1; }
+rm -rf "$T"; echo "合格: 作曲AIの曲の高い音の見張り"

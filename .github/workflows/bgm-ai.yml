@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        song: [ai_lounge_slow, ai_lounge_slower]   # 2026-12-22 00210: ラウンジの方向でもっとゆったり(前の 3 本は docs/bgm/ai に済み)
+        song: [ai_clear_a, ai_clear_b]   # 2026-12-22 00213: 手本なしで澄んだ音に作り直し(前の版は docs/bgm/ai に済み)
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
