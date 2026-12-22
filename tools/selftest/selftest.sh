@@ -587,6 +587,7 @@ chk "書き出しの元が前と同じなら Data は前のまま・元が変わ
 chk "道具(push.sh・予約表の待ち wait.sh)が自分の出力を中で rtk に通し、RTK が無ければ止まる(にせの rtk で本当に動かす。指示 20261222081800195)" 'sh "$REPO/tools/selftest/rtk_out_test.sh"'
 chk "全部の draw を回す所(foreach (var d in S.draws))で材質を S.mats[d.m] と直に読まない(床の鏡 k=4 は材質の番号が無く r67 が止まった。MatOf を使う)" '! grep -n "foreach (var d in S.draws)" "$REPO"/Assets/SpaceHotel/Editor/*.cs | grep -q "S.mats\[d.m\]"'
 chk "材質のシェーダーを差し替える行(.shader =)は同じ行で描く順(renderQueue)を残す(差し替えで既定に戻り、r71 で足し合わせの光が消えた見当。Unity の課題 selecting shader for a material resets custom render queue)" '! grep -n "\.shader = " "$REPO"/Assets/SpaceHotel/Editor/*.cs | grep -v "renderQueue" | grep -q .'
+chk "遠くの粗い形(Decimate)は元の形ごとに1つだけ作る(置き場所ごとに作るとインスタンシングが効かず r75 で描く回数 214→352)" '! grep -n "= Decimate(" "$REPO"/Assets/SpaceHotel/Editor/*.cs | grep -v "FarMesh\[" | grep -q .'
 # 2026-12-22 指示 20261222120100199: 本人が画で決めた場所の色の差は「見た目よい:指示番号:場所=数」で許す(見せた数まで)。無ければ今までどおり捨てる
 LK="$W/lk"; mkdir -p "$LK/a" "$LK/b"; LV='"cluster": {"windows": {"mb": 42.0}}'
 printf '{"ok": true, "views": {"06": {"floor": "1F", "name": "x", "shape": 0.9, "color": 6.2, "light": 0, "cells": 0}, "07": {"floor": "1F", "name": "y", "shape": 0.9, "color": 5.5, "light": 0, "cells": 0}}, %s}' "$LV" > "$LK/a/summary.json"
