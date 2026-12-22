@@ -629,3 +629,4 @@
 - 2026-12-22 15:46 [予約表 Actions] claude/project-thread-y05h9f: 済(捨てる)・実測 10 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-22-ecc2d9b-r77。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
 - 2026-12-22 15:47 [軽量化] r77(D 遠くの小物を消す、試しだけ): 描く回数 最大 216→398・平均 115→213(小物を 8 m の升目に分け直した分で増えた)、三角形 最大 2.94→2.78M・平均 2.24→1.97M、01 の形 0.943→0.918。main には入れない。候補を main と同じ DMDEF に戻した。比べ画は共有フォルダ lighten-far。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
 - 2026-12-22 15:48 [軽量化] docs/optimizations.md に r74〜r77 の数を足した。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
+- 2026-12-22 15:51 [軽量化] 指示 20261222120100199(コーディネーター「2 で進めて、実機の測りは本人に頼まない」): 要約に SetPass(Unity の数え、ProfilerRecorder の SetPass Calls Count・Draw Calls Count・Batches Count)の行、採否に SetPass 最大が 5% より増えたら捨てる行を足した。selftest に見本の行。確かめ: 手元の selftest・judge.py の試し(80→90 で捨てる)

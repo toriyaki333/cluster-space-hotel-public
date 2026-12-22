@@ -57,6 +57,10 @@ if fd:
     if m and weight: weight["old"] = {"draws": int(m.group(1)), "draws_max": int(m.group(2)), "tri": float(m.group(3)), "tri_max": float(m.group(4)), "tri_max_at": m.group(5), "fold": int(m.group(6))}
     m = re.search(r"^インスタンシングで1回にまとめた分.*?平均 (\d+)・最大 (\d+)", rep, re.M)   # 2026-12-21 指示 20261221092700167(SpaceHotelFloors の Measure)
     if m and weight: weight["inst"] = {"avg": int(m.group(1)), "max": int(m.group(2))}
+    # 2026-12-22 指示 20261222120100199: Unity の数え(ProfilerRecorder の SetPass・Draw Calls・Batches、SpaceHotelFloors の Render 1 回ずつ)
+    m = re.search(r"^Unity の数え\(ProfilerRecorder[^)]*\): SetPass 平均 (\d+)・最大 (\d+)\((\w+)\) / Draw Calls 平均 (\d+)・最大 (\d+) / Batches 平均 (\d+)・最大 (\d+)", rep, re.M)
+    if m and weight: weight["sp"] = {"avg": int(m.group(1)), "max": int(m.group(2)), "at": m.group(3), "dc": int(m.group(4)), "dc_max": int(m.group(5)), "bt": int(m.group(6)), "bt_max": int(m.group(7))}
+    elif weight and re.search(r"^Unity の数え\(ProfilerRecorder\): 読めない", rep, re.M): weight["sp"] = {"none": 1}
     st = rd(os.path.join(fl, "status.txt")).strip()
     if not st.startswith("ok"): look.append(f"比べ: {st[:60] or '報告なし'} → {os.path.relpath(fl, R)}/")
 
@@ -128,6 +132,9 @@ if views:
         if gd and gt: L.append(f"軽量化の目標(docs/weight-goals.md): 描く回数 最大 {weight['draws_max']} → {gd} 以下 {'済' if weight['draws_max'] <= float(gd) else 'まだ'}・三角形 最大 {weight['tri_max']:.2f}M → {gt}M 以下 {'済' if weight['tri_max'] <= float(gt) else 'まだ'}")
         m2 = re.search(r"^描く回数の内訳\((.*?)\): (.*)$", rep, re.M) if fd else None
         if m2: L.append(f"  描く回数の内訳({m2.group(1)}): {m2.group(2)[:150]}")
+        sp = weight.get("sp")
+        if sp and sp.get("none"): L.append("  SetPass(Unity の数え): 読めない(Render の前後で数が増えない)")
+        elif sp: L.append(f"  SetPass(Unity の数え): 平均 {sp['avg']}・最大 {sp['max']}({sp['at']}) → 100 以下 {'済' if sp['max'] <= 100 else 'まだ'} / Draw Calls 平均 {sp['dc']}・最大 {sp['dc_max']} / Batches 平均 {sp['bt']}・最大 {sp['bt_max']}")
         if weight.get("inst"): L.append(f"  インスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 {weight['inst']['avg']}・最大 {weight['inst']['max']}")
         if weight.get("old"):
             wo = weight["old"]; L.append(f"  まとめる前の形なら(光ごとに描き足す): 描く回数 平均 {wo['draws']}・最大 {wo['draws_max']} / 三角形 平均 {wo['tri']:.2f}M・最大 {wo['tri_max']:.2f}M({wo['tri_max_at']}) / まとめた光の描き足し 平均 {wo['fold']}")
