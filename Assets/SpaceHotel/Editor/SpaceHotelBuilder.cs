@@ -550,8 +550,9 @@ namespace SpaceHotel
                         bool gm = gen && key.Contains("_");   // ④ の鍵だけ "_" を含む(まとめない形は "g" + 番号)
                         G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, key) : MakeMat(d.m, d), gen = gen, colIn = ci, genMerge = gm, pv = ci && PVOK(m) && m.blend == 0 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA") && !key.StartsWith("cT") && !key.StartsWith("cA") && !key.StartsWith("cS") && !key.StartsWith("cK") };
                         if (ci && ArrOK(m) && !key.StartsWith("cK") && !key.StartsWith("cS"))
-                        {   // X: 絵の束から何枚目かを頂点で選ぶ。_MainTex(繰り返し・ずらし・流れ)の値はそのまま使う
-                            G.arr = true; G.mat.shader = Shader.Find("SpaceHotel/BasicArr"); G.mat.SetTexture("_MainArr", GetArr(ArrCls[m.map]));
+                        {   // r71: シェーダーを差し替えると描く順(renderQueue)が既定に戻り、足し合わせの光が空より先に描かれて消えた(05〜07・12 の色の差が悪化)。描く順を残す
+                            // X: 絵の束から何枚目かを頂点で選ぶ。_MainTex(繰り返し・ずらし・流れ)の値はそのまま使う
+                            G.arr = true; int rq = G.mat.renderQueue; G.mat.shader = Shader.Find("SpaceHotel/BasicArr"); G.mat.renderQueue = rq; G.mat.SetTexture("_MainArr", GetArr(ArrCls[m.map]));
                         }
                         if (G.pv) G.mat.SetFloat("_PV", 1);   // ⑥ 金属感・光沢・映り込み・発光は頂点から
                         if (gm) G.mat.SetFloat("_MRV", 1);   // ④ 見本の modelMatrix は頂点から(同じ材質を写した形どうしでは _MR が違うため)
