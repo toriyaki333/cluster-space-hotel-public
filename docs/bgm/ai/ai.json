@@ -1,0 +1,79 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "license": "MIT(text_encoder は Apache 2.0)",
+ "sec_per_audio_sec": 3.5,
+ "元のピアノ候補": {
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_felt": {
+  "title": "作曲AI 1:フェルトピアノ(やわらかい生のピアノ)",
+  "prompt": "solo acoustic grand piano with felt, soft and intimate, slow and calm, gentle impressionist harmony, elegant luxury hotel lobby, warm close-miked live recording, no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine",
+  "bpm": 62,
+  "key": "Db major",
+  "sig": "3",
+  "seed": 2091,
+  "ref": "docs/bgm/use/felted.mp3",
+  "seconds": 177.0,
+  "gen_minutes": 48.5,
+  "measure": {
+   "lufs": -17.9,
+   "lra": 11.1,
+   "true_peak_db": -2.7,
+   "hi2k_pct": 0.011,
+   "hi5k_pct": 0.0003,
+   "clip": 0,
+   "lowpass_hz": null,
+   "gain_db": -1.7
+  },
+  "外した理由": []
+ },
+ "ai_ambient": {
+  "title": "作曲AI 2:アンビエントのピアノ(響きに包まれる)",
+  "prompt": "ambient neoclassical solo piano with long natural reverb, slow and floating, peaceful and refined, quiet hotel lounge at night, live acoustic piano recording, no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine",
+  "bpm": 56,
+  "key": "Eb major",
+  "sig": "4",
+  "seed": 2092,
+  "ref": "docs/bgm/use/ambient.mp3",
+  "seconds": 177.0,
+  "gen_minutes": 49.6,
+  "measure": {
+   "lufs": -21.5,
+   "lra": 10.1,
+   "true_peak_db": -2.7,
+   "hi2k_pct": 0.071,
+   "hi5k_pct": 0.0009,
+   "clip": 0,
+   "lowpass_hz": null,
+   "gain_db": -1.7
+  },
+  "外した理由": []
+ },
+ "ai_lounge": {
+  "title": "作曲AI 3:ラウンジのピアノトリオ(ブラシとウッドベース)",
+  "prompt": "slow lounge jazz piano trio, mellow acoustic grand piano, upright bass, soft brushed drums, relaxed and elegant hotel bar, live acoustic recording, no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine",
+  "bpm": 68,
+  "key": "F major",
+  "sig": "4",
+  "seed": 2093,
+  "ref": "docs/bgm/use/felted.mp3",
+  "seconds": 177.0,
+  "gen_minutes": 49.5,
+  "measure": {
+   "lufs": -17.2,
+   "lra": 5.0,
+   "true_peak_db": -3.5,
+   "hi2k_pct": 0.01,
+   "hi5k_pct": 0.0029,
+   "clip": 0,
+   "lowpass_hz": null,
+   "gain_db": -2.5
+  },
+  "外した理由": []
+ }
+}
