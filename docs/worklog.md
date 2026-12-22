@@ -700,3 +700,4 @@
 - 2026-12-23 07:57 [道具] ミス: 総点検の1回目(r1、docs/debug/inspect/2026-12-23-0754705-r1)が形のデータ geo.bin を gzip と知らずに読んで止まった。なぜ: SpaceHotelBuilder の読み方(Gunzip)を読まずに書いた。記録: この行。仕組み: SpaceHotelInspect は gzip の頭を見てほどく・selftest がその行を見張る。やり直し: 2回目を回す。あわせて inspect.yml の mcs の段(apt に 9 分)を外し、unity-diag の paths から SpaceHotelInspect.cs を外した(この push の unity-diag は自分の yml の変更で動く)。確かめ: mcs 通る、2回目は未確かめ
 - 2026-12-23 08:05 [予約表 Actions] claude/col-00228b: 済(採る)・実測 11 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-23-a1ba0c9-r88。確かめ: docs/debug/pipeline/2026-12-23-a1ba0c9-r88/judge.txt
 - 2026-12-23 08:32 [予約表 Actions] claude/project-thread-234rox: 済(採る)・実測 25 分・Actions 27 分・Claude 0 回・docs/debug/pipeline/2026-12-23-0fe9e95-r90。確かめ: docs/debug/pipeline/2026-12-23-0fe9e95-r90/judge.txt
+- 2026-12-23 08:44 [色] 当たり判定の直し(col-00228b)は予約表 r88 で main に入った(見本との比べで悪くならず採用)。前後を見るため総点検 r3 を回す(r2=直しの前: ①当たり判定なし 380・⑦外へ出られる所 300)。未確かめ
