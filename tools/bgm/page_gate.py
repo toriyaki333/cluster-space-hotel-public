@@ -8,6 +8,7 @@ from loudness import measure, ok, band_peaks, ok_band, world_bgm_ok, level_gain
 ref_p, out, title = sys.argv[1], sys.argv[2], sys.argv[3]; os.makedirs(out, exist_ok=True)
 ref = measure(ref_p); rows, res = [], {"元の候補": {"file": os.path.basename(ref_p), **ref}}
 for a in sys.argv[4:]:
+    liked = a.startswith("liked:"); a = a[6:] if liked else a   # liked:<mp3>=見出し は「近い」と言われた候補を比べる用に載せる(00218)。今ワールドの曲が元の物だけ
     now = a.startswith("now:"); a = a[4:] if now else a   # now:<mp3>=見出し は今ワールドに入っている曲を聞き比べ用に載せる(00214)。中身が違えば止める
     p, label = a.split("=", 1); name = os.path.splitext(os.path.basename(p))[0] + ".mp3"; dst = os.path.join(out, name)
     # ページの音は全部 -30 LUFS・一瞬の最大 -3 dBTP へ音量を下げるだけでそろえてから測る(00217 本人「音圧がでかい」「耳痛いわ」)
@@ -15,8 +16,12 @@ for a in sys.argv[4:]:
     # 音割れは元の音で数える(下げた写しでは ±1 に届かず見えなくなる)
     os.replace(dst + ".tmp.mp3", dst); m = measure(dst); m["level_gain_db"] = round(g, 2); m["clip"] = m0["clip"]; m["source_lufs"] = m0["lufs"]; bad = ok(m, ref)
     if now and not world_bgm_ok(p, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))): sys.exit(f"止める: {name} は今ワールドに入っている曲と中身が違うので、聞き比べ用には載せない")
+    if liked:
+        sj = os.path.splitext(p)[0] + ".json"
+        if not (os.path.exists(sj) and json.load(open(sj, encoding="utf-8")).get("base_world") is True): sys.exit(f"止める: {name} は今ワールドの曲が元の候補ではないので、比べる用には載せない")
+        label = "比べる用(「近い」と言われた版、音量だけ下げた)：" + label
     if now: label = "今ワールドに入っている曲(比べる用、音量だけ下げた)：" + label
-    elif name.startswith("ai_"):
+    elif name.startswith("ai_") and not liked:
         sj = os.path.splitext(p)[0] + ".json"; wb = os.path.exists(sj) and json.load(open(sj, encoding="utf-8")).get("base_world") is True   # 今ワールドの曲が元の候補(sea.py の SEA_WORLD_BASE、00216)
         b = band_peaks(dst); m.update(b); bad += ok_band(b, skip_presence=wb)  # 作曲AIの曲は高い音の山も見る(00212)
     res[name] = {**m, "label": label, "載せた": not bad, "外した理由": bad}
