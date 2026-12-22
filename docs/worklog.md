@@ -537,19 +537,25 @@
 - 2026-12-22 07:58 [OmniRoute] 指示 20261222062500190: こちらから Actions を API で起こすのが 403、成果物の取り出しも断られたので、依頼(鍵つき req/*.enc)と返事(ans/)を git で運ぶ形に omniroute-ask と ask_remote.py を直した。依頼を開ける鍵は Secret OMNI_INPUT_KEY。確かめ: 未確かめ(この後 push して、キー無しで箱と数え上げが Actions で回るかを見る)
 - 2026-12-22 07:24 [OmniRoute] 指示 20261222062500190: 下請けの依頼 1 件(tools/omniroute/req/20261221222216-24778.enc、鍵つき)を送り、Actions の omniroute-ask がキー無しで箱と数え上げまで回るかを確かめる。確かめ: 未確かめ(返事の ans の md で見る)
 - 2026-12-22 07:27 [OmniRoute] 指示 20261222062500190: Actions の 1 回目(run 50914001655): 入れる 62 秒・数え上げの起動 27 秒・知らない先 0・キー待ちで止まった所までは形どおり。返事を置く段が、キー待ちで無い表のファイルを cat して bash -e で止まったので set +e にした。ask_remote.py が依頼の worklog の行を足す形に。確かめ: 次の依頼で返事が置かれるかを見る
+- 2026-12-22 08:29 [軽量化] 指示 20261222081800195: 描く回数を減らす4つ(半透明・足し合わせの光・板の色まとめ、止まった自作シェーダーの形のまとめ、DRAWMERGE=0 で前の形)を Builder と gen_shaders.py・Sprite.shader に入れ、予約表(export,check,floors)に積む。手元の見当 01 ロビー入口 711→404 回。確かめ: 未確かめ(予約表の要約)
 - 2026-12-22 08:34 [軽量化] 指示 20261222081900197: BGM を作る・候補を出す道具(fetch_candidates・piano_bgm・lobby_bgm・bgm_loop)が ogg を出したら tools/bgm/listen.py で聞く用の mp3(128k)と <audio controls> の index.html も作る形に。今の候補3曲と BGM の mp3 も作った。selftest の bgm_listen_check.py が ogg だけで終わる物と listen.py を呼ばない道具で止まる。確かめ: 手元で bgm_listen_check 合格・nocturne.mp3 128 kb/s 75 秒
 - 2026-12-22 08:35 [予約表/バッチ化] BGM をジムノペディ1番(Commons のパブリックドメインの録音)の bgm_loop.ogg 1347KB にした(render-bgm、指示 20261221141200176)。確かめ: docs/debug/bgm/bgm_loop.ogg.json の seam_jump・edge_rms
 - 2026-12-22 08:36 [軽量化] ミス: 指示 20261222081800195 の予約表の行を素の git push で main に送り、worklog の行が無く main の selftest が落ちた。なぜ: push.sh を通さない push を止める物が無く、手で git push を打てた。記録: docs/worklog.md(この行)。仕組み: tools/hooks/pre-push が push.sh の印(PUSH_VIA_SH=1)の無い push を止める・selftest の行(このコミット)。やり直し: 次の push(BGM の道具)は worklog の行を足して push.sh で通した(自己テスト 240 合格)
 - 2026-12-22 08:38 [軽量化] 指示 20261222081800195 の作業中に見つけた: GitHub の selftest に RTK が無く「命令ごとの見張り」の2つが 00188 から毎回落ち、予約表の floors の段(見本との比べ)が回っていなかった。selftest がその前に RTK を入れて PATH に足す形に。確かめ: RTK の無い HOME で2つとも通る
 - 2026-12-22 08:44 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 11 分・Actions 17 分・Claude 0 回・docs/debug/pipeline/2026-12-22-b265a83-r52。確かめ: docs/debug/pipeline/2026-12-22-b265a83-r52/judge.txt
+- 2026-12-22 08:44 [軽量化] 指示 20261222081800195 の2回目: エレベーターのカゴ2つと天球儀を骨で動かす形にまとめ、骨で動かす形の色まとめを足して積み直す(1回目 r52 は GitHub の selftest の RTK 抜けで見本比べの段が回らず ng。check の段では MeshRenderer 1328→728)。手元の見当 01 ロビー入口 711→325 回。確かめ: 未確かめ(予約表の要約)
 - 2026-12-22 08:45 [軽量化] 指示 20261222081800195: 予約表に積み直した(check,floors。書き出しは r52 で済)
 - 2026-12-22 08:55 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-c3f6ee1-r53。確かめ: docs/debug/pipeline/2026-12-22-c3f6ee1-r53/judge.txt
+- 2026-12-22 08:57 [軽量化] 指示 20261222081800195: r53 は描く回数 最大 669→302・平均 239→137、1F・2F〜7F の平均は良くなったが 06 バーの天井のクラゲの色の差 4.8→6.2 で捨てられた(下半分だけ明るい)。半透明の升目 24 m でガラスとクラゲの光の描く順が変わった見当。升目を前の 6 m に戻して確かめる。確かめ: 未確かめ
 - 2026-12-22 08:59 [軽量化] 指示 20261222081800195: 予約表に3回目を積んだ(半透明の升目 6 m)
 - 2026-12-22 09:07 [軽量化] 指示 20261222081800195: 3回目を「見直し:」付きで積み直した(同じ指示が2回捨てられた時の止め)
+- 2026-12-22 09:18 [軽量化] 指示 20261222081800195: r54(半透明の升目 6 m)でも 06 は 6.2 のままで升目は元でなかった。升目を 24 m に戻し、まとめる物を文字で選べるようにして(SPACEHOTEL_DM)、① 半透明の色まとめだけ外して切り分ける。確かめ: 未確かめ
 - 2026-12-22 09:17 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-06efdd1-r55。確かめ: docs/debug/pipeline/2026-12-22-06efdd1-r55/judge.txt
 - 2026-12-22 09:19 [軽量化] 指示 20261222081800195: 4回目(① を外した切り分け)を積んだ
 - 2026-12-22 09:30 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 9 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-22-77e287f-r56。確かめ: docs/debug/pipeline/2026-12-22-77e287f-r56/judge.txt
 - 2026-12-22 09:32 [軽量化] ミス: 指示 20261222081800195 で gen_shaders.py だけ直して予約表の書き出しの段も回し、動きの記録(クラゲの泳ぐ道など 48 個)が書き出しごとにずれて 06 バーの天井のクラゲの色の差が 4.8→6.2 になった。まとめ方のせいと読み違え、r53〜r55 の3回を切り分けに使った。なぜ: 書き出しの段がシェーダーと一緒に Data も毎回入れ替え、元が変わらなくても動きがずれる。それを確かめずに見本比べの差を直しの中身のせいにした。記録: docs/worklog.md(この行)。仕組み: tools/export/keep_data.sh(書き出しの元が前の書き出しから変わっていなければ Data は前のまま、シェーダーだけ)を export-scene.yml に入れ、selftest の keep_data_test.sh で本当に動かす(このコミット)。やり直し: 候補の Data を main と同じに戻し、まとめる物を全部入れて積み直す
+- 2026-12-22 09:33 [軽量化] 指示 20261222081800195: 候補の Data(scene.json.gz・Tex)を main と同じに戻し(r52 の書き出しで動きの記録がずれていた)、まとめる物を全部入り(TASGK)にして積み直す。確かめ: 未確かめ
 - 2026-12-22 09:34 [軽量化] 指示 20261222081800195: 5回目を積んだ(Data は main と同じ)
+- 2026-12-22 09:46 [軽量化] ミス: 指示 20261222081800195 で「06 の元は書き出しの動きのずれ」と確かめずに書いた(worklog・commit・status)。r57 で Data を main と同じにしても 06 は 6.2 のままで、見当が外れていた。なぜ: r55 で ① を外しても変わらなかった所から、ほかのまとめ方を試さずに書き出しの差を元と決めた。記録: docs/worklog.md(この行)。仕組み: 予約表の採否が r57 で外れを見つけた(judge.py)。keep_data.sh は書き出しの元が変わらない時のずれを止める物として残す。やり直し: まとめる物を半分ずつ外して探す(今回は ① ② だけ)
 - 2026-12-22 09:45 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 9 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-22-f32c3f2-r57。確かめ: docs/debug/pipeline/2026-12-22-f32c3f2-r57/judge.txt
 - 2026-12-22 09:47 [軽量化] 指示 20261222081800195: 6回目(① ② だけ)を積んだ
