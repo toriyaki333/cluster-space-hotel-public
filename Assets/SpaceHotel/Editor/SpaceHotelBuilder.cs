@@ -460,7 +460,7 @@ namespace SpaceHotel
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
                     else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
                     else if (DM('T') && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
-                        key = $"cT{SigNo("T|" + (PVOK(m) ? SigPV(m) : Sig(m)))}_{d.ro}_{Cell(d, TCELL)}";   // ①(c で始まる鍵は色を頂点へ)・⑥
+                        key = $"cT{SigNo("T|" + Sig(m))}_{d.ro}_{Cell(d, TCELL)}";   // ①(c で始まる鍵は色を頂点へ)。⑥ は半透明に使わない(r65 でバーのクラゲが白く飛んだ: 06 6.2→23.6)
                     else if (DM('A') && MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 2 && ColKind(m))
                         key = $"cA{SigNo("A|" + Sig(m))}_{d.k}_{d.ro}";   // ②
                     else if (DM('S') && MERGECOL && d.k == 3 && m.kind == "sprite")
@@ -491,7 +491,7 @@ namespace SpaceHotel
                     {
                         bool ci = key.StartsWith("c");
                         bool gm = gen && key.Contains("_");   // ④ の鍵だけ "_" を含む(まとめない形は "g" + 番号)
-                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, key) : MakeMat(d.m, d), gen = gen, colIn = ci, genMerge = gm, pv = ci && PVOK(m) && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA") && (key.StartsWith("cT") || !key.StartsWith("cA") && !key.StartsWith("cS") && !key.StartsWith("cK")) };
+                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, key) : MakeMat(d.m, d), gen = gen, colIn = ci, genMerge = gm, pv = ci && PVOK(m) && m.blend == 0 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA") && !key.StartsWith("cT") && !key.StartsWith("cA") && !key.StartsWith("cS") && !key.StartsWith("cK") };
                         if (G.pv) G.mat.SetFloat("_PV", 1);   // ⑥ 金属感・光沢・映り込み・発光は頂点から
                         if (gm) G.mat.SetFloat("_MRV", 1);   // ④ 見本の modelMatrix は頂点から(同じ材質を写した形どうしでは _MR が違うため)
                         G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles;
