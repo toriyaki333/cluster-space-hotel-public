@@ -697,3 +697,4 @@
 - 2026-12-23 07:50 [色] 予約表に当たり判定の直しを入れ直した(claude/col-00228b、本人の写真の3か所、指示 20261223074700231)。未確かめ
 - 2026-12-23 07:52 [2F〜7F] 予約表に扉の階表示の直しを積み直した(指示 20261223070500223、書き出しの元の直し入り)。確かめ: 未確かめ
 - 2026-12-23 07:57 [道具] ミス: 総点検の1回目(r1、docs/debug/inspect/2026-12-23-0754705-r1)が形のデータ geo.bin を gzip と知らずに読んで止まった。なぜ: SpaceHotelBuilder の読み方(Gunzip)を読まずに書いた。記録: この行。仕組み: SpaceHotelInspect は gzip の頭を見てほどく・selftest がその行を見張る。やり直し: 2回目を回す。あわせて inspect.yml の mcs の段(apt に 9 分)を外し、unity-diag の paths から SpaceHotelInspect.cs を外した(この push の unity-diag は自分の yml の変更で動く)。確かめ: mcs 通る、2回目は未確かめ
+- 2026-12-23 08:05 [予約表 Actions] claude/col-00228b: 済(採る)・実測 11 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-23-a1ba0c9-r88。確かめ: docs/debug/pipeline/2026-12-23-a1ba0c9-r88/judge.txt
