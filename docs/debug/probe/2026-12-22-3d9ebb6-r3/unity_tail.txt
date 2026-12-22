@@ -1,0 +1,80 @@
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Vignette.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Grain.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Bloom.cs
+ 0.1 kb	 0.0% Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects/Fog.cs
+-------------------------------------------------------------------------------
+Unloading 93 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 232 unused Assets / (0.8 MB). Loaded Objects now: 1136.
+Memory consumption went from 247.6 MB to 246.8 MB.
+Total: 17.800243 ms (FindLiveObjects: 0.104496 ms CreateObjectMapping: 0.012699 ms MarkObjects: 15.867111 ms  DeleteObjects: 1.814876 ms)
+
+Build Finished, Result: Success.
+ExitCode: 0 Duration: 0s335ms
+##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1797928652169,"processId":222,"steps":[{"description":"Preprocess Player","duration":7},{"description":"Prepare For Build","duration":2},{"description":"ProducePlayerScriptAssemblies","duration":5030},{"description":"Verify Build setup","duration":10},{"description":"Prepare assets for target platform","duration":4},{"description":"Prepare splash screen","duration":68},{"description":"Building scenes","duration":568},{"description":"Build scripts DLLs","duration":31},{"description":"Build GlobalGameManagers file","duration":109},{"description":"Writing asset files","duration":54604},{"description":"Building Resources/unity_builtin_extra","duration":7326},{"description":"Write data build dirty tracking information","duration":17},{"description":"Postprocess built player","duration":3739}],"duration":71515}
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            46.808 ms
+	Integration:            1786.029 ms
+	Integration of assets:  1.008 ms
+	Thread Wait Time:       -0.006 ms
+	Total Operation Time:   1833.839 ms
+Unloading 2 unused Assets / (31.2 KB). Loaded Objects now: 17895.
+Memory consumption went from 473.9 MB to 473.9 MB.
+Total: 15.796982 ms (FindLiveObjects: 1.417994 ms CreateObjectMapping: 0.055193 ms MarkObjects: 14.228643 ms  DeleteObjects: 0.094431 ms)
+
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=4194304"
+    "memorysetup-bucket-allocator-block-count=1"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=4194304"
+    "memorysetup-profiler-bucket-allocator-block-count=1"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=4194304"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+PlayerPrefs - Creating folder: /root/.config/unity3d/unknown
+PlayerPrefs - Creating folder: /root/.config/unity3d/unknown/unknown
+Unable to load player prefs
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dddf2dc103bf648fe921a611d5ac3d8c): Total: 0.016 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Batchmode quit successfully invoked - shutting down!
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '18771379289950e337e67e3d1dd8af4b') in 0.00209251 seconds
+Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1d371ec22c21ec54783a9715f25a9e49): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

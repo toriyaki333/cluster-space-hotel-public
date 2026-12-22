@@ -1,0 +1,68 @@
+﻿シーン: Assets/SpaceHotel_1F.unity(組み立て 59 秒)
+プレイヤーの組み立て: Succeeded・74 秒・誤り 0
+プレイヤー: 終わった(コード 0)・40 秒
+画面 320x1080・描く道 OpenGLCore・llvmpipe (LLVM 20.1.2, 256 bits)・数えが有るか SetPass True・Draw True
+01	SetPass 119	Draw 139	Batches 139	三角形 2373504
+02	SetPass 46	Draw 47	Batches 47	三角形 1411824
+03	SetPass 92	Draw 105	Batches 105	三角形 2415860
+04	SetPass 0	Draw 0	Batches 0	三角形 0
+05	SetPass 116	Draw 124	Batches 124	三角形 2010999
+06	SetPass 120	Draw 129	Batches 129	三角形 3296423
+07	SetPass 110	Draw 120	Batches 120	三角形 2208694
+08	SetPass 84	Draw 91	Batches 91	三角形 1728805
+09	SetPass 46	Draw 47	Batches 47	三角形 1441824
+10	SetPass 54	Draw 59	Batches 59	三角形 1787064
+11	SetPass 71	Draw 76	Batches 76	三角形 1929270
+12	SetPass 85	Draw 88	Batches 88	三角形 1966546
+13	SetPass 44	Draw 49	Batches 49	三角形 1867575
+14	SetPass 58	Draw 62	Batches 62	三角形 1868736
+15	SetPass 145	Draw 151	Batches 151	三角形 3335647
+16	SetPass 80	Draw 89	Batches 89	三角形 2197153
+17	SetPass 93	Draw 102	Batches 102	三角形 2381750
+18	SetPass 45	Draw 49	Batches 49	三角形 1755236
+19	SetPass 64	Draw 67	Batches 67	三角形 1757524
+20	SetPass 89	Draw 98	Batches 98	三角形 2395375
+21	SetPass 73	Draw 77	Batches 77	三角形 2050915
+22	SetPass 60	Draw 70	Batches 70	三角形 2302743
+23	SetPass 109	Draw 116	Batches 116	三角形 3292182
+24	SetPass 60	Draw 70	Batches 70	三角形 2288385
+25	SetPass 36	Draw 41	Batches 41	三角形 1804651
+26	SetPass 88	Draw 95	Batches 95	三角形 2344591
+27	SetPass 117	Draw 123	Batches 123	三角形 3289349
+28	SetPass 107	Draw 113	Batches 113	三角形 3251572
+29	SetPass 104	Draw 109	Batches 109	三角形 3197219
+プレイヤーのログ(SetPassProbe・誤りの行):
+  RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_A
+  _equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separa
+  _texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_trans
+  [SetPassProbe] 起動
+  [SetPassProbe] 最初の 3 フレーム 6.8 秒
+  [SetPassProbe] 01 8.3 秒
+  [SetPassProbe] 02 10.1 秒
+  [SetPassProbe] 03 11.3 秒
+  [SetPassProbe] 04 11.9 秒
+  [SetPassProbe] 05 12.8 秒
+  [SetPassProbe] 06 14.6 秒
+  [SetPassProbe] 07 15.6 秒
+  [SetPassProbe] 08 16.5 秒
+  [SetPassProbe] 09 17.0 秒
+  [SetPassProbe] 10 17.9 秒
+  [SetPassProbe] 11 19.2 秒
+  [SetPassProbe] 12 20.6 秒
+  [SetPassProbe] 13 21.3 秒
+  [SetPassProbe] 14 21.8 秒
+  [SetPassProbe] 15 22.7 秒
+  [SetPassProbe] 16 23.6 秒
+  [SetPassProbe] 17 24.5 秒
+  [SetPassProbe] 18 25.1 秒
+  [SetPassProbe] 19 26.0 秒
+  [SetPassProbe] 20 27.0 秒
+  [SetPassProbe] 21 27.5 秒
+  [SetPassProbe] 22 28.3 秒
+  [SetPassProbe] 23 30.4 秒
+  [SetPassProbe] 24 32.3 秒
+  [SetPassProbe] 25 33.0 秒
+  [SetPassProbe] 26 33.7 秒
+  [SetPassProbe] 27 34.7 秒
+  [SetPassProbe] 28 35.6 秒
+  [SetPassProbe] 29 36.2 秒
