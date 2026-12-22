@@ -172,3 +172,4 @@
 2026-12-22 21:01(JST) r10 62e2478 版? 結果=ok  全体=257秒 Docker=74秒 Unity=72.6秒 画=0枚 → docs/debug/ci/2026-12-22-62e2478-r10
 2026-12-23 07:09(JST) cluster-upload r8 3a58c8f 結果=ok  → docs/debug/ci/2026-12-23-3a58c8f-cluster-upload-r8
 2026-12-23 07:36(JST) cluster-check windows r85 d1703e7 結果=ok  → docs/debug/ci/2026-12-23-d1703e7-cluster-windows-r85
+2026-12-23 07:47(JST) r12 0754705 版? 結果=ok  全体=341秒 Docker=61秒 Unity=124.0秒 画=0枚 → docs/debug/ci/2026-12-23-0754705-r12
