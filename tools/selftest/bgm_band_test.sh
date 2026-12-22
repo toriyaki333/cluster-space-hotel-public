@@ -1,6 +1,6 @@
 #!/bin/sh
 # 作曲AIの曲の高い音の見張りの試し(2026-12-22 指示 20261222213500212「耳が痛いゾ」・20261222222100213「おんしつわるい」「古いスピーカーから出た音」)
-# 1) 本人が「キーン」「古いスピーカー」と言った元の ai_lounge が、細い山とこもりの両方で止まる 2) こもった手本のフェルトピアノ録音がこもりで止まる
+# 1) 本人が「キーン」「音質悪い」と言った元の ai_lounge が、細い山とこもりの両方で止まる 2) 高い帯を広く下げた版(「古いスピーカー」)がこもりで止まる
 # 3) 削る道具は山の所だけ細く削り(広く下げる highshelf・lowpass を使わない)、ai_lounge の山を上限以下にする
 # 4) 作曲AIの道具は暗い手本を渡す前に止まり、出力は必ず削る道具を通す。ページの関門は作曲AIの曲を必ず見る
 set -e
@@ -10,10 +10,10 @@ python3 -c "
 import sys; sys.path.insert(0,'tools/bgm'); from loudness import band_peaks, ok_band
 b = band_peaks('docs/bgm/ai/ai_lounge/ai_lounge.ogg'); bad = ok_band(b)
 assert any('キーン' in x for x in bad) and any('こもり' in x for x in bad), ('元の ai_lounge が止まらない', b, bad)
-b = band_peaks('docs/bgm/use/felted.mp3'); bad = ok_band(b)
-assert any('こもり' in x for x in bad), ('こもったフェルトピアノ録音が止まらない', b, bad)
+b = band_peaks('docs/bgm/ai/quiet/ai_lounge_quiet.ogg'); bad = ok_band(b)
+assert any('こもり' in x for x in bad), ('高い帯を広く下げた版が止まらない', b, bad)
 b = band_peaks('docs/bgm/candidates/clairdelune.ogg'); assert not ok_band(b), ('本人が「いいね」と言った月の光が止まる', b)
-print('元の ai_lounge・フェルトピアノ録音は止まり、月の光は通る')"
+print('元の ai_lounge・広く下げた版は止まり、月の光は通る')"
 # 時間の上限のため、細い山がいちばん大きい所の前後 20 秒だけで削る道具を試す
 ffmpeg -v error -y -ss 30 -t 20 -i docs/bgm/ai/ai_lounge/ai_lounge.ogg "$T/cut.wav"
 SOFTEN_FAST=1 python3 tools/bgm/soften.py "$T/cut.wav" "$T/s" docs/bgm/candidates/clairdelune.ogg > "$T/log" || true

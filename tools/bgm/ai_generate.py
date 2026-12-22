@@ -18,7 +18,7 @@ if os.environ.get("ONLY") and os.path.exists(os.path.join(sys.argv[1], os.enviro
 import numpy as np, torch, soundfile as sf
 from diffusers import AceStepPipeline
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); R = os.path.dirname(os.path.dirname(HERE))
-from loudness import measure, ok, band_peaks, BRIGHT48_MIN, BRIGHT816_MIN
+from loudness import measure, ok, band_peaks, PRESENCE_MIN
 from soften import soften
 OUT = sys.argv[1]; BUDGET = float(sys.argv[2]) * 60 if len(sys.argv) > 2 else 300 * 60; os.makedirs(OUT, exist_ok=True); T0 = time.time()
 MODEL = "ACE-Step/acestep-v15-xl-turbo-diffusers"
@@ -50,7 +50,7 @@ if ONLY: SONGS = [x for x in SONGS if x["name"] == ONLY]; OUT = os.path.join(OUT
 for s_ in SONGS:   # 暗い(こもった)音色の手本は渡さない(00213)。重い部品を読む前に止める
     if s_["ref"]:
         b = band_peaks(os.path.join(R, s_["ref"]))
-        if b["bright48_db"] < BRIGHT48_MIN or b["bright816_db"] < BRIGHT816_MIN: sys.exit(f"止める: 音色の手本 {s_['ref']} がこもっている(4〜8 kHz {b['bright48_db']}・8〜16 kHz {b['bright816_db']} dB)。手本を外すか明るい録音にする")
+        if b["presence_db"] < PRESENCE_MIN: sys.exit(f"止める: 音色の手本 {s_['ref']} がこもっている(2〜4 kHz {b['presence_db']} dB)。手本を外すか明るい録音にする")
 torch.set_num_threads(os.cpu_count() or 4)
 pipe = AceStepPipeline.from_pretrained(MODEL, torch_dtype=torch.bfloat16).to("cpu"); print(f"読み込み {time.time() - T0:.0f} 秒")
 def load_ref(p):

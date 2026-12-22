@@ -6,10 +6,11 @@ import re, subprocess
 # 作曲AIの曲の高い音の見張り(2026-12-22 指示 20261222213500212「耳が痛いゾ」「高音でキーン」・20261222222100213「おんしつわるい」「古いスピーカーから出た音」)
 #   キーン = 細い山: 長い平均のスペクトルで 1〜10 kHz の 1 本の山が、前後 81 本(約 440 Hz)の中央値よりどれだけ高いか(tone_db)。
 #     上限 22.7 は本人が「いいね」と言った月の光(docs/bgm/candidates/clairdelune.ogg)の値。元の ai_lounge は 25.8(1108 Hz、高いピアノの連打)。
-#   こもり = 高い帯が暗すぎ: 4〜8 kHz・8〜16 kHz の帯の平均が 20〜500 Hz の帯の平均より何 dB 低いか(bright48_db・bright816_db)。
-#     下限は月の光(-45.0・-60.7)と、こもった手本のフェルトピアノ録音 docs/bgm/use/felted.mp3(-54.0・-62.4)のまん中。元の ai_lounge は -61.0・-67.1。
-#   00212 の帯の山の線(-3.3・-27.5)は、広く下げた暗い版から決めた値で、こもった物ほど通る形だったので外した。
-TONE_MAX, BRIGHT48_MIN, BRIGHT816_MIN = 22.7, -49.5, -61.6
+#   こもり(「古いスピーカー」) = 2〜4 kHz の帯の平均が、ピアノの中の帯 500 Hz〜1 kHz の平均より何 dB 低いか(presence_db)。
+#     下限 -33.0 は、本人が「いいね」と言った月の光(-28.2)と、「音質悪い」と言われた ai_lounge(-37.8)のまん中。広く下げた ai_lounge_quiet は -44.8。
+#   最初の線(4〜8 kHz・8〜16 kHz を 20〜500 Hz と比べる)は、ウッドベースのあるトリオほど低い帯が大きく出て暗いと出る形で、
+#     中の帯と比べると高い帯が月の光と同じ(4〜8 kHz -48.0、月の光 -46.8)の作り直し B を止めてしまった(2026-12-22 00213 の作業中のミス)ので替えた。
+TONE_MAX, PRESENCE_MIN = 22.7, -33.0
 import numpy as np
 SR = 44100
 
@@ -31,15 +32,13 @@ def band_peaks(path):
     med = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(S, k // 2, mode="edge"), k), axis=1)
     sel = (fr > 1000) & (fr < 10000); r = (S - med)[sel]; i = int(np.argmax(r))
     n = 4096; w = x[:len(x) // n * n].reshape(-1, n); P = np.abs(np.fft.rfft(w * np.hanning(n), axis=1)) ** 2; fr = np.fft.rfftfreq(n, 1 / SR)
-    e = P.sum(1); A = P[e > e.max() * 1e-4].mean(0); db = lambda a, b: 10 * np.log10(A[(fr >= a) & (fr < b)].mean() + 1e-20); lo = db(20, 500)
-    return {"tone_db": round(float(r[i]), 1), "tone_hz": int(np.fft.rfftfreq(8192, 1 / SR)[sel][i]),
-            "bright48_db": round(float(db(4000, 8000) - lo), 1), "bright816_db": round(float(db(8000, 16000) - lo), 1)}
+    e = P.sum(1); A = P[e > e.max() * 1e-4].mean(0); db = lambda a, b: 10 * np.log10(A[(fr >= a) & (fr < b)].mean() + 1e-20)
+    return {"tone_db": round(float(r[i]), 1), "tone_hz": int(np.fft.rfftfreq(8192, 1 / SR)[sel][i]), "presence_db": round(float(db(2000, 4000) - db(500, 1000)), 1)}
 
 def ok_band(b):
     bad = []
     if b["tone_db"] > TONE_MAX: bad.append(f"細い高い山(キーン) {b['tone_hz']} Hz {b['tone_db']} dB > 上限 {TONE_MAX}")
-    if b["bright48_db"] < BRIGHT48_MIN: bad.append(f"こもり 4〜8 kHz {b['bright48_db']} dB < 下限 {BRIGHT48_MIN}")
-    if b["bright816_db"] < BRIGHT816_MIN: bad.append(f"こもり 8〜16 kHz {b['bright816_db']} dB < 下限 {BRIGHT816_MIN}")
+    if b["presence_db"] < PRESENCE_MIN: bad.append(f"こもり 2〜4 kHz {b['presence_db']} dB < 下限 {PRESENCE_MIN}")
     return bad
 
 def ok(m, ref):

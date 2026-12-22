@@ -1,0 +1,44 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "license": "MIT(text_encoder は Apache 2.0)",
+ "元のピアノ候補": {
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_clear_b": {
+  "title": "作り直し B:澄んだ音のラウンジ(テンポ 54、手本なし)",
+  "prompt": "smooth jazz piano trio at 54 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine",
+  "bpm": 54,
+  "key": "Bb major",
+  "sig": "4",
+  "seed": 2112,
+  "ref": null,
+  "seconds": 87.0,
+  "gen_minutes": 17.5,
+  "eta_minutes": 3.0,
+  "measure": {
+   "lufs": -17.2,
+   "lra": 6.0,
+   "true_peak_db": -3.1,
+   "hi2k_pct": 0.061,
+   "hi5k_pct": 0.0019,
+   "clip": 0,
+   "tone_db": 21.8,
+   "tone_hz": 7052,
+   "bright48_db": -54.7,
+   "bright816_db": -64.8,
+   "notch_hz": 7052,
+   "notch_db": 0,
+   "gain_db": -2.3
+  },
+  "外した理由": [
+   "こもり 4〜8 kHz -54.7 dB < 下限 -49.5",
+   "こもり 8〜16 kHz -64.8 dB < 下限 -61.6"
+  ]
+ },
+ "sec_per_audio_sec": 2.02
+}
