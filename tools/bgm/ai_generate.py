@@ -47,6 +47,11 @@ SONGS = [
     # 00213: A は 2〜4 kHz が -38.9 dB(元の ai_lounge -37.8 よりこもる)で関門が止めた。通った B の指示文で、テンポ 52・別の種で作り直す
     {"name": "ai_clear_c", "title": "作り直し C:澄んだ音のラウンジ(テンポ 52、B の指示文)", "ref": None, "bpm": 52, "key": "F major", "sig": "4", "seed": 2113,
      "prompt": "smooth jazz piano trio at 52 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
+    # 00213: C も 2〜4 kHz -36.3 dB で関門が止めた(通ったのは B だけ)。B の指示文で種を変え、もう 2 本を別の機械で同時に
+    {"name": "ai_clear_d", "title": "作り直し D:澄んだ音のラウンジ(テンポ 54、B の指示文)", "ref": None, "bpm": 54, "key": "Bb major", "sig": "4", "seed": 2114,
+     "prompt": "smooth jazz piano trio at 54 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
+    {"name": "ai_clear_e", "title": "作り直し E:澄んだ音のラウンジ(テンポ 52、B の指示文)", "ref": None, "bpm": 52, "key": "Eb major", "sig": "4", "seed": 2115,
+     "prompt": "smooth jazz piano trio at 52 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
 ]
 ONLY, FIX = os.environ.get("ONLY"), float(os.environ.get("DUR", "0"))
 if ONLY: SONGS = [x for x in SONGS if x["name"] == ONLY]; OUT = os.path.join(OUT, ONLY); os.makedirs(OUT, exist_ok=True)
