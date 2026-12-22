@@ -684,3 +684,4 @@
 - 2026-12-23 06:51 [BGM] 00217 続き: main の selftest は編曲の自己テストでも落ちていた(mido・numpy が見えない、7a07167 から)。selftest.sh が GitHub で無い時だけ入れる形にし、bgm_ai_guard_test ⑧ で見張る。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:55 [BGM] 00217 続き: mido・numpy は sudo 無しの pip だと家のフォルダに入り見えなかったので、sudo で全体の場所に入れる形に。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:59 [BGM] 00217 続き: mido・numpy は selftest.yml の pip が家のフォルダに入れていて、始めの確かめでは見え、後で HOME を替えると見えなかった。始めの確かめを HOME を替えた形にした。確かめ: GitHub の selftest の結果は未確かめ
+- 2026-12-23 07:18 [2F〜7F] 指示 20261223070500223 扉の階表示: liftlabels.js の板の描く順を 1 つ後(renderOrder 1)に。軽量化でエレベーターの扉のガラスが全部の階で1つの半透明の形になり、階によってはガラスが板の後に描かれる見当。shots.txt に 3F の扉を2枚。予約表 windows export,check,floors。確かめ: 未確かめ
