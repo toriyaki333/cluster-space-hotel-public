@@ -22,17 +22,17 @@ jobs:
         run: sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg fluidsynth fluid-soundfont-gm > /dev/null && ls -l /usr/share/sounds/sf2/FluidR3_GM.sf2
       - name: Python の道具
         run: |
-          python3 -m pip install -q "numpy==1.23.5" mido
+          python3 -m pip install -q "numpy==1.23.5" "librosa==0.9.2" mido   # librosa はジャズ版の拍取り(00204)
           if [ ! -f docs/bgm/royal/clairdelune_notes.json ]; then
             python3 -m pip install -q torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
             python3 -m pip install -q "numpy==1.23.5" "librosa==0.9.2" piano_transcription_inference
           fi
-          python3 -c "import numpy, mido; print(numpy.__version__)"
+          python3 -c "import numpy, mido, librosa; print(numpy.__version__, librosa.__version__)"
       - name: 編曲して鳴らす
         run: |
           set -o pipefail
           mkdir -p docs/bgm/royal
-          python3 tools/bgm/arrange.py clairdelune docs/bgm/royal | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/bgm/arrange.py clairdelune docs/bgm/royal d,e | tee -a "$GITHUB_STEP_SUMMARY"
           du -sh docs/bgm/royal
       - name: push(同じブランチへ)
         # 鳴らす段が止まっても、起こした音符(*_notes.json、起こすのに約 5 分)は残して次の回で起こし直さない
