@@ -425,6 +425,8 @@ namespace SpaceHotel
             if (d.k != 0) return 0; var g = S.geos[d.g]; int n = g.idx >= 0 ? g.inum : g.vn;
             int c = d.c < 0 ? n - d.s : Math.Min(d.c, n - d.s); return c / 3 * (m.side == 2 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext") && !IsStdN(m) ? 2 : 1);
         }
+        // r69 の続き: 半透明の色まとめ(①)だけ升目を 48 m に(01 で半透明が約120回と一番多い。手元の見積もり 最大 282→254・三角形 3.03→3.05M)。板と自作シェーダーは TCELL のまま
+        static float TCELLT => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELLT") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 48 : TCELL);
         static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 24 : 6);   // r54(6 m)でも 06 の色の差は 6.2 のままで、升目は元でなかった(描く回数は 302→415 に増えた)。24 m に戻す
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
         static int SigNo(string sg) { if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; } return si; }
@@ -474,7 +476,7 @@ namespace SpaceHotel
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
                     else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
                     else if (DM('T') && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
-                        key = $"cT{SigNo("T|" + Sig(m))}_{d.ro}_{Cell(d, TCELL)}";   // ①(c で始まる鍵は色を頂点へ)。⑥ は半透明に使わない(r65 でバーのクラゲが白く飛んだ: 06 6.2→23.6)
+                        key = $"cT{SigNo("T|" + Sig(m))}_{d.ro}_{Cell(d, TCELLT)}";   // ①(c で始まる鍵は色を頂点へ)。⑥ は半透明に使わない(r65 でバーのクラゲが白く飛んだ: 06 6.2→23.6)
                     else if (DM('A') && MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 2 && ColKind(m))
                         key = $"cA{SigNo("A|" + Sig(m))}_{d.k}_{d.ro}";   // ②
                     else if (DM('S') && MERGECOL && d.k == 3 && m.kind == "sprite")
