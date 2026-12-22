@@ -1,0 +1,72 @@
+{
+ "元の候補": {
+  "file": "clairdelune.ogg",
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_classic_a_sea_reverb.mp3": {
+  "lufs": -30.0,
+  "lra": 5.7,
+  "true_peak_db": -18.2,
+  "hi2k_pct": 0.153,
+  "hi5k_pct": 0.0647,
+  "clip": 0,
+  "level_gain_db": 0.0,
+  "source_lufs": -30.0,
+  "tone_db": 19.5,
+  "tone_hz": 3499,
+  "presence_db": -20.9,
+  "label": "クラシック A：2本目と同じ指示に弦を薄く足し、①-b と同じ響き（静か目）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_classic_b_sea_reverb.mp3": {
+  "lufs": -30.0,
+  "lra": 6.2,
+  "true_peak_db": -17.3,
+  "hi2k_pct": 0.089,
+  "hi5k_pct": 0.0473,
+  "clip": 0,
+  "level_gain_db": 0.0,
+  "source_lufs": -30.0,
+  "tone_db": 18.7,
+  "tone_hz": 1049,
+  "presence_db": -27.1,
+  "label": "クラシック B：2本目と同じ指示に弦とハープを薄く足し、①-b と同じ響き（静か目）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_lounge_sea_reverb_b.mp3": {
+  "lufs": -30.0,
+  "lra": 8.1,
+  "true_peak_db": -15.0,
+  "hi2k_pct": 0.002,
+  "hi5k_pct": 0.0005,
+  "clip": 0,
+  "level_gain_db": 0.0,
+  "source_lufs": -30.0,
+  "tone_db": 19.0,
+  "tone_hz": 1668,
+  "presence_db": -36.5,
+  "label": "①-b：今ワールドに入っている曲（比べる相手）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_lounge_sea_reverb.mp3": {
+  "lufs": -30.0,
+  "lra": 8.5,
+  "true_peak_db": -14.0,
+  "hi2k_pct": 0.002,
+  "hi5k_pct": 0.0007,
+  "clip": 0,
+  "level_gain_db": -7.0,
+  "source_lufs": -23.0,
+  "label": "比べる用(「近い」と言われた版、音量だけ下げた)：①-a：①（2本目＋長めの響きと揺れ）",
+  "載せた": true,
+  "外した理由": []
+ }
+}
