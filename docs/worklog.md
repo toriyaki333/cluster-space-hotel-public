@@ -593,3 +593,4 @@
 - 2026-12-22 13:08 [軽量化] 予約表に Y の積み直しを積んだ。確かめ: 未確かめ
 - 2026-12-22 13:17 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 8 分・Actions 13 分・Claude 0 回・docs/debug/pipeline/2026-12-22-c382f8d-r68。確かめ: docs/debug/pipeline/2026-12-22-c382f8d-r68/judge.txt
 - 2026-12-22 13:20 [軽量化] 指示 20261222081800195 の作業中のミス: push.sh の頭で出力を rtk に包む形を main に入れ、GitHub の selftest で push.sh の試し3つが落ちた(r68 の比べの段が止まった)。なぜ: 手元では包んだ印 RTK_WRAPPED が自己テストに受け継がれ、試しの push.sh が包みを飛ばして通った。GitHub と違う道で確かめていた。記録: claude.ai メモリ world-making.md。仕組み: push.sh が自己テストの前に unset RTK_WRAPPED・包むのは短い確かめの後・rtk_out_test が写しの git で本当に動かし unset の行を見張る。やり直し: 印を外して自己テストを通し直した(合格 244・残り1は worklog の行)。確かめ: 手元で env -u RTK_WRAPPED の selftest
+- 2026-12-22 13:23 [軽量化] 予約表に Y の積み直し(2)を積んだ。確かめ: 未確かめ
