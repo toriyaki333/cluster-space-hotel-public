@@ -684,3 +684,4 @@
 - 2026-12-23 06:51 [BGM] 00217 続き: main の selftest は編曲の自己テストでも落ちていた(mido・numpy が見えない、7a07167 から)。selftest.sh が GitHub で無い時だけ入れる形にし、bgm_ai_guard_test ⑧ で見張る。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:55 [BGM] 00217 続き: mido・numpy は sudo 無しの pip だと家のフォルダに入り見えなかったので、sudo で全体の場所に入れる形に。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:59 [BGM] 00217 続き: mido・numpy は selftest.yml の pip が家のフォルダに入れていて、始めの確かめでは見え、後で HOME を替えると見えなかった。始めの確かめを HOME を替えた形にした。確かめ: GitHub の selftest の結果は未確かめ
+- 2026-12-23 07:10 [BGM] 00222 cluster「宇宙ホテル(試し)」に ①-b の版を非公開のまま4つ上げた(cluster-upload r8、main 3a58c8f)。確かめ: docs/debug/ci の r8 の cluster_report で Windows 52.9 MB・Mac 52.7 MB・iOS 51.4 MB・Android 52.2 MB・音 bgm_loop 87.0 秒・結果 ok。続けてテスト用にも上げた
