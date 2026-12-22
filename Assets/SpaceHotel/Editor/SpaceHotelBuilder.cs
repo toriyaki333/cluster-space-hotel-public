@@ -413,7 +413,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLPYXWOIMZQVUE";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPYXWOIMZQVU";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
         //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
@@ -440,9 +440,6 @@ namespace SpaceHotel
         // ⑥ 2026-12-22 指示 20261222120100199: 金属感・光沢・映り込みの強さ・発光の色だけ違う材質も1つに(値は頂点の TEXCOORD3・2、シェーダーの _PV)。
         //   手元の見当で 01 の描く回数 約 325→273。凹凸の絵付き(StdN)・自作の光(ext)は対象外。P を外すと前の形
         static bool PVOK(Mat m) => DM('P') && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "basic") && !IsStdN(m);
-        // E(2026-12-22 指示 20261222120100199): 半透明の材質のうち奥行きを書かない物(zw=0)だけ ⑥ を使う。r65 で白く飛んだバーのクラゲは奥行きを書く(zw=1)半透明で、
-        //   まとめると光の粒との描く順が変わった見当。01 の材質の種類の内訳で半透明 20(多くは zw=0 のガラス・水)
-        static bool TPV(Mat m) => DM('E') && PVOK(m) && m.kind == "stdT" && m.zw == 0;
         static string SigPV(Mat m) => string.Join("|", m.kind, m.prog, MapKey(m), m.emap, m.amap, m.nmap, m.rmap, m.mmap, m.ns == null ? "" : string.Join(",", m.ns), m.alphaTest, m.blend, m.side, m.zw, m.zt, m.vcol, m.nofog, m.frs, m.liq);
         // V(2026-12-22 指示 20261222120100199「材質の種類を見た目を変えずに減らす」): 自作シェーダーが vert だけで使う数1つ(gen_shaders.py の _UPV_名前)は、
         //   値を頂点の ex.y に持たせ、値だけ違う材質を1つにする(G18 の泡は高さ H だけ違う材質が 23 個)
@@ -547,7 +544,7 @@ namespace SpaceHotel
                     else if (DM('Q') && MERGECOL && d.k == 2 && m.kind == "points" && !Mov(d)) key = $"cP{SigNo("Q|" + string.Join("|", m.map, m.att, m.blend, m.zw, m.nofog, m.vcol, m.side))}_{d.ro}";   // Q(r80 の続き): 大きさ・色だけ違う点の材質を1つに(色は頂点の色、大きさは頂点の TEXCOORD0.x、Points の _PSZ)
                     else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
                     else if (DM('T') && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
-                        key = $"cT{SigNo("T|" + (TPV(m) ? "P|" + SigPV(m) : Sig(m, true)))}_{d.ro}_{Cell(d, TCELLT)}";   // ①(c で始まる鍵は色を頂点へ)。⑥ は半透明に使わない(r65 でバーのクラゲが白く飛んだ: 06 6.2→23.6)
+                        key = $"cT{SigNo("T|" + Sig(m, true))}_{d.ro}_{Cell(d, TCELLT)}";   // ①(c で始まる鍵は色を頂点へ)。⑥ は半透明に使わない(r65 でバーのクラゲが白く飛んだ: 06 6.2→23.6)
                     else if (DM('A') && MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 2 && ColKind(m))
                         key = $"cA{SigNo("A|" + Sig(m, true))}_{d.k}_{d.ro}";   // ②
                     else if (DM('S') && MERGECOL && d.k == 3 && m.kind == "sprite")
@@ -584,7 +581,7 @@ namespace SpaceHotel
                     {
                         bool ci = key.StartsWith("c");
                         bool gm = gen && key.Contains("_");   // ④ の鍵だけ "_" を含む(まとめない形は "g" + 番号)
-                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, MSH ? MatKey(key) : key) : (gm && MSH ? GenMergeMat(d.m, d, MatKey(key)) : MakeMat(d.m, d)), gen = gen, colIn = ci, genMerge = gm, pv = ci && ((PVOK(m) && m.blend == 0 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA") && !key.StartsWith("cT") && !key.StartsWith("cA") && !key.StartsWith("cS") && !key.StartsWith("cK")) || (key.StartsWith("cT") && TPV(m))) };
+                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, MSH ? MatKey(key) : key) : (gm && MSH ? GenMergeMat(d.m, d, MatKey(key)) : MakeMat(d.m, d)), gen = gen, colIn = ci, genMerge = gm, pv = ci && PVOK(m) && m.blend == 0 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA") && !key.StartsWith("cT") && !key.StartsWith("cA") && !key.StartsWith("cS") && !key.StartsWith("cK") };
                         if (ci && ArrOK(m) && !key.StartsWith("cK") && !key.StartsWith("cS"))
                         {   // r71: シェーダーを差し替えると描く順(renderQueue)が既定に戻り、足し合わせの光が空より先に描かれて消えた(05〜07・12 の色の差が悪化)。描く順を残す
                             // X: 絵の束から何枚目かを頂点で選ぶ。_MainTex(繰り返し・ずらし・流れ)の値はそのまま使う
