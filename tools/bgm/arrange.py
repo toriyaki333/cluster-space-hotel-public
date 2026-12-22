@@ -220,31 +220,30 @@ def hall_ir(rt60=2.2, n=None, dark=0.6):
 def read_wav(p):
     w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768; return a.reshape(-1, w.getnchannels())
 
-def measure(path):
-    # うるささと高い音: 全体の大きさ(LUFS)・強弱の幅(LRA)・山(true peak)・2 kHz と 5 kHz 以上の割合・音割れ(±1 に張り付いた数)
-    import re
-    o = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
-    g = lambda k: float(re.findall(k + r":\s+(-?[\d.]+)", o)[-1])
-    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
-    n = 4096; w = x[:len(x) // n * n].reshape(-1, n); Pw = (np.abs(np.fft.rfft(w * np.hanning(n), axis=1)) ** 2).sum(0); fr = np.fft.rfftfreq(n, 1 / SR)
-    return {"lufs": g("I"), "lra": g("LRA"), "true_peak_db": g("Peak"), "hi2k_pct": round(float(Pw[fr > 2000].sum() / Pw.sum() * 100), 3),
-            "hi5k_pct": round(float(Pw[fr > 5000].sum() / Pw.sum() * 100), 4), "clip": int((np.abs(x) >= 0.999).sum())}
+sys.path.insert(0, HERE)
+from loudness import measure, ok   # 聞かせるページの関門(page_gate.py)と同じ物差し
+REF = os.path.join(R, "docs/bgm/candidates", NAME + ".ogg")   # 本人が「いいね」と言った元のピアノ候補
+REFM = measure(REF) if os.path.exists(REF) else None
 
-def passes(m): return m["hi2k_pct"] <= GATE["hi2k_pct"] and m["hi5k_pct"] <= GATE["hi5k_pct"] and m["true_peak_db"] <= GATE["true_peak_db"] and GATE["lufs"][0] <= m["lufs"] <= GATE["lufs"][1] and m["clip"] == 0
+def passes(m):
+    # 元の候補より高い音・大きさ・山が上回らず、音割れ 0。元の候補が無ければ線(GATE)で見る
+    if REFM: return not ok(m, REFM)
+    return m["hi2k_pct"] <= GATE["hi2k_pct"] and m["hi5k_pct"] <= GATE["hi5k_pct"] and m["true_peak_db"] <= GATE["true_peak_db"] and GATE["lufs"][0] <= m["lufs"] <= GATE["lufs"][1] and m["clip"] == 0
 
 def finish_soft(mix, base, L):
-    # ジャズ版の仕上げ: 高い音を落とし(低域通過＋2.5 kHz から上を -4 dB)、音量は伸び縮みさせず 1 つの倍率で -18 LUFS・山 -3 dB 以下に。
-    # 線を超えたら低域通過を下げて作り直す(5000 → 2600 Hz)。最後まで超えたら止める
+    # ジャズ版の仕上げ: 高い音を落とし(低域通過＋2.5 kHz から上を -4 dB)、音量は伸び縮みさせず 1 つの倍率で、元の候補より 2 dB 小さく・山は元より 1.5 dB 下に。
+    # 元の候補より高い音が多ければ低域通過を下げて作り直す(5000 → 1500 Hz)。最後まで超えたら止める
     raw = os.path.join(TMP, base + "_raw.wav"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_f32le", raw], input=mix.tobytes(), check=True)
-    for cut in (5000, 4000, 3200, 2600):
+    tl, tp = (REFM["lufs"] - 2, REFM["true_peak_db"] - 1.5) if REFM else (-18, -3)
+    for cut in (5000, 4000, 3200, 2600, 2200, 1800, 1500):
         eq = os.path.join(TMP, base + "_eq.wav"); af = f"lowpass=f={cut},lowpass=f={cut},treble=g=-4:f=2500"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-c:a", "pcm_f32le", eq], check=True)
-        m = measure(eq); gain = min(-18 - m["lufs"], -3 - m["true_peak_db"])
+        m = measure(eq); gain = min(tl - m["lufs"], tp - m["true_peak_db"])
         ogg = os.path.join(TMP, base + ".ogg")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", eq, "-af", f"volume={gain:.2f}dB,afade=t=out:st={L / SR - 4:.2f}:d=4", "-ar", str(SR), "-c:a", "libvorbis", "-q:a", "5", ogg], check=True)
         m = measure(ogg); m["lowpass_hz"] = cut; print(f"  {base} 低域通過 {cut} Hz: {m}")
         if passes(m): return m
-    sys.exit(f"{base}: 高い音・音量・音割れの線(GATE {GATE})を超えたまま")
+    sys.exit(f"{base}: 元の候補より高い音・大きさ・山が上回るか音割れのまま {ok(m, REFM) if REFM else GATE}")
 
 summary_path = os.path.join(OUT, "arrangement.json")
 summary = json.load(open(summary_path, encoding="utf-8")) if os.path.exists(summary_path) else {}
@@ -279,8 +278,7 @@ if os.environ.get("ARRANGE_MIDI_ONLY"): sys.exit(0)
 summary["roles"] = {"melody": int(melody.sum()), "bass": int(bass.sum()), "inner": int(inner.sum()), "arpeggio_notes": int(arp.sum()), "all": N}
 # 比べる相手: 元のピアノ候補(docs/bgm/candidates/clairdelune.ogg、本人が「いいね」と言った物)と、前に作った版の mp3
 cmp = {}
-refp = os.path.join(R, "docs/bgm/candidates", NAME + ".ogg")
-if os.path.exists(refp): cmp["元のピアノ候補"] = measure(refp)
+if REFM: cmp["元のピアノ候補"] = REFM
 for f in sorted(os.listdir(OUT)):
     b = f[:-4]
     if f.endswith(".mp3") and b not in [r[0] for r in rows]: cmp[b] = measure(os.path.join(OUT, f))
