@@ -413,7 +413,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLPYXWOIMZ";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPYXWOIMZQ";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
         //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
@@ -527,6 +527,7 @@ namespace SpaceHotel
                     else if (gen) key = "g" + di;
                     else if (Skin(d, m) && DM('K') && MERGECOL && ColKind(m)) key = DM('Z') ? $"cK{SigNo("K|" + Sig(m))}_{d.k}_{d.ro}" : $"cK{SigNo("K|" + Sig(m))}_{S.anim[d.an].grp}_{d.k}_{d.ro}";   // Z(r79 の続き): 群れ(魚・クラゲなど)が違っても同じ材質なら1つの骨の形に(骨は動く物の Transform なので群れをまたいでよい)   // ⑤ 骨で動かす形の色まとめ(c で始まる鍵は色を頂点へ)
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
+                    else if (DM('Q') && MERGECOL && d.k == 2 && m.kind == "points" && !Mov(d)) key = $"cP{SigNo("Q|" + string.Join("|", m.map, m.att, m.blend, m.zw, m.nofog, m.vcol, m.side))}_{d.ro}";   // Q(r80 の続き): 大きさ・色だけ違う点の材質を1つに(色は頂点の色、大きさは頂点の TEXCOORD0.x、Points の _PSZ)
                     else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
                     else if (DM('T') && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
                         key = $"cT{SigNo("T|" + Sig(m, true))}_{d.ro}_{Cell(d, TCELLT)}";   // ①(c で始まる鍵は色を頂点へ)。⑥ は半透明に使わない(r65 でバーのクラゲが白く飛んだ: 06 6.2→23.6)
@@ -572,6 +573,7 @@ namespace SpaceHotel
                             // X: 絵の束から何枚目かを頂点で選ぶ。_MainTex(繰り返し・ずらし・流れ)の値はそのまま使う
                             G.arr = true; int rq = G.mat.renderQueue; G.mat.shader = Shader.Find("SpaceHotel/BasicArr"); G.mat.renderQueue = rq; G.mat.SetTexture("_MainArr", GetArr(ArrCls[m.map]));
                         }
+                        if (key.StartsWith("cP")) G.mat.SetFloat("_PSZ", 1);   // Q
                         if (G.pv) G.mat.SetFloat("_PV", 1);   // ⑥ 金属感・光沢・映り込み・発光は頂点から
                         if (gm) G.mat.SetFloat("_MRV", 1);   // ④ 見本の modelMatrix は頂点から(同じ材質を写した形どうしでは _MR が違うため)
                         G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles; G.small = key.StartsWith("cq");
@@ -837,11 +839,12 @@ namespace SpaceHotel
                 var lp = new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2));
                 var w = Fz(M.MultiplyPoint3x4(lp));
                 Color c = vcol ? new Color(F(g.col, i * g.colS), F(g.col, i * g.colS + 1), F(g.col, i * g.colS + 2), 1) : Color.white;
+                if (G.colIn) c *= new Color(m.col[0], m.col[1], m.col[2], m.col.Length > 3 ? m.col[3] : 1);   // Q: 材質の色を頂点へ
                 float seed = g.ex >= 0 ? F(g.ex, i) : 0;
                 int b0 = G.v.Count;
                 foreach (var k in corners)
                 {
-                    G.v.Add(w); G.n.Add(Vector3.up); G.uv.Add(Vector2.zero); G.col.Add(c); G.uv1.Add(k);
+                    G.v.Add(w); G.n.Add(Vector3.up); G.uv.Add(G.colIn ? new Vector2(m.size, 0) : Vector2.zero); G.col.Add(c); G.uv1.Add(k);   // Q: 大きさを頂点へ
                     if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(Vector4.zero); G.ex.Add(new Vector4(seed, 0, k.x, k.y)); AddMR(G, d); }
                 }
                 G.idx.Add(b0); G.idx.Add(b0 + 1); G.idx.Add(b0 + 2); G.idx.Add(b0); G.idx.Add(b0 + 2); G.idx.Add(b0 + 3);
