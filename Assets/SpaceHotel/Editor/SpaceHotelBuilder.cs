@@ -413,7 +413,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLPYXWOI";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPYXWOIM";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
         //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
@@ -487,6 +487,15 @@ namespace SpaceHotel
         }
         static string Sig(Mat m, bool x = false) => string.Join("|", m.kind, m.prog, x ? (object)MapKey(m) : m.map, m.emap, m.amap, m.nmap, m.rmap, m.mmap, m.ns == null ? "" : string.Join(",", m.ns), m.alphaTest, m.blend, m.side, m.zw, m.zt, m.vcol, m.nofog,
             m.metal, m.smooth, m.envI, m.frs, m.liq, m.emi == null ? "" : string.Join(",", m.emi));
+        // M(r78 の続き、指示 20261222120100199): 升目・高さで分けただけの形どうしは、材質を1つにして使い回す(描く回数は同じだが、描き方の切り替え SetPass が減る)。
+        //   点光源のまとめ(FoldLights)は全部の材質に同じ値を入れるので、使い回しても変わらない
+        static bool MSH => DM('M');
+        static string MatKey(string key) => key.StartsWith("gm") ? key : System.Text.RegularExpressions.Regex.Replace(key, @"_(-?\d+_-?\d+_-?\d+|y-?\d+)$", "");   // 動く物の鍵(gm…)は升目を持たない
+        static Material GenMergeMat(int mi, Draw d, string mk)
+        {
+            if (ColMat.TryGetValue("G|" + mk, out var c)) return c;
+            var mt = MakeMat(mi, d); ColMat["G|" + mk] = mt; return mt;
+        }
         static Material ColMergeMat(int mi, Draw d, string key)
         {   // まとめた形の材質 = その材質の写しで _Color だけ白(色は頂点に入る)
             if (ColMat.TryGetValue(key, out var c)) return c;
@@ -557,7 +566,7 @@ namespace SpaceHotel
                     {
                         bool ci = key.StartsWith("c");
                         bool gm = gen && key.Contains("_");   // ④ の鍵だけ "_" を含む(まとめない形は "g" + 番号)
-                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, key) : MakeMat(d.m, d), gen = gen, colIn = ci, genMerge = gm, pv = ci && PVOK(m) && m.blend == 0 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA") && !key.StartsWith("cT") && !key.StartsWith("cA") && !key.StartsWith("cS") && !key.StartsWith("cK") };
+                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, MSH ? MatKey(key) : key) : (gm && MSH ? GenMergeMat(d.m, d, MatKey(key)) : MakeMat(d.m, d)), gen = gen, colIn = ci, genMerge = gm, pv = ci && PVOK(m) && m.blend == 0 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA") && !key.StartsWith("cT") && !key.StartsWith("cA") && !key.StartsWith("cS") && !key.StartsWith("cK") };
                         if (ci && ArrOK(m) && !key.StartsWith("cK") && !key.StartsWith("cS"))
                         {   // r71: シェーダーを差し替えると描く順(renderQueue)が既定に戻り、足し合わせの光が空より先に描かれて消えた(05〜07・12 の色の差が悪化)。描く順を残す
                             // X: 絵の束から何枚目かを頂点で選ぶ。_MainTex(繰り返し・ずらし・流れ)の値はそのまま使う

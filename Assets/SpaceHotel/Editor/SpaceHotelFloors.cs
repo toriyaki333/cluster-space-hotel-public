@@ -121,7 +121,7 @@ namespace SpaceHotel
         //   光の描き足し = 光を受ける材質(ForwardAdd の段がある shader)の形の箱に、範囲が届く点・スポットの光の数(Important の光は
         //   みなピクセル単位で、光ごとに描き直す。Unity 2022.3 の資料 RenderTech-ForwardRendering「Lights that have their Render Mode set to Important are always per-pixel」)。
         //   描く回数 = 形の材質の数 + 光の描き足し。三角形は描き足しも足す。UnityStats は同じ Render の後に読めた時だけ並べる(読めなければ「-」)。
-        public class Weight { public int vis, add, draws, fold, inst, occ; public long tri, triOld, triVis, setp = -1, dcall = -1, batch = -1; public string stats = "-"; public Dictionary<string, int> by = new Dictionary<string, int>(); }
+        public class Weight { public int vis, add, draws, fold, inst, occ; public long tri, triOld, triVis, setp = -1, dcall = -1, batch = -1; public int matN; public string stats = "-"; public Dictionary<string, int> by = new Dictionary<string, int>(); }
         static Weight Measure(Camera cam)
         {
             var w = new Weight(); var planes = GeometryUtility.CalculateFrustumPlanes(cam);
@@ -129,7 +129,7 @@ namespace SpaceHotel
             // 2026-12-21 指示 20261221092700167: 同じ形・同じ材質で GPU インスタンシングが効く形(材質の enableInstancing と、instancing の版を既定で作る Surface Shader の StdN。ShaderUtil.HasInstancing は公開されていない)は、
             //   Unity がまとめて1回で描く(Unity 2021.3 の資料 GPUInstancing「draw multiple copies of the same mesh at once」・gpu-instancing-shader)。2つ目からは描く回数に足さず w.inst に数える。
             //   実機の回数は未測(この Unity は UnityStats が 0 のまま)なので、まとめた分は報告に分けて出す
-            var instSeen = new HashSet<string>();
+            var instSeen = new HashSet<string>(); var matSeen = new HashSet<int>();   // SetPass の見当: 描く形の材質の種類(Built-in の描き方は材質が変わるたびに切り替える)
             foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
                 if (!r.enabled || !r.gameObject.activeInHierarchy || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue;
@@ -146,11 +146,13 @@ namespace SpaceHotel
                 if (r is MeshRenderer && r.sharedMaterials.Length > 0 && r.sharedMaterials.All(x => x != null && x.enableInstancing && x.shader != null && x.shader.name == "SpaceHotel/StdN")
                     && !instSeen.Add(m.GetInstanceID() + "|" + string.Join(",", r.sharedMaterials.Select(x => x.GetInstanceID())) + "|" + na)) { w.inst += nd; nd = 0; }
                 if (r.isVisible) { w.occ += nd; w.triVis += t * (1 + na); }   // O の試し: この Render で Unity が描いた形(隠れた物の省きも入る)
+                foreach (var mm in r.sharedMaterials) if (mm != null) matSeen.Add(mm.GetInstanceID());
                 w.vis++; w.add += na; w.fold += nf; w.draws += nd; w.tri += t * (1 + na); w.triOld += t * (1 + na + nf);
                 // 2026-12-20 指示 20261220120400116「目標もきめてね」: 描く回数の内訳(一番上の1つ下の子の名前ごと、末尾の番号は外してまとめる)。どこを削れば目標に届くかを数字で選ぶため
                 var tt = r.transform; while (tt.parent != null && tt.parent.parent != null) tt = tt.parent;   // 一番上(SpaceHotel_1F など)の1つ下の子。一番上だけでは全部が1つにまとまった(予約表 r9)
                 string top = System.Text.RegularExpressions.Regex.Replace(tt.name, @"[\d_#().-]+$", ""); int cur; w.by.TryGetValue(top, out cur); w.by[top] = cur + nd;
             }
+            w.matN = matSeen.Count;
             var us = typeof(Editor).Assembly.GetType("UnityEditor.UnityStats");
             if (us != null)
             {
@@ -175,6 +177,7 @@ namespace SpaceHotel
                 sb.AppendLine($"Unity の数え(ProfilerRecorder、Render 1 回ずつ、{wsp.Count} か所): SetPass 平均 {wsp.Average(x => x.w.setp):0}・最大 {ms.w.setp}({ms.no}) / Draw Calls 平均 {wsp.Average(x => x.w.dcall):0}・最大 {wsp.Max(x => x.w.dcall)} / Batches 平均 {wsp.Average(x => x.w.batch):0}・最大 {wsp.Max(x => x.w.batch)}");
                 sb.AppendLine("Unity の数え 場所ごと: " + string.Join("・", wsp.Select(x => $"{x.no} SetPass {x.w.setp}・Draw {x.w.dcall}・Batch {x.w.batch}"))); }
             else sb.AppendLine("Unity の数え(ProfilerRecorder): 読めない(Render の前後で数が増えない)");
+            { var mm = ws.OrderByDescending(x => x.w.matN).First(); sb.AppendLine($"SetPass の見当(計算、描く形の材質の種類の数): 平均 {ws.Average(x => x.w.matN):0}・最大 {mm.w.matN}({mm.no})"); }
             var md = ws.OrderByDescending(x => x.w.draws).First();
             sb.AppendLine($"描く回数の内訳({md.no} {md.name}、多い順): " + string.Join("・", md.w.by.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value}")));
             sb.AppendLine("| 場所 | 名前 | 見える形 | 光の描き足し | まとめた光 | 描く回数 | 三角形 | UnityStats |");
