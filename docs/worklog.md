@@ -694,3 +694,4 @@
 - 2026-12-23 07:42 [予約表 Actions] claude/project-thread-234rox: 済(採る)・実測 18 分・Actions 27 分・Claude 0 回・docs/debug/pipeline/2026-12-23-d1703e7-r85。確かめ: docs/debug/pipeline/2026-12-23-d1703e7-r85/judge.txt
 - 2026-12-23 07:41 [道具] ミス: 総点検の道具を main に入れた push(0754705)で、要らない unity-diag(1F の試し、run 51188732869)まで動き出した。なぜ: tools/ci/unity_diag.sh と Assets/SpaceHotel の変更が unity-diag の paths に当たるのを push の前に見ていなかった。記録: この行。仕組み: push.sh が main への push で動き出す Unity の回を出し、commit に「回す: 名前」が無ければ止める(tools/selftest/trigger_check.py、inspect_gate_test.sh で止まるのを確かめる)。やり直し: 回は止められない(403)ので終わるのを待つ。確かめ: inspect_gate_test.sh の止まる・通るの試し 2 個が合う
 - 2026-12-23 07:48 [色] 当たり判定の候補(claude/col-00228)に main を取り込み、食い違い(コンパイルの写しの Physics・Bounds、allow.txt)を直した。予約表に入れ直す(指示 20261223074700231「止めないで続けて」)。未確かめ
+- 2026-12-23 07:50 [色] 予約表に当たり判定の直しを入れ直した(claude/col-00228b、本人の写真の3か所、指示 20261223074700231)。未確かめ
