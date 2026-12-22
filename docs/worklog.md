@@ -627,3 +627,4 @@
 - 2026-12-22 15:34 [軽量化] 予約表に D の試し(試しだけ)を積んだ。確かめ: 未確かめ
 - 2026-12-22 15:46 [予約表 Actions] claude/project-thread-y05h9f: 済(捨てる)・実測 10 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-22-ecc2d9b-r77。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
 - 2026-12-22 15:48 [軽量化] docs/optimizations.md に r74〜r77 の数を足した。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
+- 2026-12-22 15:51 [軽量化] 指示 20261222120100199(コーディネーター「2 で進めて、実機の測りは本人に頼まない」): 要約に SetPass(Unity の数え、ProfilerRecorder の SetPass Calls Count・Draw Calls Count・Batches Count)の行、採否に SetPass 最大が 5% より増えたら捨てる行を足した。selftest に見本の行。確かめ: 手元の selftest・judge.py の試し(80→90 で捨てる)
