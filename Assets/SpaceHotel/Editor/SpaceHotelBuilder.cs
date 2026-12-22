@@ -413,7 +413,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLPYXWOIMZQV";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPYXWOIMZQVU";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
         //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
@@ -502,7 +502,9 @@ namespace SpaceHotel
         // M(r78 の続き、指示 20261222120100199): 升目・高さで分けただけの形どうしは、材質を1つにして使い回す(描く回数は同じだが、描き方の切り替え SetPass が減る)。
         //   点光源のまとめ(FoldLights)は全部の材質に同じ値を入れるので、使い回しても変わらない
         static bool MSH => DM('M');
-        static string MatKey(string key) => key.StartsWith("gm") ? key : System.Text.RegularExpressions.Regex.Replace(key, @"_(-?\d+_-?\d+_-?\d+|y-?\d+)$", "");   // 動く物の鍵(gm…)は升目を持たない
+        static string MatKey(string key) => key.StartsWith("gm") ? (DM('U') ? System.Text.RegularExpressions.Regex.Replace(key, @"^gm\d+_", "gm_") : key) : System.Text.RegularExpressions.Regex.Replace(key, @"_(-?\d+_-?\d+_-?\d+|y-?\d+)$", "");   // 動く物の鍵(gm…)は升目を持たない
+        // U(2026-12-22 指示 20261222120100199「材質の種類を見た目を変えずに減らす」): 動く物の中の自作シェーダーの形(gm…)は、動く物が違っても同じ材質を使い回す。
+        //   置き場所は頂点(_MRV)、動きは描く物の Transform(_MOV、unity_ObjectToWorld)から読むので、材質の値は動く物ごとに違わない(01 でクジラ 12 材質→2 の見当)
         static Material GenMergeMat(int mi, Draw d, string mk)
         {
             if (ColMat.TryGetValue("G|" + mk, out var c)) return c;
