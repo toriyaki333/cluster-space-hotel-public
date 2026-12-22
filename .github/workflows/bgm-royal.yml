@@ -3,9 +3,7 @@
 # 作業のブランチ(claude/…)に道具を push すると回り、結果は同じブランチに戻す(main には入れない)。起こした音符(*_notes.json)があれば起こし直さない
 name: bgm-royal
 on:
-  push:
-    branches: ['claude/**']
-    paths: [tools/bgm/arrange.py, tools/bgm/loudness.py, .github/workflows/bgm-royal.yml]
+  # 2026-12-22 00213: 道具の直しの push で重い作り直しが走ったので、手で呼ぶ時だけ回す(tools/selftest/bgm_ai_guard_test.sh)
   workflow_dispatch:
 permissions:
   contents: write

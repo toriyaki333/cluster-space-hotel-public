@@ -10,3 +10,8 @@ grep -q "matrix:" "$R/.github/workflows/bgm-ai.yml" && grep -q 'ONLY: ${{ matrix
 grep -q "eta(per, FIX)" "$R/tools/bgm/ai_generate.py" && grep -q "eta(per, dur \* n)" "$R/tools/bgm/ai_generate.py" || { echo "本番の前に終わる見込みを出していない"; exit 1; }
 # ④ 見込みは 10 秒の試しをそのまま伸ばさず、これまでの「実際 ÷ 見込み」の一番大きい倍率(無ければ 3)を掛ける(2026-12-22 00210: 8 分の見込みが 22.3 分)
 grep -q 'v\["gen_minutes"\] / v\["eta_minutes"\]' "$R/tools/bgm/ai_generate.py" && grep -q 'max(rs + \[3.0\])' "$R/tools/bgm/ai_generate.py" && grep -q '"eta_minutes": round(ETA_MIN' "$R/tools/bgm/ai_generate.py" || { echo "見込みがこれまでの外れを掛けていない"; exit 1; }
+# (5) 00213: 作った曲は FORCE=1 でなければ作り直さない(重い部品を読む前に止まる。torch の無い所でも通る)
+O=$(ONLY=ai_lounge python3 "$R/tools/bgm/ai_generate.py" "$R/docs/bgm/ai" 2>&1) || { echo "失敗: 作った曲の作り直しを止めずに進んだ: $O"; exit 1; }
+echo "$O" | grep -q "済み: ai_lounge" || { echo "失敗: 作った曲を作り直そうとした: $O"; exit 1; }
+# (6) 00213: 済んだ方向の重い workflow(ロイヤル編曲・録音探し・録音の取り込み)は push で走らない
+for w in bgm-royal bgm-find bgm-use; do if grep -q "^  push:" "$R/.github/workflows/$w.yml"; then echo "失敗: $w.yml が push で重い作り直しを走らせる"; exit 1; fi; done

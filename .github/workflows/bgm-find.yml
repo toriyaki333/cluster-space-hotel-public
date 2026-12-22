@@ -2,9 +2,7 @@
 # (2026-12-22 指示 20261222135700205 本人「生演奏みたいな音質がいい」「ホテルのロビーっぽくしてくれ」)。作業のブランチへの push で回り、結果は同じブランチへ
 name: bgm-find
 on:
-  push:
-    branches: ['claude/**']
-    paths: [tools/bgm/find_recordings.py, .github/workflows/bgm-find.yml]
+  # 2026-12-22 00213: 道具の直しの push で重い作り直しが走ったので、手で呼ぶ時だけ回す(tools/selftest/bgm_ai_guard_test.sh)
   workflow_dispatch:
 permissions:
   contents: write

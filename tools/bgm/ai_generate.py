@@ -11,6 +11,10 @@ import json, os, shutil, subprocess, sys, time
 #   GPU が無い時は 1 本ずつ(ONLY=名前)でないと、重い部品を読む前に止まる(tools/selftest/bgm_ai_guard_test.sh が本当に動かして確かめる)
 if not shutil.which("nvidia-smi") and not os.environ.get("ONLY"):
     sys.exit("止める: GPU が無いので、1 本ずつ別の機械に分けて回す(ONLY=曲の名前、workflow の matrix)。まとめて作ると 1 本目が出るまでが長すぎる")
+# 2026-12-22 指示 20261222222100213 の作業中のミス: 道具(loudness.py・ai_generate.py)を直しただけの push で、もう作った曲(matrix に残った 52・46)が
+#   GitHub で丸ごと作り直された(約 50 分×2 台)。作った曲(<出力>/<名前>/ai.json がある)は、FORCE=1 の時だけ作り直す。重い部品を読む前に止める
+if os.environ.get("ONLY") and os.path.exists(os.path.join(sys.argv[1], os.environ["ONLY"], "ai.json")) and not os.environ.get("FORCE"):
+    print(f"済み: {os.environ['ONLY']} はもう作ってある(作り直すなら FORCE=1)"); sys.exit(0)
 import numpy as np, torch, soundfile as sf
 from diffusers import AceStepPipeline
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); R = os.path.dirname(os.path.dirname(HERE))
