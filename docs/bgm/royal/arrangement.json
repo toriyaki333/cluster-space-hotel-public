@@ -1,0 +1,56 @@
+{
+ "source": "File:Clair de lune (Claude Debussy) Suite bergamasque.ogg",
+ "license": "Public domain",
+ "soundfont": "FluidR3_GM (MIT)",
+ "reverb_s": 2.2,
+ "variants": {
+  "clairdelune_royal_a": {
+   "desc": "ピアノ＋弦＋ハープ",
+   "seconds": 309.1,
+   "instruments_notes": {
+    "ピアノ": 1489,
+    "バイオリン(弦の合奏)": 220,
+    "ビオラ(ゆっくりした弦の合奏)": 301,
+    "チェロ": 91,
+    "コントラバス": 63,
+    "ハープ": 918
+   }
+  },
+  "clairdelune_royal_b": {
+   "desc": "ピアノ＋弦＋ハープ＋フルート・クラリネット・ホルン",
+   "seconds": 309.1,
+   "instruments_notes": {
+    "ピアノ": 1489,
+    "バイオリン(弦の合奏)": 220,
+    "ビオラ(ゆっくりした弦の合奏)": 301,
+    "チェロ": 91,
+    "コントラバス": 63,
+    "ハープ": 918,
+    "フルート": 154,
+    "クラリネット": 32,
+    "ホルン": 35
+   }
+  },
+  "clairdelune_royal_c": {
+   "desc": "ピアノなし(ハープと弦が伴奏、フルート・クラリネット・ホルン入り)",
+   "seconds": 309.1,
+   "instruments_notes": {
+    "バイオリン(弦の合奏)": 220,
+    "ビオラ(ゆっくりした弦の合奏)": 301,
+    "チェロ": 91,
+    "コントラバス": 63,
+    "ハープ": 1269,
+    "フルート": 154,
+    "クラリネット": 32,
+    "ホルン": 35
+   }
+  }
+ },
+ "roles": {
+  "melody": 220,
+  "bass": 91,
+  "inner": 1178,
+  "arpeggio_notes": 1032,
+  "all": 1489
+ }
+}
