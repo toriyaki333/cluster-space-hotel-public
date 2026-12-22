@@ -16,6 +16,12 @@ TONE_MAX, PRESENCE_MIN = 22.7, -33.0
 #   LRA の下限 5 は、聞いた本物の録音 5 つ(月の光 6.4・ジムノペディ 7.2・ノクターン 7.1・フェルト 10.9・アンビエント 5.9)の一番小さい値より少し下。
 #   作り直し E は 2.8、E に響きを足した物は 3.8・2.7(潰れて聞こえる見当)。そろえる先は -23 LUFS・一瞬の最大 -3 dBTP(音量を下げるだけ、持ち上げない・潰さない)
 LUFS_MAX, LRA_MIN, TARGET_LUFS, TARGET_PEAK = -20.0, 5.0, -23.0, -3.0
+# 2026-12-23 指示 20261223063400218 本人「②はうるさい」「君、うるさいがち」: 既定を -26 LUFS、上限を -23 LUFS に下げる。
+#   キーンの山は線(TONE_MAX 22.7)ぎりぎりを不可にし、3 dB 以上下(TONE_LIMIT 19.7)でないと止める
+LUFS_MAX, TARGET_LUFS = -23.0, -26.0
+# 2026-12-23 指示 20261223063600220 本人「大きさもさらに小さくしてや」: 既定 -30 LUFS、上限 -26 LUFS
+LUFS_MAX, TARGET_LUFS = -26.0, -30.0
+TONE_LIMIT = TONE_MAX - 3.0
 
 def level_gain(m):
     """そろえる先までの音量の差(dB)。下げるだけ(0 より大きくしない)で、リミッターは使わない"""
@@ -48,7 +54,7 @@ def ok_band(b, skip_presence=False):
     """skip_presence: 今ワールドに入っている曲(本人が「いいね」と言った元)をそのまま元にする候補だけ、こもりの線を見ない
     (2026-12-23 指示 20261223062000216 本人「最初にいいねって言ったやつに対して海っぽくして」。元の曲がこの線より下なので)。キーンの線は見る"""
     bad = []
-    if b["tone_db"] > TONE_MAX: bad.append(f"細い高い山(キーン) {b['tone_hz']} Hz {b['tone_db']} dB > 上限 {TONE_MAX}")
+    if b["tone_db"] > TONE_LIMIT: bad.append(f"細い高い山(キーン) {b['tone_hz']} Hz {b['tone_db']} dB > 上限 {TONE_LIMIT}(線 {TONE_MAX} より 3 dB 下)")
     if b["presence_db"] < PRESENCE_MIN and not skip_presence: bad.append(f"こもり 2〜4 kHz {b['presence_db']} dB < 下限 {PRESENCE_MIN}")
     return bad
 

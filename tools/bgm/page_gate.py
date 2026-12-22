@@ -10,7 +10,7 @@ ref = measure(ref_p); rows, res = [], {"元の候補": {"file": os.path.basename
 for a in sys.argv[4:]:
     now = a.startswith("now:"); a = a[4:] if now else a   # now:<mp3>=見出し は今ワールドに入っている曲を聞き比べ用に載せる(00214)。中身が違えば止める
     p, label = a.split("=", 1); name = os.path.splitext(os.path.basename(p))[0] + ".mp3"; dst = os.path.join(out, name)
-    # ページの音は全部 -23 LUFS・一瞬の最大 -3 dBTP へ音量を下げるだけでそろえてから測る(00217 本人「音圧がでかい」「耳痛いわ」)
+    # ページの音は全部 -30 LUFS・一瞬の最大 -3 dBTP へ音量を下げるだけでそろえてから測る(00217 本人「音圧がでかい」「耳痛いわ」)
     m0 = measure(p); g = level_gain(m0); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p, "-af", f"volume={g:.2f}dB", "-c:a", "libmp3lame", "-b:a", "256k", dst + ".tmp.mp3"], check=True)
     # 音割れは元の音で数える(下げた写しでは ±1 に届かず見えなくなる)
     os.replace(dst + ".tmp.mp3", dst); m = measure(dst); m["level_gain_db"] = round(g, 2); m["clip"] = m0["clip"]; m["source_lufs"] = m0["lufs"]; bad = ok(m, ref)

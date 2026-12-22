@@ -12,7 +12,7 @@
 import json, math, os, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from loudness import measure, ok, band_peaks, ok_band, level_gain, world_bgm_ok, TONE_MAX
+from loudness import measure, ok, band_peaks, ok_band, level_gain, world_bgm_ok, TONE_LIMIT
 SR = 44100
 
 def read(p):
@@ -22,17 +22,19 @@ def read(p):
 def write_wav(p, y):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_f32le", p], input=y.astype(np.float32).tobytes(), check=True)
 
+# 00218: SEA_ONLY=reverb で響きの版だけ作る(波など音を足す形はやめた)、SEA_CHORUS="減り|減り:深さ|深さ" で揺れを控えめに、SEA_SUFFIX で名前の後ろ
+ONLY_V = os.environ.get("SEA_ONLY", ""); CHO = os.environ.get("SEA_CHORUS", "0.35|0.28:2|2.5"); SUF = os.environ.get("SEA_SUFFIX", "")
 WB = bool(os.environ.get("SEA_WORLD_BASE")); WDB = float(os.environ.get("SEA_WAVE_DB", "-11")); WLP = int(os.environ.get("SEA_WAVE_LP", "500"))
 
 def finish(wav, head, ref):
     # 足した後にも細い山を見て、上限を超えていれば山の所だけ細く削る(響きが重なると別の音 1049 Hz が山になった、00216)。4 か所まで
     for _ in range(6):
         b = band_peaks(wav)
-        if b["tone_db"] <= TONE_MAX: break
-        g = min(24, max(2, 4 * math.ceil((b["tone_db"] - TONE_MAX) * 3 / 4)))   # 超えた分が小さい時も 2 dB は削る(0 dB でくり返さない)
+        if b["tone_db"] <= TONE_LIMIT: break
+        g = min(24, max(2, 4 * math.ceil((b["tone_db"] - TONE_LIMIT) * 3 / 4)))   # 超えた分が小さい時も 2 dB は削る(0 dB でくり返さない)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af", f"equalizer=f={b['tone_hz']}:t=q:w=6:g=-{g}", "-c:a", "pcm_f32le", wav + ".n.wav"], check=True)
         os.replace(wav + ".n.wav", wav); print(f"キーン(足した後): {b['tone_hz']} Hz を {g} dB 細く削った")
-    # -23 LUFS・-3 dBTP へ音量を下げるだけ(00217)
+    # -30 LUFS・-3 dBTP へ音量を下げるだけ(00217)
     m = measure(wav); gain = level_gain(m); ogg = head + ".ogg"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af", f"volume={gain:.2f}dB", "-c:a", "libvorbis", "-q:a", "6", ogg], check=True)
     m = measure(ogg); b = band_peaks(ogg); m.update(b, gain_db=round(gain, 2)); bad = ok(m, ref) + ok_band(b, skip_presence=WB); m["base_world"] = WB
@@ -45,10 +47,10 @@ def main(src, out, refp):
     os.makedirs(out, exist_ok=True); ref = measure(refp); name = os.path.splitext(os.path.basename(src))[0]
     if WB and not world_bgm_ok(src, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))): sys.exit(f"止める: {src} は今ワールドに入っている曲と中身が違う(SEA_WORLD_BASE は今の曲だけ)")
     tmp = os.path.join(out, "_tmp"); b0 = band_peaks(src)
-    if b0["tone_db"] > TONE_MAX:   # キーンは山の周波数だけ細く削る(soften.py と同じ深さの決め方)
-        for g in range(min(24, 4 * -(-int((b0["tone_db"] - TONE_MAX) * 3) // 4)), 25, 4):
+    if b0["tone_db"] > TONE_LIMIT:   # キーンは山の周波数だけ細く削る(soften.py と同じ深さの決め方)
+        for g in range(min(24, 4 * -(-int((b0["tone_db"] - TONE_LIMIT) * 3) // 4)), 25, 4):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", f"equalizer=f={b0['tone_hz']}:t=q:w=6:g=-{g}", "-ar", str(SR), "-c:a", "pcm_f32le", tmp + "notch.wav"], check=True)
-            if band_peaks(tmp + "notch.wav")["tone_db"] <= TONE_MAX: break
+            if band_peaks(tmp + "notch.wav")["tone_db"] <= TONE_LIMIT: break
         print(f"キーン: {b0['tone_hz']} Hz を {g} dB 細く削った"); src2 = tmp + "notch.wav"
     else: src2 = src
     x = read(src2); n = len(x); L = n / SR
@@ -56,9 +58,14 @@ def main(src, out, refp):
     s1, s2 = round(L * 0.13) / L, round(L * 0.19) / L   # 揺れの速さ(Hz)。ループの長さの間にちょうど整数回まわる
     write_wav(tmp + "3.wav", np.concatenate([x, x, x]))
     af = ("aecho=0.85:0.75:60|120|190|280|390|520:0.32|0.26|0.21|0.16|0.11|0.07,"
-          f"chorus=0.7:0.85:35|50:0.35|0.28:{s1:.4f}|{s2:.4f}:2|2.5")
+          f"chorus=0.7:0.85:35|50:{CHO.split(':')[0]}:{s1:.4f}|{s2:.4f}:{CHO.split(':')[1]}")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp + "3.wav", "-af", af, "-c:a", "pcm_f32le", tmp + "r.wav"], check=True)
-    y = read(tmp + "r.wav")[n:2 * n]; write_wav(tmp + "r1.wav", y); bad1 = finish(tmp + "r1.wav", os.path.join(out, name + "_sea_reverb"), ref)
+    y = read(tmp + "r.wav")[n:2 * n]; write_wav(tmp + "r1.wav", y); bad1 = finish(tmp + "r1.wav", os.path.join(out, name + "_sea_reverb" + SUF), ref)
+    if ONLY_V == "reverb":
+        for f in os.listdir(out):
+            if f.startswith("_tmp"): os.remove(os.path.join(out, f))
+        if not bad1: subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "listen.py"), out, "海っぽさの候補(聞く用)"], check=True, env={**os.environ, "LISTEN_BITRATE": "256k"})
+        return bad1, bad1
     # ② 低い波: 白い雑音 → 400 Hz の低域通過(2 回)→ 約 11 秒の周期でふくらむ。頭と終わりを 3 秒重ねてループにする
     rng = np.random.default_rng(215); xf = 3 * SR
     noise = rng.standard_normal((n + xf, 2)).astype(np.float32); write_wav(tmp + "n.wav", noise * 0.1)

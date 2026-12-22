@@ -52,6 +52,16 @@ SONGS = [
      "prompt": "smooth jazz piano trio at 54 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
     {"name": "ai_clear_e", "title": "作り直し E:澄んだ音のラウンジ(テンポ 52、B の指示文)", "ref": None, "bpm": 52, "key": "Eb major", "sig": "4", "seed": 2115,
      "prompt": "smooth jazz piano trio at 52 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
+    # 2026-12-23 指示 20261223063500219 本人「①を少しクラシックっぽくして 使う音を増やすとかして」「静か目でたのむわ」: ① の元の ai_lounge(テンポ 68)を
+    #   作り変え(cover)で、メロディと雰囲気を残して弦などを薄く足す。弾き方は弱く、足す楽器は持続音中心。
+    #   audio_cover_strength: A は公式の推奨 0.2(ACE-Step 1.5 docs/en/INFERENCE.md「For style transfer, lower audio_cover_strength to about 0.2」)、
+    #   B は元をもう少し残す 0.4(見当)
+    {"name": "ai_classic_a", "title": "クラシック A:2本目に弦を薄く(テンポ 68、元の曲から作り変え)", "ref": None, "src": "docs/bgm/ai/ai_lounge/ai_lounge.ogg", "cover": 0.2,
+     "bpm": 68, "key": "F major", "sig": "4", "seed": 2121,
+     "prompt": "quiet soft gentle chamber jazz, pianissimo acoustic grand piano with upright bass and very soft brushes, plus a soft string quartet playing long sustained chords in the background, warm cello and viola pads, calm classical elegance, luxury hotel lobby at night, " + NEG},
+    {"name": "ai_classic_b", "title": "クラシック B:2本目に弦とハープを薄く(テンポ 68、元の曲から作り変え)", "ref": None, "src": "docs/bgm/ai/ai_lounge/ai_lounge.ogg", "cover": 0.4,
+     "bpm": 68, "key": "F major", "sig": "4", "seed": 2122,
+     "prompt": "quiet soft gentle classical lounge, pianissimo acoustic grand piano, soft sustained strings in the background, delicate harp arpeggios, faint celesta, mellow upright bass, calm and elegant luxury hotel lobby at night, " + NEG},
 ]
 ONLY, FIX = os.environ.get("ONLY"), float(os.environ.get("DUR", "0"))
 if ONLY: SONGS = [x for x in SONGS if x["name"] == ONLY]; OUT = os.path.join(OUT, ONLY); os.makedirs(OUT, exist_ok=True)
@@ -67,8 +77,11 @@ def load_ref(p):
     return torch.from_numpy(x.reshape(-1, 2).T.copy())
 def gen(s, dur):
     g = torch.Generator("cpu").manual_seed(s["seed"])
+    kw = {}
+    if s.get("src"):   # 00219: 今ワールドの曲(本人が「いいね」と言った ai_lounge)を元に作り変える(diffusers の task_type="cover"・src_audio)
+        x = load_ref(s["src"]); kw = dict(task_type="cover", src_audio=x, audio_cover_strength=s["cover"]); dur = x.shape[1] / pipe.sample_rate
     a = pipe(prompt=s["prompt"], lyrics="[Instrumental]", audio_duration=dur, num_inference_steps=8, bpm=s["bpm"], keyscale=s["key"], timesignature=s["sig"],
-             reference_audio=load_ref(s["ref"]), generator=g).audios
+             reference_audio=load_ref(s["ref"]), generator=g, **kw).audios
     return a[0].float().cpu().numpy().T   # [samples, 2]
 ETA_MIN = None
 def eta(per, dur):
@@ -99,7 +112,8 @@ for s in SONGS[:n]:
     t = time.time(); y = gen(s, dur); took = time.time() - t; sr = pipe.sample_rate; print(f"{s['name']}: {dur:.0f} 秒の曲に {took / 60:.1f} 分")
     xf = int(3 * sr); y = y.astype(np.float32); loop = y[:-xf].copy(); w = np.linspace(0, 1, xf)[:, None]; loop[:xf] = loop[:xf] * w + y[-xf:] * (1 - w)   # 終わり 3 秒を頭に重ねてループ
     raw = f"/tmp/{s['name']}.wav"; sf.write(raw, loop, sr, subtype="FLOAT")
-    m, bad = soften(raw, os.path.join(OUT, s["name"]), REFM); ogg = os.path.join(OUT, s["name"] + ".ogg")   # 高い音は必ず下げてから測る(00212、tools/bgm/soften.py)
+    if s.get("src"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-c:a", "flac", os.path.join(OUT, s["name"] + "_raw.flac")], check=True)   # 作り変えの素の音(響きを足す仕上げは手元で)
+    m, bad = soften(raw, os.path.join(OUT, s["name"]), REFM, skip_presence=bool(s.get("src"))); ogg = os.path.join(OUT, s["name"] + ".ogg")   # 高い音は必ず下げてから測る(00212、tools/bgm/soften.py)
     res[s["name"]] = {**{k: s[k] for k in ("title", "prompt", "bpm", "key", "sig", "seed", "ref")}, "seconds": round(len(loop) / sr, 1), "gen_minutes": round(took / 60, 1), "eta_minutes": round(ETA_MIN, 1) if ETA_MIN else None, "measure": m, "外した理由": bad}
     if bad: continue
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ogg, "-c:a", "aac", "-b:a", "256k", os.path.join(OUT, s["name"] + ".m4a")], check=True)
