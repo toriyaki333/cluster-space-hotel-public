@@ -52,19 +52,22 @@ SONGS = [
      "prompt": "smooth jazz piano trio at 54 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
     {"name": "ai_clear_e", "title": "作り直し E:澄んだ音のラウンジ(テンポ 52、B の指示文)", "ref": None, "bpm": 52, "key": "Eb major", "sig": "4", "seed": 2115,
      "prompt": "smooth jazz piano trio at 52 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, " + NEG},
-    # 2026-12-23 指示 20261223063500219 本人「①を少しクラシックっぽくして 使う音を増やすとかして」「静か目でたのむわ」: ① の元の ai_lounge(テンポ 68)を
-    #   作り変え(cover)で、メロディと雰囲気を残して弦などを薄く足す。弾き方は弱く、足す楽器は持続音中心。
-    #   audio_cover_strength: A は公式の推奨 0.2(ACE-Step 1.5 docs/en/INFERENCE.md「For style transfer, lower audio_cover_strength to about 0.2」)、
-    #   B は元をもう少し残す 0.4(見当)
-    {"name": "ai_classic_a", "title": "クラシック A:2本目に弦を薄く(テンポ 68、元の曲から作り変え)", "ref": None, "src": "docs/bgm/ai/ai_lounge/ai_lounge.ogg", "cover": 0.2,
-     "bpm": 68, "key": "F major", "sig": "4", "seed": 2121,
-     "prompt": "quiet soft gentle chamber jazz, pianissimo acoustic grand piano with upright bass and very soft brushes, plus a soft string quartet playing long sustained chords in the background, warm cello and viola pads, calm classical elegance, luxury hotel lobby at night, " + NEG},
-    {"name": "ai_classic_b", "title": "クラシック B:2本目に弦とハープを薄く(テンポ 68、元の曲から作り変え)", "ref": None, "src": "docs/bgm/ai/ai_lounge/ai_lounge.ogg", "cover": 0.4,
-     "bpm": 68, "key": "F major", "sig": "4", "seed": 2122,
-     "prompt": "quiet soft gentle classical lounge, pianissimo acoustic grand piano, soft sustained strings in the background, delicate harp arpeggios, faint celesta, mellow upright bass, calm and elegant luxury hotel lobby at night, " + NEG},
+    # 2026-12-23 指示 20261223063500219 本人「①を少しクラシックっぽくして 使う音を増やすとかして」「静か目でたのむわ」:
+    #   元の ai_lounge から作り変える形(cover)は、diffusers の turbo の重みに音の符号化の部品が無く止まった(「requires the registered audio_tokenizer」)。
+    #   楽器を足す形(lego・complete)は公式資料で base の重みだけ(INFERENCE.md「Complete (Base Model Only)」)。なので ai_lounge と同じ指示文・テンポ・調に
+    #   楽器を足して作り直す(コーディネーターの指示の「できなければ」の形)。like1: ①(こもった元に響き)が「近い」と言われたので、こもりの線は見ず、
+    #   素の音を flac で残して ① と同じ響きと揺れを手元で足す
+    {"name": "ai_classic_a", "title": "クラシック A:ラウンジのピアノトリオに弦を薄く(テンポ 68)", "ref": None, "like1": True,
+     "bpm": 68, "key": "F major", "sig": "4", "seed": 2093,
+     "prompt": "slow lounge jazz piano trio, mellow acoustic grand piano, upright bass, soft brushed drums, relaxed and elegant hotel bar, live acoustic recording, quiet soft gentle pianissimo playing, plus a soft string quartet with long sustained chords in the background, warm cello and viola, classical elegance, " + NEG},
+    {"name": "ai_classic_b", "title": "クラシック B:ラウンジのピアノトリオに弦とハープを薄く(テンポ 68)", "ref": None, "like1": True,
+     "bpm": 68, "key": "F major", "sig": "4", "seed": 2093,
+     "prompt": "slow lounge jazz piano trio, mellow acoustic grand piano, upright bass, soft brushed drums, relaxed and elegant hotel bar, live acoustic recording, quiet soft gentle pianissimo playing, soft sustained strings in the background, delicate harp arpeggios, faint celesta, classical elegance, " + NEG},
 ]
 ONLY, FIX = os.environ.get("ONLY"), float(os.environ.get("DUR", "0"))
 if ONLY: SONGS = [x for x in SONGS if x["name"] == ONLY]; OUT = os.path.join(OUT, ONLY); os.makedirs(OUT, exist_ok=True)
+for s_ in SONGS:   # 00219 の作業中のミス: turbo の重みで作り変え(cover)を回し、音の符号化の部品が無いと GitHub で止まった。重い部品を読む前に止める
+    if s_.get("src") and "turbo" in MODEL: sys.exit(f"止める: {s_['name']} の作り変え(cover)は {MODEL} では動かない(音の符号化の部品 audio_tokenizer が無い)。楽器を足す lego・complete も base の重みだけ")
 for s_ in SONGS:   # 暗い(こもった)音色の手本は渡さない(00213)。重い部品を読む前に止める
     if s_["ref"]:
         b = band_peaks(os.path.join(R, s_["ref"]))
@@ -112,8 +115,8 @@ for s in SONGS[:n]:
     t = time.time(); y = gen(s, dur); took = time.time() - t; sr = pipe.sample_rate; print(f"{s['name']}: {dur:.0f} 秒の曲に {took / 60:.1f} 分")
     xf = int(3 * sr); y = y.astype(np.float32); loop = y[:-xf].copy(); w = np.linspace(0, 1, xf)[:, None]; loop[:xf] = loop[:xf] * w + y[-xf:] * (1 - w)   # 終わり 3 秒を頭に重ねてループ
     raw = f"/tmp/{s['name']}.wav"; sf.write(raw, loop, sr, subtype="FLOAT")
-    if s.get("src"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-c:a", "flac", os.path.join(OUT, s["name"] + "_raw.flac")], check=True)   # 作り変えの素の音(響きを足す仕上げは手元で)
-    m, bad = soften(raw, os.path.join(OUT, s["name"]), REFM, skip_presence=bool(s.get("src"))); ogg = os.path.join(OUT, s["name"] + ".ogg")   # 高い音は必ず下げてから測る(00212、tools/bgm/soften.py)
+    if s.get("like1"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-c:a", "flac", os.path.join(OUT, s["name"] + "_raw.flac")], check=True)   # 素の音(響きを足す仕上げは手元で)
+    m, bad = soften(raw, os.path.join(OUT, s["name"]), REFM, skip_presence=bool(s.get("like1"))); ogg = os.path.join(OUT, s["name"] + ".ogg")   # 高い音は必ず下げてから測る(00212、tools/bgm/soften.py)
     res[s["name"]] = {**{k: s[k] for k in ("title", "prompt", "bpm", "key", "sig", "seed", "ref")}, "seconds": round(len(loop) / sr, 1), "gen_minutes": round(took / 60, 1), "eta_minutes": round(ETA_MIN, 1) if ETA_MIN else None, "measure": m, "外した理由": bad}
     if bad: continue
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ogg, "-c:a", "aac", "-b:a", "256k", os.path.join(OUT, s["name"] + ".m4a")], check=True)
