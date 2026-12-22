@@ -410,7 +410,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGL";   // r58 で ① ② を main に入れた(06 は通った)。⑤ 骨で動く形の色まとめ(K)だけ外して 06 を確かめる(全部入りは "TASGKL")
+        const string DMDEF = "TASGL";   // r58 で ① ② を main に入れた。r59(K を外す)でも 06 は 6.2 → 元は ③ ④ エレベーターのどれか。③ ④ を升目ごとにして確かめる(全部入りは "TASGKL")
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 24 : 6);   // r54(6 m)でも 06 の色の差は 6.2 のままで、升目は元でなかった(描く回数は 302→415 に増えた)。24 m に戻す
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
@@ -450,7 +450,7 @@ namespace SpaceHotel
                     bool gen = m.kind == "gen";
                     if (InstOk(d) && instN[InstKey(d)] >= 2 && InstTRS(d, out _, out _, out _)) { inst.Add(d); continue; }   // ② 置き場所ごとに描く(下の PlaceInstances)
                     string key;
-                    if (gen && DM('G') && !Mov(d) && (d.k == 0 || d.k == 1 || d.k == 2)) key = $"g{SigNo(GenSig(m))}_{d.k}_{d.ro}" + (m.blend == 1 ? "_" + Cell(d, TCELL) : "");   // ④
+                    if (gen && DM('G') && !Mov(d) && (d.k == 0 || d.k == 1 || d.k == 2)) key = $"g{SigNo(GenSig(m))}_{d.k}_{d.ro}" + (m.blend != 0 ? "_" + Cell(d, TCELL) : "");   // ④(r59: 足し合わせも升目ごと。半透明のガラスとの描く順を升目の単位で残す)
                     else if (gen) key = "g" + di;
                     else if (Skin(d, m) && DM('K') && MERGECOL && ColKind(m)) key = $"cK{SigNo("K|" + Sig(m))}_{S.anim[d.an].grp}_{d.k}_{d.ro}";   // ⑤ 骨で動かす形の色まとめ(c で始まる鍵は色を頂点へ)
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
@@ -460,7 +460,7 @@ namespace SpaceHotel
                     else if (DM('A') && MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 2 && ColKind(m))
                         key = $"cA{SigNo("A|" + Sig(m))}_{d.k}_{d.ro}";   // ②
                     else if (DM('S') && MERGECOL && d.k == 3 && m.kind == "sprite")
-                        key = $"cS{SigNo("S|" + Sig(m) + "|" + m.rot + "|" + m.att)}_{d.ro}" + (m.blend == 1 ? "_" + Cell(d, TCELL) : "");   // ③
+                        key = $"cS{SigNo("S|" + Sig(m) + "|" + m.rot + "|" + m.att)}_{d.ro}_{Cell(d, TCELL)}";   // ③(r59: 足し合わせの板も升目ごと。建物全部の光の板が1つになり、ガラスとの描く順が変わった見当)
                     else if (d.k == 0 && m.blend == 1)
                     {   // 半透明は奥から順に描くため、升目(TCELL、前は 6m)ごとに分ける
                         key = $"t{d.m}_{Cell(d, TCELL)}";
