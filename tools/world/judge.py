@@ -57,7 +57,8 @@ if cw.get("draws_max") and bw.get("draws_max"):
         heavy(f"三角形 最大 {bw['tri_max']}M→{cw['tri_max']}M に増えた(目標は 0.95M 以下)", cw['tri_max'] / bw['tri_max'], 1.25)
 # 2026-12-22 指示 20261222120100199: SetPass(Unity の数え)が両方にあれば、最大が 5% より増えたら捨てる(cluster の記事の目安 100 回)
 csp, bsp = (cw.get("sp") or {}).get("max"), (bw.get("sp") or {}).get("max")
-if not (csp and bsp): csp, bsp = (cw.get("spe") or {}).get("max"), (bw.get("spe") or {}).get("max")   # Unity の数えが読めない時は見当(材質の種類)で見る
+spl = "SetPass(Unity の数え)"
+if not (csp and bsp): csp, bsp, spl = (cw.get("spe") or {}).get("max"), (bw.get("spe") or {}).get("max"), "SetPass の見当(材質の種類)"   # Unity の数えが読めない時は見当(材質の種類)で見る
 if csp and bsp and csp > bsp * 1.05: heavy(f"SetPass 最大 {bsp}→{csp} に増えた(目安は 100 以下)", csp / bsp, 1.10)
 # 2026-12-20 指示 20261220150800135: 上げる大きさ(Windows の MB)が相手より 2% より増えたら捨てる(相手に数が無い時は見ない)
 cm, bm = ((c.get("cluster") or {}).get("windows") or {}).get("mb"), (((base or {}).get("cluster") or {}).get("windows") or {}).get("mb")
@@ -91,5 +92,5 @@ print("捨てる" if why else "採る")
 print("比べた相手: " + (bp if base else "なし") + " / " + "・".join(f"{g} {n}か所 形{s/n:+.3f} 色{col/n:+.2f}" for g, (n, s, col) in G.items()))
 for w in why: print("- " + w)
 for w in grow: print("- " + w)
-if csp: print(f"SetPass(Unity の数え) 最大 {bsp if bsp else '-'}→{csp}")
+if csp: print(f"{spl} 最大 {bsp if bsp else '-'}→{csp}")
 sys.exit(1 if why else 0)
