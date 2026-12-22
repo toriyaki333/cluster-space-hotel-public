@@ -587,3 +587,4 @@
 - 2026-12-22 12:47 [軽量化] 指示 20261222081800195 の作業中: フックが読まれないスレッドでも道具の出力を中で rtk に通す tools/rtk/out.sh(RTK が無ければ止まる)・push.sh を out.sh 経由に・予約表の待ちと要約読み tools/world/wait.sh・selftest rtk_out_test.sh(にせの rtk で本当に動かす)。なぜ: /home/user で始まったスレッドはリポジトリのフックを読まず、素の出力で作業した(本人「クレジット泥棒あかんていうたよな」)。記録: claude.ai メモリ world-making.md。仕組み: rtk_out_test.sh・out.sh。やり直し: 以後の push・待ちはこの道具で。確かめ: rtk_out ok
 - 2026-12-22 12:49 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 7 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-fcd3ea0-r66。確かめ: docs/debug/pipeline/2026-12-22-fcd3ea0-r66/judge.txt
 - 2026-12-22 12:48 [軽量化] 指示 20261222081800195 の作業中のミス: push.sh を「| tail -4」でつないだ(2026-12-14 の決まりに反す)。なぜ: 決まりが記録の行だけで止める物が無かった。記録: claude.ai メモリ world-making.md。仕組み: push.sh が出力の先がパイプなら止める・rtk_out_test.sh。やり直し: 以後はつながずに打つ。確かめ: rtk_out ok
+- 2026-12-22 12:56 [軽量化] 予約表に 00199 Y(大きな群れを高さで分ける)を積んだ。確かめ: 未確かめ
