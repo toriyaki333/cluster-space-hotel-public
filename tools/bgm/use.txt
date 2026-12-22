@@ -1,0 +1,4 @@
+# 使う録音(2026-12-22 指示 20261222135700205 本人「生演奏みたいな音質がいい」「ホテルのロビーっぽくしてくれ」)。find_recordings.py で見つけ、中身を確かめた物。
+# 1行に「名前 | 取る URL | 権利 | 見出し | 出典(作者・元の所)」。権利は CC BY なら作者の表記が要る(README に出す)
+felted | https://archive.org/download/jamendo-638850/01-2327359-Felted%20Classics-Clair%20de%20Lune%20_Debussy_.mp3 | CC BY 3.0 | 月の光 フェルトピアノの演奏(やわらかく落ち着いた音) | "Clair de Lune (Debussy)" Felted Classics, album "Felted Memories"(Jamendo 638850, archive.org jamendo-638850), CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+ambient | https://archive.org/download/jamendo-324635/01-1329419-Toby%20Darling-Claire%20de%20Lune%20Ambient.mp3 | CC BY 3.0 | 月の光 アンビエント編曲(包みこむ響き) | "Claire de Lune Ambient" Toby Darling(Jamendo 324635, archive.org jamendo-324635), CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
