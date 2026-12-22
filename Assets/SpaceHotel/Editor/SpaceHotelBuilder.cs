@@ -408,9 +408,9 @@ namespace SpaceHotel
         //   ④ 止まった自作シェーダーの形: 同じシェーダー・同じ値の材質を1つにし、見本の modelMatrix は材質の _MR でなく頂点の TEXCOORD5〜7 に持たせる(gen_shaders.py の _MRV)
         //   描く順: 材質の描く順(renderQueue = 3000 + ro)が違う物はまとめない。半透明は TCELL の升目ごとに分け、奥からの順を升目の単位で残す
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
-        // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色)。06 の色の差の元を予約表で探すため
+        // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGK";   // 全部入り。r53〜r55 の 06 の色の差は Data の書き出し直し(動きの記録のずれ)が元で、まとめ方ではなかった
+        const string DMDEF = "TA";   // r57: Data を main と同じにしても 06 は 6.2 のまま(書き出しのずれは元でなかった)。半分に分けて探す: ① ② だけ(全部入りは "TASGKL")
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 24 : 6);   // r54(6 m)でも 06 の色の差は 6.2 のままで、升目は元でなかった(描く回数は 302→415 に増えた)。24 m に戻す
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
@@ -418,7 +418,7 @@ namespace SpaceHotel
         static bool ColKind(Mat m) => m.kind == "basic" || m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext";
         // ⑤ 2026-12-22 00195 の2回目: エレベーターのカゴ2つ(lift0・lift1)と天球儀(armi)も、海の生き物と同じく群れごとの骨で動かす形にする(動く物ごと・材質ごとに描いていた 01 の 102 回の多く)。
         //   動きは同じ記録(位置・向き・大きさ)を骨に掛けるだけ。濃さも動く流れ星(meteor)と看板(sign)はそのまま。骨で動かす形は色だけ違う材質も1つに(色は頂点へ)
-        static readonly HashSet<string> XSKIN = new HashSet<string>((Environment.GetEnvironmentVariable("SPACEHOTEL_XSKIN") ?? (DRAWMERGE ? "lift0,lift1,armi" : "")).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+        static readonly HashSet<string> XSKIN = new HashSet<string>((Environment.GetEnvironmentVariable("SPACEHOTEL_XSKIN") ?? (DM('L') ? "lift0,lift1,armi" : "")).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
         static string GenSig(Mat m) => "gen|" + Sig(m) + "|" + string.Join(";", Array.ConvertAll(m.u ?? new Uni[0], u => u.n + "=" + u.tex + ":" + string.Join(",", u.v)));
         static readonly Dictionary<string, int> ColSig = new Dictionary<string, int>();
         static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
