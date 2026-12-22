@@ -1,0 +1,80 @@
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:263)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs Line: 337)
+
+[宇宙ホテル] 動く物: 1747 個
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelBuilder:BuildAnim (UnityEngine.Transform) (at Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:339)
+SpaceHotel.SpaceHotelBuilder:Build () (at Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:106)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:263)
+
+(Filename: Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs Line: 339)
+
+[宇宙ホテル cluster] System.IndexOutOfRangeException: Index was outside the bounds of the array.
+  at SpaceHotel.SpaceHotelBuilder.BuildMeshes (UnityEngine.Transform root) [0x000ba] in /work/.ci/cluster-android/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:457 
+  at SpaceHotel.SpaceHotelBuilder.Build () [0x001e2] in /work/.ci/cluster-android/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs:107 
+  at SpaceHotel.SpaceHotelCluster.Check () [0x00240] in /work/.ci/cluster-android/Assets/Editor/SpaceHotelCluster.cs:263 
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogError (object)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:329)
+
+(Filename: Assets/Editor/SpaceHotelCluster.cs Line: 329)
+
+[宇宙ホテル cluster]
+cluster に上げる前の確かめ(上げない): 向け android / 名前 spacehotelcheck / Unity 6000.2.6f2
+カメラの描く範囲: 0.05 m から 6000 m(見本と同じ。cluster の既定は 1000 m まで)
+止まった: IndexOutOfRangeException: Index was outside the bounds of the array.
+全体: 5 秒 / 結果: ng
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:334)
+
+(Filename: Assets/Editor/SpaceHotelCluster.cs Line: 334)
+
+Batchmode quit successfully invoked - shutting down!
+Killing ADB server in 0.053697 seconds.
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '6b47fbc89810e26367ba22698543606b') in 0.001516777 seconds
+Start importing Assets/SpaceHotel/Built/Anim/Moving_jelly.controller using Guid(c03a629da08d98e4cbd715aeb074ac21) (NativeFormatImporter) -> (artifact id: '53449854df6604737ed5f88eca950a7b') in 0.001204137 seconds
+Start importing Assets/SpaceHotel/Built/Anim/a1746_meteor.controller using Guid(f0fbfe25d3602625bb39904f480b12b9) (NativeFormatImporter) -> (artifact id: '018cf2a9a85cb8d9bdc4b16608a303f4') in 0.000899848 seconds
+Start importing Assets/SpaceHotel/Built/Anim/a1744_meteor.controller using Guid(d14d2e457a51051bfb771904e72b5f91) (NativeFormatImporter) -> (artifact id: '4173e9094450c86d73f1b08969d260fb') in 0.00080568 seconds
+Start importing Assets/SpaceHotel/Built/Anim/Moving_lift1.controller using Guid(83262c51c1dbd52b9bc1f67e5df0a41b) (NativeFormatImporter) -> (artifact id: '1de503e83f6d8a9eeb29011614574c8d') in 0.000850861 seconds
+Start importing Assets/SpaceHotel/Built/Anim/Moving_armi.controller using Guid(d41fc7ee45ad40d7f9a471a9aeae8054) (NativeFormatImporter) -> (artifact id: 'bbc2ef447565942e5d03a829238000b3') in 0.000917659 seconds
+Start importing Assets/SpaceHotel/Built/Anim/Moving_fish.controller using Guid(26cb2774c0581b79dba64dc033f14d3e) (NativeFormatImporter) -> (artifact id: 'd2f39277e35f5405c7c1cdc2c663f115') in 0.000926507 seconds
+Start importing Assets/SpaceHotel/Built/Anim/a1745_meteor.controller using Guid(27a4aa5dff44a178fba42bc1df7b2174) (NativeFormatImporter) -> (artifact id: 'cfd6e9ee2d9123291faf27f98a0b93f0') in 0.000727807 seconds
+Start importing Assets/SpaceHotel/Built/Anim/Moving_whale.controller using Guid(3892d725ed3c9302fba388c0267e1e75) (NativeFormatImporter) -> (artifact id: 'e1a9a66b72540d6fcc8c7eeb8c75307e') in 0.000841817 seconds
+Start importing Assets/SpaceHotel/Built/Anim/Moving_manta.controller using Guid(c85c024f04345c6faae02ba83e7a3c37) (NativeFormatImporter) -> (artifact id: '11e1229dba573e1fd01b684009dca346') in 0.000875728 seconds
+Start importing Assets/SpaceHotel/Built/Anim/Moving_aqf.controller using Guid(7c828031b740475d193a372a9902f982) (NativeFormatImporter) -> (artifact id: '804e89784e499370fa773293ee596f90') in 0.00106421 seconds
+Start importing Assets/SpaceHotel/Built/Anim/a389_sign.controller using Guid(0d409a26c3e1dfc339b6c3828db25f52) (NativeFormatImporter) -> (artifact id: 'f857d0a673778126e0d2609214b1c2aa') in 0.000750201 seconds
+Start importing Assets/SpaceHotel/Built/Anim/a1743_meteor.controller using Guid(4f37249ea6bbd40b2bf5c0d130ddf641) (NativeFormatImporter) -> (artifact id: '30cdc35eaaf5f1d2fc5d152a37422b97') in 0.000706134 seconds
+Start importing Assets/SpaceHotel/Built/Anim/Moving_lift0.controller using Guid(5fc7ade9c68c17d038be6dbb32ba2b13) (NativeFormatImporter) -> (artifact id: 'cc933f064d5ef6b614f2cb92c0f688fa') in 0.000823101 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a8dab12bd625773a38f636e037b16216): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations

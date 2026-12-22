@@ -1,0 +1,34 @@
+{
+ "run": "67",
+ "sha": "84616b863e4e6d2fd30c7ac792a56ec093a59d9f",
+ "ok": false,
+ "results": {
+  "ref": "skipped",
+  "export": "skipped",
+  "bgm": "skipped",
+  "check": "failure",
+  "floors": "failure"
+ },
+ "cluster": {
+  "android": {
+   "ok": false,
+   "mb": null,
+   "cck": "ng",
+   "seats": null,
+   "miss": [
+    "^CCK の検査: 通った",
+    "^音: BGM",
+    "^座れる椅子: [1-9]"
+   ],
+   "play_ng": null,
+   "stats": []
+  }
+ },
+ "views": {},
+ "weight": {},
+ "look": [
+  "組み立て android: ng(cluster_report.txt に「結果: ok」が無い)・無い行 ^CCK の検査: 通った, ^音: BGM, ^座れる椅子: [1-9] → docs/debug/ci/2026-12-22-84616b8-cluster-android-r67/",
+  "段 check が失敗(Actions の r67 のその段のログ)",
+  "段 floors が失敗(Actions の r67 のその段のログ)"
+ ]
+}
