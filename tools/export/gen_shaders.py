@@ -121,8 +121,14 @@ for idx, p in enumerate(P):
         for n, (k, t) in dct.items():
             if k == 'uniform' and n != 'time': uni[n] = t
     points = 'gl_PointSize' in vb
+    # 2026-12-22 指示 20261222120100199(軽量化 V): vert だけで使う数1つの値(G18 の泡の高さ H など)を、頂点の ex.y からも読めるようにする。
+    #   値だけ違う同じシェーダーの材質を Builder が1つにまとめ(_UPV_名前=1)、材質の切り替え(SetPass)を減らす。ex.y は今どのシェーダーも読んでいない
+    upv = next((n for n, t in uni.items() if t == 'float' and not re.search(r'\b%s\b' % n, fg + fb)), None)
     props = ''.join(f'  {n}_ ("{n}", {"Float" if t=="float" else "Vector"}) = {"0" if t=="float" else "(0,0,0,0)"}\n' for n, t in uni.items())
-    unidecl = ''.join(f'{TY[t]} {n}_;\n#define {n} {n}_{"" if t=="float" else (".xyz" if t=="vec3" else ".xy")}\n' for n, t in uni.items())
+    unidecl = ''.join(f'{TY[t]} {n}_;\n#define {n} {n}_{"" if t=="float" else (".xyz" if t=="vec3" else ".xy")}\n' for n, t in uni.items() if n != upv)
+    if upv:
+        props += f'  _UPV_{upv} ("{upv} per vertex (ex.y)", Float) = 0\n'
+        unidecl += f'float {upv}_; float _UPV_{upv}; static float UPV1_=0;\n#define {upv} (_UPV_{upv}>.5?UPV1_:{upv}_)\n'
     v2f = '  float4 pos:SV_POSITION;\n' + ''.join(f'  {TY[t]} {n}:TEXCOORD{i};\n' for i, (n, t) in enumerate(var))
     if points: v2f += f'  float2 pc_:TEXCOORD{len(var)};\n'
     vloc = ''.join(f'  {TY[t]} {n}=({TY[t]})0;\n' for n, t in var)
@@ -162,7 +168,7 @@ struct v2f {{
 {conv(vg)}
 v2f vert(appdata v) {{
   if(_MRV>.5) MRV_=float4x4(v.mr0,v.mr1,v.mr2,float4(0,0,0,1));
-  v2f OUT_; float3 position=v.lp.xyz; float3 normal=v.ln.xyz; float2 uv=v.uv; float seedA=v.ex.x; float seed=v.ex.x;
+{f"  if(_UPV_{upv}>.5) UPV1_=v.ex.y;" + chr(10) if upv else ""}  v2f OUT_; float3 position=v.lp.xyz; float3 normal=v.ln.xyz; float2 uv=v.uv; float seedA=v.ex.x; float seed=v.ex.x;
   float4 gl_Position=0; float gl_PointSize=1;
 {vloc}{conv(vb)}
 {pexp}  OUT_.pos=gl_Position;
@@ -202,6 +208,6 @@ float4 frag(v2f IN_) : SV_Target {{
         assert sky.count('_SkyC') == 6, sky.count('_SkyC')
         assert sky.count('G%dSky' % idx) == 1 and 'ZWrite Off' in sky and 'UnityObjectToClipPos' in sky and 'v.vertex.xyz*float3(1,1,-1)' in sky
         open(f'{OUT}/G{idx}Sky.shader', 'w').write(sky)
-    summary.append({'id': idx, 'uniforms': uni, 'points': points})
+    summary.append({'id': idx, 'uniforms': uni, 'points': points, 'upv': upv})
 json.dump(summary, open(f'{OUT}/../progs_summary.json', 'w'))
 print('ok', len(P))

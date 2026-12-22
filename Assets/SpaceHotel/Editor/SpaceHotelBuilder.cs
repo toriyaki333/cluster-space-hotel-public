@@ -413,7 +413,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLPYXWOIMZQ";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPYXWOIMZQV";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
         //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
@@ -441,7 +441,19 @@ namespace SpaceHotel
         //   手元の見当で 01 の描く回数 約 325→273。凹凸の絵付き(StdN)・自作の光(ext)は対象外。P を外すと前の形
         static bool PVOK(Mat m) => DM('P') && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "basic") && !IsStdN(m);
         static string SigPV(Mat m) => string.Join("|", m.kind, m.prog, MapKey(m), m.emap, m.amap, m.nmap, m.rmap, m.mmap, m.ns == null ? "" : string.Join(",", m.ns), m.alphaTest, m.blend, m.side, m.zw, m.zt, m.vcol, m.nofog, m.frs, m.liq);
-        static string GenSig(Mat m) => "gen|" + Sig(m) + "|" + string.Join(";", Array.ConvertAll(m.u ?? new Uni[0], u => u.n + "=" + u.tex + ":" + string.Join(",", u.v)));
+        // V(2026-12-22 指示 20261222120100199「材質の種類を見た目を変えずに減らす」): 自作シェーダーが vert だけで使う数1つ(gen_shaders.py の _UPV_名前)は、
+        //   値を頂点の ex.y に持たせ、値だけ違う材質を1つにする(G18 の泡は高さ H だけ違う材質が 23 個)
+        static readonly Dictionary<int, string> UPVC = new Dictionary<int, string>();
+        static string UpvName(Mat m)
+        {
+            if (!DM('V') || m.kind != "gen" || m.u == null) return null;
+            if (UPVC.TryGetValue(m.prog, out var s)) return s;
+            s = null; var sh = Shader.Find("SpaceHotel/G" + m.prog);
+            if (sh != null) { var tm = new Material(sh); foreach (var u in m.u) if (u.tex < 0 && u.v != null && u.v.Length == 1 && tm.HasProperty("_UPV_" + u.n)) { s = u.n; break; } UnityEngine.Object.DestroyImmediate(tm); }
+            UPVC[m.prog] = s; return s;
+        }
+        static float UpvVal(Mat m) { var n = UpvName(m); if (n == null) return 0; foreach (var u in m.u) if (u.n == n) return u.v[0]; return 0; }
+        static string GenSig(Mat m) { var up = UpvName(m); return "gen|" + Sig(m) + "|" + string.Join(";", Array.ConvertAll(m.u ?? new Uni[0], u => u.n + "=" + u.tex + ":" + (u.n == up ? "v" : string.Join(",", u.v)))); }
         static readonly Dictionary<string, int> ColSig = new Dictionary<string, int>();
         static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
         static bool ColMergeable(Mat m, Draw d) => MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 0
@@ -575,7 +587,7 @@ namespace SpaceHotel
                         }
                         if (key.StartsWith("cP")) G.mat.SetFloat("_PSZ", 1);   // Q
                         if (G.pv) G.mat.SetFloat("_PV", 1);   // ⑥ 金属感・光沢・映り込み・発光は頂点から
-                        if (gm) G.mat.SetFloat("_MRV", 1);   // ④ 見本の modelMatrix は頂点から(同じ材質を写した形どうしでは _MR が違うため)
+                        if (gm) G.mat.SetFloat("_MRV", 1); if (gm && UpvName(m) != null) G.mat.SetFloat("_UPV_" + UpvName(m), 1);   /* V */   // ④ 見本の modelMatrix は頂点から(同じ材質を写した形どうしでは _MR が違うため)
                         G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles; G.small = key.StartsWith("cq");
                         G.collide = d.k == 0 && m.kind == "std" && d.ext == 0 && !Mov(d);   // 歩く・ぶつかるための当たり判定(不透明の止まった物だけ)
                         if (Skin(d, m)) G.skin = true; else if (Mov(d)) G.parent = AN[d.an];
@@ -802,7 +814,7 @@ namespace SpaceHotel
                     if (vcol) c = new Color(F(g.col, i * g.colS), F(g.col, i * g.colS + 1), F(g.col, i * g.colS + 2), g.colS > 3 ? F(g.col, i * g.colS + 3) : 1);
                     if (G.colIn && m != null) c *= new Color(m.col[0], m.col[1], m.col[2], m.col.Length > 3 ? m.col[3] : 1);   // 色をまとめた形: 材質の色を頂点へ(MERGECOL)
                     G.col.Add(c * ic);
-                    if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(new Vector4(ln.x, ln.y, ln.z, 0)); G.ex.Add(new Vector4(g.ex >= 0 ? F(g.ex, i) : 0, 0, 0, 0)); AddMR(G, d); }
+                    if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(new Vector4(ln.x, ln.y, ln.z, 0)); G.ex.Add(new Vector4(g.ex >= 0 ? F(g.ex, i) : 0, UpvVal(m), 0, 0)); AddMR(G, d); }   // V: ex.y
                     if (G.arr && m != null) G.sl.Add(new Vector2(ArrTex[ArrCls[m.map]].IndexOf(m.map), 0));   // X 何枚目か
                     if (G.pv && m != null) { G.pv3.Add(new Vector4(m.metal, m.smooth, m.envI, 1)); G.pv2.Add(m.emi != null && m.emi.Length >= 3 ? new Vector4(m.emi[0], m.emi[1], m.emi[2], 0) : Vector4.zero); }   // ⑥ 材質の値(SetFloat と同じ生の値。発光は Lin→材質で線形に戻る値 = 見本の値)
                 }
@@ -845,7 +857,7 @@ namespace SpaceHotel
                 foreach (var k in corners)
                 {
                     G.v.Add(w); G.n.Add(Vector3.up); G.uv.Add(G.colIn ? new Vector2(m.size, 0) : Vector2.zero); G.col.Add(c); G.uv1.Add(k);   // Q: 大きさを頂点へ
-                    if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(Vector4.zero); G.ex.Add(new Vector4(seed, 0, k.x, k.y)); AddMR(G, d); }
+                    if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(Vector4.zero); G.ex.Add(new Vector4(seed, UpvVal(m), k.x, k.y)); AddMR(G, d); }   // V: ex.y
                 }
                 G.idx.Add(b0); G.idx.Add(b0 + 1); G.idx.Add(b0 + 2); G.idx.Add(b0); G.idx.Add(b0 + 2); G.idx.Add(b0 + 3);
             }
