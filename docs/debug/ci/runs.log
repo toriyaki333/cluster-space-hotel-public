@@ -140,3 +140,4 @@
 2026-12-22 09:55(JST) cluster-check android r58 d6ec5e8 結果=ok  → docs/debug/ci/2026-12-22-d6ec5e8-cluster-android-r58
 2026-12-22 10:08(JST) cluster-check android r59 8105757 結果=ok  → docs/debug/ci/2026-12-22-8105757-cluster-android-r59
 2026-12-22 10:20(JST) cluster-check android r60 6281fba 結果=ok  → docs/debug/ci/2026-12-22-6281fba-cluster-android-r60
+2026-12-22 10:31(JST) cluster-check android r61 f55f6b4 結果=ok  → docs/debug/ci/2026-12-22-f55f6b4-cluster-android-r61
