@@ -682,3 +682,4 @@
 - 2026-12-23 06:48 [BGM] 00217 ミス: BGM の自己テスト(ffmpeg で音を測る)を main に入れたのに、GitHub の selftest.yml が ffmpeg を入れておらず main の selftest が 3 つ落ちた(7a07167・3a58c8f)。なぜ: 手元(ffmpeg あり)でだけ通し、GitHub の機械に要る道具を照らさなかった。記録: claude.ai メモリ bgm-making.md。仕組み: selftest.yml で ffmpeg を入れる・bgm_ai_guard_test ⑧ が入れていない形で止める。やり直し: この commit で main の selftest を回し直す。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:50 [BGM] 00217 続き: ffmpeg が無いのは selftest.yml だけでなく、自己テストを回す workflow 7 つ(cluster-upload の上げる前の確かめも)だった。selftest.sh が GitHub で ffmpeg が無い時だけ入れる形にした(時間の線の前)。仕組み: bgm_ai_guard_test ⑧ が selftest.sh の入れる行で見張る。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:51 [BGM] 00217 続き: main の selftest は編曲の自己テストでも落ちていた(mido・numpy が見えない、7a07167 から)。selftest.sh が GitHub で無い時だけ入れる形にし、bgm_ai_guard_test ⑧ で見張る。確かめ: GitHub の selftest の結果は未確かめ
+- 2026-12-23 06:55 [BGM] 00217 続き: mido・numpy は sudo 無しの pip だと家のフォルダに入り見えなかったので、sudo で全体の場所に入れる形に。確かめ: GitHub の selftest の結果は未確かめ

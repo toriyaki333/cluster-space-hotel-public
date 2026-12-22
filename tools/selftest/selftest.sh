@@ -14,7 +14,8 @@ if ! command -v ffmpeg >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
 fi
 #   同じく編曲の自己テスト(bgm_arrange_test.sh)の mido・numpy も、無い時だけ入れる(selftest.yml の pip で入れた物が見えず main で落ちていた)
 if ! python3 -c "import mido, numpy" >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
-  python3 -m pip install -q --user mido numpy >/dev/null 2>&1 || python3 -m pip install -q --break-system-packages mido numpy >/dev/null 2>&1 || echo "mido・numpy を入れられなかった(編曲の自己テストが落ちる)"
+  # sudo 無しの pip は家のフォルダ(~/.local)に入り、自己テストの中で HOME を替える所から見えない。全体の場所に入れる
+  sudo python3 -m pip install -q --break-system-packages mido numpy >/dev/null 2>&1 || echo "mido・numpy を入れられなかった(編曲の自己テストが落ちる)"
 fi
 # 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
 ( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
