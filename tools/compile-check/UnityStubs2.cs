@@ -92,3 +92,5 @@ namespace UnityEngine { public partial class Texture2DArray : Texture { public T
 namespace UnityEditor { public static class StaticOcclusionCulling { public static float smallestOccluder, smallestHole, backfaceThreshold; public static bool Compute() => true; } }
 // 2026-12-22 軽量化の試し D・R: 遠くで消す・粗い形(LODGroup)
 namespace UnityEngine { public struct LOD { public LOD(float h, Renderer[] r) {} } public class LODGroup : Component { public void SetLODs(LOD[] l) {} public void RecalculateBounds() {} } public struct Vector3Int { public Vector3Int(int x, int y, int z) {} } public partial class Mesh { public Vector3[] normals; public Color[] colors; public void GetUVs(int ch, System.Collections.Generic.List<Vector4> u) {} } }
+// 2026-12-22 SetPass の数え(ProfilerRecorder)
+namespace Unity.Profiling { public enum ProfilerCategoryEnum { } public struct ProfilerCategory { public static ProfilerCategory Render; } public struct ProfilerRecorder : System.IDisposable { public static ProfilerRecorder StartNew(ProfilerCategory c, string n) => default(ProfilerRecorder); public bool Valid; public long CurrentValue; public long LastValue; public void Dispose() {} } }
