@@ -33,10 +33,7 @@ jobs:
         run: |
           if { [ -n "$E" ] && [ -n "$PW" ]; } || [ -n "$L" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
           else echo "::warning::Unity のライセンスの秘密がまだ無いので、Unity の段は飛ばします(Settings → Secrets and variables → Actions に UNITY_EMAIL と UNITY_PASSWORD)"; fi
-      - uses: actions/checkout@v4
-        with: { ref: '${{ github.sha }}' }
-      - name: mcs(自己テストは main への push の selftest が回す)
-        run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh > /tmp/mcs.txt 2>&1 || { tail -40 /tmp/mcs.txt; exit 1; }
+      # 2026-12-23 r1: mono-mcs を apt で入れる段に 9 分かかった(Unity の段は 6 分)。コンパイルは main への push の selftest が回し、Unity も止まればすぐ分かるので外した
 
   diag:
     needs: selftest

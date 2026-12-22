@@ -20,6 +20,8 @@ if ! HOME=/nonexistent python3 -c "import mido, numpy" >/dev/null 2>&1 && [ -n "
 fi
 # 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
 ( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
+# 2026-12-23 指示 20261223071400230: inspect_gate_test.sh(約 13 秒、git で本当に commit・push する)も始めから裏で回す(自己テストが 60 秒の線を越えた)
+( sh "$REPO/tools/selftest/inspect_gate_test.sh" > "$W/ig.txt" 2>&1; echo $? > "$W/ig_bg.rc" ) &
 # 2026-12-21 指示 20261221192500187: 自己テストが 49 秒になり 45 秒の線で push が止まった。重い pipeline_first.py の 3 回(約 9 秒)を始めから裏で回して重ねる
 ( WP="$W/wp2"; mkdir -p "$WP/.github/workflows"; cp "$REPO"/.github/workflows/*.yml "$WP/.github/workflows/"; cp "$REPO/CLAUDE.md" "$WP/"; printf 'jobs:\n  a:\n    steps:\n      - run: npx playwright install\n' > "$WP/.github/workflows/new-shoot.yml"
   GI="$W/gi"; mkdir -p "$GI"; cp -r "$REPO/.github" "$REPO/CLAUDE.md" "$GI/"; grep -v "^!docs/debug/pipeline/runs.log" "$REPO/.gitignore" > "$GI/.gitignore"; git -C "$GI" init -q
@@ -511,9 +513,9 @@ chk "予約表が軽い道の段・階を使い、採否が変わった階だけ
 # 2026-12-21 指示 20261221124000172・00174(決まりの仕組み化・無駄を機械で見つける)
 chk "予約表が同じ指示の直しの3回目を「見直し:」無しで回さない(「違う」が2回続いたらやり方を見直す)" 'sh "$REPO/tools/selftest/queue_redo_test.sh" "$REPO" > /dev/null'
 # 2026-12-23 指示 20261223071400230: 全階の点検は総点検バッチ(Unity の batchmode)で回し、一覧と全部の行を docs/debug/inspect に置く
-chk "総点検バッチ: inspect.yml が SpaceHotelInspect.RunCi を回し、inspect.md と inspect_all.tsv を docs/debug/inspect に置く" 'grep -q "SpaceHotel.SpaceHotelInspect.RunCi" "$REPO/.github/workflows/inspect.yml" && grep -q "inspect_all.tsv" "$REPO/.github/workflows/inspect.yml" && grep -q "docs/debug/inspect/" "$REPO/.github/workflows/inspect.yml" && grep -q "tools/inspect/run.env" "$REPO/.github/workflows/inspect.yml" && grep -q "\*.tsv" "$REPO/tools/ci/unity_diag.sh" && grep -q "public static void RunCi" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs"'
+chk "総点検バッチ: inspect.yml が SpaceHotelInspect.RunCi を回し、inspect.md と inspect_all.tsv を docs/debug/inspect に置く" 'grep -q "SpaceHotel.SpaceHotelInspect.RunCi" "$REPO/.github/workflows/inspect.yml" && grep -q "inspect_all.tsv" "$REPO/.github/workflows/inspect.yml" && grep -q "docs/debug/inspect/" "$REPO/.github/workflows/inspect.yml" && grep -q "tools/inspect/run.env" "$REPO/.github/workflows/inspect.yml" && grep -q "\*.tsv" "$REPO/tools/ci/unity_diag.sh" && grep -q "public static void RunCi" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs" && grep -q "BIN\[0\] == 0x1f && BIN\[1\] == 0x8b" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs" && grep -q "SpaceHotelBuilder.*Gunzip\|BIN = Gunzip" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"'
 # 2026-12-23 指示 20261223071400230 本人「機械的な再発防止しろ」: 見た目・当たり判定・家具の直しは総点検の一覧の行か「本人の写真」が無いと push.sh が止める。わざと違反して止まるか確かめる
-chk "直しの commit が総点検の一覧に結びつかない・一覧が古いと push.sh が止める(inspect_gate_test.sh)" 'sh "$REPO/tools/selftest/inspect_gate_test.sh" > "$W/ig.txt" 2>&1 && grep -q "inspect_gate.py" "$REPO/tools/selftest/push.sh" && grep -q "trigger_check.py" "$REPO/tools/selftest/push.sh" || { cat "$W/ig.txt"; false; }'
+chk "直しの commit が総点検の一覧に結びつかない・一覧が古いと push.sh が止める(inspect_gate_test.sh)" 'while [ ! -f "$W/ig_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/ig_bg.rc")" = 0 ] && grep -q "inspect_gate.py" "$REPO/tools/selftest/push.sh" && grep -q "trigger_check.py" "$REPO/tools/selftest/push.sh" || { cat "$W/ig.txt"; false; }'
 chk "無駄を見つける道具(waste.py)が長くなった段・やり直し・同じ確かめの2回目を出し、3 つ以上で止める・手で探した回数を数える" 'sh "$REPO/tools/selftest/waste_test.sh" "$REPO" > /dev/null && grep -q "waste.py" "$REPO/.github/workflows/world-queue.yml" && grep -q "STOP" "$REPO/.github/workflows/world-queue.yml"'
 printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"; : > "$W/allow0.txt"; echo "20261221124000172 2099-01-01T00:00 試し" > "$W/allow1.txt"
 chk "push.sh がワールド制作の時間の外で allow.txt に指示が無ければ止める" '! env -u CI PUSH_NOW="1 1300 2026-12-21T13:00" PUSH_ALLOW="$W/allow0.txt" PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/tw.txt" 2>&1 && grep -q "ワールド制作の時間" "$W/tw.txt"'
