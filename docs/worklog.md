@@ -648,3 +648,4 @@
 - 2026-12-22 17:31 [軽量化] 予約表に Q を積んだ。確かめ: 未確かめ
 - 2026-12-22 17:47 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 13 分・Actions 17 分・Claude 0 回・docs/debug/pipeline/2026-12-22-04aa9c1-r81。確かめ: docs/debug/pipeline/2026-12-22-04aa9c1-r81/judge.txt
 - 2026-12-22 17:52 [軽量化] 00199 V 自作シェーダーの数1つ(泡の高さ H など)を頂点へ: 値だけ違う材質を1つに(G18 の泡 23 材質→1 の見当、SetPass を減らす)。gen_shaders.py が _UPV_名前と ex.y を書き、Builder が V で使う。予約表で export,check,floors。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-22 17:54 [軽量化] 予約表に 00199 V を足した(export,check,floors)。確かめ: 未確かめ(結果待ち)
