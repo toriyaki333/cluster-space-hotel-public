@@ -17,3 +17,5 @@ echo "$O" | grep -q "済み: ai_lounge" || { echo "失敗: 作った曲を作り
 for w in bgm-royal bgm-find bgm-use; do if grep -q "^  push:" "$R/.github/workflows/$w.yml"; then echo "失敗: $w.yml が push で重い作り直しを走らせる"; exit 1; fi; done
 # (7) 00219: turbo の重みで作り変え(cover)を回す形は、重い部品を読む前に止まる(GitHub で 1 回止まった)
 grep -q 'if s_.get("src") and "turbo" in MODEL: sys.exit' "$R/tools/bgm/ai_generate.py" || { echo "失敗: turbo で作り変えを回す形を止めていない"; exit 1; }
+# (9) 00231: 10 秒の試しが遅すぎて予算に入らない見込みなら、本番に進まず止まる(150 分の上限まで回り続けた)
+grep -q 'sys.exit(f"止める: この機械は遅い' "$R/tools/bgm/ai_generate.py" || { echo "失敗: 遅い機械で本番に進む形を止めていない"; exit 1; }

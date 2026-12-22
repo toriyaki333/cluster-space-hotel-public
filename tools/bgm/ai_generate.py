@@ -102,6 +102,10 @@ def eta(per, dur):
         subprocess.run(f'git config user.name "bgm-ai (GitHub Actions)" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add "{OUT}/eta.txt" && git commit -q -m "作曲AI の終わる見込み [skip ci]" && for i in 1 2 3; do git pull -q --rebase --autostash origin "{b}" && git push -q origin "HEAD:{b}" && break; git rebase --abort 2>/dev/null; sleep 3; done', shell=True)
 if FIX:
     t = time.time(); gen(SONGS[0], 10.0); per = (time.time() - t) / 10.0; eta(per, FIX); dur, n = FIX, len(SONGS)
+    # 2026-12-23 指示 20261223074700231 の作業中: クラシック A・B の機械が、10 秒の試しに 56 分(1 秒の曲に 335 秒、いつもは 2 秒)かかり、
+    #   残り時間で終わらない見込みのまま本番に進んで、上限の 150 分まで回り続けた。見込みが予算を超えたら本番に進まず止める(別の機械で回し直す)
+    if per * FIX * 3 / 60 > BUDGET / 60 - (time.time() - T0) / 60:
+        sys.exit(f"止める: この機械は遅い(1 秒の曲に {per:.0f} 秒、{FIX:.0f} 秒の曲に約 {per * FIX * 3 / 60:.0f} 分の見込みで、残りの予算に入らない)。回し直す")
 else:
     t = time.time(); gen(SONGS[0], 10.0); per = (time.time() - t) / 10.0; print(f"試し: 10 秒の曲に {per * 10:.0f} 秒(1 秒あたり {per:.1f} 秒)")
     left = BUDGET - (time.time() - T0) - 15 * 60; dur = float(np.clip(left / len(SONGS) / max(per, 1e-3), 0, 180))
