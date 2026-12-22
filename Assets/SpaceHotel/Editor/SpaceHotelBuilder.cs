@@ -695,7 +695,15 @@ namespace SpaceHotel
             foreach (var f in WALKF) if (b.min.y < f + 2.2f && b.max.y > f - 2f) return true;
             return false;
         }
-        static bool Touchable(Draw d, out Bounds b) { b = new Bounds(); return d.k == 0 && TouchKind(MatOf(d)) && InWalk(d, out b); }
+        // 2026-12-23 総点検 r3(docs/debug/inspect/2026-12-23-388fbf0-r3/inspect.md#L14・L17): 外周の窓ガラス(光を受けない半透明、半径 42 m・高さ 3.8 m)に当たり判定が無く、
+        //   1F の入口の横・3F の外周から外へ出られた(⑦ 157 か所)。光を受けない半透明は、外周(軸から 38 m より外)にかかる高さ 1 m 以上の板だけ入れる(中の光の幕・表示は通れるまま)
+        static bool OuterGlass(Mat m, Bounds b)
+        {
+            if (m == null || m.kind != "basic" || m.blend != 1 || b.size.y < 1f) return false;
+            float fx = Mathf.Abs(b.center.x) + b.extents.x, fz = Mathf.Abs(b.center.z) + b.extents.z;
+            return fx * fx + fz * fz >= 38f * 38f;
+        }
+        static bool Touchable(Draw d, out Bounds b) { b = new Bounds(); var m = MatOf(d); return d.k == 0 && m != null && InWalk(d, out b) && (TouchKind(m) || OuterGlass(m, b)); }
         static void BuildCollision(Transform root)
         {
             var cells = new Dictionary<string, KeyValuePair<List<Vector3>, List<int>>>(); int nObj = 0, nOld = 0; long tri = 0;
