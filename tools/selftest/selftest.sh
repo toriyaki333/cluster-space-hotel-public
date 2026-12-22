@@ -582,6 +582,8 @@ mkdir -p "$W/bg/Assets/SpaceHotel/Audio" "$W/bg/docs/debug/bgm" && printf x > "$
 chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/bg" > /dev/null'
 # 2026-12-22 指示 20261222081800195 の作業中のミス: 予約表の行を素の git push で送り、main の selftest が落ちた。pre-push が push.sh の印の無い push を止める
 chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push.sh"'
+# 2026-12-22 指示 20261222081800195 の作業中のミス: シェーダーの道具だけ直して書き出しを回し、動きの記録がずれて 06 の色の差が変わり、まとめ方のせいと読み違えた
+chk "書き出しの元が前と同じなら Data は前のまま・元が変われば書き出し直した物(keep_data.sh を本当に動かす)" 'sh "$REPO/tools/selftest/keep_data_test.sh" "$REPO" && grep -q "keep_data.sh" "$REPO/.github/workflows/export-scene.yml"'
 # 2026-12-22 指示 20261222081900197: iPhone の Claude Duet は ogg を鳴らせない。ogg ごとに聞く用の mp3 と <audio controls> の index.html、作る道具は listen.py を呼ぶ
 chk "BGM: ogg ごとに聞く用の mp3 と index.html があり、ogg を作る道具は tools/bgm/listen.py を呼ぶ" 'python3 -I "$REPO/tools/selftest/bgm_listen_check.py" "$REPO" > /dev/null'
 mkdir -p "$W/bl/docs/bgm/c" "$W/bl/tools/audio" && printf x > "$W/bl/docs/bgm/c/a.ogg"
