@@ -90,3 +90,5 @@ namespace UnityEngine { public partial struct Matrix4x4 { public Vector4 GetColu
 namespace UnityEngine { public partial class Texture2DArray : Texture { public Texture2DArray(int w, int h, int d, TextureFormat f, bool mip, bool linear) {} public string name; public TextureWrapMode wrapModeU, wrapModeV; public FilterMode filterMode; public int anisoLevel; public void SetPixels32(Color32[] c, int slice, int mip) {} public void Apply(bool mip, bool nolonger) {} } }
 // 2026-12-22 軽量化 O: 壁の向こうを描かない(オクルージョンカリング)の焼き込み
 namespace UnityEditor { public static class StaticOcclusionCulling { public static float smallestOccluder, smallestHole, backfaceThreshold; public static bool Compute() => true; } }
+// 2026-12-22 軽量化の試し D・R: 遠くで消す・粗い形(LODGroup)
+namespace UnityEngine { public struct LOD { public LOD(float h, Renderer[] r) {} } public class LODGroup : Component { public void SetLODs(LOD[] l) {} public void RecalculateBounds() {} } public struct Vector3Int { public Vector3Int(int x, int y, int z) {} } public partial class Mesh { public Vector3[] normals; public Color[] colors; public void GetUVs(int ch, System.Collections.Generic.List<Vector4> u) {} } }
