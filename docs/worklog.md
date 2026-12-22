@@ -618,3 +618,4 @@
 - 2026-12-22 14:57 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 8 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-22-4c7890a-r74。確かめ: docs/debug/pipeline/2026-12-22-4c7890a-r74/judge.txt
 - 2026-12-22 14:58 [軽量化] r74(O 隠れた物の省きの試し): 焼き込みは 20.8 秒で走ったが、隠れた物を省いた描く回数は 平均 114・最大 214 で省かない数と同じ。見える範囲の物がほとんど部屋の大きなまとまりで、隠れきる形が無い見当。確かめ: docs/debug/floors/2026-12-22-4c7890a-r74/floors_report.txt
 - 2026-12-22 15:03 [軽量化] 予約表に I を積んだ。確かめ: 未確かめ
+- 2026-12-22 15:15 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 10 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-22-d57c966-r75。確かめ: docs/debug/pipeline/2026-12-22-d57c966-r75/judge.txt
