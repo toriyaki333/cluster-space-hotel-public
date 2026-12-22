@@ -500,7 +500,7 @@ namespace SpaceHotel
             var groups = new Dictionary<string, Grp>(); var order = new List<Grp>();
             var instN = new Dictionary<string, int>(); var inst = new List<Draw>();   // ② 同じ形のモデルを数える
             foreach (var d in S.draws) if (InstOk(d)) { string ik = InstKey(d); instN[ik] = instN.TryGetValue(ik, out int q0) ? q0 + 1 : 1; }
-            ArrPlan();   // X(上の説明)
+            ArrPlan(); FarMesh.Clear();   // X(上の説明)・I
             FamTri.Clear(); if (DM('Y')) foreach (var d in S.draws) { var m0 = MatOf(d); if (m0 != null && ColMergeable(m0, d)) { string f0 = ColSg(m0); FamTri[f0] = (FamTri.TryGetValue(f0, out long t0) ? t0 : 0) + DrawTri(d, m0); } }
             AssetDatabase.StartAssetEditing();
             try
@@ -713,13 +713,18 @@ namespace SpaceHotel
             for (int i = 0; i < g.vn; i++) { var p = M.MultiplyPoint3x4(new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2))); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
             return g.vn > 0 ? (hi - lo).magnitude : 0;
         }
+        static readonly Dictionary<Mesh, Mesh> FarMesh = new Dictionary<Mesh, Mesh>();
         static void AddFarLod(GameObject go, Renderer mr, Mesh mesh, float h, bool coarse, string meshPath, ref bool first)
         {
             var lg = go.AddComponent<LODGroup>();
             if (coarse)
             {
-                var lo = Decimate(mesh, RCS); lo.name = mesh.name + "_far";
-                if (first) { AssetDatabase.CreateAsset(lo, meshPath); first = false; } else AssetDatabase.AddObjectToAsset(lo, meshPath);
+                // r75: 置き場所ごとに粗い形を作り直し、同じ形のまとめ描き(インスタンシング)が効かず描く回数が 214→352 に増えた。粗い形は元の形ごとに1つ
+                if (!FarMesh.TryGetValue(mesh, out var lo))
+                {
+                    lo = Decimate(mesh, RCS); lo.name = mesh.name + "_far"; FarMesh[mesh] = lo;
+                    if (first) { AssetDatabase.CreateAsset(lo, meshPath); first = false; } else AssetDatabase.AddObjectToAsset(lo, meshPath);
+                }
                 var g2 = new GameObject(go.name + "_far"); g2.transform.SetParent(go.transform, false);
                 g2.AddComponent<MeshFilter>().sharedMesh = lo; var r2 = g2.AddComponent<MeshRenderer>(); r2.sharedMaterial = mr.sharedMaterial;
                 r2.shadowCastingMode = ShadowCastingMode.Off; r2.receiveShadows = false; r2.lightProbeUsage = LightProbeUsage.Off; r2.reflectionProbeUsage = ReflectionProbeUsage.Off;
