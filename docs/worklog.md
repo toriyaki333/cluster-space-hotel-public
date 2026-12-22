@@ -652,3 +652,4 @@
 - 2026-12-22 18:12 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 15 分・Actions 25 分・Claude 0 回・docs/debug/pipeline/2026-12-22-8289efc-r82。確かめ: docs/debug/pipeline/2026-12-22-8289efc-r82/judge.txt
 - 2026-12-22 18:14 [軽量化] 00199 V の結果 r82: 採る、見当 最大141→140・01 の自作シェーダーの材質 27→26(泡は入口からほとんど見えていなかった)。U 動く物の中の自作シェーダーの材質を動く物をまたいで使い回す(01 のクジラ 12 材質→2 の見当)。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-22 18:16 [軽量化] 予約表に 00199 U を足した(check,floors)。確かめ: 未確かめ(結果待ち)
+- 2026-12-22 18:27 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 8 分・Actions 17 分・Claude 0 回・docs/debug/pipeline/2026-12-22-48a8982-r83。確かめ: docs/debug/pipeline/2026-12-22-48a8982-r83/judge.txt
