@@ -690,3 +690,4 @@
 - 2026-12-23 07:24 [色] 予約表に当たり判定の直し(claude/col-00228、指示 20261223070900227・00228)を入れた。allow.txt に今日の4つの指示の行。結果は未確かめ
 - 2026-12-23 07:23 [道具] 指示 20261223071400230(本人「機械的な再発防止しろ」「今すぐ入れろ」): 見た目・当たり判定・家具の直しの commit に総点検の一覧の行か「本人の写真」が無い・一覧が古いと push.sh が止める(tools/selftest/inspect_gate.py)、関門が止めた「手で探した」記録を push.sh が docs/debug/pipeline/manual-search.tsv に写し waste.py が数える。確かめ: inspect_gate_test.sh 7 個・waste_test.sh が合う
 - 2026-12-23 07:36 [道具] 指示 20261223071400230: 仕上げの総点検バッチを作った(Assets/SpaceHotel/Editor/SpaceHotelInspect.cs、.github/workflows/inspect.yml、回す印 tools/inspect/run.env)。①当たり判定なし②めり込み③浮き④裏返った面・抜けた面⑤止まった動き⑥カゴ無しで開く扉⑦外へ出られる所を数え、docs/debug/inspect/ に一覧。確かめ: mcs 通る・最初の実行は未確かめ
+- 2026-12-23 07:42 [予約表 Actions] claude/project-thread-234rox: 済(採る)・実測 18 分・Actions 27 分・Claude 0 回・docs/debug/pipeline/2026-12-23-d1703e7-r85。確かめ: docs/debug/pipeline/2026-12-23-d1703e7-r85/judge.txt
