@@ -391,13 +391,14 @@ echo bad.env >> "$W/po.list"
 chk "見張りの --only に悪い物を並べると失敗する" '! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PO" --public --only "$W/po.list" > /dev/null'
 # 2026-12-15 [道具] 指示 20261215125900089「品質下げずに軽量化」: 場所ごとの重さが要約に出る(数字の目標を決めて削るため)
 WG="$W/wg"; mkdir -p "$WG/tools/world" "$WG/docs/debug/floors/2026-12-15-abcdef1-r9"; cp "$REPO/tools/world/world.env" "$WG/tools/world/"; echo ok > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/status.txt"
-printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n重さ(全 1 か所): 描く回数 平均 50・最大 50 / 三角形(光の描き足し込み) 平均 1.00M・最大 1.00M(01) / 光の描き足し 平均 3\n描く回数の内訳(01 入口、多い順): Seats 30・Building 20\nインスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 7・最大 9\nUnity の数え(ProfilerRecorder、Render 1 回ずつ、1 か所): SetPass 平均 40・最大 40(01) / Draw Calls 平均 60・最大 60 / Batches 平均 55・最大 55\nまとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 90・最大 90 / 三角形 平均 4.00M・最大 4.00M(01) / まとめた光の描き足し 平均 40\n' > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"
+printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n重さ(全 1 か所): 描く回数 平均 50・最大 50 / 三角形(光の描き足し込み) 平均 1.00M・最大 1.00M(01) / 光の描き足し 平均 3\n描く回数の内訳(01 入口、多い順): Seats 30・Building 20\nインスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 7・最大 9\nUnity の数え(ProfilerRecorder、Render 1 回ずつ、1 か所): SetPass 平均 40・最大 40(01) / Draw Calls 平均 60・最大 60 / Batches 平均 55・最大 55\nSetPass の見当(計算、描く形の材質の種類の数): 平均 45・最大 45(01)\nまとめる前の形なら(点光源を光ごとに描き足す): 描く回数 平均 90・最大 90 / 三角形 平均 4.00M・最大 4.00M(01) / まとめた光の描き足し 平均 40\n' > "$WG/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"
 python3 -I "$REPO/tools/world/summary.py" "$WG" --sha abcdef1 --run 9 --results '{"floors":"success"}' --out "$WG/o" > /dev/null 2>&1
 chk "要約に場所ごとの重さ(描く回数・三角形)の行が出る" 'grep -q "^重さ(見本と比べた全部の場所): 描く回数 平均 50" "$WG/o/summary.md"'
 # 2026-12-15 [道具] 回4: summary.py の「まとめる前」の行で引数の名前 o を上書きし、要約の段が止まった。報告に出る行は全部ここの見本の報告にも入れて通す
 chk "要約に光をまとめる前の重さの行が出る(回4 の要約の段の止まり)" 'grep -q "^  まとめる前の形なら(光ごとに描き足す): 描く回数 平均 90" "$WG/o/summary.md"'
 chk "要約にインスタンシングでまとめた分の行が出る(指示 20261221092700167、描く回数に足さない分を隠さない)" 'grep -q "^  インスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 7・最大 9" "$WG/o/summary.md"'
 chk "要約に SetPass(Unity の数え)の行が出る(指示 20261222120100199、目安 100 回と比べる)" 'grep -q "^  SetPass(Unity の数え): 平均 40・最大 40(01) → 100 以下 済 / Draw Calls 平均 60・最大 60 / Batches 平均 55・最大 55" "$WG/o/summary.md"'
+chk "要約に SetPass の見当(材質の種類)の行が出る(r78 で Unity の数えが読めなかった代わり)" 'grep -q "^  SetPass の見当(計算、描く形の材質の種類): 平均 45・最大 45(01) → 100 以下 済" "$WG/o/summary.md"'
 chk "要約に軽量化の目標の行と描く回数の内訳が出る(指示 00116)" 'grep -q "^軽量化の目標(docs/weight-goals.md): 描く回数 最大 50 → 100 以下 済" "$WG/o/summary.md" && grep -q "^  描く回数の内訳(01 入口、多い順): Seats 30" "$WG/o/summary.md"'
 chk "比べの段(SpaceHotelFloors)が場所ごとの重さを数えて報告に書く" 'grep -q "static Weight Measure(Camera cam)" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs" && grep -q "重さ(全 {ws.Count} か所)" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelFloors.cs"'
 SM="$W/sm"; mkdir -p "$SM/tools/world" "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9" "$SM/docs/debug/floors/2026-12-15-abcdef1-r9"; cp "$REPO/tools/world/world.env" "$SM/tools/world/"

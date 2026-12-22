@@ -633,3 +633,4 @@
 - 2026-12-22 15:52 [軽量化] 比べの段(SpaceHotelFloors)が Render 1 回ずつ Unity の数え(SetPass・Draw Calls・Batches)を前後の差で読み、報告に出す。確かめ: 未確かめ(予約表で回す)
 - 2026-12-22 15:53 [軽量化] 予約表に SetPass の数えを積んだ。確かめ: 未確かめ
 - 2026-12-22 16:05 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 9 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-c9d70ff-r78。確かめ: docs/debug/pipeline/2026-12-22-c9d70ff-r78/judge.txt
+- 2026-12-22 16:07 [軽量化] r78: エディタの Render の前後では Unity の数え(SetPass Calls Count など)が増えず読めなかった(資料の ProfilerRecorder はフレームの終わりの値 LastValue の例で、エディタの手動の Render では数えが動かない見当)。代わりに描く形の材質の種類で SetPass の見当を出す行を要約・採否に足した。確かめ: docs/debug/floors/2026-12-22-c9d70ff-r78/floors_report.txt「読めない」

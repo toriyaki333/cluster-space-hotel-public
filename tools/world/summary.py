@@ -61,6 +61,8 @@ if fd:
     m = re.search(r"^Unity の数え\(ProfilerRecorder[^)]*\): SetPass 平均 (\d+)・最大 (\d+)\((\w+)\) / Draw Calls 平均 (\d+)・最大 (\d+) / Batches 平均 (\d+)・最大 (\d+)", rep, re.M)
     if m and weight: weight["sp"] = {"avg": int(m.group(1)), "max": int(m.group(2)), "at": m.group(3), "dc": int(m.group(4)), "dc_max": int(m.group(5)), "bt": int(m.group(6)), "bt_max": int(m.group(7))}
     elif weight and re.search(r"^Unity の数え\(ProfilerRecorder\): 読めない", rep, re.M): weight["sp"] = {"none": 1}
+    m = re.search(r"^SetPass の見当\(計算[^)]*\): 平均 (\d+)・最大 (\d+)\((\w+)\)", rep, re.M)   # r78: エディタの Render では Unity の数えが増えない。描く形の材質の種類で見当を出す
+    if m and weight: weight["spe"] = {"avg": int(m.group(1)), "max": int(m.group(2)), "at": m.group(3)}
     st = rd(os.path.join(fl, "status.txt")).strip()
     if not st.startswith("ok"): look.append(f"比べ: {st[:60] or '報告なし'} → {os.path.relpath(fl, R)}/")
 
@@ -135,6 +137,7 @@ if views:
         sp = weight.get("sp")
         if sp and sp.get("none"): L.append("  SetPass(Unity の数え): 読めない(Render の前後で数が増えない)")
         elif sp: L.append(f"  SetPass(Unity の数え): 平均 {sp['avg']}・最大 {sp['max']}({sp['at']}) → 100 以下 {'済' if sp['max'] <= 100 else 'まだ'} / Draw Calls 平均 {sp['dc']}・最大 {sp['dc_max']} / Batches 平均 {sp['bt']}・最大 {sp['bt_max']}")
+        if weight.get("spe"): se = weight["spe"]; L.append(f"  SetPass の見当(計算、描く形の材質の種類): 平均 {se['avg']}・最大 {se['max']}({se['at']}) → 100 以下 {'済' if se['max'] <= 100 else 'まだ'}")
         if weight.get("inst"): L.append(f"  インスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 {weight['inst']['avg']}・最大 {weight['inst']['max']}")
         if weight.get("old"):
             wo = weight["old"]; L.append(f"  まとめる前の形なら(光ごとに描き足す): 描く回数 平均 {wo['draws']}・最大 {wo['draws_max']} / 三角形 平均 {wo['tri']:.2f}M・最大 {wo['tri_max']:.2f}M({wo['tri_max_at']}) / まとめた光の描き足し 平均 {wo['fold']}")
