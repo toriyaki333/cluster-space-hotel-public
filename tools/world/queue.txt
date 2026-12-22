@@ -62,3 +62,4 @@ ng claude/project-thread-y05h9f android check,floors # 00195 軽量化(5回目) 
 済 claude/project-thread-y05h9f android check,floors # 00195 軽量化(6回目) 見直し: Data を戻しても 06 は 6.2 で、書き出しは元でなかった。まとめる物を半分に分けて探す(今回は ① 半透明と ② 足し合わせだけ) / main に入れた: docs/debug/pipeline/2026-12-22-d6ec5e8-r58・実測 8 分・Actions 19 分
 ng claude/project-thread-y05h9f android check,floors # 00195 軽量化(7回目) 見直し: r58 の ① ② は採れた。06 の元は ③ ④ ⑤ のどれか。骨で動く形の色まとめ(K)だけ外し、板・自作シェーダー・エレベーターを足して確かめる / 捨てる: docs/debug/pipeline/2026-12-22-8105757-r59/judge.txt・実測 8 分・Actions 19 分
 ng claude/project-thread-y05h9f android check,floors # 00195 軽量化(8回目) 見直し: K を外しても 06 は 6.2。建物全部の光の板・自作シェーダーが1つになりガラスとの描く順が変わった見当で、③ ④ を升目(24 m)ごとに分ける / 捨てる: docs/debug/pipeline/2026-12-22-6281fba-r60/judge.txt・実測 8 分・Actions 18 分
+待ち claude/project-thread-y05h9f android check,floors # 00195 軽量化(9回目) 見直し: 描く順は元でなかった。06(悪くなる)と 07(8.9→5.5 に良くなる)を変えるのが ③ 板・④ 自作シェーダー・エレベーターのどれかを、③ だけ足して確かめる
