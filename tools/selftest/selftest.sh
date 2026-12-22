@@ -584,6 +584,7 @@ chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 
 chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push.sh"'
 # 2026-12-22 指示 20261222081800195 の作業中のミス: シェーダーの道具だけ直して書き出しを回し、動きの記録がずれて 06 の色の差が変わり、まとめ方のせいと読み違えた
 chk "書き出しの元が前と同じなら Data は前のまま・元が変われば書き出し直した物(keep_data.sh を本当に動かす)" 'sh "$REPO/tools/selftest/keep_data_test.sh" "$REPO" && grep -q "keep_data.sh" "$REPO/.github/workflows/export-scene.yml"'
+chk "道具(push.sh・予約表の待ち wait.sh)が自分の出力を中で rtk に通し、RTK が無ければ止まる(にせの rtk で本当に動かす。指示 20261222081800195)" 'sh "$REPO/tools/selftest/rtk_out_test.sh"'
 # 2026-12-22 指示 20261222120100199: 本人が画で決めた場所の色の差は「見た目よい:指示番号:場所=数」で許す(見せた数まで)。無ければ今までどおり捨てる
 LK="$W/lk"; mkdir -p "$LK/a" "$LK/b"; LV='"cluster": {"windows": {"mb": 42.0}}'
 printf '{"ok": true, "views": {"06": {"floor": "1F", "name": "x", "shape": 0.9, "color": 6.2, "light": 0, "cells": 0}, "07": {"floor": "1F", "name": "y", "shape": 0.9, "color": 5.5, "light": 0, "cells": 0}}, %s}' "$LV" > "$LK/a/summary.json"

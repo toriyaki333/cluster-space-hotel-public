@@ -5,6 +5,9 @@
 # 2026-12-15 [2F〜7F]: 落ちた時は「失敗:」の行を先に出し、全部を /tmp/selftest_last_fail.log に残す(休んだ後の1回目だけ 12 個落ち、すぐ回すと通ることが3回あり、どれが落ちたか tail 30 行では見えなかった)
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 if [ $# -eq 0 ]; then set -- origin "$(git -C "$REPO" rev-parse --abbrev-ref HEAD)"; fi
+# 2026-12-22 指示 20261222081800195(本人「クレジット泥棒あかんていうたよな」): フックが読まれないスレッドでも、push.sh の出力は中で rtk に通す
+if [ -z "$CI" ] && [ -z "$RTK_WRAPPED" ]; then RTK_WRAPPED=1 exec sh "$REPO/tools/rtk/out.sh" sh "$0" "$@"; fi
+if [ -n "$PUSH_RTK_TEST" ]; then echo "rtk の試し(push しない)"; exit 0; fi
 # 2026-12-21 指示 20261221172900180 の作業中のミス(2 回目): 候補の push が「push しない」で止まったのに、出力を「> log; tail -1」で読んで
 #   次の手(予約表の行の push)に進み、古い候補で Unity を回した。push.sh が止まったら、その push(同じ引数)が通るまで、ほかの push を止める。
 #   印は git の共通の所(worktree でも同じ)の push_failed。GitHub の機械(CI)では見ない
