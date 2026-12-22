@@ -10,3 +10,5 @@ grep -q "matrix:" "$R/.github/workflows/bgm-ai.yml" && grep -q 'ONLY: ${{ matrix
 grep -q "eta(per, FIX)" "$R/tools/bgm/ai_generate.py" && grep -q "eta(per, dur \* n)" "$R/tools/bgm/ai_generate.py" || { echo "本番の前に終わる見込みを出していない"; exit 1; }
 # ④ 見込みは 10 秒の試しをそのまま伸ばさず、これまでの「実際 ÷ 見込み」の一番大きい倍率(無ければ 3)を掛ける(2026-12-22 00210: 8 分の見込みが 22.3 分)
 grep -q 'v\["gen_minutes"\] / v\["eta_minutes"\]' "$R/tools/bgm/ai_generate.py" && grep -q 'max(rs + \[3.0\])' "$R/tools/bgm/ai_generate.py" && grep -q '"eta_minutes": round(ETA_MIN' "$R/tools/bgm/ai_generate.py" || { echo "見込みがこれまでの外れを掛けていない"; exit 1; }
+# (8) 00217: ffmpeg を使う BGM の自己テストがある間は、GitHub の selftest が ffmpeg を入れる(入れずに main の selftest が 3 つ落ちた)
+grep -q "apt-get install -y -q ffmpeg" "$R/.github/workflows/selftest.yml" || { echo "失敗: selftest.yml が ffmpeg を入れていない(BGM の自己テストが GitHub で落ちる)"; exit 1; }

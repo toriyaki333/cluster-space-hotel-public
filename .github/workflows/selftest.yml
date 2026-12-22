@@ -27,4 +27,6 @@ jobs:
       - name: selftest
         run: |
           python3 -m pip install -q --break-system-packages mido numpy   # bgm_arrange_test.sh(編曲の道具を本当に動かす)
+          # 2026-12-23 00217 の作業中のミス: BGM の自己テスト(音を測る loudness.py・page_gate.py)は ffmpeg を使うのに、ここで入れておらず main の selftest が 3 つ落ちた
+          sudo apt-get install -y -q ffmpeg >/dev/null && ffmpeg -version | head -1
           sh tools/selftest/selftest.sh
