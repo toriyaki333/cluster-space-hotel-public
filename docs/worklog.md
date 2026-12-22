@@ -701,3 +701,4 @@
 - 2026-12-23 08:05 [予約表 Actions] claude/col-00228b: 済(採る)・実測 11 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-23-a1ba0c9-r88。確かめ: docs/debug/pipeline/2026-12-23-a1ba0c9-r88/judge.txt
 - 2026-12-23 08:32 [予約表 Actions] claude/project-thread-234rox: 済(採る)・実測 25 分・Actions 27 分・Claude 0 回・docs/debug/pipeline/2026-12-23-0fe9e95-r90。確かめ: docs/debug/pipeline/2026-12-23-0fe9e95-r90/judge.txt
 - 2026-12-23 08:44 [色] 当たり判定の直し(col-00228b)は予約表 r88 で main に入った(見本との比べで悪くならず採用)。前後を見るため総点検 r3 を回す(r2=直しの前: ①当たり判定なし 380・⑦外へ出られる所 300)。未確かめ
+- 2026-12-23 08:58 [色] 予約表に外周の窓ガラスの当たり判定(claude/col-00228c)を入れた。未確かめ
