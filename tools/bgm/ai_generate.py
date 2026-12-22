@@ -1,0 +1,62 @@
+# 作曲AI(ACE-Step 1.5 XL turbo、MIT。中の文字を読む部品 Qwen3-Embedding-0.6B は Apache 2.0)でロビーの曲を作る道具
+# (2026-12-22 指示 20261222184400209 本人「君のオリジナル曲はべつにいらん」「作曲AIのがほしい」「レトロゲーみたいな音はあかんで？」)。
+#   GPU の無い GitHub の機械で動かすため、先に 10 秒だけ作って 1 秒あたりの時間を測り、残り時間に入る長さに決める(3 分を目安、2 分未満にはしない)。
+#   「こいつらベースに」: 音色の手本(reference_audio)に、本人が聞いた月の光の録音(フェルトピアノ・アンビエント、CC BY 3.0)を渡す。旋律は渡さない。
+#   仕上げ: 頭と終わりを重ねてつなぎ目なくループ、元のピアノ候補より高い音・大きさ・山が上回らず音割れ 0(loudness.ok)。超えたら低域通過を下げて作り直す。
+# 使い方(GitHub の機械で): python3 tools/bgm/ai_generate.py <出力フォルダ> [予算の分 = 300]
+import json, os, subprocess, sys, time
+import numpy as np, torch, soundfile as sf
+from diffusers import AceStepPipeline
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); R = os.path.dirname(os.path.dirname(HERE))
+from loudness import measure, ok
+OUT = sys.argv[1]; BUDGET = float(sys.argv[2]) * 60 if len(sys.argv) > 2 else 300 * 60; os.makedirs(OUT, exist_ok=True); T0 = time.time()
+MODEL = "ACE-Step/acestep-v15-xl-turbo-diffusers"
+NEG = "no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine"
+SONGS = [
+    {"name": "ai_felt", "title": "作曲AI 1:フェルトピアノ(やわらかい生のピアノ)", "ref": "docs/bgm/use/felted.mp3", "bpm": 62, "key": "Db major", "sig": "3", "seed": 2091,
+     "prompt": "solo acoustic grand piano with felt, soft and intimate, slow and calm, gentle impressionist harmony, elegant luxury hotel lobby, warm close-miked live recording, " + NEG},
+    {"name": "ai_ambient", "title": "作曲AI 2:アンビエントのピアノ(響きに包まれる)", "ref": "docs/bgm/use/ambient.mp3", "bpm": 56, "key": "Eb major", "sig": "4", "seed": 2092,
+     "prompt": "ambient neoclassical solo piano with long natural reverb, slow and floating, peaceful and refined, quiet hotel lounge at night, live acoustic piano recording, " + NEG},
+    {"name": "ai_lounge", "title": "作曲AI 3:ラウンジのピアノトリオ(ブラシとウッドベース)", "ref": "docs/bgm/use/felted.mp3", "bpm": 68, "key": "F major", "sig": "4", "seed": 2093,
+     "prompt": "slow lounge jazz piano trio, mellow acoustic grand piano, upright bass, soft brushed drums, relaxed and elegant hotel bar, live acoustic recording, " + NEG},
+]
+torch.set_num_threads(os.cpu_count() or 4)
+pipe = AceStepPipeline.from_pretrained(MODEL, torch_dtype=torch.bfloat16).to("cpu"); print(f"読み込み {time.time() - T0:.0f} 秒")
+def load_ref(p):
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(R, p), "-ac", "2", "-ar", str(pipe.sample_rate), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
+    return torch.from_numpy(x.reshape(-1, 2).T.copy())
+def gen(s, dur):
+    g = torch.Generator("cpu").manual_seed(s["seed"])
+    a = pipe(prompt=s["prompt"], lyrics="[Instrumental]", audio_duration=dur, num_inference_steps=8, bpm=s["bpm"], keyscale=s["key"], timesignature=s["sig"],
+             reference_audio=load_ref(s["ref"]), generator=g).audios
+    return a[0].float().cpu().numpy().T   # [samples, 2]
+t = time.time(); gen(SONGS[0], 10.0); per = (time.time() - t) / 10.0; print(f"試し: 10 秒の曲に {per * 10:.0f} 秒(1 秒あたり {per:.1f} 秒)")
+left = BUDGET - (time.time() - T0) - 15 * 60; dur = float(np.clip(left / len(SONGS) / max(per, 1e-3), 0, 180))
+n = len(SONGS)
+while dur < 120 and n > 1: n -= 1; dur = float(np.clip(left / n / per, 0, 180))
+if dur < 60: sys.exit(f"時間に入らない: 1 秒あたり {per:.1f} 秒、残り {left / 60:.0f} 分")
+print(f"長さ {dur:.0f} 秒 × {n} 曲(見込み {dur * per * n / 60:.0f} 分)")
+REFM = measure(os.path.join(R, "docs/bgm/candidates/clairdelune.ogg")); res = {"model": MODEL, "license": "MIT(text_encoder は Apache 2.0)", "sec_per_audio_sec": round(per, 2), "元のピアノ候補": REFM}; rows = []
+for s in SONGS[:n]:
+    t = time.time(); y = gen(s, dur); took = time.time() - t; sr = pipe.sample_rate
+    xf = int(3 * sr); y = y.astype(np.float32); loop = y[:-xf].copy(); w = np.linspace(0, 1, xf)[:, None]; loop[:xf] = loop[:xf] * w + y[-xf:] * (1 - w)   # 終わり 3 秒を頭に重ねてループ
+    raw = f"/tmp/{s['name']}.wav"; sf.write(raw, loop, sr, subtype="FLOAT")
+    for cut in (None, 6000, 4500, 3500, 2800, 2200, 1800):
+        eq = f"/tmp/{s['name']}_eq.wav"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", "anull" if cut is None else f"lowpass=f={cut},lowpass=f={cut}", "-ar", "44100", "-c:a", "pcm_f32le", eq], check=True)
+        m = measure(eq); gain = min(REFM["lufs"] - 2 - m["lufs"], REFM["true_peak_db"] - 1.5 - m["true_peak_db"]); ogg = os.path.join(OUT, s["name"] + ".ogg")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", eq, "-af", f"volume={gain:.2f}dB", "-c:a", "libvorbis", "-q:a", "6", ogg], check=True)
+        m = measure(ogg); m.update(lowpass_hz=cut, gain_db=round(gain, 2)); bad = ok(m, REFM); print(s["name"], cut, m, bad)
+        if not bad: break
+    res[s["name"]] = {**{k: s[k] for k in ("title", "prompt", "bpm", "key", "sig", "seed", "ref")}, "seconds": round(len(loop) / sr, 1), "gen_minutes": round(took / 60, 1), "measure": m, "外した理由": bad}
+    if bad: continue
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ogg, "-c:a", "aac", "-b:a", "256k", os.path.join(OUT, s["name"] + ".m4a")], check=True)
+    rows.append((s["name"], f"{s['title']}(約 {int(len(loop) / sr) // 60} 分 {int(len(loop) / sr) % 60} 秒・ループ)"))
+json.dump(res, open(os.path.join(OUT, "ai.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+md = ["# 作曲AI の曲(指示 20261222184400209)\n", "| 名前 | 中身 |", "|---|---|"] + [f"| {a} | {b} |" for a, b in rows]
+md += ["", f"作曲AI: {MODEL}(ACE-Step 1.5 XL turbo、MIT。文字を読む部品 Qwen3-Embedding-0.6B は Apache 2.0)。GPU なしの GitHub の機械で、1 秒の曲に {per:.1f} 秒。",
+       "音色の手本: 月の光の録音 Felted Classics「Clair de Lune (Debussy)」・Toby Darling「Claire de Lune Ambient」(どちらも CC BY 3.0、旋律は渡していない)。", "", "| 名前 | 指示文 | 種 | 作る時間(分) | LUFS | 山 dB | 2 kHz 以上 % | 音割れ |", "|---|---|---|---|---|---|---|---|"]
+md += [f"| {k} | {v['prompt']} | {v['seed']} | {v['gen_minutes']} | {v['measure']['lufs']} | {v['measure']['true_peak_db']} | {v['measure']['hi2k_pct']} | {v['measure']['clip']} |" for k, v in res.items() if isinstance(v, dict) and "prompt" in v]
+md += [f"| 元のピアノ候補 | | | | {REFM['lufs']} | {REFM['true_peak_db']} | {REFM['hi2k_pct']} | {REFM['clip']} |"]
+open(os.path.join(OUT, "README.md"), "w", encoding="utf-8").write("\n".join(md) + "\n"); print("\n".join(md))
+if not rows: sys.exit("関門を通った曲が無い")
+os.environ["LISTEN_BITRATE"] = "256k"; subprocess.run([sys.executable, os.path.join(HERE, "listen.py"), OUT, "作曲AI の曲(聞く用)"], check=True)
