@@ -1,30 +1,30 @@
-書き出し: 2026-12-21T23:35:10Z コミット b265a8344b58b7efc284bb99b5cf0e42ed7c9a4f
+書き出し: 2026-12-21T03:38:16Z コミット ac83eee52842bb24e8fae8b291741a1a20059e0b
 ok
 動く物(周期あり) {"kiosk":3,"jelly":1155,"armi":4,"sign":1,"whale":8,"manta":6,"lift0":22,"lift1":22} 周期なし(止めたまま) {"const":1}
 並べた形 fish:387個(周期なし 0) other:256個(周期なし 161) other:256個(周期なし 238) other:46個(周期なし 0) other:46個(周期なし 0) other:46個(周期なし 0) 頂点が動く形 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 other:4点 周期なし other:4点 周期なし other:4点 周期なし other:4点 周期なし 模様のずれ 13
-記録の大きさ(gzip): anim.json.gz 17.56MB  scene_raw.json.gz 1.09MB  progs.json.gz 0.00MB
-エレベーターの1周(s・c は記録のこま、sec は秒、n は動く物の数): {"lift0":{"s":0,"c":2336,"sec":582.4,"n":22},"lift1":{"s":65,"c":2344,"sec":568.2,"n":22}}
-かかった時間: {"読み込み":"0.0秒","形・材質の書き出し":"46.1秒","動きの記録":"10.3秒"} ページの中: {"探す":"0.5秒","記録":"5.2秒","周期":"0.9秒","頂点":"0.3秒","流れ星":"1.4秒"}
+記録の大きさ(gzip): anim.json.gz 17.58MB  scene_raw.json.gz 1.09MB  progs.json.gz 0.00MB
+エレベーターの1周(s・c は記録のこま、sec は秒、n は動く物の数): {"lift0":{"s":0,"c":2414,"sec":601.9,"n":22},"lift1":{"s":14,"c":2519,"sec":624.6,"n":22}}
+かかった時間: {"読み込み":"0.0秒","形・材質の書き出し":"60.7秒","動きの記録":"12.3秒"} ページの中: {"探す":"0.5秒","記録":"6.5秒","周期":"0.9秒","頂点":"0.4秒","流れ星":"1.8秒"}
 geos 6089 mats 1358 texs 134 draws 22192 lights 29 progs 21 warn [ 'flipY-false-flipped' ]
 ok 21
 並べた形を動かす: fish 387 匹
 並べた形を動かす: aqf 46 匹
 並べた形を動かす: aqf 46 匹
 並べた形を動かす: aqf 46 匹
-流れ星: 板 4 枚・120 秒に 65 本・キー 2470
+流れ星: 板 4 枚・120 秒に 60 本・キー 2257
 動きの層 aqf: 28 種類の長さ [31.2, 46.9, 62.8, 78.3, 94.2, 125.7, 156.8, 172.5, 204.0, 219.9, 235.4, 251.8]・キー 14421
 動きの層 fish: 10 種類の長さ [26.4, 106.0, 125.2, 163.6, 266.8, 313.2, 364.0, 438.3, 594.9, 626.3]・キー 303861
 動きの層 jelly: 2 種類の長さ [3.5, 628.3]・キー 220048
 動きの層 manta: 4 種類の長さ [62.8, 125.7, 314.2, 628.3]・キー 16154
 動きの層 whale: 4 種類の長さ [62.8, 104.7, 125.7, 209.4]・キー 5944
-許す差を倍にした時のキー: {'jelly': 117925, 'lift0': 2188, 'lift1': 2263, 'fish': 224032, 'aqf': 13617}
-動かす物: aqf,armi,fish,jelly,lift0,lift1,manta,meteor,sign,whale → 1747 個 形 1603 個 ・キー全部 568309(見当 11.4 MB、1 キー 20 バイトで)
+許す差を倍にした時のキー: {'jelly': 117925, 'lift0': 1999, 'lift1': 2117, 'fish': 224032, 'aqf': 13617}
+動かす物: aqf,armi,fish,jelly,lift0,lift1,manta,meteor,sign,whale → 1747 個 形 1603 個 ・キー全部 567646(見当 11.4 MB、1 キー 20 バイトで)
 動きの数 armi: 周期あり 4 個・キー 459・周期なし 0・周期(秒)の種類 4 多い順 [(125.7, 1), (78.5, 1), (209.4, 1), (62.8, 1)]
 動きの数 const: 周期あり 0 個・キー 0・周期なし 1・周期(秒)の種類 0 多い順 []
 動きの数 jelly: 周期あり 1155 個・キー 69240・周期なし 0・周期(秒)の種類 2 多い順 [(3.5, 770), (628.3, 385)]
 動きの数 kiosk: 周期あり 3 個・キー 1325・周期なし 0・周期(秒)の種類 1 多い順 [(62.8, 3)]
-動きの数 lift0: 周期あり 22 個・キー 0・周期なし 0・周期(秒)の種類 1 多い順 [(582.4, 22)]
-動きの数 lift1: 周期あり 22 個・キー 0・周期なし 0・周期(秒)の種類 1 多い順 [(568.2, 22)]
+動きの数 lift0: 周期あり 22 個・キー 0・周期なし 0・周期(秒)の種類 1 多い順 [(601.9, 22)]
+動きの数 lift1: 周期あり 22 個・キー 0・周期なし 0・周期(秒)の種類 1 多い順 [(624.6, 22)]
 動きの数 manta: 周期あり 6 個・キー 16154・周期なし 0・周期(秒)の種類 4 多い順 [(314.2, 2), (125.7, 2), (628.3, 1), (62.8, 1)]
 動きの数 sign: 周期あり 1 個・キー 129・周期なし 0・周期(秒)の種類 1 多い順 [(18.0, 1)]
 動きの数 whale: 周期あり 8 個・キー 5944・周期なし 0・周期(秒)の種類 4 多い順 [(62.8, 4), (209.4, 2), (104.7, 1), (125.7, 1)]
@@ -44,31 +44,9 @@ ok 6089 1358 22192
  M Assets/SpaceHotel/Data/Tex/t104.png
  M Assets/SpaceHotel/Data/Tex/t105.png
  M Assets/SpaceHotel/Data/scene.json.gz
- M Assets/SpaceHotel/Shaders/G0.shader
- M Assets/SpaceHotel/Shaders/G0Sky.shader
- M Assets/SpaceHotel/Shaders/G1.shader
- M Assets/SpaceHotel/Shaders/G10.shader
- M Assets/SpaceHotel/Shaders/G11.shader
- M Assets/SpaceHotel/Shaders/G12.shader
- M Assets/SpaceHotel/Shaders/G13.shader
- M Assets/SpaceHotel/Shaders/G14.shader
- M Assets/SpaceHotel/Shaders/G15.shader
- M Assets/SpaceHotel/Shaders/G16.shader
- M Assets/SpaceHotel/Shaders/G17.shader
- M Assets/SpaceHotel/Shaders/G18.shader
- M Assets/SpaceHotel/Shaders/G19.shader
- M Assets/SpaceHotel/Shaders/G2.shader
- M Assets/SpaceHotel/Shaders/G20.shader
- M Assets/SpaceHotel/Shaders/G3.shader
- M Assets/SpaceHotel/Shaders/G4.shader
- M Assets/SpaceHotel/Shaders/G5.shader
- M Assets/SpaceHotel/Shaders/G6.shader
- M Assets/SpaceHotel/Shaders/G7.shader
- M Assets/SpaceHotel/Shaders/G8.shader
- M Assets/SpaceHotel/Shaders/G9.shader
  M docs/debug/export/export_log.txt
 ?? Assets/SpaceHotel/progs_summary.json
 ?? node_modules/
- Assets/SpaceHotel/Shaders/G9.shader    |  11 ++++++---
- docs/debug/export/export_log.txt       |  43 ++++++++++++++++++++++++---------
- 28 files changed, 207 insertions(+), 78 deletions(-)
+ Assets/SpaceHotel/Data/scene.json.gz | Bin 6222876 -> 6225240 bytes
+ docs/debug/export/export_log.txt     |  41 ++++++++---------------------------
+ 6 files changed, 9 insertions(+), 32 deletions(-)
