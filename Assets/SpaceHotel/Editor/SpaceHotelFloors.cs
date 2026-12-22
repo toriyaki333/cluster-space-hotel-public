@@ -121,7 +121,7 @@ namespace SpaceHotel
         //   光の描き足し = 光を受ける材質(ForwardAdd の段がある shader)の形の箱に、範囲が届く点・スポットの光の数(Important の光は
         //   みなピクセル単位で、光ごとに描き直す。Unity 2022.3 の資料 RenderTech-ForwardRendering「Lights that have their Render Mode set to Important are always per-pixel」)。
         //   描く回数 = 形の材質の数 + 光の描き足し。三角形は描き足しも足す。UnityStats は同じ Render の後に読めた時だけ並べる(読めなければ「-」)。
-        public class Weight { public int vis, add, draws, fold, inst, occ; public long tri, triOld, triVis; public string stats = "-"; public Dictionary<string, int> by = new Dictionary<string, int>(); }
+        public class Weight { public int vis, add, draws, fold, inst, occ; public long tri, triOld, triVis, setp = -1, dcall = -1, batch = -1; public string stats = "-"; public Dictionary<string, int> by = new Dictionary<string, int>(); }
         static Weight Measure(Camera cam)
         {
             var w = new Weight(); var planes = GeometryUtility.CalculateFrustumPlanes(cam);
@@ -170,6 +170,11 @@ namespace SpaceHotel
             sb.AppendLine($"隠れた物・遠くで消えた物を省いた描く回数(Unity が描いた形 isVisible): 平均 {ws.Average(x => x.w.occ):0}・最大 {ws.Max(x => x.w.occ)}({ws.OrderByDescending(x => x.w.occ).First().no}) / 三角形 平均 {ws.Average(x => x.w.triVis) / 1e6:0.00}M・最大 {ws.Max(x => x.w.triVis) / 1e6:0.00}M");
             sb.AppendLine("場所ごと(Unity が描いた形): " + string.Join("・", ws.Select(x => $"{x.no} {x.w.occ}回 {x.w.triVis / 1e6:0.00}M")));
             if (ws.Any(x => x.w.inst > 0)) sb.AppendLine($"インスタンシングで1回にまとめた分(描く回数に足していない、実機の数は未測): 平均 {ws.Average(x => x.w.inst):0}・最大 {ws.Max(x => x.w.inst)}");
+            var wsp = ws.Where(x => x.w.setp >= 0).ToList();
+            if (wsp.Count > 0) { var ms = wsp.OrderByDescending(x => x.w.setp).First();
+                sb.AppendLine($"Unity の数え(ProfilerRecorder、Render 1 回ずつ、{wsp.Count} か所): SetPass 平均 {wsp.Average(x => x.w.setp):0}・最大 {ms.w.setp}({ms.no}) / Draw Calls 平均 {wsp.Average(x => x.w.dcall):0}・最大 {wsp.Max(x => x.w.dcall)} / Batches 平均 {wsp.Average(x => x.w.batch):0}・最大 {wsp.Max(x => x.w.batch)}");
+                sb.AppendLine("Unity の数え 場所ごと: " + string.Join("・", wsp.Select(x => $"{x.no} SetPass {x.w.setp}・Draw {x.w.dcall}・Batch {x.w.batch}"))); }
+            else sb.AppendLine("Unity の数え(ProfilerRecorder): 読めない(Render の前後で数が増えない)");
             var md = ws.OrderByDescending(x => x.w.draws).First();
             sb.AppendLine($"描く回数の内訳({md.no} {md.name}、多い順): " + string.Join("・", md.w.by.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value}")));
             sb.AppendLine("| 場所 | 名前 | 見える形 | 光の描き足し | まとめた光 | 描く回数 | 三角形 | UnityStats |");
@@ -274,6 +279,12 @@ namespace SpaceHotel
 #endif
                 r.AppendLine($"後処理: {(pp ? "あり" : "無い(見本と比べる色は参考)")}");
                 cam.targetTexture = rt;
+                // 2026-12-22 指示 20261222120100199(コーディネーター「GitHub の Unity で SetPass の回数を測り、採否と要約にも」): Unity の Rendering の数え
+                //   (ProfilerRecorder、ProfilerCategory.Render の "SetPass Calls Count"・"Draw Calls Count"・"Batches Count")を、Render の前と後の CurrentValue の差で1か所ずつ読む。
+                //   資料: https://docs.unity.com/en-us/engine/6000.0/manual/analysis/graphics-performance-profiling/profile-rendering/profiler-rendering(ProfilerRecorder.StartNew の例)。読めなければ -1 のまま「読めない」と出す
+                var rSp = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
+                var rDc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+                var rBt = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Batches Count");
                 foreach (var v in Views)
                 {
                     string floor = FloorOf(v.y);
@@ -282,9 +293,12 @@ namespace SpaceHotel
                     go.transform.rotation = Quaternion.Euler(-v.pitch * Mathf.Rad2Deg, -v.yaw * Mathf.Rad2Deg, 0);
                     bool fixOn = UPPERFIX && floor != "1F" && UpperApply();   // 上の階の直しの試し(頭の説明)
                     var ts = DateTime.Now;
+                    long sp0 = rSp.Valid ? rSp.CurrentValue : -1, dc0 = rDc.Valid ? rDc.CurrentValue : -1, bt0 = rBt.Valid ? rBt.CurrentValue : -1;
                     cam.Render();
+                    long sp1 = rSp.Valid ? rSp.CurrentValue : -1, dc1 = rDc.Valid ? rDc.CurrentValue : -1, bt1 = rBt.Valid ? rBt.CurrentValue : -1;
                     grab();
                     var s = new Shot { no = v.no, name = v.name, floor = floor, sec = (DateTime.Now - ts).TotalSeconds, w = Measure(cam) };
+                    if (sp0 >= 0 && sp1 > sp0) { s.w.setp = sp1 - sp0; s.w.dcall = dc1 - dc0; s.w.batch = bt1 - bt0; }
                     var up = tex.GetPixels32();   // 下の行から
                     s.edge = Edge(up, SW, SH); s.lum = Small(up, SW, SH, LW, LH); s.uStat = Stats(up);
                     var refFile = FindRef(refDir, v.no);

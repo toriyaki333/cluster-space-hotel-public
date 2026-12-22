@@ -624,8 +624,11 @@
 - 2026-12-22 15:17 [軽量化] I の直し: 粗い形を元の形ごとに1つ(FarMesh)。確かめ: 未確かめ(予約表で回す)
 - 2026-12-22 15:18 [軽量化] 予約表に I の積み直しを積んだ。確かめ: 未確かめ
 - 2026-12-22 15:28 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-b4d578e-r76。確かめ: docs/debug/pipeline/2026-12-22-b4d578e-r76/judge.txt
+- 2026-12-22 15:33 [軽量化] 指示 20261222120100199: r76(I 家具を遠くで粗い形に) main 済 描く回数 最大 214→216・平均 114→115、三角形 最大 3.08→2.94M・平均 2.28→2.24M、見本との比べは同じ。比べ画は共有フォルダ lighten-far。続けて D(遠くの小物を消す)の試しを積む(試しだけ、main に入れない)。確かめ: docs/debug/pipeline/2026-12-22-b4d578e-r76/summary.md
 - 2026-12-22 15:34 [軽量化] 予約表に D の試し(試しだけ)を積んだ。確かめ: 未確かめ
 - 2026-12-22 15:46 [予約表 Actions] claude/project-thread-y05h9f: 済(捨てる)・実測 10 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-22-ecc2d9b-r77。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
+- 2026-12-22 15:47 [軽量化] r77(D 遠くの小物を消す、試しだけ): 描く回数 最大 216→398・平均 115→213(小物を 8 m の升目に分け直した分で増えた)、三角形 最大 2.94→2.78M・平均 2.24→1.97M、01 の形 0.943→0.918。main には入れない。候補を main と同じ DMDEF に戻した。比べ画は共有フォルダ lighten-far。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
 - 2026-12-22 15:48 [軽量化] docs/optimizations.md に r74〜r77 の数を足した。確かめ: docs/debug/pipeline/2026-12-22-ecc2d9b-r77/judge.txt
 - 2026-12-22 15:51 [軽量化] 指示 20261222120100199(コーディネーター「2 で進めて、実機の測りは本人に頼まない」): 要約に SetPass(Unity の数え、ProfilerRecorder の SetPass Calls Count・Draw Calls Count・Batches Count)の行、採否に SetPass 最大が 5% より増えたら捨てる行を足した。selftest に見本の行。確かめ: 手元の selftest・judge.py の試し(80→90 で捨てる)
+- 2026-12-22 15:52 [軽量化] 比べの段(SpaceHotelFloors)が Render 1 回ずつ Unity の数え(SetPass・Draw Calls・Batches)を前後の差で読み、報告に出す。確かめ: 未確かめ(予約表で回す)
 - 2026-12-22 15:53 [軽量化] 予約表に SetPass の数えを積んだ。確かめ: 未確かめ
