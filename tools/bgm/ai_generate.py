@@ -44,9 +44,16 @@ def gen(s, dur):
     a = pipe(prompt=s["prompt"], lyrics="[Instrumental]", audio_duration=dur, num_inference_steps=8, bpm=s["bpm"], keyscale=s["key"], timesignature=s["sig"],
              reference_audio=load_ref(s["ref"]), generator=g).audios
     return a[0].float().cpu().numpy().T   # [samples, 2]
+ETA_MIN = None
 def eta(per, dur):
     # 10 秒の試しで測った速さから、本番が終わる時刻の見当を出し、作業のブランチに先に push する(終わるまで GitHub の記録が見えないため)
-    end = time.time() + per * dur; msg = f"{SONGS[0]['name']}: 1 秒の曲に {per:.1f} 秒、{dur:.0f} 秒の曲は約 {per * dur / 60:.0f} 分、終わる見込み {time.strftime('%H:%M', time.gmtime(end + 9 * 3600))} (日本時間の見当)"
+    # 2026-12-22 指示 20261222202700210 の作業中のミス: 10 秒の試しの速さを長さにそのまま掛けて「8 分・20:40」と出したが、実際は 22.3 分(2.9 倍)かかった。
+    #   長い曲ほど 1 秒あたりが重く、読み込み・仕上げの時間も入る。これまでの曲の「実際の分 ÷ 見込みの分」の一番大きい値(無ければ 3)を掛けて出す
+    import glob
+    rs = [v["gen_minutes"] / v["eta_minutes"] for f in glob.glob(os.path.join(R, "docs/bgm/ai/*/ai.json")) for v in json.load(open(f, encoding="utf-8")).values()
+          if isinstance(v, dict) and v.get("eta_minutes")]
+    k = max(rs + [3.0]); global ETA_MIN; ETA_MIN = per * dur / 60
+    end = time.time() + per * dur * k; msg = f"{SONGS[0]['name']}: 試しで 1 秒の曲に {per:.1f} 秒、これまでの外れ {k:.1f} 倍を掛けて {dur:.0f} 秒の曲は約 {per * dur * k / 60:.0f} 分、終わる見込み {time.strftime('%H:%M', time.gmtime(end + 9 * 3600))} (日本時間の見当)"
     print(msg); open(os.path.join(OUT, "eta.txt"), "w", encoding="utf-8").write(msg + "\n")
     if os.environ.get("CI"):
         b = os.environ.get("GITHUB_REF_NAME", "")
@@ -72,7 +79,7 @@ for s in SONGS[:n]:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", eq, "-af", f"volume={gain:.2f}dB", "-c:a", "libvorbis", "-q:a", "6", ogg], check=True)
         m = measure(ogg); m.update(lowpass_hz=cut, gain_db=round(gain, 2)); bad = ok(m, REFM); print(s["name"], cut, m, bad)
         if not bad: break
-    res[s["name"]] = {**{k: s[k] for k in ("title", "prompt", "bpm", "key", "sig", "seed", "ref")}, "seconds": round(len(loop) / sr, 1), "gen_minutes": round(took / 60, 1), "measure": m, "外した理由": bad}
+    res[s["name"]] = {**{k: s[k] for k in ("title", "prompt", "bpm", "key", "sig", "seed", "ref")}, "seconds": round(len(loop) / sr, 1), "gen_minutes": round(took / 60, 1), "eta_minutes": round(ETA_MIN, 1) if ETA_MIN else None, "measure": m, "外した理由": bad}
     if bad: continue
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ogg, "-c:a", "aac", "-b:a", "256k", os.path.join(OUT, s["name"] + ".m4a")], check=True)
     rows.append((s["name"], f"{s['title']}(約 {int(len(loop) / sr) // 60} 分 {int(len(loop) / sr) % 60} 秒・ループ)"))

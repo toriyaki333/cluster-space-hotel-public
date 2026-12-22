@@ -8,3 +8,5 @@ if env -u ONLY PATH=/usr/bin:/bin python3 "$R/tools/bgm/ai_generate.py" "$W/out"
 grep -q "止める: GPU が無い" "$W/o.txt" || { cat "$W/o.txt" | head -3; echo "止める理由が出ていない"; exit 1; }
 grep -q "matrix:" "$R/.github/workflows/bgm-ai.yml" && grep -q 'ONLY: ${{ matrix.song }}' "$R/.github/workflows/bgm-ai.yml" || { echo "workflow が 1 本ずつ別の機械に分けていない"; exit 1; }
 grep -q "eta(per, FIX)" "$R/tools/bgm/ai_generate.py" && grep -q "eta(per, dur \* n)" "$R/tools/bgm/ai_generate.py" || { echo "本番の前に終わる見込みを出していない"; exit 1; }
+# ④ 見込みは 10 秒の試しをそのまま伸ばさず、これまでの「実際 ÷ 見込み」の一番大きい倍率(無ければ 3)を掛ける(2026-12-22 00210: 8 分の見込みが 22.3 分)
+grep -q 'v\["gen_minutes"\] / v\["eta_minutes"\]' "$R/tools/bgm/ai_generate.py" && grep -q 'max(rs + \[3.0\])' "$R/tools/bgm/ai_generate.py" && grep -q '"eta_minutes": round(ETA_MIN' "$R/tools/bgm/ai_generate.py" || { echo "見込みがこれまでの外れを掛けていない"; exit 1; }
