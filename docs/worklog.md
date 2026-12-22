@@ -559,3 +559,4 @@
 - 2026-12-22 09:46 [軽量化] ミス: 指示 20261222081800195 で「06 の元は書き出しの動きのずれ」と確かめずに書いた(worklog・commit・status)。r57 で Data を main と同じにしても 06 は 6.2 のままで、見当が外れていた。なぜ: r55 で ① を外しても変わらなかった所から、ほかのまとめ方を試さずに書き出しの差を元と決めた。記録: docs/worklog.md(この行)。仕組み: 予約表の採否が r57 で外れを見つけた(judge.py)。keep_data.sh は書き出しの元が変わらない時のずれを止める物として残す。やり直し: まとめる物を半分ずつ外して探す(今回は ① ② だけ)
 - 2026-12-22 09:45 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 9 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-22-f32c3f2-r57。確かめ: docs/debug/pipeline/2026-12-22-f32c3f2-r57/judge.txt
 - 2026-12-22 09:47 [軽量化] 指示 20261222081800195: 6回目(① ② だけ)を積んだ
+- 2026-12-22 09:57 [予約表 Actions] claude/project-thread-y05h9f: 済(採る)・実測 8 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-22-d6ec5e8-r58。確かめ: docs/debug/pipeline/2026-12-22-d6ec5e8-r58/judge.txt
