@@ -445,7 +445,7 @@ namespace SpaceHotel
             && (m.kind == "basic" || m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext");
         // X(r70 の続き): 光を受けない材質(basic)で、絵だけ違う物を1つに。同じ大きさ・色空間・繰り返し・ずらし・流れの絵を Texture2DArray(同じ大きさの絵を重ねた1枚)に束ね、
         //   何枚目かを頂点(TEXCOORD4)に入れる(シェーダー SpaceHotel/BasicArr)。束ねるのは 512 以下の絵だけ(束は圧縮しないので大きい絵は重くなる)。
-        //   手元の見積もり: 描く回数 最大 254→224・三角形はそのまま。Unity の資料: https://docs.unity.com/ko-kr/engine/6000.7/manual/materials-and-shaders/textures/class-texture2darray/use-in-shader
+        //   手元の数え(29 か所の見え方を真似る道具): 描く回数 最大 254→224・三角形はそのまま。Unity の資料: https://docs.unity.com/ko-kr/engine/6000.7/manual/materials-and-shaders/textures/class-texture2darray/use-in-shader
         static readonly Dictionary<int, string> ArrCls = new Dictionary<int, string>();
         static readonly Dictionary<string, List<int>> ArrTex = new Dictionary<string, List<int>>();
         static readonly Dictionary<string, Texture2DArray> ArrAsset = new Dictionary<string, Texture2DArray>();
