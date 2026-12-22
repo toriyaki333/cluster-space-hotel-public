@@ -9,8 +9,10 @@ chmod +x "$T/bin/rtk" "$T/bin/gh"
 ng=0
 unset CI RTK_WRAPPED
 # 1. push.sh: 出力が rtk を通る
-rm -f "$T/used"; o=$(PATH="$T/bin:$PATH" PUSH_RTK_TEST=1 sh "$REPO/tools/selftest/push.sh" 2>&1)
+rm -f "$T/used"; PATH="$T/bin:$PATH" PUSH_RTK_TEST=1 sh "$REPO/tools/selftest/push.sh" > "$T/o" 2>&1; o=$(cat "$T/o")
 { [ -f "$T/used" ] && echo "$o" | grep -q "rtk の試し"; } || { echo "失敗: push.sh の出力が rtk を通らない"; ng=1; }
+# 1b. push.sh をパイプでつなぐと止まる
+PATH="$T/bin:$PATH" PUSH_RTK_TEST=1 sh "$REPO/tools/selftest/push.sh" 2>&1 | cat > "$T/p"; grep -q "パイプでつながない" "$T/p" || { echo "失敗: push.sh をパイプでつないでも止まらない"; ng=1; }
 # 2. wait.sh: 要約が rtk を通る
 rm -f "$T/used"; o=$(PATH="$T/bin:$PATH" WAIT_NOFETCH=1 WAIT_REF=HEAD sh "$REPO/tools/world/wait.sh" 1 2>&1)
 { [ -f "$T/used" ] && echo "$o" | grep -q "^回: completed"; } || { echo "失敗: wait.sh の出力が rtk を通らない: $o"; ng=1; }
