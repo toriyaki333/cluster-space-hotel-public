@@ -45,7 +45,10 @@ def finish(wav, head, ref):
 
 def main(src, out, refp):
     os.makedirs(out, exist_ok=True); ref = measure(refp); name = os.path.splitext(os.path.basename(src))[0]
-    if WB and not world_bgm_ok(src, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))): sys.exit(f"止める: {src} は今ワールドに入っている曲と中身が違う(SEA_WORLD_BASE は今の曲だけ)")
+    # 00219: 今の曲と同じ指示文に楽器を足して作った素の音(作曲AIの道具の ai.json に like1 がある物)も、今の曲と同じ扱いでこもりの線を見ない
+    sj = os.path.join(os.path.dirname(os.path.abspath(src)), "ai.json")
+    like1 = os.path.exists(sj) and any(isinstance(v, dict) and v.get("like1") for v in json.load(open(sj, encoding="utf-8")).values())
+    if WB and not like1 and not world_bgm_ok(src, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))): sys.exit(f"止める: {src} は今ワールドに入っている曲と中身が違う(SEA_WORLD_BASE は今の曲か、同じ指示文に楽器を足した曲だけ)")
     tmp = os.path.join(out, "_tmp"); b0 = band_peaks(src)
     if b0["tone_db"] > TONE_LIMIT:   # キーンは山の周波数だけ細く削る(soften.py と同じ深さの決め方)
         for g in range(min(24, 4 * -(-int((b0["tone_db"] - TONE_LIMIT) * 3) // 4)), 25, 4):

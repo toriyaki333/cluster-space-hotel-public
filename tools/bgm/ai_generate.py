@@ -122,7 +122,7 @@ for s in SONGS[:n]:
     raw = f"/tmp/{s['name']}.wav"; sf.write(raw, loop, sr, subtype="FLOAT")
     if s.get("like1"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-c:a", "flac", os.path.join(OUT, s["name"] + "_raw.flac")], check=True)   # 素の音(響きを足す仕上げは手元で)
     m, bad = soften(raw, os.path.join(OUT, s["name"]), REFM, skip_presence=bool(s.get("like1"))); ogg = os.path.join(OUT, s["name"] + ".ogg")   # 高い音は必ず下げてから測る(00212、tools/bgm/soften.py)
-    res[s["name"]] = {**{k: s[k] for k in ("title", "prompt", "bpm", "key", "sig", "seed", "ref")}, "seconds": round(len(loop) / sr, 1), "gen_minutes": round(took / 60, 1), "eta_minutes": round(ETA_MIN, 1) if ETA_MIN else None, "measure": m, "外した理由": bad}
+    res[s["name"]] = {**{k: s[k] for k in ("title", "prompt", "bpm", "key", "sig", "seed", "ref")}, "like1": bool(s.get("like1")), "seconds": round(len(loop) / sr, 1), "gen_minutes": round(took / 60, 1), "eta_minutes": round(ETA_MIN, 1) if ETA_MIN else None, "measure": m, "外した理由": bad}
     if bad: continue
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ogg, "-c:a", "aac", "-b:a", "256k", os.path.join(OUT, s["name"] + ".m4a")], check=True)
     rows.append((s["name"], f"{s['title']}(約 {int(len(loop) / sr) // 60} 分 {int(len(loop) / sr) % 60} 秒・ループ)"))
