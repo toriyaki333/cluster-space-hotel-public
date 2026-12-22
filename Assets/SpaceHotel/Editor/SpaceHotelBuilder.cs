@@ -40,10 +40,10 @@ namespace SpaceHotel
         // 1つの Unity の形にまとめる単位
         class Grp
         {
-            public string name; public Material mat; public MeshTopology topo = MeshTopology.Triangles; public bool gen, collide, mirror, colIn, genMerge; public Transform parent;
+            public string name; public Material mat; public MeshTopology topo = MeshTopology.Triangles; public bool gen, collide, mirror, colIn, genMerge, pv; public Transform parent;
             public List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
             public List<Vector2> uv = new List<Vector2>(), uv1 = new List<Vector2>();
-            public List<Vector4> lp = new List<Vector4>(), ln = new List<Vector4>(), ex = new List<Vector4>(), mr0 = new List<Vector4>(), mr1 = new List<Vector4>(), mr2 = new List<Vector4>();
+            public List<Vector4> lp = new List<Vector4>(), ln = new List<Vector4>(), ex = new List<Vector4>(), mr0 = new List<Vector4>(), mr1 = new List<Vector4>(), mr2 = new List<Vector4>(), pv2 = new List<Vector4>(), pv3 = new List<Vector4>();
             public List<Color> col = new List<Color>(); public List<int> idx = new List<int>();
             // 2026-12-15 骨で動かす形(海の生き物): 頂点ごとの骨の番号と骨の一覧
             public bool skin; public List<int> bone = new List<int>(); public List<Transform> bones = new List<Transform>(); public Dictionary<Transform, int> bi = new Dictionary<Transform, int>();
@@ -410,8 +410,21 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKL";   // 全部入り。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPY";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
+        // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
+        //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
+        static float PCY => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_PCY") ?? "", out var c) && c > 0 ? c : 13f;
+        static long PCYBIG => long.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_PCYBIG") ?? "", out var c) && c > 0 ? c : 200000;
+        static readonly Dictionary<string, long> FamTri = new Dictionary<string, long>();
+        // r67: 全部の draw を回す所で S.mats[d.m] を直に読み、床の鏡(k=4、材質の番号が無い)で IndexOutOfRange になって組み立てが止まった。全部を回す所は MatOf を使う(selftest が見張る)
+        static Mat MatOf(Draw d) => d.m >= 0 && d.m < S.mats.Length ? S.mats[d.m] : null;
+        static string ColSg(Mat m) => PVOK(m) ? "P|" + SigPV(m) : Sig(m);
+        static long DrawTri(Draw d, Mat m)
+        {
+            if (d.k != 0) return 0; var g = S.geos[d.g]; int n = g.idx >= 0 ? g.inum : g.vn;
+            int c = d.c < 0 ? n - d.s : Math.Min(d.c, n - d.s); return c / 3 * (m.side == 2 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext") && !IsStdN(m) ? 2 : 1);
+        }
         static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 24 : 6);   // r54(6 m)でも 06 の色の差は 6.2 のままで、升目は元でなかった(描く回数は 302→415 に増えた)。24 m に戻す
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
         static int SigNo(string sg) { if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; } return si; }
@@ -419,6 +432,10 @@ namespace SpaceHotel
         // ⑤ 2026-12-22 00195 の2回目: エレベーターのカゴ2つ(lift0・lift1)と天球儀(armi)も、海の生き物と同じく群れごとの骨で動かす形にする(動く物ごと・材質ごとに描いていた 01 の 102 回の多く)。
         //   動きは同じ記録(位置・向き・大きさ)を骨に掛けるだけ。濃さも動く流れ星(meteor)と看板(sign)はそのまま。骨で動かす形は色だけ違う材質も1つに(色は頂点へ)
         static readonly HashSet<string> XSKIN = new HashSet<string>((Environment.GetEnvironmentVariable("SPACEHOTEL_XSKIN") ?? (DM('L') ? "lift0,lift1,armi" : "")).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+        // ⑥ 2026-12-22 指示 20261222120100199: 金属感・光沢・映り込みの強さ・発光の色だけ違う材質も1つに(値は頂点の TEXCOORD3・2、シェーダーの _PV)。
+        //   手元の見当で 01 の描く回数 約 325→273。凹凸の絵付き(StdN)・自作の光(ext)は対象外。P を外すと前の形
+        static bool PVOK(Mat m) => DM('P') && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "basic") && !IsStdN(m);
+        static string SigPV(Mat m) => string.Join("|", m.kind, m.prog, m.map, m.emap, m.amap, m.nmap, m.rmap, m.mmap, m.ns == null ? "" : string.Join(",", m.ns), m.alphaTest, m.blend, m.side, m.zw, m.zt, m.vcol, m.nofog, m.frs, m.liq);
         static string GenSig(Mat m) => "gen|" + Sig(m) + "|" + string.Join(";", Array.ConvertAll(m.u ?? new Uni[0], u => u.n + "=" + u.tex + ":" + string.Join(",", u.v)));
         static readonly Dictionary<string, int> ColSig = new Dictionary<string, int>();
         static readonly Dictionary<string, Material> ColMat = new Dictionary<string, Material>();
@@ -439,6 +456,7 @@ namespace SpaceHotel
             var groups = new Dictionary<string, Grp>(); var order = new List<Grp>();
             var instN = new Dictionary<string, int>(); var inst = new List<Draw>();   // ② 同じ形のモデルを数える
             foreach (var d in S.draws) if (InstOk(d)) { string ik = InstKey(d); instN[ik] = instN.TryGetValue(ik, out int q0) ? q0 + 1 : 1; }
+            FamTri.Clear(); if (DM('Y')) foreach (var d in S.draws) { var m0 = MatOf(d); if (m0 != null && ColMergeable(m0, d)) { string f0 = ColSg(m0); FamTri[f0] = (FamTri.TryGetValue(f0, out long t0) ? t0 : 0) + DrawTri(d, m0); } }
             AssetDatabase.StartAssetEditing();
             try
             {
@@ -456,7 +474,7 @@ namespace SpaceHotel
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
                     else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
                     else if (DM('T') && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
-                        key = $"cT{SigNo("T|" + Sig(m))}_{d.ro}_{Cell(d, TCELL)}";   // ①(c で始まる鍵は色を頂点へ)
+                        key = $"cT{SigNo("T|" + Sig(m))}_{d.ro}_{Cell(d, TCELL)}";   // ①(c で始まる鍵は色を頂点へ)。⑥ は半透明に使わない(r65 でバーのクラゲが白く飛んだ: 06 6.2→23.6)
                     else if (DM('A') && MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 2 && ColKind(m))
                         key = $"cA{SigNo("A|" + Sig(m))}_{d.k}_{d.ro}";   // ②
                     else if (DM('S') && MERGECOL && d.k == 3 && m.kind == "sprite")
@@ -479,15 +497,17 @@ namespace SpaceHotel
                     }
                     else if (ColMergeable(m, d))
                     {   // 色だけ違う材質をまとめる(MERGECOL、上の説明)
-                        string sg = Sig(m); if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; }
+                        string sg = ColSg(m); if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; }   // ⑥
                         key = $"c{si}_{d.k}";
+                        if (DM('Y') && FamTri.TryGetValue(sg, out long ft) && ft >= PCYBIG) key += "_y" + Mathf.FloorToInt(d.M[13] / PCY);   // Y(上の説明)
                     }
                     else key = $"m{d.m}_{d.k}";
                     if (!groups.TryGetValue(key, out var G))
                     {
                         bool ci = key.StartsWith("c");
                         bool gm = gen && key.Contains("_");   // ④ の鍵だけ "_" を含む(まとめない形は "g" + 番号)
-                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, key) : MakeMat(d.m, d), gen = gen, colIn = ci, genMerge = gm };
+                        G = new Grp { name = key + "_" + m.kind, mat = ci ? ColMergeMat(d.m, d, key) : MakeMat(d.m, d), gen = gen, colIn = ci, genMerge = gm, pv = ci && PVOK(m) && m.blend == 0 && (m.kind == "std" || m.kind == "stdT" || m.kind == "stdA") && !key.StartsWith("cT") && !key.StartsWith("cA") && !key.StartsWith("cS") && !key.StartsWith("cK") };
+                        if (G.pv) G.mat.SetFloat("_PV", 1);   // ⑥ 金属感・光沢・映り込み・発光は頂点から
                         if (gm) G.mat.SetFloat("_MRV", 1);   // ④ 見本の modelMatrix は頂点から(同じ材質を写した形どうしでは _MR が違うため)
                         G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles;
                         G.collide = d.k == 0 && m.kind == "std" && d.ext == 0 && !Mov(d);   // 歩く・ぶつかるための当たり判定(不透明の止まった物だけ)
@@ -528,6 +548,7 @@ namespace SpaceHotel
                 if (G.lp.Count == G.v.Count) { mesh.SetUVs(2, G.lp); mesh.SetUVs(3, G.ln); }
                 if (G.ex.Count == G.v.Count) mesh.SetUVs(4, G.ex);
                 if (G.mr0.Count == G.v.Count && G.genMerge) { mesh.SetUVs(5, G.mr0); mesh.SetUVs(6, G.mr1); mesh.SetUVs(7, G.mr2); }
+                if (G.pv && !G.gen && G.pv3.Count == G.v.Count) { mesh.SetUVs(2, G.pv2); mesh.SetUVs(3, G.pv3); }   // ⑥
                 mesh.SetIndices(G.idx.ToArray(), G.topo, 0);
                 mesh.RecalculateBounds();
                 if (G.mat != null && G.mat.HasProperty("_BumpMap")) mesh.RecalculateTangents();   // 凹凸の絵は形の接線が要る(指示 20261220185500154、ほかの形には足さない)
@@ -658,6 +679,7 @@ namespace SpaceHotel
                     if (G.colIn && m != null) c *= new Color(m.col[0], m.col[1], m.col[2], m.col.Length > 3 ? m.col[3] : 1);   // 色をまとめた形: 材質の色を頂点へ(MERGECOL)
                     G.col.Add(c * ic);
                     if (G.gen) { G.lp.Add(new Vector4(lp.x, lp.y, lp.z, 1)); G.ln.Add(new Vector4(ln.x, ln.y, ln.z, 0)); G.ex.Add(new Vector4(g.ex >= 0 ? F(g.ex, i) : 0, 0, 0, 0)); AddMR(G, d); }
+                    if (G.pv && m != null) { G.pv3.Add(new Vector4(m.metal, m.smooth, m.envI, 1)); G.pv2.Add(m.emi != null && m.emi.Length >= 3 ? new Vector4(m.emi[0], m.emi[1], m.emi[2], 0) : Vector4.zero); }   // ⑥ 材質の値(SetFloat と同じ生の値。発光は Lin→材質で線形に戻る値 = 見本の値)
                 }
                 if (G.topo == MeshTopology.Lines)
                 {

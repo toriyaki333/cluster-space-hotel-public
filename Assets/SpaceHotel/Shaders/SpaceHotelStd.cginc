@@ -5,15 +5,19 @@
 //   Unity が掛けた弱まり方を割って外し、見本の式を掛け直す。光の強さは Builder が「見本の値 ÷π」にする。
 sampler2D _MainTex; sampler2D _EmisTex; sampler2D _AlphaTex;
 float4 _Color, _EmissionColor; float _Metallic, _Glossiness, _EnvI, _Cutoff, _Falloff, _Frs, _LiqE;
+// 2026-12-22 指示 20261222120100199(軽量化、描く回数 100 以下へ): _PV=1 の時は金属感・光沢・映り込みの強さ(TEXCOORD3 の xyz)と発光の色(TEXCOORD2 の xyz)を
+//   材質でなく頂点から読む。Builder がそれだけ違う材質を1つの形にまとめた時に使う(まとめない材質は _PV=0 で前と同じ)。凹凸の絵付き(SH_NMAP)は使わない
+float _PV;
 #if defined(SH_NMAP)
 // 2026-12-20 指示 20261220185500154: 凹凸の絵(接線の向き、glTF と同じ +Y)・粗さの絵(緑)・金属の絵(青)。uv は色の絵と同じ(Poly Haven のモデルは1つの uv)
 sampler2D _BumpMap; sampler2D _RoughTex; sampler2D _MetalTex; float4 _BumpScale;
 // 2026-12-21 指示 20261221092700167(軽くする): 両面の材質は形を裏返して2枚にせず Cull Off で1枚を両面に描く。裏の面は見本(three.js の DoubleSide)と同じく法線を裏返す(facing)
 struct Input { float2 uv_MainTex; float2 uv_EmisTex; float2 uv_AlphaTex; float4 color:COLOR; float3 worldPos; float3 worldNormal; float facing : VFACE; INTERNAL_DATA };
 #else
-struct Input { float2 uv_MainTex; float2 uv_EmisTex; float2 uv_AlphaTex; float4 color:COLOR; float3 worldPos; float3 worldNormal; };
+struct Input { float2 uv_MainTex; float2 uv_EmisTex; float2 uv_AlphaTex; float4 color:COLOR; float3 worldPos; float3 worldNormal; float4 pvp; float3 pve; };
+void SHVert(inout appdata_full v, out Input o) { UNITY_INITIALIZE_OUTPUT(Input, o); o.pvp = v.texcoord3; o.pve = v.texcoord2.xyz; }
 #endif
-struct SurfaceOutputSH { fixed3 Albedo; float3 Normal; half3 Emission; half Metallic; half Smoothness; half Occlusion; fixed Alpha; float3 WP; };
+struct SurfaceOutputSH { fixed3 Albedo; float3 Normal; half3 Emission; half Metallic; half Smoothness; half Occlusion; fixed Alpha; float3 WP; half EnvI; };
 inline SurfaceOutputStandard ToStd(SurfaceOutputSH s) {
   SurfaceOutputStandard o; o.Albedo = s.Albedo; o.Normal = s.Normal; o.Emission = s.Emission; o.Metallic = s.Metallic;
   o.Smoothness = s.Smoothness; o.Occlusion = s.Occlusion; o.Alpha = s.Alpha; return o; }
@@ -53,13 +57,17 @@ inline half4 LightingSH(SurfaceOutputSH s, half3 viewDir, UnityGI gi) {
 #endif
   return c; }
 inline void LightingSH_GI(SurfaceOutputSH s, UnityGIInput data, inout UnityGI gi) {
-  LightingStandard_GI(ToStd(s), data, gi); gi.indirect.diffuse *= _EnvI; gi.indirect.specular *= _EnvI; }
+  LightingStandard_GI(ToStd(s), data, gi); gi.indirect.diffuse *= s.EnvI; gi.indirect.specular *= s.EnvI; }
 void surf(Input IN, inout SurfaceOutputSH o) {
   float4 c = _Color * tex2D(_MainTex, IN.uv_MainTex) * IN.color;
   c.a *= tex2D(_AlphaTex, IN.uv_AlphaTex).g;
   clip(c.a - _Cutoff);
   o.Albedo = c.rgb; o.Alpha = c.a;
-  o.Metallic = _Metallic; o.Smoothness = _Glossiness; o.Occlusion = 1;
+  o.Metallic = _Metallic; o.Smoothness = _Glossiness; o.Occlusion = 1; o.EnvI = _EnvI;
+  half3 ec = _EmissionColor.rgb;
+#if !defined(SH_NMAP)
+  if (_PV > .5) { o.Metallic = IN.pvp.x; o.Smoothness = IN.pvp.y; o.EnvI = IN.pvp.z; ec = IN.pve; }
+#endif
 #if defined(SH_NMAP)
   float3 tn = tex2D(_BumpMap, IN.uv_MainTex).xyz * 2 - 1; tn.xy *= _BumpScale.xy;   // 絵は線形で取り込む(書き出しの srgb=false)。見本の normalScale を掛ける
   o.Normal = _BumpScale.z > .5 ? normalize(tn) : float3(0, 0, 1);
@@ -67,7 +75,7 @@ void surf(Input IN, inout SurfaceOutputSH o) {
   o.Smoothness = 1 - (1 - _Glossiness) * tex2D(_RoughTex, IN.uv_MainTex).g;           // 見本: roughness × 絵の緑
   o.Metallic = _Metallic * tex2D(_MetalTex, IN.uv_MainTex).b;                         // 見本: metalness × 絵の青
 #endif
-  o.Emission = _EmissionColor.rgb * tex2D(_EmisTex, IN.uv_EmisTex).rgb;
+  o.Emission = ec * tex2D(_EmisTex, IN.uv_EmisTex).rgb;
   // v59: 見本の差し替え(onBeforeCompile、preview/script.js 710・712・1336・1338 行)をそのまま写す
   //   瓶・グラス: frs=pow(clamp(1-|N・V|),2.5)、不透明度 mix(.12,.6,frs)、発光 += (.1,.22,.42)+色×.3)×frs
   //   液体: 発光 += 色×.12。o.Normal を書かないので IN.worldNormal は世界の法線(Unity の Input の説明)

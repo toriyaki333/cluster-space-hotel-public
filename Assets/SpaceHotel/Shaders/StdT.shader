@@ -1,6 +1,7 @@
 // 見本の MeshStandardMaterial(半透明。見本の transparent)。色×模様、金属・つや、発光、映り込みの強さ(envMapIntensity)は見本の値
 Shader "SpaceHotel/StdT" {
  Properties {
+  _PV ("material values per vertex", Float) = 0
   _Color ("color", Color) = (1,1,1,1)
   _MainTex ("map", 2D) = "white" {}
   _EmissionColor ("emissive", Color) = (0,0,0,1)
@@ -83,7 +84,7 @@ Shader "SpaceHotel/StdT" {
   Tags { "RenderType"="Transparent" "Queue"="Transparent" }
   ZWrite [_ZW]
   CGPROGRAM
-  #pragma surface surf SH alpha:fade finalcolor:SHFog nofog
+  #pragma surface surf SH alpha:fade finalcolor:SHFog nofog vertex:SHVert
   #pragma multi_compile_fog   // 霧は SHFog(SpaceHotelStd.cginc)でカメラの高さを見て足す
   #pragma target 3.5
   #include "UnityPBSLighting.cginc"
