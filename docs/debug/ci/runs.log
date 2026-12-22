@@ -165,3 +165,4 @@
 2026-12-22 17:37(JST) r8 3d9ebb6 版? 結果=ok  全体=337秒 Docker=90秒 Unity=87.2秒 画=0枚 → docs/debug/ci/2026-12-22-3d9ebb6-r8
 2026-12-22 17:43(JST) cluster-check android r81 04aa9c1 結果=ok  → docs/debug/ci/2026-12-22-04aa9c1-cluster-android-r81
 2026-12-22 18:07(JST) cluster-check android r82 8289efc 結果=ok  → docs/debug/ci/2026-12-22-8289efc-cluster-android-r82
+2026-12-22 18:23(JST) cluster-check android r83 48a8982 結果=ok  → docs/debug/ci/2026-12-22-48a8982-cluster-android-r83
