@@ -56,4 +56,5 @@ ng claude/project-thread-66ongx windows ref,export,check,floors # 00170 7F の�
 ng claude/project-thread-y05h9f android export,check,floors # 00195 軽量化: 色だけ違う半透明・足し合わせの光・板をまとめ、止まった自作シェーダーの形をまとめる(描く回数を減らす、見た目は同じのはず) / 捨てる: docs/debug/pipeline/2026-12-22-b265a83-r52/judge.txt・実測 11 分・Actions 17 分
 ng claude/project-thread-y05h9f android check,floors # 00195 軽量化(積み直し): 色だけ違う半透明・光・板・骨で動く形をまとめ、止まった自作シェーダーの形とエレベーター・天球儀をまとめる(描く回数を減らす、見た目は同じのはず) / 捨てる: docs/debug/pipeline/2026-12-22-c3f6ee1-r53/judge.txt・実測 8 分・Actions 18 分
 ng claude/project-thread-y05h9f android check,floors # 00195 軽量化(3回目): r53 から半透明の升目だけ前の 6 m に戻し、06 バーの天井のクラゲの色を確かめる / 同じ指示の直しが 2 回「捨てる」。やり方を見直し、メモに「見直し:」と何を変えたかを書いて積み直す
-待ち claude/project-thread-y05h9f android check,floors # 00195 軽量化(3回目) 見直し: 1回目の捨ては自己テストの RTK 抜け(見た目でない)、2回目は 06 だけ色の差 4.8→6.2。全部まとめて直さず、06 の元と見当を付けた半透明の升目だけ 24→6 m に戻して切り分ける
+ng claude/project-thread-y05h9f android check,floors # 00195 軽量化(3回目) 見直し: 1回目の捨ては自己テストの RTK 抜け(見た目でない)、2回目は 06 だけ色の差 4.8→6.2。全部まとめて直さず、06 の元と見当を付けた半透明の升目だけ 24→6 m に戻して切り分ける / 捨てる: docs/debug/pipeline/2026-12-22-06efdd1-r55/judge.txt・実測 8 分・Actions 18 分
+待ち claude/project-thread-y05h9f android check,floors # 00195 軽量化(4回目) 見直し: 升目(6 m)は 06 の元でなかった。まとめる物を1つずつ外して切り分ける。今回は ① 半透明の色まとめだけ外す(SPACEHOTEL_DM=ASGK)
