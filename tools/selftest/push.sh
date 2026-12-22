@@ -5,11 +5,6 @@
 # 2026-12-15 [2F〜7F]: 落ちた時は「失敗:」の行を先に出し、全部を /tmp/selftest_last_fail.log に残す(休んだ後の1回目だけ 12 個落ち、すぐ回すと通ることが3回あり、どれが落ちたか tail 30 行では見えなかった)
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 if [ $# -eq 0 ]; then set -- origin "$(git -C "$REPO" rev-parse --abbrev-ref HEAD)"; fi
-# 2026-12-22 指示 20261222081800195(本人「クレジット泥棒あかんていうたよな」): フックが読まれないスレッドでも、push.sh の出力は中で rtk に通す
-# 同じ日: push.sh を「| tail -4」でつないだ(断りが隠れる形、2026-12-14 の決まり)。出力の先がパイプなら止める(中で rtk に通すので要らない)
-if [ -z "$CI" ] && [ -z "$RTK_WRAPPED" ] && [ -p /dev/stdout ]; then echo "push しない: push.sh の出力をパイプでつながない(中で rtk に通している)"; exit 1; fi
-if [ -z "$CI" ] && [ -z "$RTK_WRAPPED" ]; then RTK_WRAPPED=1 exec sh "$REPO/tools/rtk/out.sh" sh "$0" "$@"; fi
-if [ -n "$PUSH_RTK_TEST" ]; then echo "rtk の試し(push しない)"; exit 0; fi
 # 2026-12-21 指示 20261221172900180 の作業中のミス(2 回目): 候補の push が「push しない」で止まったのに、出力を「> log; tail -1」で読んで
 #   次の手(予約表の行の push)に進み、古い候補で Unity を回した。push.sh が止まったら、その push(同じ引数)が通るまで、ほかの push を止める。
 #   印は git の共通の所(worktree でも同じ)の push_failed。GitHub の機械(CI)では見ない
@@ -40,6 +35,15 @@ if [ -z "$CI" ]; then
   if ! grep -q 'tools/rtk/hook.sh' "$REPO/.claude/settings.json" 2>/dev/null || ! grep -q '"PreToolUse"' "$REPO/.claude/settings.json"; then echo "push しない: 命令ごとに RTK を通す見張り(.claude/settings.json の PreToolUse → tools/rtk/hook.sh)が無い"; exit 1; fi
   if ! printf '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | sh "$REPO/tools/rtk/hook.sh" 2>/dev/null | grep -q '"rtk git status"'; then echo "push しない: tools/rtk/hook.sh が命令を RTK の形に書き換えない"; exit 1; fi
 fi
+# 2026-12-22 指示 20261222081800195(本人「クレジット泥棒あかんていうたよな」): フックが読まれないスレッドでも、自己テストから先の長い出力は中で rtk に通す。
+#   同じ日: push.sh を「| tail -4」でつないだ(断りが隠れる形、2026-12-14 の決まり)。出力の先がパイプなら止める。
+#   手前の短い確かめ(時間・RTK・見張り)の断りはそのまま出す(r68: 頭で包むと、RTK の無い道の試しが別の断りで止まった)
+if [ -z "$CI" ] && [ -z "$RTK_WRAPPED" ]; then
+  if [ -p /dev/stdout ]; then echo "push しない: push.sh の出力をパイプでつながない(中で rtk に通している)"; exit 1; fi
+  RTK_WRAPPED=1 exec sh "$REPO/tools/rtk/out.sh" sh "$0" "$@"
+fi
+unset RTK_WRAPPED   # 自己テストに受け継がせない(r68: 手元だけ印が受け継がれ、GitHub と違う道で自己テストが通った)
+if [ -n "$PUSH_RTK_TEST" ]; then echo "rtk の試し(push しない)"; exit 0; fi
 OUT=$(mktemp)
 if ! sh "$REPO/tools/selftest/selftest.sh" > "$OUT" 2>&1; then grep "失敗:" "$OUT"; cp "$OUT" /tmp/selftest_last_fail.log; tail -n 30 "$OUT"; echo "push しない: 自己テストが失敗"; exit 1; fi
 tail -n 1 "$OUT"
