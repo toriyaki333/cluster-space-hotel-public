@@ -1,0 +1,8 @@
+{
+    "name": "SpaceHotel.Probe",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "defineConstraints": [ "SPACEHOTEL_PROBE" ],
+    "autoReferenced": false
+}

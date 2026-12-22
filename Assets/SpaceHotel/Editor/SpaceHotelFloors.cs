@@ -38,6 +38,8 @@ namespace SpaceHotel
         const float RY = 19.5f + 1.7f;         // script.js 1594 行 RY=ROOMY+1.7
 
         // (番号, 名前, 見本の位置 x,y,z, yaw, pitch)。見本の画は docs/ref/番号_*.jpg、26〜は docs/ref/extra/番号_*.jpg
+        // 2026-12-22 指示 20261222120100199: 試しのプレイヤー(SpaceHotelProbe)に同じ場所を渡す(番号・x・y・z・yaw・pitch をタブ区切り)
+        public static string ViewsText() => string.Join("\n", Array.ConvertAll(Views, v => string.Join("\t", v.no, v.x.ToString("R", System.Globalization.CultureInfo.InvariantCulture), v.y.ToString("R", System.Globalization.CultureInfo.InvariantCulture), v.z.ToString("R", System.Globalization.CultureInfo.InvariantCulture), v.yaw.ToString("R", System.Globalization.CultureInfo.InvariantCulture), v.pitch.ToString("R", System.Globalization.CultureInfo.InvariantCulture))));
         static readonly (string no, string name, float x, float y, float z, float yaw, float pitch)[] Views =
         {
             ("01", "ロビー入口から", 0, 1.7f, -29, PI, .06f),

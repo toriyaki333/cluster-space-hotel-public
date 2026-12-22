@@ -50,7 +50,7 @@ namespace UnityEditor { public partial class AnimationClipSettings{ public float
 // 2026-12-15 [色] cluster に上げる前の確かめ(tools/ci/SpaceHotelCluster.cs。名前空間は ScriptReference の EditorSceneManager.NewScene のとおり)
 namespace UnityEditor.SceneManagement { public enum NewSceneSetup{EmptyScene=0,DefaultGameObjects=1} public enum NewSceneMode{Single=0,Additive=1} }
 // 2026-12-15 [色] cluster に上げる(tools/ci/SpaceHotelClusterUpload.cs。BuildTarget は UnityEditor。値は ScriptReference の BuildTarget)
-namespace UnityEditor { public enum BuildTarget{StandaloneOSX=2,StandaloneWindows=5,iOS=9,Android=13} }
+namespace UnityEditor { public enum BuildTarget{StandaloneOSX=2,StandaloneWindows=5,iOS=9,Android=13,StandaloneLinux64=24} }
 // 2026-12-15 [色] BGM(SpaceHotelBuilder.BuildAudio、指示 20261215081600066)。名前空間は ScriptReference の AudioSource・AudioClipLoadType(UnityEngine)、AudioImporter・AudioImporterSampleSettings(UnityEditor)
 namespace UnityEngine { public class AudioClip:Object{ public float length; } public class AudioSource:Behaviour{ public AudioClip clip; public bool loop, playOnAwake; public float spatialBlend, volume; } public enum AudioClipLoadType{DecompressOnLoad=0,CompressedInMemory=1,Streaming=2} }
 namespace UnityEditor { public struct AudioImporterSampleSettings{ public UnityEngine.AudioClipLoadType loadType; } public class AudioImporter:AssetImporter{ public AudioImporterSampleSettings defaultSampleSettings; } }
@@ -94,3 +94,7 @@ namespace UnityEditor { public static class StaticOcclusionCulling { public stat
 namespace UnityEngine { public struct LOD { public LOD(float h, Renderer[] r) {} } public class LODGroup : Component { public void SetLODs(LOD[] l) {} public void RecalculateBounds() {} } public struct Vector3Int { public Vector3Int(int x, int y, int z) {} } public partial class Mesh { public Vector3[] normals; public Color[] colors; public void GetUVs(int ch, System.Collections.Generic.List<Vector4> u) {} } }
 // 2026-12-22 SetPass の数え(ProfilerRecorder)
 namespace Unity.Profiling { public enum ProfilerCategoryEnum { } public struct ProfilerCategory { public static ProfilerCategory Render; } public struct ProfilerRecorder : System.IDisposable { public static ProfilerRecorder StartNew(ProfilerCategory c, string n) => default(ProfilerRecorder); public bool Valid; public long CurrentValue; public long LastValue; public void Dispose() {} } }
+// 2026-12-22 SetPass の試しのプレイヤー(SpaceHotelProbe)
+namespace UnityEditor { public enum BuildOptions { None = 0 } public struct BuildPlayerOptions { public string[] scenes; public string locationPathName; public BuildTarget target; public BuildOptions options; public string[] extraScriptingDefines; } public static class BuildPipeline { public static UnityEditor.Build.Reporting.BuildReport BuildPlayer(BuildPlayerOptions o) => null; } }
+namespace UnityEditor.Build.Reporting { public enum BuildResult { Unknown, Succeeded, Failed, Cancelled } public struct BuildSummary { public BuildResult result; public int totalErrors; } public struct BuildStepMessage { public UnityEngine.LogType type; public string content; } public struct BuildStep { public BuildStepMessage[] messages; } public class BuildReport { public BuildSummary summary; public BuildStep[] steps; } }
+namespace UnityEngine { public enum LogType { Error = 0, Assert = 1, Warning = 2, Log = 3, Exception = 4 } }
