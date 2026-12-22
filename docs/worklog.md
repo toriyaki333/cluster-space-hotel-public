@@ -591,3 +591,4 @@
 - 2026-12-22 13:04 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 7 分・Actions 11 分・Claude 0 回・docs/debug/pipeline/2026-12-22-84616b8-r67。確かめ: docs/debug/pipeline/2026-12-22-84616b8-r67/judge.txt
 - 2026-12-22 13:06 [軽量化] 指示 20261222120100199 の作業中のミス: Y の前の数え(全部の draw を回す)で材質を直に読み、床の鏡(材質の番号が無い)で組み立てが止まった r67。なぜ: 元の組み立ての回し方は鏡を先に外していたのに、新しく足した回し方で外さなかった。手元のコンパイルの確かめでは動かした時の止まりは出ない。記録: claude.ai メモリ world-making.md。仕組み: selftest「全部の draw を回す所で S.mats[d.m] を直に読まない」・MatOf。やり直し: MatOf で積み直す。確かめ: 古い候補で selftest の見張りが当たる(1 件)
 - 2026-12-22 13:08 [軽量化] 予約表に Y の積み直しを積んだ。確かめ: 未確かめ
+- 2026-12-22 13:17 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 8 分・Actions 13 分・Claude 0 回・docs/debug/pipeline/2026-12-22-c382f8d-r68。確かめ: docs/debug/pipeline/2026-12-22-c382f8d-r68/judge.txt
