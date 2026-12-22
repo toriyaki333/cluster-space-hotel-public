@@ -1,0 +1,36 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "license": "MIT(text_encoder は Apache 2.0)",
+ "元のピアノ候補": {
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_lounge_slower": {
+  "title": "作曲AI 5:もっとゆったりラウンジ(テンポ 46、音少なめ)",
+  "prompt": "very slow jazz ballad piano trio at 46 bpm, few notes, gentle and dreamy, warm soft acoustic piano chords, soft upright bass, barely audible brush sweeps, quiet luxury hotel lobby at night, intimate live recording, no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine",
+  "bpm": 46,
+  "key": "Db major",
+  "sig": "4",
+  "seed": 2102,
+  "ref": "docs/bgm/ai/ai_lounge/ai_lounge.mp3",
+  "seconds": 87.0,
+  "gen_minutes": 49.8,
+  "measure": {
+   "lufs": -21.2,
+   "lra": 8.7,
+   "true_peak_db": -2.6,
+   "hi2k_pct": 0.008,
+   "hi5k_pct": 0.0006,
+   "clip": 0,
+   "lowpass_hz": null,
+   "gain_db": -1.7
+  },
+  "外した理由": []
+ },
+ "sec_per_audio_sec": 23.01,
+ "eta_minutes": 34.5
+}

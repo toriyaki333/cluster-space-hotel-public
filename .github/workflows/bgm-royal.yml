@@ -1,0 +1,45 @@
+# 月の光などのピアノの録音を、ピアノ＋オーケストラのロイヤルな編曲にして、聞く用の mp3 と index.html を docs/bgm/royal に置く
+# (2026-12-22 指示 20261222093300198 本人「ピアノ以外もつかって」「ロイヤルにしてくれ」)。本人が選ぶまで Assets には入れない。Unity は使わない。
+# 作業のブランチ(claude/…)に道具を push すると回り、結果は同じブランチに戻す(main には入れない)。起こした音符(*_notes.json)があれば起こし直さない
+name: bgm-royal
+on:
+  push:
+    branches: ['claude/**']
+    paths: [tools/bgm/arrange.py, tools/bgm/loudness.py, .github/workflows/bgm-royal.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  royal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: 音の道具(ffmpeg・fluidsynth・FluidR3_GM)
+        run: sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg fluidsynth fluid-soundfont-gm > /dev/null && ls -l /usr/share/sounds/sf2/FluidR3_GM.sf2
+      - name: Python の道具
+        run: |
+          python3 -m pip install -q "numpy==1.23.5" "scipy==1.11.4" "librosa==0.9.2" mido   # librosa はジャズ版の拍取り(00204)。0.9.2 は scipy 1.13 から無い signal.hann を使う
+          if [ ! -f docs/bgm/royal/clairdelune_notes.json ]; then
+            python3 -m pip install -q torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+            python3 -m pip install -q "numpy==1.23.5" "scipy==1.11.4" "librosa==0.9.2" piano_transcription_inference
+          fi
+          python3 -c "import numpy, mido, librosa; librosa.beat.beat_track(onset_envelope=numpy.random.rand(3000), sr=100, hop_length=1, start_bpm=133); print(numpy.__version__, librosa.__version__)"   # 拍取りを小さく本当に回す
+      - name: 編曲して鳴らす
+        run: |
+          set -o pipefail
+          mkdir -p docs/bgm/royal
+          python3 tools/bgm/arrange.py clairdelune docs/bgm/royal d,e | tee -a "$GITHUB_STEP_SUMMARY"
+          du -sh docs/bgm/royal
+      - name: push(同じブランチへ)
+        # 鳴らす段が止まっても、起こした音符(*_notes.json、起こすのに約 5 分)は残して次の回で起こし直さない
+        if: always()
+        run: |
+          git config user.name "bgm-royal (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/bgm/royal; git commit -q -m "月の光のロイヤルな編曲(聞く用、GitHub Actions、指示 20261222093300198) [skip ci]" || exit 0
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

@@ -25,4 +25,6 @@ jobs:
       - name: mcs
         run: sudo apt-get install -y -q mono-mcs >/dev/null && sh tools/compile-check/check.sh
       - name: selftest
-        run: sh tools/selftest/selftest.sh
+        run: |
+          python3 -m pip install -q --break-system-packages mido numpy   # bgm_arrange_test.sh(編曲の道具を本当に動かす)
+          sh tools/selftest/selftest.sh

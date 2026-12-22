@@ -1,0 +1,48 @@
+# 作曲AI(ACE-Step 1.5 XL turbo、MIT)でロビーの曲を作り、聞く用の mp3(256k)・m4a・ogg と表を docs/bgm/ai に置く
+# (2026-12-22 指示 20261222184400209 本人「作曲AIのがほしい」)。GPU なしの機械なので、試しで測った速さから曲の長さと数を決める。作業のブランチへの push で回り、結果は同じブランチへ
+name: bgm-ai
+on:
+  push:
+    branches: ['claude/**']
+    paths: [tools/bgm/ai_generate.py, .github/workflows/bgm-ai.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ai:
+    # 1 本ずつ別の機械で同時に作り、できた物から push する(本人「曲は？できましたかね」、3 本まとめると 30 分たっても出なかった)
+    strategy:
+      fail-fast: false
+      matrix:
+        song: [ai_lounge_slow, ai_lounge_slower]   # 2026-12-22 00210: ラウンジの方向でもっとゆったり(前の 3 本は docs/bgm/ai に済み)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      HF_HOME: /mnt/hf
+      ONLY: ${{ matrix.song }}
+      DUR: "90"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 道具(ffmpeg・torch CPU・diffusers)
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null
+          sudo mkdir -p /mnt/hf && sudo chown "$USER" /mnt/hf && df -h /mnt | tail -1
+          python3 -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python3 -m pip install -q "diffusers>=0.39.0" transformers accelerate soundfile numpy sentencepiece
+          python3 -c "import numpy, torch, soundfile; from diffusers import AceStepPipeline; print(torch.__version__)"
+      - name: 作る
+        run: |
+          set -o pipefail
+          mkdir -p docs/bgm/ai
+          python3 tools/bgm/ai_generate.py docs/bgm/ai 140 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: push(同じブランチへ)
+        if: always()
+        run: |
+          git config user.name "bgm-ai (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/bgm/ai; git commit -q -m "作曲AI の曲 ${{ matrix.song }}(GitHub Actions、指示 20261222184400209) [skip ci]" || exit 0
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
+          [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

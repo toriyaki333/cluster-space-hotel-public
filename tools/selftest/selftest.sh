@@ -567,11 +567,21 @@ chk "ブラウザ版の宇宙ホテル: 歩きの中身を出し、座る・ワ�
 QU="$W/qu.txt"; printf '待ち claude/a windows check,floors,upload # x\n' > "$QU"
 chk "予約表: 段 upload を受け付け、main に入った後に cluster-upload とブラウザ版を呼ぶ(upload.env が変わった時だけ上げる)" 'python3 -I "$REPO/tools/world/queue.py" pick "$QU" | grep -q "steps=,check,floors,upload," && grep -q "cluster-upload.yml/dispatches" "$REPO/.github/workflows/world-queue.yml" && grep -q "grep -qx \"tools/cluster/upload.env\"" "$REPO/.github/workflows/world-queue.yml" && grep -q "template-shot.yml/dispatches" "$REPO/.github/workflows/world-queue.yml" && grep -q "workflow_dispatch:" "$REPO/.github/workflows/cluster-upload.yml"'
 
+# 2026-12-22 [ロイヤルBGM] 指示 20261222093300198: 編曲の道具が最初の音より前のペダルで負の時刻を書いて止まった。MIDI を書く所を本当に動かす
+chk "BGM の編曲: 最初の音より前のペダルや同じ高さの重なりでも 3 版の MIDI が書けて読める" 'sh "$REPO/tools/selftest/bgm_arrange_test.sh" "$REPO" "$W"'
+
+# 2026-12-22 [ロイヤルBGM] 指示 20261222125200204「耳痛かったわぁ」: 聞かせるページに、元の候補より高い音・大きさ・山が上回る版を載せない
+chk "BGM のページ: 元の候補より高い音・大きさ・音割れの版は載らず、全部だめなら止まる" 'sh "$REPO/tools/selftest/bgm_page_gate_test.sh" "$REPO" "$W"'
+chk "BGM の高い音の山: 本人が「キーン」と言った元のラウンジは止まり、下げる道具を通すと通る。作曲AIの道具とページは必ず通す" 'sh "$REPO/tools/selftest/bgm_band_test.sh"'
+
+# 2026-12-22 [ロイヤルBGM] 指示 20261222184400209 の作業中のミス: GPU 無しで 3 本まとめて作り、30 分たっても出なかった
+chk "作曲AI: GPU 無しでまとめて作ると止まり、1 本ずつ別の機械に分け、本番の前に終わる見込みを出す" 'sh "$REPO/tools/selftest/bgm_ai_guard_test.sh" "$REPO" "$W"'
+
 # 2026-12-20 コーディネーター(ミス1 の仕組みを確かめる): わざと「中身を入れる前に使う変数」(r14 と同じ形)を入れると、mcs は通り Roslyn の段で止まる。dotnet の無い所(手元)は飛ばした旨を出す
 RS="$W/rs"; mkdir -p "$RS/tools" "$RS/Assets/SpaceHotel"; cp -r "$REPO/tools/compile-check" "$REPO/tools/ci" "$RS/tools/"; cp -r "$REPO/Assets/SpaceHotel/Editor" "$RS/Assets/SpaceHotel/"
 printf 'public static class BadWhy { static bool S(out string w){w="";return true;} public static string F(object to){ if (to != null && S(out var why)) return "ok"; else return (to == null ? "x" : why); } }\n' > "$RS/tools/ci/BadWhy.cs"
 sh "$RS/tools/compile-check/check.sh" > "$RS/o.txt" 2>&1; echo "  わざと入れた未代入: $(grep -E "Roslyn|CS0165" "$RS/o.txt" | head -2 | tr '\n' ' ')"
-chk "わざと未代入の変数を使うと、Roslyn の段で止まる(dotnet の無い所は飛ばす)" 'if command -v dotnet >/dev/null 2>&1; then grep -q "CS0165" "$RS/o.txt" && grep -q "Roslyn(Unity と同じ)で止まった" "$RS/o.txt"; else grep -q "dotnet が無いので飛ばした" "$RS/o.txt"; fi'
+chk "わざと未代入の変数を使うと、Roslyn の段で止まる(dotnet の無い所は飛ばす)" 'if ! command -v mcs >/dev/null 2>&1; then grep -q "mcs が無い(apt install mono-mcs)。C# を変えたので通さない" "$RS/o.txt"; elif command -v dotnet >/dev/null 2>&1; then grep -q "CS0165" "$RS/o.txt" && grep -q "Roslyn(Unity と同じ)で止まった" "$RS/o.txt"; else grep -q "dotnet が無いので飛ばした" "$RS/o.txt"; fi'
 # 2026-12-20 指示 20261220141300130「2にしよう」: 座れる席はブラウザ版と Unity が同じ1つの表(seats_on.json)を読み、案2 は 104 席
 chk "座れる席の表を Builder と sit.js が両方読み、全部の席(308、指示 00139「座れない椅子はおかしい」・00154 で 2F のソファ 16 席)" 'grep -q "seats_on.json" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "Assets/SpaceHotel/Data/seats_on.json" "$REPO/tools/export/make_pages_hotel.py" && [ ! -e "$REPO/templates/hotel/seats_on.json" ] && [ "$(python3 -c "import json;s=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats.json\"))[\"seats\"];o=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats_on.json\"));print(len(s) if o[\"all\"] else sum(f\"{q[chr(102)]}F {q[chr(107)]}\" in o[\"on\"] for q in s))")" = 281 ]'
 
