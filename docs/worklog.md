@@ -683,3 +683,4 @@
 - 2026-12-23 06:50 [BGM] 00217 続き: ffmpeg が無いのは selftest.yml だけでなく、自己テストを回す workflow 7 つ(cluster-upload の上げる前の確かめも)だった。selftest.sh が GitHub で ffmpeg が無い時だけ入れる形にした(時間の線の前)。仕組み: bgm_ai_guard_test ⑧ が selftest.sh の入れる行で見張る。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:51 [BGM] 00217 続き: main の selftest は編曲の自己テストでも落ちていた(mido・numpy が見えない、7a07167 から)。selftest.sh が GitHub で無い時だけ入れる形にし、bgm_ai_guard_test ⑧ で見張る。確かめ: GitHub の selftest の結果は未確かめ
 - 2026-12-23 06:55 [BGM] 00217 続き: mido・numpy は sudo 無しの pip だと家のフォルダに入り見えなかったので、sudo で全体の場所に入れる形に。確かめ: GitHub の selftest の結果は未確かめ
+- 2026-12-23 06:59 [BGM] 00217 続き: mido・numpy は selftest.yml の pip が家のフォルダに入れていて、始めの確かめでは見え、後で HOME を替えると見えなかった。始めの確かめを HOME を替えた形にした。確かめ: GitHub の selftest の結果は未確かめ

@@ -13,7 +13,8 @@ if ! command -v ffmpeg >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
   { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg; } >/dev/null 2>&1 || echo "ffmpeg を入れられなかった(BGM の自己テストが落ちる)"
 fi
 #   同じく編曲の自己テスト(bgm_arrange_test.sh)の mido・numpy も、無い時だけ入れる(selftest.yml の pip で入れた物が見えず main で落ちていた)
-if ! python3 -c "import mido, numpy" >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
+#   見えるかは HOME を替えた形で確かめる(selftest.yml の pip が家のフォルダに入れた物は、ここでは見えても後で HOME を替えると見えない)
+if ! HOME=/nonexistent python3 -c "import mido, numpy" >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
   # sudo 無しの pip は家のフォルダ(~/.local)に入り、自己テストの中で HOME を替える所から見えない。全体の場所に入れる
   sudo python3 -m pip install -q --break-system-packages mido numpy >/dev/null 2>&1 || echo "mido・numpy を入れられなかった(編曲の自己テストが落ちる)"
 fi
