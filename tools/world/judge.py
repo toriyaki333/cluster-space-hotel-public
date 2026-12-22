@@ -64,13 +64,21 @@ if cm and bm and cm > bm * 1.02: heavy(f"上げる大きさ Windows {bm}→{cm} 
 pn = lambda j: max([v.get("play_ng") for v in (j or {}).get("cluster", {}).values() if v.get("play_ng") is not None] or [-1])
 if pn(base) >= 0 and pn(c) > pn(base): why.append(f"動きの確かめの「だめ」が {pn(base)} → {pn(c)} に増えた")
 grp = lambda f: "1F" if f == "1F" else "2F〜7F"
+# 2026-12-22 指示 20261222120100199(本人「減るならいいんじゃない？」): 本人が比べの画と数を見て入れると決めた場所は、行のメモの
+#   「見た目よい:指示番号:場所=色の差」(例 見た目よい:20261222120100199:06=6.2)を JUDGE_LOOK に入れ、その場所だけ見せた数(+0.1)までの色の差を許す
+LOOK = {}
+for t in os.environ.get("JUDGE_LOOK", "").split(","):
+    mm = re.fullmatch(r"(20\d{15}):(\d{2})=(\d{1,2}(?:\.\d)?)", t.strip())
+    if mm: LOOK[mm.group(2)] = (mm.group(1), float(mm.group(3)))
 G = {}
 for k, v in cv.items():
     b = bv.get(k)
     if not b: continue
     ds, dc = v["shape"] - b["shape"], v["color"] - b["color"]
     if ds < -SHAPE1: why.append(f"{k} {v['name']} 形 {b['shape']}→{v['shape']}")
-    if dc > COLOR1: why.append(f"{k} {v['name']} 色の差 {b['color']}→{v['color']}")
+    if dc > COLOR1:
+        if k in LOOK and v["color"] <= LOOK[k][1] + .1: grow.append(f"{k} {v['name']} 色の差 {b['color']}→{v['color']}(本人が画で決めた、指示 {LOOK[k][0]}・見せた数 {LOOK[k][1]})")
+        else: why.append(f"{k} {v['name']} 色の差 {b['color']}→{v['color']}")
     g = G.setdefault(grp(v["floor"]), [0, 0.0, 0.0]); g[0] += 1; g[1] += ds; g[2] += dc
 for g, (n, s, col) in G.items():
     if s / n < -SHAPE_AVG: why.append(f"{g} の形の平均 {s/n:+.3f}")

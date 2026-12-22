@@ -37,8 +37,9 @@ if A[0] == "pick":
             L[i] = f"回し中 {m.group(2)} {m.group(3)}{m.group(4)}{m.group(5)}"; save()
             gw = re.search(r"増えてよい:(20\d{15})", m.group(5))   # 2026-12-20 指示 00154: 本人が決めた重さの増え(judge.py の JUDGE_GROW)
             gm = re.search(r"大きさ上限:(\d{1,3}(?:\.\d)?)MB", m.group(5))   # 2026-12-20 指示 00157: 本人が見て決めた上げる大きさ(judge.py の JUDGE_GROW_MB)
+            lk = re.findall(r"見た目よい:(20\d{15}):(\d{2})=(\d{1,2}(?:\.\d)?)", m.group(5))   # 2026-12-22 指示 20261222120100199: 本人が画で決めた場所ごとの色の差(judge.py の JUDGE_LOOK)
             tr = re.search(r"試しだけ:(20\d{15})", m.group(5))   # 2026-12-20 指示 00156: 測るだけで main に入れない(採否は出すが取り込まない)
-            print(f"found=1\nbranch={m.group(2)}\nplatforms={m.group(3)}\nsteps=,{st},\ngrow={gw.group(1) if gw else ''}\ntrial={tr.group(1) if tr else ''}\ngrowmb={gm.group(1) if gm else ''}"); sys.exit(0)
+            print(f"found=1\nbranch={m.group(2)}\nplatforms={m.group(3)}\nsteps=,{st},\ngrow={gw.group(1) if gw else ''}\ntrial={tr.group(1) if tr else ''}\ngrowmb={gm.group(1) if gm else ''}\nlook={','.join(f'{a}:{b}={c}' for a, b, c in lk)}"); sys.exit(0)
     print("found=0"); sys.exit(0)
 if A[0] == "mark":
     br, st, note = A[2], A[3], " ".join(A[4:])
