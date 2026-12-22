@@ -25,6 +25,12 @@ SONGS = [
      "prompt": "ambient neoclassical solo piano with long natural reverb, slow and floating, peaceful and refined, quiet hotel lounge at night, live acoustic piano recording, " + NEG},
     {"name": "ai_lounge", "title": "作曲AI 3:ラウンジのピアノトリオ(ブラシとウッドベース)", "ref": "docs/bgm/use/felted.mp3", "bpm": 68, "key": "F major", "sig": "4", "seed": 2093,
      "prompt": "slow lounge jazz piano trio, mellow acoustic grand piano, upright bass, soft brushed drums, relaxed and elegant hotel bar, live acoustic recording, " + NEG},
+    # 2026-12-22 指示 20261222202700210 本人「2本目めっちゃいい」「2本目の方向性でもっとゆったりできる？」: ラウンジ(68)より遅く、音数を減らし間を広く、ブラシをさらに柔らかく。
+    #   音色の手本は本人が気に入った ai_lounge(作曲AI の出力)
+    {"name": "ai_lounge_slow", "title": "作曲AI 4:ゆったりラウンジ(テンポ 52、間を広く)", "ref": "docs/bgm/ai/ai_lounge/ai_lounge.mp3", "bpm": 52, "key": "F major", "sig": "4", "seed": 2101,
+     "prompt": "slow lounge jazz piano trio ballad at 52 bpm, sparse and spacious, long pauses between phrases, mellow acoustic grand piano, upright bass with long soft notes, very soft brushed snare swishes, relaxed and elegant late-night hotel lounge, live acoustic recording, " + NEG},
+    {"name": "ai_lounge_slower", "title": "作曲AI 5:もっとゆったりラウンジ(テンポ 46、音少なめ)", "ref": "docs/bgm/ai/ai_lounge/ai_lounge.mp3", "bpm": 46, "key": "Db major", "sig": "4", "seed": 2102,
+     "prompt": "very slow jazz ballad piano trio at 46 bpm, few notes, gentle and dreamy, warm soft acoustic piano chords, soft upright bass, barely audible brush sweeps, quiet luxury hotel lobby at night, intimate live recording, " + NEG},
 ]
 ONLY, FIX = os.environ.get("ONLY"), float(os.environ.get("DUR", "0"))
 if ONLY: SONGS = [x for x in SONGS if x["name"] == ONLY]; OUT = os.path.join(OUT, ONLY); os.makedirs(OUT, exist_ok=True)
