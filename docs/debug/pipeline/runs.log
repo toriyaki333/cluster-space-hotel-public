@@ -85,3 +85,4 @@
 2026-12-22 12:30(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-cf7e256-r65
 2026-12-22 12:48(JST) world-pipeline r66 fcd3ea0 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-22-fcd3ea0-r66
 2026-12-22 12:49(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-22-fcd3ea0-r66
+2026-12-22 13:04(JST) world-pipeline r67 84616b8 結果=ng 見る所=3 → docs/debug/pipeline/2026-12-22-84616b8-r67
