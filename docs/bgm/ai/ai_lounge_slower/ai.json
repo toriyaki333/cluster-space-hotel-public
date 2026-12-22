@@ -18,19 +18,21 @@
   "seed": 2102,
   "ref": "docs/bgm/ai/ai_lounge/ai_lounge.mp3",
   "seconds": 87.0,
-  "gen_minutes": 49.8,
+  "gen_minutes": 17.0,
+  "eta_minutes": 5.1,
   "measure": {
-   "lufs": -21.2,
-   "lra": 8.7,
-   "true_peak_db": -2.6,
-   "hi2k_pct": 0.008,
-   "hi5k_pct": 0.0006,
+   "lufs": -18.2,
+   "lra": 5.6,
+   "true_peak_db": -2.8,
+   "hi2k_pct": 0.001,
+   "hi5k_pct": 0.0,
    "clip": 0,
-   "lowpass_hz": null,
-   "gain_db": -1.7
+   "band12_db": -5.0,
+   "band24_db": -31.9,
+   "cut_1100_db": 6,
+   "gain_db": 11.7
   },
   "外した理由": []
  },
- "sec_per_audio_sec": 23.01,
- "eta_minutes": 34.5
+ "sec_per_audio_sec": 3.38
 }
