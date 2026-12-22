@@ -14,4 +14,9 @@ git reset -q --soft HEAD~1 && git commit -qm "床を直した 総点検: $D/insp
 git reset -q --hard origin/main 2>/dev/null || git checkout -q -f origin/main -B main
 echo c > Assets/SpaceHotel/Data/x.json && git commit -qam "ほかのスレッドの直し(本人の写真)" && git push -q origin main && git fetch -q origin
 mkdir -p "$D" && printf '1\n2\n3\n4\n5 床の傷\n' > "$D/inspect.md" && echo d > Assets/SpaceHotel/Data/x.json && git add -A && git commit -qm "床を直した 総点検: $D/inspect.md#L5"; t 1 "一覧の後に main で直しのファイルが変わった(古い一覧)"
+# trigger_check.py: main への push で動き出す Unity の回が commit に書かれていなければ止める
+C="$(dirname "$G")/trigger_check.py"; mkdir -p .github/workflows && printf 'on:\n  push:\n    branches: [main]\n    paths:\n      - Assets/SpaceHotel/**\njobs:\n  a:\n    steps:\n      - run: echo unityci/editor\n' > .github/workflows/u.yml && git add -A && git commit -qm wf && git push -q origin HEAD:main 2>/dev/null; git fetch -q origin
+echo e > Assets/SpaceHotel/Data/y.json && git add -A && git commit -qm "直し(本人の写真)"
+python3 "$C" . origin/main > /dev/null 2>&1; [ $? = 1 ] && echo "OK   動き出す Unity の回が書かれていないと止める" || { echo "NG   動き出す Unity の回を止めない"; F=1; }
+git commit -q --amend -m "直し(本人の写真) 回す: u"; python3 "$C" . origin/main > /dev/null 2>&1; [ $? = 0 ] && echo "OK   回す: と書けば通る" || { echo "NG   回す: と書いても止まる"; F=1; }
 cd /; rm -rf "$T"; [ "$F" = 0 ] && echo "全部OK" || { echo "失敗あり"; exit 1; }

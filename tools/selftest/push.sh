@@ -56,6 +56,8 @@ if [ -z "$CI" ]; then
   fi
   git -C "$REPO" fetch -q origin main 2>/dev/null
   python3 "$REPO/tools/selftest/inspect_gate.py" "$REPO" origin/main || exit 1
+  # 2026-12-23 [道具] 総点検を main に入れた push で、要らない unity-diag まで動き出した(止められない)。main への push で動き出す Unity の回を commit に書かせる
+  case " $* " in *:main" "*|*" main "*) python3 "$REPO/tools/selftest/trigger_check.py" "$REPO" origin/main || exit 1;; esac
 fi
 OUT=$(mktemp)
 if ! sh "$REPO/tools/selftest/selftest.sh" > "$OUT" 2>&1; then grep "失敗:" "$OUT"; cp "$OUT" /tmp/selftest_last_fail.log; tail -n 30 "$OUT"; echo "push しない: 自己テストが失敗"; exit 1; fi
