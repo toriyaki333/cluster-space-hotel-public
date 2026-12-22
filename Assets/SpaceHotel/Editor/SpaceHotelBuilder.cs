@@ -408,7 +408,11 @@ namespace SpaceHotel
         //   ④ 止まった自作シェーダーの形: 同じシェーダー・同じ値の材質を1つにし、見本の modelMatrix は材質の _MR でなく頂点の TEXCOORD5〜7 に持たせる(gen_shaders.py の _MRV)
         //   描く順: 材質の描く順(renderQueue = 3000 + ro)が違う物はまとめない。半透明は TCELL の升目ごとに分け、奥からの順を升目の単位で残す
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
-        static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : 6;   // r53(24 m)で 06 バーの天井のクラゲの色の差 4.8→6.2(下半分が明るい。ガラスとクラゲの光の描く順が変わった見当)。前と同じ 6 m で確かめる
+        // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色)。06 の色の差の元を予約表で探すため
+        static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
+        const string DMDEF = "ASGK";   // r55: ① を外して 06 を確かめる(全部入りは "TASGK")
+        static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
+        static float TCELL => float.TryParse(Environment.GetEnvironmentVariable("SPACEHOTEL_TCELL") ?? "", out var c) && c > 0 ? c : (DRAWMERGE ? 24 : 6);   // r54(6 m)でも 06 の色の差は 6.2 のままで、升目は元でなかった(描く回数は 302→415 に増えた)。24 m に戻す
         static string Cell(Draw d, float cs) { Vector3 c = Fz(new Vector3(d.M[12], d.M[13], d.M[14])); return $"{Mathf.FloorToInt(c.x / cs)}_{Mathf.FloorToInt(c.y / cs)}_{Mathf.FloorToInt(c.z / cs)}"; }
         static int SigNo(string sg) { if (!ColSig.TryGetValue(sg, out int si)) { si = ColSig.Count; ColSig[sg] = si; } return si; }
         static bool ColKind(Mat m) => m.kind == "basic" || m.kind == "std" || m.kind == "stdT" || m.kind == "stdA" || m.kind == "ext";
@@ -446,16 +450,16 @@ namespace SpaceHotel
                     bool gen = m.kind == "gen";
                     if (InstOk(d) && instN[InstKey(d)] >= 2 && InstTRS(d, out _, out _, out _)) { inst.Add(d); continue; }   // ② 置き場所ごとに描く(下の PlaceInstances)
                     string key;
-                    if (gen && DRAWMERGE && !Mov(d) && (d.k == 0 || d.k == 1 || d.k == 2)) key = $"g{SigNo(GenSig(m))}_{d.k}_{d.ro}" + (m.blend == 1 ? "_" + Cell(d, TCELL) : "");   // ④
+                    if (gen && DM('G') && !Mov(d) && (d.k == 0 || d.k == 1 || d.k == 2)) key = $"g{SigNo(GenSig(m))}_{d.k}_{d.ro}" + (m.blend == 1 ? "_" + Cell(d, TCELL) : "");   // ④
                     else if (gen) key = "g" + di;
-                    else if (Skin(d, m) && DRAWMERGE && MERGECOL && ColKind(m)) key = $"cK{SigNo("K|" + Sig(m))}_{S.anim[d.an].grp}_{d.k}_{d.ro}";   // ⑤ 骨で動かす形の色まとめ(c で始まる鍵は色を頂点へ)
+                    else if (Skin(d, m) && DM('K') && MERGECOL && ColKind(m)) key = $"cK{SigNo("K|" + Sig(m))}_{S.anim[d.an].grp}_{d.k}_{d.ro}";   // ⑤ 骨で動かす形の色まとめ(c で始まる鍵は色を頂点へ)
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
                     else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
-                    else if (DRAWMERGE && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
+                    else if (DM('T') && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
                         key = $"cT{SigNo("T|" + Sig(m))}_{d.ro}_{Cell(d, TCELL)}";   // ①(c で始まる鍵は色を頂点へ)
-                    else if (DRAWMERGE && MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 2 && ColKind(m))
+                    else if (DM('A') && MERGECOL && (d.k == 0 || d.k == 1) && m.blend == 2 && ColKind(m))
                         key = $"cA{SigNo("A|" + Sig(m))}_{d.k}_{d.ro}";   // ②
-                    else if (DRAWMERGE && MERGECOL && d.k == 3 && m.kind == "sprite")
+                    else if (DM('S') && MERGECOL && d.k == 3 && m.kind == "sprite")
                         key = $"cS{SigNo("S|" + Sig(m) + "|" + m.rot + "|" + m.att)}_{d.ro}" + (m.blend == 1 ? "_" + Cell(d, TCELL) : "");   // ③
                     else if (d.k == 0 && m.blend == 1)
                     {   // 半透明は奥から順に描くため、升目(TCELL、前は 6m)ごとに分ける
