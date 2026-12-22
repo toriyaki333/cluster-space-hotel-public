@@ -565,6 +565,9 @@ chk "ブラウザ版の宇宙ホテル: 歩きの中身を出し、座る・ワ�
 QU="$W/qu.txt"; printf '待ち claude/a windows check,floors,upload # x\n' > "$QU"
 chk "予約表: 段 upload を受け付け、main に入った後に cluster-upload とブラウザ版を呼ぶ(upload.env が変わった時だけ上げる)" 'python3 -I "$REPO/tools/world/queue.py" pick "$QU" | grep -q "steps=,check,floors,upload," && grep -q "cluster-upload.yml/dispatches" "$REPO/.github/workflows/world-queue.yml" && grep -q "grep -qx \"tools/cluster/upload.env\"" "$REPO/.github/workflows/world-queue.yml" && grep -q "template-shot.yml/dispatches" "$REPO/.github/workflows/world-queue.yml" && grep -q "workflow_dispatch:" "$REPO/.github/workflows/cluster-upload.yml"'
 
+# 2026-12-22 [ロイヤルBGM] 指示 20261222093300198: 編曲の道具が最初の音より前のペダルで負の時刻を書いて止まった。MIDI を書く所を本当に動かす
+chk "BGM の編曲: 最初の音より前のペダルや同じ高さの重なりでも 3 版の MIDI が書けて読める" 'sh "$REPO/tools/selftest/bgm_arrange_test.sh" "$REPO" "$W"'
+
 # 2026-12-20 コーディネーター(ミス1 の仕組みを確かめる): わざと「中身を入れる前に使う変数」(r14 と同じ形)を入れると、mcs は通り Roslyn の段で止まる。dotnet の無い所(手元)は飛ばした旨を出す
 RS="$W/rs"; mkdir -p "$RS/tools" "$RS/Assets/SpaceHotel"; cp -r "$REPO/tools/compile-check" "$REPO/tools/ci" "$RS/tools/"; cp -r "$REPO/Assets/SpaceHotel/Editor" "$RS/Assets/SpaceHotel/"
 printf 'public static class BadWhy { static bool S(out string w){w="";return true;} public static string F(object to){ if (to != null && S(out var why)) return "ok"; else return (to == null ? "x" : why); } }\n' > "$RS/tools/ci/BadWhy.cs"

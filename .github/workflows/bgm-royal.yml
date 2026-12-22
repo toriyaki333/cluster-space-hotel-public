@@ -35,6 +35,8 @@ jobs:
           python3 tools/bgm/arrange.py clairdelune docs/bgm/royal | tee -a "$GITHUB_STEP_SUMMARY"
           du -sh docs/bgm/royal
       - name: push(同じブランチへ)
+        # 鳴らす段が止まっても、起こした音符(*_notes.json、起こすのに約 5 分)は残して次の回で起こし直さない
+        if: always()
         run: |
           git config user.name "bgm-royal (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -132,7 +132,7 @@ def write_midi(P, path, pedal):
     res = []
     for t, o, m in ev:
         if isinstance(m, tuple): _, ch, p, ref = m; t = max(ref[1], ref[0] + 0.01); m = mido.Message("note_off", channel=ch, note=p, velocity=0)
-        res.append((int(round(t * TPS)), o, m))
+        res.append((max(0, int(round(t * TPS))), o, m))   # 最初の音より前のペダルは 0 秒に寄せる(1回目、負の時刻で止まった)
     res.sort(key=lambda x: (x[0], x[1]))
     mf = mido.MidiFile(type=0, ticks_per_beat=960); tr = mido.MidiTrack(); mf.tracks.append(tr)
     tr.append(mido.MetaMessage("set_tempo", tempo=500000)); cur = 0
@@ -161,6 +161,7 @@ readme = [f"# {LABEL.get(NAME, NAME)}のロイヤルな編曲(聞く用、指示
 for v, desc in VARIANTS.items():
     P = parts(v); base = f"{NAME}_royal_{v}"; mid = os.path.join(OUT, base + ".mid"); wav = os.path.join(TMP, base + ".wav")
     write_midi(P, mid, pedal=True)
+    if os.environ.get("ARRANGE_MIDI_ONLY"): print(f"{base}.mid を書いた(MIDI だけの試し)"); continue   # selftest の bgm_arrange_test.sh が使う
     subprocess.run(["fluidsynth", "-ni", "-q", "-R", "0", "-C", "0", "-g", "0.3", "-o", "synth.polyphony=1024", "-r", str(SR), "-F", wav, SF2, mid], check=True)
     dry = read_wav(wav); L = len(dry) + len(IR); nf = 1 << (L - 1).bit_length(); wet = np.zeros((L, 2))
     for c in range(2): wet[:, c] = np.fft.irfft(np.fft.rfft(dry[:, c], nf) * np.fft.rfft(IR[:, c], nf), nf)[:L]
@@ -174,6 +175,7 @@ for v, desc in VARIANTS.items():
     label = f"{LABEL.get(NAME, NAME)} ロイヤル {v.upper()}:{desc}(約 {int(L / SR) // 60} 分 {int(L / SR) % 60} 秒)"
     readme.append(f"| {base} | {label} |")
     print(f"{base}: {L / SR:.0f} 秒・" + "・".join(f"{k} {n} 音" for k, n in inst.items()))
+if os.environ.get("ARRANGE_MIDI_ONLY"): sys.exit(0)
 summary["roles"] = {"melody": int(melody.sum()), "bass": int(bass.sum()), "inner": int(inner.sum()), "arpeggio_notes": int(arp.sum()), "all": N}
 open(os.path.join(TMP, "README.md"), "w", encoding="utf-8").write("\n".join(readme) + "\n")
 open(os.path.join(OUT, "README.md"), "w", encoding="utf-8").write("\n".join(readme) + "\n")
