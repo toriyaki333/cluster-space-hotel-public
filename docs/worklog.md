@@ -565,3 +565,4 @@
 - 2026-12-22 10:10 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 8 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-22-8105757-r59。確かめ: docs/debug/pipeline/2026-12-22-8105757-r59/judge.txt
 - 2026-12-22 10:11 [軽量化] 指示 20261222081800195: r59(骨で動く形の色まとめを外す)でも 06 は 6.2。元は ③ 板・④ 自作シェーダー・エレベーターのどれか。③ と足し合わせの ④ を升目(24 m)ごとに分けて確かめる。確かめ: 未確かめ
 - 2026-12-22 10:12 [軽量化] 指示 20261222081800195: 8回目(③ ④ を升目ごと)を積んだ
+- 2026-12-22 10:22 [予約表 Actions] claude/project-thread-y05h9f: ng(捨てる)・実測 8 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-22-6281fba-r60。確かめ: docs/debug/pipeline/2026-12-22-6281fba-r60/judge.txt
