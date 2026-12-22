@@ -413,7 +413,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLPYXWOIM";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPYXWOIMZ";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
         //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
@@ -525,7 +525,7 @@ namespace SpaceHotel
                     if (gen && DM('G') && !Mov(d) && (d.k == 0 || d.k == 1 || d.k == 2)) key = $"g{SigNo(GenSig(m))}_{d.k}_{d.ro}" + (m.blend != 0 ? "_" + Cell(d, TCELL) : "");   // ④(r59: 足し合わせも升目ごと。半透明のガラスとの描く順を升目の単位で残す)
                     else if (gen && DM('W') && Mov(d) && (d.k == 0 || d.k == 1 || d.k == 2)) key = $"gm{d.an}_{SigNo(GenSig(m))}_{d.k}_{d.ro}";   // W(r72 の続き): 動く物(クジラなど)の中の自作シェーダーの形も、同じ動く物・同じ材質なら1つに(置き場所は頂点の _MRV、動きは _MOV。01 で動く自作シェーダーが 20 回)
                     else if (gen) key = "g" + di;
-                    else if (Skin(d, m) && DM('K') && MERGECOL && ColKind(m)) key = $"cK{SigNo("K|" + Sig(m))}_{S.anim[d.an].grp}_{d.k}_{d.ro}";   // ⑤ 骨で動かす形の色まとめ(c で始まる鍵は色を頂点へ)
+                    else if (Skin(d, m) && DM('K') && MERGECOL && ColKind(m)) key = DM('Z') ? $"cK{SigNo("K|" + Sig(m))}_{d.k}_{d.ro}" : $"cK{SigNo("K|" + Sig(m))}_{S.anim[d.an].grp}_{d.k}_{d.ro}";   // Z(r79 の続き): 群れ(魚・クラゲなど)が違っても同じ材質なら1つの骨の形に(骨は動く物の Transform なので群れをまたいでよい)   // ⑤ 骨で動かす形の色まとめ(c で始まる鍵は色を頂点へ)
                     else if (Skin(d, m)) key = $"s_{S.anim[d.an].grp}_m{d.m}_{d.k}";   // 骨で動かす形は群れと材質ごとに1つ
                     else if (Mov(d)) key = $"a{d.an}_m{d.m}_{d.k}";   // 動く物の中の形は、その動く物ごとにまとめる
                     else if (DM('T') && MERGECOL && d.k == 0 && m.blend == 1 && ColKind(m))
