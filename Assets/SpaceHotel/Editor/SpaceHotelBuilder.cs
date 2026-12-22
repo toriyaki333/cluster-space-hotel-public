@@ -105,6 +105,9 @@ namespace SpaceHotel
             new GameObject("BuiltBy_" + BuilderStamp()).transform.SetParent(root, false);
             BuildAnim(root); lap("動く物の土台と動き");
             BuildMeshes(root); lap("形と材質");
+            // O(r73 の続き、指示 20261222120100199): 壁に隠れた形を描かない(Unity のオクルージョンカリング、見た目は変わらない)。止まった形に印を付けて焼く。
+            //   まず試し: 採否の描く回数(見える範囲の数え)は変えず、比べの段が「隠れた物を省いた数」を別の行に出す。資料: https://docs.unity3d.com/ja/2020.3/Manual/OcclusionCulling.html
+            if (DM('O')) { StaticOcclusionCulling.smallestOccluder = 1f; StaticOcclusionCulling.smallestHole = .25f; StaticOcclusionCulling.backfaceThreshold = 100f; StaticOcclusionCulling.Compute(); lap("隠れた物の焼き込み"); }
             BuildAlpha();
             BuildEnvironment(); lap("映り込みの空");
             if (!NOSKYBOX) SkyToSkybox(root);   // 2026-12-15 指示 20261215120000086: 遠すぎる空の形をスカイボックスに
@@ -410,7 +413,7 @@ namespace SpaceHotel
         static bool DRAWMERGE => Environment.GetEnvironmentVariable("SPACEHOTEL_DRAWMERGE") != "0";
         // 切り分け用: まとめる物を文字で選ぶ(T=① 半透明・A=② 足し合わせ・S=③ 板・G=④ 自作シェーダー・K=⑤ 骨で動く形の色・L=⑤ エレベーターと天球儀を骨で)。06 の色の差の元を予約表で探すため
         static string DMSET => Environment.GetEnvironmentVariable("SPACEHOTEL_DM") ?? DMDEF;
-        const string DMDEF = "TASGKLPYXW";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
+        const string DMDEF = "TASGKLPYXWO";   // 全部入り(P=⑥ 材質の値を頂点へ、00199 で足した)。③ 板のまとめは 06 の色の差 4.8→6.2・07 は 8.9→5.5(r61)を本人が画で見て入れると決めた(指示 20261222120100199「減るならいいんじゃない？」)
         static bool DM(char c) => DRAWMERGE && DMSET.IndexOf(c) >= 0;
         // Y(r66 の続き): ⑥ で材質の値を頂点へ移すと、建物全部に広がる大きな群れ(壁・床など)に小さな物が足され、01 で見える三角形が 3.06→3.23M に増えて捨てられた。
         //   三角形の合計が PCYBIG 以上の群れだけ、高さ PCY m ごとに分ける(手元の見積もり: 描く回数 最大 325→294・三角形 3.03M のまま)
@@ -630,7 +633,8 @@ namespace SpaceHotel
                 mr.reflectionProbeUsage = G.mirror ? ReflectionProbeUsage.BlendProbes : ReflectionProbeUsage.Off;   // 鏡の床だけロビーの映り込み、ほかは見本と同じ光る板の映り込み
                 // 2026-12-14 [2F〜7F](動く物を main に入れる時): 動く物も床の映り込みに焼く。前(9y6b9p)は焼かなかったが、見本の床の鏡(Reflector)は毎コマ描くので天球儀も映る。
                 // 比べの画は時刻 10 秒で止めた姿(= 動きの 0 秒の姿)なので、焼いた姿と同じ。動いても天球儀は縦の軸で回る輪で、映る形はほぼ変わらない
-                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic);
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic
+                    | (DM('O') && !G.skin && G.parent == null ? StaticEditorFlags.OccludeeStatic | (G.mat != null && G.mat.renderQueue < 2500 ? StaticEditorFlags.OccluderStatic : 0) : 0));   // O(下の説明)
                 if (G.collide) go.AddComponent<MeshCollider>().sharedMesh = mesh;
             }
             PlaceInstances(root, inst, meshPath, ref first);
