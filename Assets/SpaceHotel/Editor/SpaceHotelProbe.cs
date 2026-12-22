@@ -27,7 +27,8 @@ namespace SpaceHotel
                 Directory.CreateDirectory(sa); File.WriteAllText(vf, SpaceHotelFloors.ViewsText()); AssetDatabase.Refresh();
                 string dir = "/tmp/probe", exe = dir + "/probe.x86_64"; Directory.CreateDirectory(dir);
                 var opt = new BuildPlayerOptions { scenes = new[] { scene }, locationPathName = exe, target = BuildTarget.StandaloneLinux64, options = BuildOptions.None, extraScriptingDefines = new[] { "SPACEHOTEL_PROBE" } };
-                var t1 = DateTime.Now; var rep = BuildPipeline.BuildPlayer(opt);
+                bool rib = PlayerSettings.runInBackground; PlayerSettings.runInBackground = true;   // r2: 起動の後フレームが進まなかった(前に出ていない画面は止まる見当)。この組み立てだけ
+                var t1 = DateTime.Now; var rep = BuildPipeline.BuildPlayer(opt); PlayerSettings.runInBackground = rib;
                 r.AppendLine($"プレイヤーの組み立て: {rep.summary.result}・{(DateTime.Now - t1).TotalSeconds:0} 秒・誤り {rep.summary.totalErrors}");
                 if (rep.summary.result != BuildResult.Succeeded) { foreach (var st in rep.steps) foreach (var m in st.messages) if (m.type == LogType.Error) r.AppendLine("  " + m.content); }
                 else

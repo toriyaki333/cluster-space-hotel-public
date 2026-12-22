@@ -14,7 +14,8 @@ namespace SpaceHotel.Probe
     public class SetPassProbe : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot() { Debug.Log("[SetPassProbe] 起動"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; new GameObject("SetPassProbe").AddComponent<SetPassProbe>(); }
+        static void Boot() { Debug.Log("[SetPassProbe] 起動"); Application.runInBackground = true; QualitySettings.vSyncCount = 0;   // r2: 起動の後フレームが進まず 25 分止まった(画面の前に出ていないと止まる見当)
+            Application.targetFrameRate = -1; new GameObject("SetPassProbe").AddComponent<SetPassProbe>(); }
 
         static string Arg(string k) { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i + 1 < a.Length; i++) if (a[i] == k) return a[i + 1]; return null; }
 
