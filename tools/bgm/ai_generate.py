@@ -15,6 +15,7 @@ import numpy as np, torch, soundfile as sf
 from diffusers import AceStepPipeline
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); R = os.path.dirname(os.path.dirname(HERE))
 from loudness import measure, ok
+from soften import soften
 OUT = sys.argv[1]; BUDGET = float(sys.argv[2]) * 60 if len(sys.argv) > 2 else 300 * 60; os.makedirs(OUT, exist_ok=True); T0 = time.time()
 MODEL = "ACE-Step/acestep-v15-xl-turbo-diffusers"
 NEG = "no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine"
@@ -73,12 +74,7 @@ for s in SONGS[:n]:
     t = time.time(); y = gen(s, dur); took = time.time() - t; sr = pipe.sample_rate; print(f"{s['name']}: {dur:.0f} 秒の曲に {took / 60:.1f} 分")
     xf = int(3 * sr); y = y.astype(np.float32); loop = y[:-xf].copy(); w = np.linspace(0, 1, xf)[:, None]; loop[:xf] = loop[:xf] * w + y[-xf:] * (1 - w)   # 終わり 3 秒を頭に重ねてループ
     raw = f"/tmp/{s['name']}.wav"; sf.write(raw, loop, sr, subtype="FLOAT")
-    for cut in (None, 6000, 4500, 3500, 2800, 2200, 1800):
-        eq = f"/tmp/{s['name']}_eq.wav"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", "anull" if cut is None else f"lowpass=f={cut},lowpass=f={cut}", "-ar", "44100", "-c:a", "pcm_f32le", eq], check=True)
-        m = measure(eq); gain = min(REFM["lufs"] - 2 - m["lufs"], REFM["true_peak_db"] - 1.5 - m["true_peak_db"]); ogg = os.path.join(OUT, s["name"] + ".ogg")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", eq, "-af", f"volume={gain:.2f}dB", "-c:a", "libvorbis", "-q:a", "6", ogg], check=True)
-        m = measure(ogg); m.update(lowpass_hz=cut, gain_db=round(gain, 2)); bad = ok(m, REFM); print(s["name"], cut, m, bad)
-        if not bad: break
+    m, bad = soften(raw, os.path.join(OUT, s["name"]), REFM); ogg = os.path.join(OUT, s["name"] + ".ogg")   # 高い音は必ず下げてから測る(00212、tools/bgm/soften.py)
     res[s["name"]] = {**{k: s[k] for k in ("title", "prompt", "bpm", "key", "sig", "seed", "ref")}, "seconds": round(len(loop) / sr, 1), "gen_minutes": round(took / 60, 1), "eta_minutes": round(ETA_MIN, 1) if ETA_MIN else None, "measure": m, "外した理由": bad}
     if bad: continue
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ogg, "-c:a", "aac", "-b:a", "256k", os.path.join(OUT, s["name"] + ".m4a")], check=True)

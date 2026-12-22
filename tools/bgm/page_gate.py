@@ -4,11 +4,12 @@
 #   出力: <出力フォルダ>/index.html・載せた mp3 の写し・gate.json(全部の数と、載せた/外した理由)
 import html, json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from loudness import measure, ok
+from loudness import measure, ok, band_peaks, ok_band
 ref_p, out, title = sys.argv[1], sys.argv[2], sys.argv[3]; os.makedirs(out, exist_ok=True)
 ref = measure(ref_p); rows, res = [], {"元の候補": {"file": os.path.basename(ref_p), **ref}}
 for a in sys.argv[4:]:
     p, label = a.split("=", 1); m = measure(p); bad = ok(m, ref); name = os.path.basename(p)
+    if name.startswith("ai_"): b = band_peaks(p); m.update(b); bad += ok_band(b)  # 作曲AIの曲は高い音の山も見る(00212)
     res[name] = {**m, "label": label, "載せた": not bad, "外した理由": bad}
     print(("載せる " if not bad else "外す   ") + f"{name}: {m}" + (f" ← {' / '.join(bad)}" if bad else ""))
     if bad: continue

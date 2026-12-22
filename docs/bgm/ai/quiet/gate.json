@@ -1,0 +1,120 @@
+{
+ "元の候補": {
+  "file": "clairdelune.ogg",
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_lounge_quiet.mp3": {
+  "lufs": -17.2,
+  "lra": 3.5,
+  "true_peak_db": -3.0,
+  "hi2k_pct": 0.0,
+  "hi5k_pct": 0.0,
+  "clip": 0,
+  "band12_db": -4.8,
+  "band24_db": -29.0,
+  "label": "高い音を抑えた2本目：ラウンジのピアノトリオ（テンポ68・約1分27秒）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_lounge_slow_quiet.mp3": {
+  "lufs": -18.9,
+  "lra": 3.3,
+  "true_peak_db": -2.7,
+  "hi2k_pct": 0.0,
+  "hi5k_pct": 0.0,
+  "clip": 0,
+  "band12_db": -5.3,
+  "band24_db": -30.5,
+  "label": "高い音を抑えた ゆったりラウンジ（テンポ52）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_lounge_slower_quiet.mp3": {
+  "lufs": -17.2,
+  "lra": 6.1,
+  "true_peak_db": -3.0,
+  "hi2k_pct": 0.001,
+  "hi5k_pct": 0.0,
+  "clip": 0,
+  "band12_db": -4.4,
+  "band24_db": -32.1,
+  "label": "高い音を抑えた もっとゆったりラウンジ（テンポ46）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ai_lounge.mp3": {
+  "lufs": -17.5,
+  "lra": 6.3,
+  "true_peak_db": -2.6,
+  "hi2k_pct": 0.004,
+  "hi5k_pct": 0.0008,
+  "clip": 0,
+  "band12_db": 2.2,
+  "band24_db": -19.5,
+  "label": "元の2本目（テンポ68）",
+  "載せた": false,
+  "外した理由": [
+   "1〜2 kHz の山 2.2 dB > 上限 -3.3",
+   "2〜4 kHz の山 -19.5 dB > 上限 -27.5"
+  ]
+ },
+ "ai_lounge_slow.mp3": {
+  "lufs": -18.2,
+  "lra": 6.0,
+  "true_peak_db": -2.7,
+  "hi2k_pct": 0.004,
+  "hi5k_pct": 0.0007,
+  "clip": 0,
+  "band12_db": 13.3,
+  "band24_db": -18.0,
+  "label": "元のテンポ52",
+  "載せた": false,
+  "外した理由": [
+   "1〜2 kHz の山 13.3 dB > 上限 -3.3",
+   "2〜4 kHz の山 -18.0 dB > 上限 -27.5"
+  ]
+ },
+ "ai_lounge_slower.mp3": {
+  "lufs": -21.2,
+  "lra": 8.7,
+  "true_peak_db": -2.6,
+  "hi2k_pct": 0.008,
+  "hi5k_pct": 0.0006,
+  "clip": 0,
+  "band12_db": 13.0,
+  "band24_db": -17.2,
+  "label": "元のテンポ46",
+  "載せた": false,
+  "外した理由": [
+   "1〜2 kHz の山 13.0 dB > 上限 -3.3",
+   "2〜4 kHz の山 -17.2 dB > 上限 -27.5"
+  ]
+ },
+ "felted.mp3": {
+  "lufs": -17.2,
+  "lra": 10.9,
+  "true_peak_db": -5.6,
+  "hi2k_pct": 0.019,
+  "hi5k_pct": 0.003,
+  "clip": 0,
+  "label": "参考の録音：月の光 フェルトピアノ（Felted Classics・CC BY 3.0）",
+  "載せた": true,
+  "外した理由": []
+ },
+ "ambient.mp3": {
+  "lufs": -21.2,
+  "lra": 5.9,
+  "true_peak_db": -2.6,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0033,
+  "clip": 0,
+  "label": "参考の録音：月の光 アンビエント編曲（Toby Darling・CC BY 3.0）",
+  "載せた": true,
+  "外した理由": []
+ }
+}
