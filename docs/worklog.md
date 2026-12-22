@@ -640,3 +640,4 @@
 - 2026-12-22 16:20 [軽量化] r79(M 材質の使い回し) main 済: SetPass の見当(材質の種類)平均 89・最大 149(01)、描く回数 最大 216・三角形 2.94M は同じ、見本との比べも同じ。採否の SetPass の行は見当の時に「見当」と書くよう直した。確かめ: docs/debug/pipeline/2026-12-22-8cc9a35-r79/summary.md
 - 2026-12-22 16:24 [軽量化] 指示 20261222120100199(コーディネーター「試し用の小さなプレイヤーで本当の SetPass を測る形を作る」): setpass-probe.yml(tools/ci/probe.env の push で回る)・SpaceHotelProbe.RunCi(本番と同じシーンを組み、SPACEHOTEL_PROBE 付きの Linux プレイヤーを作り xvfb-run で起こす)・Assets/SpaceHotel/Probe(その時だけ入る SetPassProbe、29 か所で ProfilerRecorder の LastValue を書く)。止まった時は段と誤りを probe_report.txt に書く。確かめ: 未確かめ(1回目を回す)
 - 2026-12-22 16:28 [軽量化] 予約表に Z を積んだ。確かめ: 未確かめ
+- 2026-12-22 16:45 [軽量化] SetPass の試しのプレイヤー r1: GitHub でプレイヤーは作れ(74 秒)、xvfb-run と Mesa の OpenGL 4.5(llvmpipe)で起動したが、10 分で数えを書かずに止めた(ソフト描きで遅い見当)。2回目: 場所ごとに書き足す・進みをログに・画面 320x180・待つフレームを 2 に・25 分まで待つ。確かめ: docs/debug/probe/2026-12-22-266e1b2-r1/probe_report.txt

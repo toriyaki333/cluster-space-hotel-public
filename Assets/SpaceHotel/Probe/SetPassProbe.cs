@@ -14,7 +14,7 @@ namespace SpaceHotel.Probe
     public class SetPassProbe : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot() { new GameObject("SetPassProbe").AddComponent<SetPassProbe>(); }
+        static void Boot() { Debug.Log("[SetPassProbe] 起動"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; new GameObject("SetPassProbe").AddComponent<SetPassProbe>(); }
 
         static string Arg(string k) { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i + 1 < a.Length; i++) if (a[i] == k) return a[i + 1]; return null; }
 
@@ -30,15 +30,20 @@ namespace SpaceHotel.Probe
             var bt = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             var tr = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
             sb.AppendLine($"画面 {Screen.width}x{Screen.height}・描く道 {SystemInfo.graphicsDeviceType}・{SystemInfo.graphicsDeviceName}・数えが有るか SetPass {sp.Valid}・Draw {dc.Valid}");
-            for (int i = 0; i < 5; i++) yield return null;
+            File.WriteAllText(outp, sb.ToString());
+            var t0 = Time.realtimeSinceStartup;
+            for (int i = 0; i < 3; i++) yield return null;
+            Debug.Log($"[SetPassProbe] 最初の 3 フレーム {Time.realtimeSinceStartup - t0:0.0} 秒");
             foreach (var raw in File.ReadAllLines(Path.Combine(Application.streamingAssetsPath, "probe_views.txt")))
             {
                 var f = raw.Split('\t'); if (f.Length < 6) continue;
                 var ci = System.Globalization.CultureInfo.InvariantCulture; float x = float.Parse(f[1], ci), y = float.Parse(f[2], ci), z = float.Parse(f[3], ci), yaw = float.Parse(f[4], ci), pitch = float.Parse(f[5], ci);
                 go.transform.position = new Vector3(x * 1.3f, y, -z * 1.3f);   // 見本の x,z は 1.3 倍・z は反転(SpaceHotelFloors と同じ)
                 go.transform.rotation = Quaternion.Euler(-pitch * Mathf.Rad2Deg, -yaw * Mathf.Rad2Deg, 0);
-                for (int i = 0; i < 4; i++) yield return null;   // 遠くの形の切り替え(LOD)が落ち着き、前のフレームの数えがこの場所の物になるまで
+                for (int i = 0; i < 2; i++) yield return null;   // 動かした後の1フレームを描き、次のフレームで前のフレーム(この場所)の数え LastValue を読む
                 sb.AppendLine($"{f[0]}\tSetPass {sp.LastValue}\tDraw {dc.LastValue}\tBatches {bt.LastValue}\t三角形 {tr.LastValue}");
+                File.WriteAllText(outp, sb.ToString());   // r1: 10 分で止められ何も残らなかった。場所ごとに書き足す
+                Debug.Log($"[SetPassProbe] {f[0]} {Time.realtimeSinceStartup - t0:0.0} 秒");
             }
             File.WriteAllText(outp, sb.ToString());
             Application.Quit();

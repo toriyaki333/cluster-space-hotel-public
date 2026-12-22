@@ -33,11 +33,11 @@ namespace SpaceHotel
                 else
                 {
                     string o = dir + "/out.txt", log = dir + "/player.log";
-                    var psi = new ProcessStartInfo("xvfb-run", $"-a -s \"-screen 0 800x450x24\" {exe} -force-glcore -screen-width 800 -screen-height 450 -screen-fullscreen 0 -logFile {log} -probeOut {o}") { UseShellExecute = false };
-                    var t2 = DateTime.Now; var p = Process.Start(psi); bool done = p.WaitForExit(600000); if (!done) p.Kill();
-                    r.AppendLine($"プレイヤー: {(done ? "終わった(コード " + p.ExitCode + ")" : "10 分で止めた")}・{(DateTime.Now - t2).TotalSeconds:0} 秒");
-                    if (File.Exists(o)) r.Append(File.ReadAllText(o));
-                    else { r.AppendLine("数えの書き出しが無い。プレイヤーのログの終わり:"); if (File.Exists(log)) { var L = File.ReadAllLines(log); for (int i = Math.Max(0, L.Length - 40); i < L.Length; i++) r.AppendLine("  " + L[i]); } }
+                    var psi = new ProcessStartInfo("xvfb-run", $"-a -s \"-screen 0 320x180x24\" {exe} -force-glcore -screen-width 320 -screen-height 180 -screen-fullscreen 0 -logFile {log} -probeOut {o}") { UseShellExecute = false };
+                    var t2 = DateTime.Now; var p = Process.Start(psi); bool done = p.WaitForExit(1500000);   // r1: 10 分では足りず止めた(画のソフト描き Mesa llvmpipe)。25 分まで待ち、画面は 320x180 に(SetPass は画面の大きさで変わらない) if (!done) p.Kill();
+                    r.AppendLine($"プレイヤー: {(done ? "終わった(コード " + p.ExitCode + ")" : "25 分で止めた")}・{(DateTime.Now - t2).TotalSeconds:0} 秒");
+                    if (File.Exists(o)) r.Append(File.ReadAllText(o)); else r.AppendLine("数えの書き出しが無い");
+                    if (File.Exists(log)) { r.AppendLine("プレイヤーのログ(SetPassProbe・誤りの行):"); foreach (var l in File.ReadAllLines(log)) if (l.Contains("SetPassProbe") || l.Contains("Exception") || l.Contains("rror")) r.AppendLine("  " + (l.Length > 200 ? l.Substring(0, 200) : l)); }
                 }
             }
             catch (Exception e) { r.AppendLine("止まった: " + e); }
