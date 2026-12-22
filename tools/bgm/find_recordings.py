@@ -10,7 +10,7 @@ from loudness import measure
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); TMP = "/tmp/found"; os.makedirs(TMP, exist_ok=True)
 UA = {"User-Agent": "space-hotel-bgm/1.0 (world build tool)"}
 MUSIC = ['"clair de lune" debussy', '"claire de lune"', 'debussy "suite bergamasque"']
-AMB = ["hotel lobby ambience", "restaurant ambience", "cafe ambience", "lobby ambience", "room tone"]
+AMB = []   # 本人「話し声とかはいらん」(指示 20261222135700205 の取り消し): ロビーの空気の音は探さない
 def get(url, t=60): return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=t).read()
 def lic_ok(s):
     # パブリックドメイン・CC0・CC BY だけ。CC の URL は /licenses/ の後ろの種類(by・by-sa・by-nc…)で見分ける
