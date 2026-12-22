@@ -1,0 +1,45 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "license": "MIT(text_encoder は Apache 2.0)",
+ "元のピアノ候補": {
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_classic_a": {
+  "title": "クラシック A:ラウンジのピアノトリオに弦を薄く(テンポ 68)",
+  "prompt": "slow lounge jazz piano trio, mellow acoustic grand piano, upright bass, soft brushed drums, relaxed and elegant hotel bar, live acoustic recording, quiet soft gentle pianissimo playing, plus a soft string quartet with long sustained chords in the background, warm cello and viola, classical elegance, no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine",
+  "bpm": 68,
+  "key": "F major",
+  "sig": "4",
+  "seed": 2093,
+  "ref": null,
+  "seconds": 87.0,
+  "gen_minutes": 2.8,
+  "eta_minutes": 2.8,
+  "measure": {
+   "lufs": -30.0,
+   "lra": 3.2,
+   "true_peak_db": -20.9,
+   "hi2k_pct": 0.211,
+   "hi5k_pct": 0.0775,
+   "clip": 0,
+   "tone_db": 18.0,
+   "tone_hz": 1173,
+   "presence_db": -25.4,
+   "notch": [
+    "1049Hz-16dB",
+    "1318Hz-8dB"
+   ],
+   "notch_db": 24,
+   "gain_db": -20.6
+  },
+  "外した理由": [
+   "強弱の幅 3.2 LU < 下限 5.0(潰れている)"
+  ]
+ },
+ "sec_per_audio_sec": 1.86
+}
