@@ -1,0 +1,42 @@
+{
+ "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+ "license": "MIT(text_encoder は Apache 2.0)",
+ "元のピアノ候補": {
+  "lufs": -15.2,
+  "lra": 6.4,
+  "true_peak_db": -1.2,
+  "hi2k_pct": 0.332,
+  "hi5k_pct": 0.0026,
+  "clip": 0
+ },
+ "ai_clear_c": {
+  "title": "作り直し C:澄んだ音のラウンジ(テンポ 52、B の指示文)",
+  "prompt": "smooth jazz piano trio at 52 bpm, studio quality, pristine clear acoustic piano, airy open sound, wide stereo image, mellow double bass, gentle brushes on snare, calm and sophisticated hotel lounge, no vocals, no singing, no synthesizer, no electronic sounds, no chiptune, no drum machine",
+  "bpm": 52,
+  "key": "F major",
+  "sig": "4",
+  "seed": 2113,
+  "ref": null,
+  "seconds": 87.0,
+  "gen_minutes": 2.9,
+  "eta_minutes": 2.7,
+  "measure": {
+   "lufs": -17.1,
+   "lra": 8.8,
+   "true_peak_db": -4.9,
+   "hi2k_pct": 0.035,
+   "hi5k_pct": 0.0115,
+   "clip": 0,
+   "tone_db": 22.4,
+   "tone_hz": 1324,
+   "presence_db": -36.3,
+   "notch_hz": 1324,
+   "notch_db": 0,
+   "gain_db": -4.0
+  },
+  "外した理由": [
+   "こもり 2〜4 kHz -36.3 dB < 下限 -33.0"
+  ]
+ },
+ "sec_per_audio_sec": 1.78
+}
