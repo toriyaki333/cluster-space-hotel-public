@@ -86,6 +86,8 @@ namespace SpaceHotel
             using (var fs = File.OpenRead(DATA + "/scene.json.gz")) using (var gz = new GZipStream(fs, CompressionMode.Decompress)) using (var sr = new StreamReader(gz, Encoding.UTF8))
                 S = JsonUtility.FromJson<SceneData>(sr.ReadToEnd());
             BIN = File.ReadAllBytes(DATA + "/geo.bin");
+            if (BIN.Length > 2 && BIN[0] == 0x1f && BIN[1] == 0x8b)   // geo.bin は gzip(SpaceHotelBuilder の Gunzip と同じ)。1回目(r1)はそのまま読んで止まった
+                using (var gz = new GZipStream(new MemoryStream(BIN), CompressionMode.Decompress)) using (var ms = new MemoryStream()) { gz.CopyTo(ms); BIN = ms.ToArray(); }
         }
 
         // 見本の行列(列の順) → Unity の世界の点(z を反転。SpaceHotelBuilder の ToM・Fz と同じ)
