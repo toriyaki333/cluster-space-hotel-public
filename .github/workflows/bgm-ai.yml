@@ -10,10 +10,17 @@ permissions:
   contents: write
 jobs:
   ai:
+    # 1 本ずつ別の機械で同時に作り、できた物から push する(本人「曲は？できましたかね」、3 本まとめると 30 分たっても出なかった)
+    strategy:
+      fail-fast: false
+      matrix:
+        song: [ai_felt, ai_ambient, ai_lounge]
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 150
     env:
       HF_HOME: /mnt/hf
+      ONLY: ${{ matrix.song }}
+      DUR: "90"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,12 +37,12 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p docs/bgm/ai
-          python3 tools/bgm/ai_generate.py docs/bgm/ai 320 | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/bgm/ai_generate.py docs/bgm/ai 140 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: push(同じブランチへ)
         if: always()
         run: |
           git config user.name "bgm-ai (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/bgm/ai; git commit -q -m "作曲AI の曲(GitHub Actions、指示 20261222184400209) [skip ci]" || exit 0
+          git add docs/bgm/ai; git commit -q -m "作曲AI の曲 ${{ matrix.song }}(GitHub Actions、指示 20261222184400209) [skip ci]" || exit 0
           ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
