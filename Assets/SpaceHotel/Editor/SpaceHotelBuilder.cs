@@ -105,6 +105,7 @@ namespace SpaceHotel
             new GameObject("BuiltBy_" + BuilderStamp()).transform.SetParent(root, false);
             BuildAnim(root); lap("動く物の土台と動き");
             BuildMeshes(root); lap("形と材質");
+            BuildCollision(root); lap("当たり判定");   // 2026-12-23 指示 20261223070900227・00228: 描く形のまとめと別に、人が触れる物の当たり判定を作る
             // O(r73 の続き、指示 20261222120100199): 壁に隠れた形を描かない(Unity のオクルージョンカリング、見た目は変わらない)。止まった形に印を付けて焼く。
             //   まず試し: 採否の描く回数(見える範囲の数え)は変えず、比べの段が「隠れた物を省いた数」を別の行に出す。資料: https://docs.unity3d.com/ja/2020.3/Manual/OcclusionCulling.html
             if (DM('O')) { StaticOcclusionCulling.smallestOccluder = 1f; StaticOcclusionCulling.smallestHole = .25f; StaticOcclusionCulling.backfaceThreshold = 100f; StaticOcclusionCulling.Compute(); lap("隠れた物の焼き込み"); }
@@ -591,7 +592,7 @@ namespace SpaceHotel
                         if (G.pv) G.mat.SetFloat("_PV", 1);   // ⑥ 金属感・光沢・映り込み・発光は頂点から
                         if (gm) G.mat.SetFloat("_MRV", 1); if (gm && UpvName(m) != null) G.mat.SetFloat("_UPV_" + UpvName(m), 1);   /* V */   // ④ 見本の modelMatrix は頂点から(同じ材質を写した形どうしでは _MR が違うため)
                         G.topo = d.k == 1 ? MeshTopology.Lines : MeshTopology.Triangles; G.small = key.StartsWith("cq");
-                        G.collide = d.k == 0 && m.kind == "std" && d.ext == 0 && !Mov(d);   // 歩く・ぶつかるための当たり判定(不透明の止まった物だけ)
+                        G.collide = false;   // 2026-12-23 指示 00227・00228: 当たり判定は BuildCollision が描く形のまとめと別に作る(まとめの最初の物の種類で決めていたので、まとめが広がると机・カウンター・扉から消えた)
                         if (Skin(d, m)) G.skin = true; else if (Mov(d)) G.parent = AN[d.an];
                         groups[key] = G; order.Add(G);
                     }
@@ -671,6 +672,71 @@ namespace SpaceHotel
             PlaceInstances(root, inst, meshPath, ref first);
         }
 
+        // ================= 当たり判定(2026-12-23 指示 20261223070900227「入口の扉、当たり判定がなく奈落におちる」・00228「カウンターそのものに当たり判定がない」「机にもない」) =================
+        // 前は描く形のまとめ(材質ごとの1つの形)に MeshCollider を付け、付けるかをまとめの最初の物の種類(不透明の std・外の物でない)で決めていた。
+        //   軽量化でまとめが広がる(⑥ など)と、外の物が最初に来たまとめごと当たり判定が消え(机・カウンター)、半透明のガラスの扉・自作シェーダーの物は最初から無かった。
+        // 根本の直し: 当たり判定を描く形と切り離し、見本の物1つずつ「人が触れるか」で決めて、当たり判定だけの形(描かない、升目ごと)にまとめる。
+        //   人が触れる物 = 動かない面の形(線・点・板でない)で、足し合わせの光でなく(半透明のガラス・自作シェーダーも入る)、光を受けない半透明(光の幕など)でなく、
+        //   どこかの階の床から -2〜+2.2 m の高さにかかり、建物の外周(半径 34×1.3 m)+3 m の内にかかり、差し渡しが .2 m 以上 300 m 以下(コップ・地球は外す)
+        static readonly float[] WALKF = { 0, 12, 19.5f, 27, 34.5f, 42, 49.5f };   // 見本 script.js の FL(階の床の高さ。高さは 1.3 倍しない)
+        public const float WALKR = 34 * 1.3f + 3;   // 見本 WR=34 × HK(横だけ 1.3 倍)+ 3 m
+        public static string CollisionReport = "";
+        static bool TouchKind(Mat m) => m != null && m.blend != 2 && (m.kind == "std" || m.kind == "stdT" || m.kind == "ext" || m.kind == "gen" || (m.kind == "basic" && m.blend == 0));
+        static bool InWalk(Draw d, out Bounds b)
+        {
+            b = new Bounds();
+            if (d.k != 0 || Mov(d) || d.g < 0 || d.g >= S.geos.Length) return false;
+            var g = S.geos[d.g]; var M = ToM(d.M); bool first = true;
+            for (int i = 0; i < g.vn; i++) { var w = Fz(M.MultiplyPoint3x4(new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2)))); if (first) { b = new Bounds(w, Vector3.zero); first = false; } else b.Encapsulate(w); }
+            if (first) return false;
+            float dg = b.size.magnitude; if (dg < .2f || dg > 300f) return false;
+            float hx = Mathf.Max(0, Mathf.Abs(b.center.x) - b.extents.x), hz = Mathf.Max(0, Mathf.Abs(b.center.z) - b.extents.z);
+            if (hx * hx + hz * hz > WALKR * WALKR) return false;
+            foreach (var f in WALKF) if (b.min.y < f + 2.2f && b.max.y > f - 2f) return true;
+            return false;
+        }
+        static bool Touchable(Draw d, out Bounds b) { b = new Bounds(); return d.k == 0 && TouchKind(MatOf(d)) && InWalk(d, out b); }
+        static void BuildCollision(Transform root)
+        {
+            var cells = new Dictionary<string, KeyValuePair<List<Vector3>, List<int>>>(); int nObj = 0, nOld = 0; long tri = 0;
+            var top = new GameObject("Collision").transform; top.SetParent(root, false);
+            foreach (var d in S.draws)
+            {
+                var m0 = MatOf(d); if (m0 != null && d.k == 0 && m0.kind == "std" && d.ext == 0 && InWalk(d, out _)) nOld++;   // 前の決まり(まとめが広がる前、不透明の止まった物)で、人の歩く高さ・建物の内にかかる物の数
+                if (!Touchable(d, out var b)) continue;
+                nObj++;
+                string key = $"{Mathf.FloorToInt(b.center.x / 16)}_{Mathf.FloorToInt(b.center.y / 8)}_{Mathf.FloorToInt(b.center.z / 16)}";
+                if (!cells.TryGetValue(key, out var c)) { c = new KeyValuePair<List<Vector3>, List<int>>(new List<Vector3>(), new List<int>()); cells[key] = c; }
+                var g = S.geos[d.g]; var M = ToM(d.M); bool keep = M.determinant < 0; int b0 = c.Key.Count;
+                for (int i = 0; i < g.vn; i++) c.Key.Add(Fz(M.MultiplyPoint3x4(new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2)))));
+                int start = d.s, count = g.idx >= 0 ? (d.c < 0 ? g.inum - start : Math.Min(d.c, g.inum - start)) : (d.c < 0 ? g.vn - start : Math.Min(d.c, g.vn - start));
+                for (int t = 0; t + 2 < count; t += 3)
+                {   // z を反転すると面の向きが逆になるので、並びを入れ替えて元の向きに戻す(AddMesh と同じ)
+                    int a = Ix(g, start + t), e1 = Ix(g, start + t + 1), e2 = Ix(g, start + t + 2);
+                    if (keep) { c.Value.Add(b0 + a); c.Value.Add(b0 + e1); c.Value.Add(b0 + e2); } else { c.Value.Add(b0 + a); c.Value.Add(b0 + e2); c.Value.Add(b0 + e1); }
+                    tri++;
+                }
+            }
+            int nm = 0;
+            foreach (var kv in cells)
+            {
+                if (kv.Value.Value.Count == 0) continue;
+                var mesh = new Mesh { name = "col_" + kv.Key, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.SetVertices(kv.Value.Key); mesh.SetTriangles(kv.Value.Value, 0); mesh.RecalculateBounds();
+                AssetDatabase.CreateAsset(mesh, $"{BUILT}/col_{kv.Key}.asset");
+                var go = new GameObject("Col_" + kv.Key); go.transform.SetParent(top, false);
+                go.AddComponent<MeshCollider>().sharedMesh = mesh; nm++;
+            }
+            Physics.SyncTransforms();
+            // 見張り: 人が触れる物はどれも、その箱の中に当たり判定がある(無ければ組み立てを止める)。前の決まりの数より少なければ止める
+            int miss = 0; var ms = new List<string>();
+            foreach (var d in S.draws) { if (!Touchable(d, out var b)) continue; if (!Physics.CheckBox(b.center, b.extents + Vector3.one * .02f, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) { miss++; if (ms.Count < 5) ms.Add($"({b.center.x:F1},{b.center.y:F1},{b.center.z:F1})"); } }
+            CollisionReport = $"当たり判定(人が触れる物ごと): 物 {nObj} 個(前の決まり=不透明の止まった物のうち同じ範囲 {nOld} 個)・三角形 {tri:N0}・当たり判定の形 {nm} 個・箱に当たり判定の無い物 {miss}";
+            Debug.Log("[宇宙ホテル] " + CollisionReport);
+            if (miss > 0) throw new Exception($"[宇宙ホテル] 当たり判定の無い人が触れる物が {miss} 個(例 {string.Join(" ", ms)})");
+            if (nObj < nOld) throw new Exception($"[宇宙ホテル] 当たり判定の物が前の決まり(不透明の止まった物)より少ない: {nObj} < {nOld}");
+        }
+
         // ② 同じ形のモデル(凹凸の絵付き・不透明・動かない)を、形を1つだけ持って置き場所ごとに描く
         static bool InstOk(Draw d)
         {
@@ -718,7 +784,7 @@ namespace SpaceHotel
                 var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = MakeMat(d.m, d);
                 mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false; mr.lightProbeUsage = LightProbeUsage.Off; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic);   // 焼いた形と同じ(BatchingStatic は付けない: 付けると Unity が形を焼き直して大きさが戻る)
-                if (m.kind == "std" && d.ext == 0) go.AddComponent<MeshCollider>().sharedMesh = mesh;   // 焼いた形と同じ当たり判定の決まり(G.collide)
+                // 当たり判定は BuildCollision(2026-12-23 指示 00228)
                 if (DM('I') || DM('D')) AddFarLod(go, mr, mesh, QHI, DM('I'), meshPath, ref first);   // I(本人「まぁ軽いならええよ？」指示 20261222120100199): 置き場所ごとの家具(椅子など)を遠くで粗い形に。D の試しは消す
             }
             Debug.Log($"[宇宙ホテル] 同じ形のモデルを置き場所ごとに描いた: 置き場所 {inst.Count}・形 {meshes.Count}");

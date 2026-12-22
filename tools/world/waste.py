@@ -34,6 +34,14 @@ for st, (m, att) in sorted(cur.items()):
     if att > 1: waste.append(f"{st}: やり直し {att} 回目")
 day = {r[1] for r in rows if len(r) >= 8 and r[2] == o["branch"] and (now - t(r[0])).total_seconds() < 86400} | {o["run"]}
 if len(day) > 3: waste.append(f"{o['branch']} を 24 時間に {len(day)} 回回した")
+# 5) 2026-12-23 指示 20261223071400230: 総点検バッチがあるのに手で探した(関門 tools/gates/search_gate.py が止めた)回数。push.sh が docs/debug/pipeline/manual-search.tsv に写す
+MS = os.path.join(R, "docs/debug/pipeline/manual-search.tsv")
+ms = [l.split("\t") for l in open(MS, encoding="utf-8").read().splitlines()[1:]] if os.path.exists(MS) else []
+def mt(x):
+    try: return D.datetime.strptime(x, "%Y-%m-%dT%H:%M:%S%z")
+    except ValueError: return None
+nms = sum(1 for r in ms if r and mt(r[0]) and (now - mt(r[0])).total_seconds() < 86400)
+if nms: waste.append(f"総点検バッチがあるのに手で探した: 24 時間に {nms} 回(関門が止めた、docs/debug/pipeline/manual-search.tsv)")
 if any(len(r) >= 8 and r[7] == o.get("sha", "") and r[3] == o["steps"] and r[1] != o["run"] for r in rows): waste.append("同じ候補(同じ commit)を同じ段で2回目に回した")
 for st, (m, att) in sorted(cur.items()):
     rows.append([now.isoformat(timespec="seconds"), o["run"], o["branch"], o["steps"], st, str(m), str(att), o.get("sha", "")])

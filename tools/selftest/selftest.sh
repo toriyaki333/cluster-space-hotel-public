@@ -7,8 +7,24 @@
 set -u
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
+# 2026-12-23 00217 の作業中のミス: BGM の自己テストは ffmpeg で音を測るのに、自己テストを回す GitHub の workflow 7 つが ffmpeg を入れておらず、
+#   main の selftest と cluster へ上げる段の確かめが落ちた。workflow ごとに足すと抜けるので、ここ(全部が通る所)で、無い時だけ入れる(時間の線の前)
+if ! command -v ffmpeg >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
+  { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg; } >/dev/null 2>&1 || echo "ffmpeg を入れられなかった(BGM の自己テストが落ちる)"
+fi
+#   同じく編曲の自己テスト(bgm_arrange_test.sh)の mido・numpy も、無い時だけ入れる(selftest.yml の pip で入れた物が見えず main で落ちていた)
+#   見えるかは HOME を替えた形で確かめる(selftest.yml の pip が家のフォルダに入れた物は、ここでは見えても後で HOME を替えると見えない)
+if ! HOME=/nonexistent python3 -c "import mido, numpy" >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
+  # sudo 無しの pip は家のフォルダ(~/.local)に入り、自己テストの中で HOME を替える所から見えない。全体の場所に入れる
+  sudo python3 -m pip install -q --break-system-packages mido numpy >/dev/null 2>&1 || echo "mido・numpy を入れられなかった(編曲の自己テストが落ちる)"
+fi
+# 2026-12-23 00231 の作業中: BGM の2つの試し(音を測る、約 11 秒と約 8 秒)を順に回して全体が 63 秒になり、60 秒の線で push が止まった。始めから裏で回して重ねる
+( sh "$REPO/tools/selftest/bgm_page_gate_test.sh" "$REPO" "$W/bgbg" > "$W/bgm_pg_bg.txt" 2>&1; echo $? > "$W/bgm_pg_bg.rc" ) &
+( sh "$REPO/tools/selftest/bgm_band_test.sh" > "$W/bgm_band_bg.txt" 2>&1; echo $? > "$W/bgm_band_bg.rc" ) &
 # 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
 ( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
+# 2026-12-23 指示 20261223071400230: inspect_gate_test.sh(約 13 秒、git で本当に commit・push する)も始めから裏で回す(自己テストが 60 秒の線を越えた)
+( sh "$REPO/tools/selftest/inspect_gate_test.sh" > "$W/ig.txt" 2>&1; echo $? > "$W/ig_bg.rc" ) &
 # 2026-12-21 指示 20261221192500187: 自己テストが 49 秒になり 45 秒の線で push が止まった。重い pipeline_first.py の 3 回(約 9 秒)を始めから裏で回して重ねる
 ( WP="$W/wp2"; mkdir -p "$WP/.github/workflows"; cp "$REPO"/.github/workflows/*.yml "$WP/.github/workflows/"; cp "$REPO/CLAUDE.md" "$WP/"; printf 'jobs:\n  a:\n    steps:\n      - run: npx playwright install\n' > "$WP/.github/workflows/new-shoot.yml"
   GI="$W/gi"; mkdir -p "$GI"; cp -r "$REPO/.github" "$REPO/CLAUDE.md" "$GI/"; grep -v "^!docs/debug/pipeline/runs.log" "$REPO/.gitignore" > "$GI/.gitignore"; git -C "$GI" init -q
@@ -501,7 +517,11 @@ chk "上げる回が予約表の組み立て物を使うのは、取り込みで
 chk "予約表が軽い道の段・階を使い、採否が変わった階だけ相手と比べる" 'grep -q "steps.r.outputs.steps" "$REPO/.github/workflows/world-queue.yml" && grep -q "floors: .\${{ needs.pick.outputs.floors }}" "$REPO/.github/workflows/world-queue.yml" && grep -q "JUDGE_FLOORS" "$REPO/tools/world/judge.py"'
 # 2026-12-21 指示 20261221124000172・00174(決まりの仕組み化・無駄を機械で見つける)
 chk "予約表が同じ指示の直しの3回目を「見直し:」無しで回さない(「違う」が2回続いたらやり方を見直す)" 'sh "$REPO/tools/selftest/queue_redo_test.sh" "$REPO" > /dev/null'
-chk "無駄を見つける道具(waste.py)が長くなった段・やり直し・同じ確かめの2回目を出し、3 つ以上で止める" 'sh "$REPO/tools/selftest/waste_test.sh" "$REPO" > /dev/null && grep -q "waste.py" "$REPO/.github/workflows/world-queue.yml" && grep -q "STOP" "$REPO/.github/workflows/world-queue.yml"'
+# 2026-12-23 指示 20261223071400230: 全階の点検は総点検バッチ(Unity の batchmode)で回し、一覧と全部の行を docs/debug/inspect に置く
+chk "総点検バッチ: inspect.yml が SpaceHotelInspect.RunCi を回し、inspect.md と inspect_all.tsv を docs/debug/inspect に置く" 'grep -q "SpaceHotel.SpaceHotelInspect.RunCi" "$REPO/.github/workflows/inspect.yml" && grep -q "inspect_all.tsv" "$REPO/.github/workflows/inspect.yml" && grep -q "docs/debug/inspect/" "$REPO/.github/workflows/inspect.yml" && grep -q "tools/inspect/run.env" "$REPO/.github/workflows/inspect.yml" && grep -q "\*.tsv" "$REPO/tools/ci/unity_diag.sh" && grep -q "public static void RunCi" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs" && grep -q "BIN\[0\] == 0x1f && BIN\[1\] == 0x8b" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs" && grep -q "SpaceHotelBuilder.*Gunzip\|BIN = Gunzip" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"'
+# 2026-12-23 指示 20261223071400230 本人「機械的な再発防止しろ」: 見た目・当たり判定・家具の直しは総点検の一覧の行か「本人の写真」が無いと push.sh が止める。わざと違反して止まるか確かめる
+chk "直しの commit が総点検の一覧に結びつかない・一覧が古いと push.sh が止める(inspect_gate_test.sh)" 'while [ ! -f "$W/ig_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/ig_bg.rc")" = 0 ] && grep -q "inspect_gate.py" "$REPO/tools/selftest/push.sh" && grep -q "trigger_check.py" "$REPO/tools/selftest/push.sh" || { cat "$W/ig.txt"; false; }'
+chk "無駄を見つける道具(waste.py)が長くなった段・やり直し・同じ確かめの2回目を出し、3 つ以上で止める・手で探した回数を数える" 'sh "$REPO/tools/selftest/waste_test.sh" "$REPO" > /dev/null && grep -q "waste.py" "$REPO/.github/workflows/world-queue.yml" && grep -q "STOP" "$REPO/.github/workflows/world-queue.yml"'
 printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"; : > "$W/allow0.txt"; echo "20261221124000172 2099-01-01T00:00 試し" > "$W/allow1.txt"
 chk "push.sh がワールド制作の時間の外で allow.txt に指示が無ければ止める" '! env -u CI PUSH_NOW="1 1300 2026-12-21T13:00" PUSH_ALLOW="$W/allow0.txt" PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/tw.txt" 2>&1 && grep -q "ワールド制作の時間" "$W/tw.txt"'
 chk "push.sh が allow.txt に期限内の指示があれば時間の確かめを通す(その先の RTK で止まる)" '! env -u CI PUSH_NOW="1 1300 2026-12-21T13:00" PUSH_ALLOW="$W/allow1.txt" PATH="$PB:/usr/bin:/bin" sh "$REPO/tools/selftest/push.sh" origin x > "$W/tw2.txt" 2>&1 && grep -q "RTK が入っていない" "$W/tw2.txt"'
@@ -573,8 +593,8 @@ chk "予約表: 段 upload を受け付け、main に入った後に cluster-upl
 chk "BGM の編曲: 最初の音より前のペダルや同じ高さの重なりでも 3 版の MIDI が書けて読める" 'sh "$REPO/tools/selftest/bgm_arrange_test.sh" "$REPO" "$W"'
 
 # 2026-12-22 [ロイヤルBGM] 指示 20261222125200204「耳痛かったわぁ」: 聞かせるページに、元の候補より高い音・大きさ・山が上回る版を載せない
-chk "BGM のページ: 元の候補より高い音・大きさ・音割れの版は載らず、全部だめなら止まる" 'sh "$REPO/tools/selftest/bgm_page_gate_test.sh" "$REPO" "$W"'
-chk "BGM の高い音の山: 本人が「キーン」と言った元のラウンジは止まり、下げる道具を通すと通る。作曲AIの道具とページは必ず通す" 'sh "$REPO/tools/selftest/bgm_band_test.sh"'
+chk "BGM のページ: 元の候補より高い音・大きさ・音割れの版は載らず、全部だめなら止まる" 'while [ ! -f "$W/bgm_pg_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/bgm_pg_bg.rc")" = 0 ] || { tail -3 "$W/bgm_pg_bg.txt"; false; }'
+chk "BGM の高い音の山: 本人が「キーン」と言った元のラウンジは止まり、下げる道具を通すと通る。作曲AIの道具とページは必ず通す" 'while [ ! -f "$W/bgm_band_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/bgm_band_bg.rc")" = 0 ] || { tail -3 "$W/bgm_band_bg.txt"; false; }'
 
 # 2026-12-22 [ロイヤルBGM] 指示 20261222184400209 の作業中のミス: GPU 無しで 3 本まとめて作り、30 分たっても出なかった
 chk "作曲AI: GPU 無しでまとめて作ると止まり、1 本ずつ別の機械に分け、本番の前に終わる見込みを出す" 'sh "$REPO/tools/selftest/bgm_ai_guard_test.sh" "$REPO" "$W"'

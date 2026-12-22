@@ -170,3 +170,17 @@
 2026-12-22T09:41:01+00:00	51022886414	claude/project-thread-y05h9f	,check,floors,	floors	6.5	1	e8dded8b95b3b8c34520df876a564661959ee80a
 2026-12-22T09:41:01+00:00	51022886414	claude/project-thread-y05h9f	,check,floors,	judge	1.2	1	e8dded8b95b3b8c34520df876a564661959ee80a
 2026-12-22T09:41:01+00:00	51022886414	claude/project-thread-y05h9f	,check,floors,	pick	0.3	1	e8dded8b95b3b8c34520df876a564661959ee80a
+2026-12-22T22:41:09+00:00	51185187724	claude/project-thread-234rox	,export,check,floors,	check	5.8	1	bd7e29d342ae28fb3bcb0b1b46b0a66e3df9e83a
+2026-12-22T22:41:09+00:00	51185187724	claude/project-thread-234rox	,export,check,floors,	export	8.0	1	bd7e29d342ae28fb3bcb0b1b46b0a66e3df9e83a
+2026-12-22T22:41:09+00:00	51185187724	claude/project-thread-234rox	,export,check,floors,	floors	8.0	1	bd7e29d342ae28fb3bcb0b1b46b0a66e3df9e83a
+2026-12-22T22:41:09+00:00	51185187724	claude/project-thread-234rox	,export,check,floors,	judge	1.1	1	bd7e29d342ae28fb3bcb0b1b46b0a66e3df9e83a
+2026-12-22T22:41:09+00:00	51185187724	claude/project-thread-234rox	,export,check,floors,	pick	0.3	1	bd7e29d342ae28fb3bcb0b1b46b0a66e3df9e83a
+2026-12-22T23:04:04+00:00	51190987467	claude/col-00228b	,check,floors,	check	6.9	1	824cfeec0a29fffe020e2e9cc52210d3b2c0e818
+2026-12-22T23:04:04+00:00	51190987467	claude/col-00228b	,check,floors,	floors	6.5	1	824cfeec0a29fffe020e2e9cc52210d3b2c0e818
+2026-12-22T23:04:04+00:00	51190987467	claude/col-00228b	,check,floors,	judge	1.0	1	824cfeec0a29fffe020e2e9cc52210d3b2c0e818
+2026-12-22T23:04:04+00:00	51190987467	claude/col-00228b	,check,floors,	pick	0.4	1	824cfeec0a29fffe020e2e9cc52210d3b2c0e818
+2026-12-22T23:31:40+00:00	51193562489	claude/project-thread-234rox	,export,check,floors,	check	6.7	1	b7a182a5acc51658737c0f5a4b963ac6f9d5d077
+2026-12-22T23:31:40+00:00	51193562489	claude/project-thread-234rox	,export,check,floors,	export	3.7	1	b7a182a5acc51658737c0f5a4b963ac6f9d5d077
+2026-12-22T23:31:40+00:00	51193562489	claude/project-thread-234rox	,export,check,floors,	floors	10.4	1	b7a182a5acc51658737c0f5a4b963ac6f9d5d077
+2026-12-22T23:31:40+00:00	51193562489	claude/project-thread-234rox	,export,check,floors,	judge	1.2	1	b7a182a5acc51658737c0f5a4b963ac6f9d5d077
+2026-12-22T23:31:40+00:00	51193562489	claude/project-thread-234rox	,export,check,floors,	pick	0.4	1	b7a182a5acc51658737c0f5a4b963ac6f9d5d077

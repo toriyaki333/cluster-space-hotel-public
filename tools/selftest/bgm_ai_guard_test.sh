@@ -17,5 +17,8 @@ echo "$O" | grep -q "済み: ai_lounge" || { echo "失敗: 作った曲を作り
 for w in bgm-royal bgm-find bgm-use; do if grep -q "^  push:" "$R/.github/workflows/$w.yml"; then echo "失敗: $w.yml が push で重い作り直しを走らせる"; exit 1; fi; done
 # (7) 00219: turbo の重みで作り変え(cover)を回す形は、重い部品を読む前に止まる(GitHub で 1 回止まった)
 grep -q 'if s_.get("src") and "turbo" in MODEL: sys.exit' "$R/tools/bgm/ai_generate.py" || { echo "失敗: turbo で作り変えを回す形を止めていない"; exit 1; }
+# (8) 00217: ffmpeg を使う BGM の自己テストがある間は、selftest.sh が GitHub で ffmpeg を入れる(workflow ごとに入れずに 7 つの workflow で落ちた)
+grep -q 'install -y -q --no-install-recommends ffmpeg' "$R/tools/selftest/selftest.sh" || { echo "失敗: selftest.sh が GitHub で ffmpeg を入れていない(自己テストを回す workflow 全部で BGM の自己テストが落ちる)"; exit 1; }
+grep -q 'HOME=/nonexistent python3 -c "import mido, numpy"' "$R/tools/selftest/selftest.sh" || { echo "失敗: selftest.sh が GitHub で mido・numpy を入れていない(編曲の自己テストが落ちる)"; exit 1; }
 # (9) 00231: 10 秒の試しが遅すぎて予算に入らない見込みなら、本番に進まず止まる(150 分の上限まで回り続けた)
 grep -q 'if per \* FIX \* ETA_K / 60 > BUDGET' "$R/tools/bgm/ai_generate.py" || { echo "失敗: 遅い機械で本番に進む形を止めていない"; exit 1; }

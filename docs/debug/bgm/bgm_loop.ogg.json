@@ -1,13 +1,17 @@
 {
- "source": "作曲AI ACE-Step 1.5 XL turbo で作った曲(ai_lounge、種 2093)",
- "name": "ai_lounge",
- "title": "ラウンジのピアノトリオ(ブラシとウッドベース)",
+ "source": "作曲AI ACE-Step 1.5 XL turbo で作った曲(ai_lounge、種 2093)に、長めの響きとゆっくり揺れる重ねを足し、キーンの山を細く削った版(①-b)",
+ "name": "ai_lounge_sea_reverb_b",
+ "title": "ラウンジのピアノトリオ＋海っぽい響き(①-b)",
  "ai_model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
  "license": "MIT(作曲AI のモデル。文字を読む部品 Qwen3-Embedding-0.6B は Apache 2.0)",
  "timbre_ref": "音色の手本: Felted Classics「Clair de Lune (Debussy)」(CC BY 3.0、旋律は渡していない)",
  "seconds": 87.0,
- "seam_jump": 0.0001,
- "edge_rms": 0.0024,
- "bytes": 1817413,
- "loudness": "-17.5 LUFS"
+ "seam_jump": 0.00016,
+ "edge_rms": 0.00126,
+ "bytes": 1656012,
+ "loudness": "-30.0 LUFS",
+ "post": "tools/bgm/sea.py(SEA_WORLD_BASE=1 SEA_ONLY=reverb SEA_CHORUS=0.25|0.2:1|1.2): 1108・1049・1668・1399 Hz を Q6 で細く削る、aecho 6 反射・chorus 約 0.13/0.19 Hz、-30 LUFS へ下げるだけ",
+ "true_peak_db": -15.0,
+ "lra": 8.1,
+ "tone_db": 19.0
 }

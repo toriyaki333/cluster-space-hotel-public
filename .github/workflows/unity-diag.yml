@@ -14,6 +14,7 @@ on:
       - tools/ci/**
       - '!tools/ci/SpaceHotelCluster*.cs'   # 2026-12-15 [色]: cluster の確かめ・上げる時だけ使う C#。1F の試しには使わないので回さない(待ちの列が延びて上げるのが遅れた)
       - '!tools/ci/cluster/**'
+      - '!Assets/SpaceHotel/Editor/SpaceHotelInspect.cs'   # 2026-12-23 仕上げの総点検(inspect.yml)だけが使う。1F の試しには使わないので回さない(0754705 で要らない回が動いた)
       - .github/workflows/unity-diag.yml
   workflow_dispatch:
     inputs:
