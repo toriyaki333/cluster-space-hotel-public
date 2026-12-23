@@ -716,3 +716,4 @@
 - 2026-12-23 14:12 [色] 予約表に当たり判定の両面(claude/col-00228d)を入れた。未確かめ
 - 2026-12-23 14:18 [予約表 Actions] claude/project-thread-234rox: 済(採る)・実測 20 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-23-1df7aa5-r92。確かめ: docs/debug/pipeline/2026-12-23-1df7aa5-r92/judge.txt
 - 2026-12-23 14:19 [2F〜7F] 総点検を回す(扉の直し r92 の後、カゴ無しで開く扉が 0 か・扉の行の曲線の値)。確かめ: 未確かめ
+- 2026-12-23 14:30 [予約表 Actions] claude/col-00228d: 済(採る)・実測 9 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-23-8a04b42-r94。確かめ: docs/debug/pipeline/2026-12-23-8a04b42-r94/judge.txt
