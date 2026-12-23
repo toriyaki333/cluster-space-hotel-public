@@ -4,6 +4,9 @@
 # 使い方: sh tools/selftest/push.sh [git push に渡す引数…](既定 origin と今のブランチ)
 # 2026-12-15 [2F〜7F]: 落ちた時は「失敗:」の行を先に出し、全部を /tmp/selftest_last_fail.log に残す(休んだ後の1回目だけ 12 個落ち、すぐ回すと通ることが3回あり、どれが落ちたか tail 30 行では見えなかった)
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
+# 2026-12-23 [道具] 指示 20261223071400230 の作業中のミス(2回): git pull --rebase が食い違いで途中で止まったのに push.sh を回し、取り込み中の HEAD(= main そのもの)を「push 済」にして、自分の commit は入っていなかった。取り込み・rebase の途中なら止める
+GD=$(git -C "$REPO" rev-parse --absolute-git-dir 2>/dev/null)
+if [ -n "$GD" ] && { [ -d "$GD/rebase-merge" ] || [ -d "$GD/rebase-apply" ] || [ -f "$GD/MERGE_HEAD" ] || [ -f "$GD/CHERRY_PICK_HEAD" ]; }; then echo "push しない: rebase か取り込みの途中(食い違いを直して git rebase --continue してから)"; exit 1; fi
 if [ $# -eq 0 ]; then set -- origin "$(git -C "$REPO" rev-parse --abbrev-ref HEAD)"; fi
 # 2026-12-21 指示 20261221172900180 の作業中のミス(2 回目): 候補の push が「push しない」で止まったのに、出力を「> log; tail -1」で読んで
 #   次の手(予約表の行の push)に進み、古い候補で Unity を回した。push.sh が止まったら、その push(同じ引数)が通るまで、ほかの push を止める。

@@ -19,4 +19,8 @@ C="$(dirname "$G")/trigger_check.py"; mkdir -p .github/workflows && printf 'on:\
 echo e > Assets/SpaceHotel/Data/y.json && git add -A && git commit -qm "直し(本人の写真)"
 python3 "$C" . origin/main > /dev/null 2>&1; [ $? = 1 ] && echo "OK   動き出す Unity の回が書かれていないと止める" || { echo "NG   動き出す Unity の回を止めない"; F=1; }
 git commit -q --amend -m "直し(本人の写真) 回す: u"; python3 "$C" . origin/main > /dev/null 2>&1; [ $? = 0 ] && echo "OK   回す: と書けば通る" || { echo "NG   回す: と書いても止まる"; F=1; }
+# push.sh: rebase の途中なら止める(本物の push.sh を、時間・RTK の確かめを飛ばす印で回す)
+mkdir -p "$(git rev-parse --absolute-git-dir)/rebase-merge" tools/selftest; cp "$(dirname "$G")/push.sh" tools/selftest/push.sh
+O=$(sh tools/selftest/push.sh origin HEAD:main 2>&1); case "$O" in *"rebase か取り込みの途中"*) echo "OK   rebase の途中の push を止める";; *) echo "NG   rebase の途中の push を止めない: $O" | head -3; F=1;; esac
+rmdir "$(git rev-parse --absolute-git-dir)/rebase-merge"
 cd /; rm -rf "$T"; [ "$F" = 0 ] && echo "全部OK" || { echo "失敗あり"; exit 1; }
