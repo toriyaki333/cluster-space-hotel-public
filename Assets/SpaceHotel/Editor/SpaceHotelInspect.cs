@@ -36,7 +36,7 @@ namespace SpaceHotel
         [Serializable] class Geo { public int pos, vn, nor, idx, inum; }
         [Serializable] class Mat { public string kind; public int blend, side; }
         [Serializable] class Draw { public int k, g, m; public float[] M; public int s, c, ext; public int an = -1; }
-        [Serializable] class Ch { public float[] t, v; }
+        [Serializable] class Ch { public float[] t, v, s; }
         [Serializable] class AnimNode { public int par; public float[] p0; public float len; public string grp; public Ch[] ch; }
         [Serializable] class SceneData { public Geo[] geos; public Mat[] mats; public Draw[] draws; public AnimNode[] anim; }
         static SceneData S; static byte[] BIN;
@@ -281,7 +281,7 @@ namespace SpaceHotel
             int j = Array.BinarySearch(c.t, t); if (j >= 0) return c.v[j]; j = ~j;
             float u = (t - c.t[j - 1]) / Mathf.Max(1e-6f, c.t[j] - c.t[j - 1]); return Mathf.Lerp(c.v[j - 1], c.v[j], u);
         }
-        class DoorBad { public int n; public float t, gap; public Vector3 p; }
+        class DoorBad { public int n; public float t, gap; public Vector3 p; public string more = ""; }
         static void Doors()
         {
             if (S.anim == null) return;
@@ -324,7 +324,7 @@ namespace SpaceHotel
                 int car = ns.FirstOrDefault(i => S.anim[i].ch[1].v != null && S.anim[i].ch[1].v.Max() - S.anim[i].ch[1].v.Min() > 10);
                 nm.TryGetValue($"a{car}_{grp}", out var ct); if (ct == null) { Add("⑥カゴ無しで開く扉", Vector3.zero, 0, grp, "Unity にカゴが無い"); continue; }
                 var doors = ns.Where(i => i != car && S.anim[i].p0 != null && S.anim[i].p0.Length >= 7 && S.anim[i].p0[1] > 1 && Moves(S.anim[i])).ToList();
-                var dt = new List<Transform>(); foreach (var i in doors) { nm.TryGetValue($"a{i}_{grp}", out var t); if (t != null) dt.Add(t); }
+                var dt = new List<Transform>(); var dtIdx = new List<int>(); for (int di = 0; di < doors.Count; di++) { nm.TryGetValue($"a{doors[di]}_{grp}", out var t); if (t != null) { dt.Add(t); dtIdx.Add(di); } }
                 var ans = new HashSet<Animator>(); var ca = ct.GetComponentInParent<Animator>(); if (ca != null) ans.Add(ca);
                 foreach (var t in dt) { var da = t.GetComponentInParent<Animator>(); if (da != null) ans.Add(da); }
                 foreach (var a in ans) { a.Rebind(); a.Update(0); }
@@ -339,16 +339,47 @@ namespace SpaceHotel
                         if (Quaternion.Angle(q0[j], dt[j].localRotation) < 10) continue;
                         float gap = Mathf.Abs(cy - fy[j]); if (gap < .7f) continue;
                         string k = Floor(fy[j] + .1f);
-                        if (!bad.TryGetValue(k, out var o)) bad[k] = o = new DoorBad { t = t, p = dt[j].position };
+                        if (!bad.TryGetValue(k, out var o)) bad[k] = o = new DoorBad { t = t, p = dt[j].position, more = CurveCheck(ct, dt[j], car, doors[dtIdx[j]], (t + .5f) % len) };
                         o.n++; o.gap = Mathf.Max(o.gap, gap);
                     }
                 }
-                foreach (var kv in bad) Add("⑥カゴ無しで開く扉", kv.Value.p, 0, grp + "(Unity)", $"{kv.Key} の扉が開いている時にカゴが最大 {kv.Value.gap:0.0} m 離れている(0.5 秒おきに {kv.Value.n} 回、最初 {kv.Value.t:0.0} 秒)");
+                foreach (var kv in bad) Add("⑥カゴ無しで開く扉", kv.Value.p, 0, grp + "(Unity)", $"{kv.Key} の扉が開いている時にカゴが最大 {kv.Value.gap:0.0} m 離れている(0.5 秒おきに {kv.Value.n} 回、最初 {kv.Value.t:0.0} 秒){kv.Value.more}");
                 DoorNote += $"{grp}: カゴの高さ {carMin:0.0}〜{carMax:0.0} m・扉 {dt.Count}・Animator {ans.Count} / ";
             }
             for (int i = 0; i < all.Length; i++) { all[i].localPosition = keepP[i]; all[i].localRotation = keepR[i]; all[i].localScale = keepS[i]; }
         }
         static string DoorNote = "";
+        // 2026-12-23 [2F〜7F] 指示 20261223070500223: 書き出し(scene.json)の動きでは扉とカゴはそろっている(0.25 秒おきに 0 件)。どこで食い違うかを、
+        //   最初に食い違ったこまで「Unity が組み立てた動きの曲線の値」と「書き出しの値(エルミート、to_unity.py と同じ)」と「その時の Animator の姿勢」の3つで出す
+        static float Herm(Ch c, float t)
+        {
+            if (c == null || c.t == null || c.t.Length == 0) return float.NaN; var T = c.t; var V = c.v; int n = T.Length;
+            if (t <= T[0]) return V[0]; if (t >= T[n - 1]) return V[n - 1];
+            int i = Array.BinarySearch(T, t); if (i < 0) i = ~i - 1; float h = T[i + 1] - T[i], u = (t - T[i]) / h, u2 = u * u, u3 = u2 * u;
+            float s0 = c.s != null && c.s.Length == n ? c.s[i] : 0, s1 = c.s != null && c.s.Length == n ? c.s[i + 1] : 0;
+            return (2 * u3 - 3 * u2 + 1) * V[i] + (u3 - 2 * u2 + u) * h * s0 + (-2 * u3 + 3 * u2) * V[i + 1] + (u3 - u2) * h * s1;
+        }
+        static string CurveCheck(Transform car, Transform door, int ci, int di, float tc)
+        {
+            try
+            {
+                var an = door.GetComponentInParent<Animator>(); if (an == null) return " / 曲線: Animator 無し";
+                var sb = new StringBuilder($" / 時刻 {tc:0.0} 秒の比べ:");
+                foreach (var e in new[] { new { tr = door, i = di, ch = 4, p = "m_LocalRotation.y", nm = "扉の向き y" }, new { tr = car, i = ci, ch = 1, p = "m_LocalPosition.y", nm = "カゴの高さ" } })
+                {
+                    string path = AnimationUtility.CalculateTransformPath(e.tr, an.transform); var vals = new List<string>();
+                    foreach (var clip in an.runtimeAnimatorController.animationClips)
+                    {
+                        var cv = AnimationUtility.GetEditorCurve(clip, EditorCurveBinding.FloatCurve(path, typeof(Transform), e.p));
+                        if (cv != null) vals.Add($"{clip.name} {cv.Evaluate(tc):0.000}(キー {cv.length})");
+                    }
+                    var ch = S.anim[e.i].ch[e.ch];
+                    sb.Append($" {e.nm}: 曲線 {(vals.Count > 0 ? string.Join("・", vals) : "無し")}・書き出し {Herm(ch, tc):0.000}(キー {ch.t.Length})・姿勢 {(e.ch == 4 ? e.tr.localRotation.y : e.tr.localPosition.y):0.000}");
+                }
+                return sb.ToString();
+            }
+            catch (Exception x) { return " / 曲線: " + x.Message; }
+        }
 
         // ⑦ 出てくる所とエレベーターの行き先から歩ける所を広げ、宇宙へ落ちる所
         static float FloorY(float y) { float f = FL[0]; foreach (var v in FL) if (y >= v - .5f) f = v; return f; }
