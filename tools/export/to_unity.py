@@ -230,6 +230,10 @@ if os.path.exists(AP):
             for i in di: draws[i]['an'] = len(anims); draws[i]['M'] = e16(I4)   # 形は動く物そのものの場所(並べた1匹の行列 = 動く物)
             anims.append(dict(par=-1, bp=[S[0][3], S[1][3], S[2][3]], bq=quat(Uq), bs=sg, cq=quat(Vt), len=pp['p']*e['dt'], grp=g, nid=-1, ch=ch, sk=1, p0=p0)); nm += 1
         print(f'並べた形を動かす: {g} {nm} 匹')
+    # 2026-12-23 [2F〜7F] 指示 20261223070500223「死んだ魚」: 見本で動くのに名前が無く(grp other)、Unity で止めたまま置く並べた形があれば書き出しを止める
+    #   (3F〜6F の丸い水槽の小魚 256 匹が other のまま止まって置かれていた。動く並べた形は export.js の lab で名前を付けるか、上の aqf の決まりに入れる)
+    still = [f"{e['grp']}:{e['n']}個(周期あり {sum(1 for x in e['per'] if x['p'] > 0)})" for e in A['inst'] if (e['grp'] == 'other' and not (e['n'] <= 64 and all(x['p'] > 0 for x in e['per']))) or (e['grp'] in ON and any(x['p'] <= 0 for x in e['per']))]
+    if still: sys.exit('動くのに Unity で止めたまま置く並べた形がある: ' + ' '.join(still) + '(export.js の lab で名前を付けて ON に入れる)')
     # ---- 2026-12-15 [色] 指示 20261215121400073「流れ星はどこ行った」: 流れ星(script.js 1266〜1279 行)。export.js ⑥ の記録(頂点4つ・濃さ、30 コマ/秒、120 秒)から、
     #   1×1 の板の 位置(真ん中)・向き(長さの向き x・幅の向き y)・大きさ(長さ・幅) と 濃さ にする。出ていない間は濃さ 0(位置・向きの間はつながっても見えない)
     MT = A.get('meteor')

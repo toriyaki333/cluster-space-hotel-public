@@ -99,6 +99,18 @@ shutil.copy(os.path.join(R, 'tools/export/model_front.js'), '/tmp/sh/site/model_
 shutil.copy(os.path.join(R, 'tools/export/tables.js'), '/tmp/sh/site/tables.js')   # 2026-12-21 指示 20261221120300170: 机と、席が机のほうを向いているかの確かめ
 shutil.copytree(os.path.join(R, 'tools/fonts'), '/tmp/sh/site/fonts', dirs_exist_ok=True)
 shutil.copytree(os.path.join(R, 'docs/models/modern_arm_chair_01/original'), '/tmp/sh/site/models/modern_arm_chair_01', dirs_exist_ok=True)
+# 2026-12-23 [2F〜7F] 指示 20261223070500223「死んだ魚？がある 3階に 他にもいるかも」: 3F〜6F の丸い水槽の小魚(AQF、script.js 1099〜1108 行、4 匹 × 64 水槽 = 256 匹)は、
+#   ①水槽の真ん中 q.c を建物を広げる前の座標のまま使い(InstancedMesh なので広げる処理が動かさない)、広げた水槽(半径 23.6 m)より 5.4 m 内側(18.2 m)の宙を泳いでいた。
+#   ②泳ぐ速さと振れの比(.73・1.31)が1周(200π 秒)で元に戻らず、書き出しが周期を見つけられずに 256 匹のうち 161 匹(尾は 238 匹)を止めたまま置いていた。
+#   直し: 水槽の真ん中は横を HK 倍(泳ぐ幅は大きさを保つ)。速さは .04 刻み・振れの比は .75・1.25 にして 200π 秒で必ず元に戻す(rnd() を呼ぶ数は前と同じ)。
+#   書き出しが小魚と分かるように window.__AQF に置く(export.js が aqf と名を付け、Unity で動かす)
+for o, n in [("sp:rr(.3,.55)*(rnd()<.5?1:-1),y0:", "sp:Math.round(rr(.3,.55)/.04)*.04*(rnd()<.5?1:-1),y0:"),
+             ("ly=f.y0+Math.sin(u*.73+f.p2)*.12,lz=Math.sin(u*1.31+f.p3)*.13;", "ly=f.y0+Math.sin(u*.75+f.p2)*.12,lz=Math.sin(u*1.25+f.p3)*.13;"),
+             ("vz=Math.cos(u*1.31+f.p3)*.13*1.31*f.sp,vy=Math.cos(u*.73+f.p2)*.12*.73*f.sp;", "vz=Math.cos(u*1.25+f.p3)*.13*1.25*f.sp,vy=Math.cos(u*.75+f.p2)*.12*.75*f.sp;"),
+             ("o.position.set(f.q.c.x+Math.cos(ry)*lx+Math.sin(ry)*lz,f.q.c.y+ly,f.q.c.z-Math.sin(ry)*lx+Math.cos(ry)*lz);", "o.position.set(f.q.c.x*HK+Math.cos(ry)*lx+Math.sin(ry)*lz,f.q.c.y+ly,f.q.c.z*HK-Math.sin(ry)*lx+Math.cos(ry)*lz);"),
+             ("body.setColorAt(i,c);tail.setColorAt(i,c)});scene.add(body,tail);", "body.setColorAt(i,c);tail.setColorAt(i,c)});scene.add(body,tail);window.__AQF={body,tail};")]:
+    assert s.count(o) == 1, o
+    s = s.replace(o, n)
 open('/tmp/sh/site/script.js', 'w').write(s)
 h = z.read('SpaceHotel_handoff/preview/index.html').decode()
 i = h.find('<script type="module">'); j = h.find('</script>', i)
