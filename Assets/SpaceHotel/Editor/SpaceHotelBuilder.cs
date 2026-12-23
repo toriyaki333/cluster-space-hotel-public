@@ -326,7 +326,10 @@ namespace SpaceHotel
                 var cl = clips[kv.Key];
                 for (int j = 0; j < cl.Count; j++)
                 {
-                    cl[j].EnsureQuaternionContinuity();
+                    // 2026-12-23 [2F〜7F] 指示 20261223070500223「カゴが来てないのに扉が開いてる」(総点検 r5 の tsv 590〜593 行): 書き出しの動きでは扉とカゴはそろっているのに、
+                    //   Unity の組み立てでだけ 1F・3F(lift0)・2F・7F(lift1)の扉がカゴの無い時に開く。四元数の向きそろえは to_unity.py の hchannels が済ませていて、
+                    //   ここの EnsureQuaternionContinuity は傾きつきのキー(エルミート)を変える見当。エレベーターでは呼ばない(総点検の扉の行に曲線と書き出しの値を出して確かめる)
+                    if (!kv.Key.StartsWith("lift")) cl[j].EnsureQuaternionContinuity();
                     AssetDatabase.CreateAsset(cl[j], $"{BUILT}/Anim/{cl[j].name}.anim");
                     AnimatorStateMachine sm;
                     if (j == 0) sm = ctrl.layers[0].stateMachine;
