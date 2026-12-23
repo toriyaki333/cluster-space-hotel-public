@@ -394,13 +394,34 @@ namespace SpaceHotel
             foreach (var kv in outs)
             {
                 Vector3 a = inner[kv.Key], b = kv.Value, m = (a + b) * .5f + Vector3.up; var near = new Bounds(m, new Vector3(2.5f, 2.5f, 2.5f));
-                var ns = box.Where(x => x.b.Intersects(near) && x.b.size.magnitude < 60).OrderBy(x => (x.b.center - m).sqrMagnitude).Take(3).Select(x => $"{Nm(x)}{(x.col ? "当たり判定あり" : "当たり判定なし")}").ToList();
+                // 越えた線(内側 → 外側)の上に頂点の輪がかかる形を探す(外周の壁・ガラスは建物を囲む1つの大きな形なので、箱の大きさでは外さない。r6 は 60 m で外して「近くの形: 無し」と出した)
+                float ra = (float)Math.Sqrt(a.x * a.x + a.z * a.z), rb = (float)Math.Sqrt(b.x * b.x + b.z * b.z), ylo = a.y, yhi = a.y + 2f;
+                var ns = box.Where(x => x.b.Intersects(near) || (x.b.min.y <= yhi && x.b.max.y >= ylo && x.b.size.magnitude < 300 && BoxRing(x.b, Mathf.Min(ra, rb) - .2f, Mathf.Max(ra, rb) + .2f) && RingCross(x.i, Mathf.Min(ra, rb) - .2f, Mathf.Max(ra, rb) + .2f, ylo, yhi)))
+                    .OrderBy(x => x.col ? 1 : 0).ThenBy(x => Mathf.Min(x.b.size.x, x.b.size.z)).Take(3).Select(x => $"{Nm(x)}{(x.col ? "当たり判定あり" : "当たり判定なし")}").ToList();
                 var cs = Physics.OverlapSphere(m, 2f, ~0, QueryTriggerInteraction.Ignore).Select(c => c.name).Distinct().Take(3).ToList();
                 Add("⑦外へ出られる所", b, 0, "歩ける所の端", $"内側 ({a.x:0},{a.z:0}) → 外側 ({b.x:0},{b.z:0}) の先 80 m 下まで何も無い・近くの形: {(ns.Count > 0 ? string.Join("・", ns) : "無し")}・近くの当たり判定: {(cs.Count > 0 ? string.Join("・", cs) : "無し")}");
             }
             Exit = $"歩ける所を広げた升目 {done.Count}(1 m、{steps} 回)・出発 {seeds.Count} か所";
         }
         static string Exit = "";
+        // 箱の中心からの距離の幅(xz)が r0〜r1 にかかるか(頂点を見る前のふるい)
+        static bool BoxRing(Bounds b, float r0, float r1)
+        {
+            float cx = Mathf.Max(b.min.x, Mathf.Min(0, b.max.x)), cz = Mathf.Max(b.min.z, Mathf.Min(0, b.max.z));
+            float rmin = (float)Math.Sqrt(cx * cx + cz * cz), mx = Mathf.Max(Math.Abs(b.min.x), Math.Abs(b.max.x)), mz = Mathf.Max(Math.Abs(b.min.z), Math.Abs(b.max.z));
+            return rmin <= r1 && (float)Math.Sqrt(mx * mx + mz * mz) >= r0;
+        }
+        // 形の頂点に、中心からの距離が r0〜r1・高さ y0〜y1 の物があるか(外周の壁・ガラスが越えた線にかかるか)
+        static bool RingCross(int i, float r0, float r1, float y0, float y1)
+        {
+            var d = S.draws[i]; var g = S.geos[d.g]; int step = Mathf.Max(1, g.vn / 4000);
+            for (int v = 0; v < g.vn; v += step)
+            {
+                var p = W(d.M, F(g.pos, v * 3), F(g.pos, v * 3 + 1), F(g.pos, v * 3 + 2)); float r = (float)Math.Sqrt(p.x * p.x + p.z * p.z);
+                if (r >= r0 && r <= r1 && p.y >= y0 - 3 && p.y <= y1 + 3) return true;
+            }
+            return false;
+        }
 
         static void Write(StringBuilder tm)
         {
