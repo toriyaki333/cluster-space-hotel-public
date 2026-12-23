@@ -77,7 +77,7 @@ namespace SpaceHotel
             Faces(); lap("④ 面");
             Motion(root); lap("⑤ 動き");
             Doors(); DoorsUnity(root); lap("⑥ 扉");
-            Exits(root); lap("⑦ 外へ出られる所");
+            Exits(root, box); lap("⑦ 外へ出られる所");
             Write(tm);
         }
 
@@ -251,6 +251,15 @@ namespace SpaceHotel
                 foreach (var a in ans) a.Update(1.7f);
                 for (int j = 0; j < tr.Count; j++) mv[j] = Mathf.Max(mv[j], (tr[j].position - p0[j]).magnitude + Quaternion.Angle(r0[j], tr[j].rotation) * .01f);
             }
+            // 2026-12-23 本人「3F に死んだ魚(他階も)」: 動いていても、床のすぐ上(0.6 m 以内)か壁・床の当たり判定の中にいる生き物を数える(水槽の外へ出た・床に落ちた魚の見当)
+            var lifeG = new HashSet<string> { "fish", "jelly", "aqf", "whale", "manta" };
+            for (int j = 0; j < tr.Count; j++)
+            {
+                var n = S.anim[idx[j]]; if (!lifeG.Contains(n.grp)) continue; var q = tr[j].position;
+                bool inside = Physics.CheckSphere(q, .05f, ~0, QueryTriggerInteraction.Ignore);
+                bool low = Physics.Raycast(q + Vector3.up * .05f, Vector3.down, out var fh, .65f, ~0, QueryTriggerInteraction.Ignore) && fh.normal.y > .7f;
+                if (inside || low) Add("⑤床・壁にいる生き物", q, 0, $"{n.grp}(動き#{idx[j]}・{tr[j].name})", inside ? "当たり判定(壁・床・家具)の中にいる" : $"床の上 {fh.distance - .05f:0.00} m にいる(水槽の外の見当)", n.grp + "_" + Floor(q.y));
+            }
             int moved = mv.Count(v => v >= .001f);
             if (tr.Count > 0 && moved == 0) Add("⑤止まった動き", Vector3.zero, 0, "調べ方", "Unity で動きを進めても1つも動かなかった(この調べ方が効いていない見当)");
             else for (int j = 0; j < tr.Count; j++) if (mv[j] < .001f) { var n = S.anim[idx[j]]; Add("⑤止まった動き", tr[j].position, 0, $"{n.grp}(動き#{idx[j]}・{tr[j].name})", "見本では動くのに、Unity で動きを 6.8 秒進めても動かない", n.grp); }
@@ -343,7 +352,7 @@ namespace SpaceHotel
 
         // ⑦ 出てくる所とエレベーターの行き先から歩ける所を広げ、宇宙へ落ちる所
         static float FloorY(float y) { float f = FL[0]; foreach (var v in FL) if (y >= v - .5f) f = v; return f; }
-        static void Exits(GameObject root)
+        static void Exits(GameObject root, List<DB> box)
         {
             const float C = 1f, R = 70f; int G = Mathf.CeilToInt(R / C);
             var seeds = new List<Vector3> { new Vector3(0, .1f, 29 * 1.3f) };
@@ -363,7 +372,7 @@ namespace SpaceHotel
                 int x = Mathf.RoundToInt(s.x / C), z = Mathf.RoundToInt(s.z / C);
                 if (!float.IsNaN(ground(x, z, f)) && done.Add(key(x, z, f))) q.Enqueue(new[] { x, z, f });
             }
-            var outs = new Dictionary<string, Vector3>(); int[] dx = { 1, -1, 0, 0 }, dz = { 0, 0, 1, -1 }; int steps = 0;
+            var outs = new Dictionary<string, Vector3>(); var inner = new Dictionary<string, Vector3>(); int[] dx = { 1, -1, 0, 0 }, dz = { 0, 0, 1, -1 }; int steps = 0;
             while (q.Count > 0 && steps < 400000)
             {
                 var cur = q.Dequeue(); int x = cur[0], z = cur[1], f = cur[2]; steps++; float y = ground(x, z, f);
@@ -377,17 +386,25 @@ namespace SpaceHotel
                     if (!float.IsNaN(ny) && Mathf.Abs(ny - y) < .6f) { if (done.Add(key(nx, nz, f))) q.Enqueue(new[] { nx, nz, f }); continue; }
                     if (Physics.Raycast(b + Vector3.up * .5f, Vector3.down, 80f, ~0, QueryTriggerInteraction.Ignore)) continue;   // 下の階へ落ちるだけ(吹き抜け)は数えない
                     string k = $"{Floor(y)}_{Mathf.RoundToInt(nx * C / 3)}_{Mathf.RoundToInt(nz * C / 3)}";   // 3 m ごとに 1 行
-                    if (!outs.ContainsKey(k)) outs[k] = b;
+                    if (!outs.ContainsKey(k)) { outs[k] = b; inner[k] = a; }
                 }
             }
-            foreach (var kv in outs) Add("⑦外へ出られる所", kv.Value, 0, "歩ける所の端", "この先 80 m 下まで何も無い(宇宙へ落ちる)");
+            // 2026-12-23 指示 20261223091300232(コーディネーター: 外周の窓に当たり判定を付けても r4 で 157 のまま): 越えた所(内側の最後の升目 → 外側の最初の升目)と、
+            //   その間 2 m に箱がかかる形の名前(当たり判定の有無)を出す。直す物は、ここに出た形の当たり判定か、外側に足す見えない壁
+            foreach (var kv in outs)
+            {
+                Vector3 a = inner[kv.Key], b = kv.Value, m = (a + b) * .5f + Vector3.up; var near = new Bounds(m, new Vector3(2.5f, 2.5f, 2.5f));
+                var ns = box.Where(x => x.b.Intersects(near) && x.b.size.magnitude < 60).OrderBy(x => (x.b.center - m).sqrMagnitude).Take(3).Select(x => $"{Nm(x)}{(x.col ? "当たり判定あり" : "当たり判定なし")}").ToList();
+                var cs = Physics.OverlapSphere(m, 2f, ~0, QueryTriggerInteraction.Ignore).Select(c => c.name).Distinct().Take(3).ToList();
+                Add("⑦外へ出られる所", b, 0, "歩ける所の端", $"内側 ({a.x:0},{a.z:0}) → 外側 ({b.x:0},{b.z:0}) の先 80 m 下まで何も無い・近くの形: {(ns.Count > 0 ? string.Join("・", ns) : "無し")}・近くの当たり判定: {(cs.Count > 0 ? string.Join("・", cs) : "無し")}");
+            }
             Exit = $"歩ける所を広げた升目 {done.Count}(1 m、{steps} 回)・出発 {seeds.Count} か所";
         }
         static string Exit = "";
 
         static void Write(StringBuilder tm)
         {
-            var kinds = new[] { "①当たり判定なし", "②めり込み", "③浮いている", "④裏返った面", "④抜けた面", "⑤止まった動き", "⑥カゴ無しで開く扉", "⑦外へ出られる所" };
+            var kinds = new[] { "①当たり判定なし", "②めり込み", "③浮いている", "④裏返った面", "④抜けた面", "⑤止まった動き", "⑤床・壁にいる生き物", "⑥カゴ無しで開く扉", "⑦外へ出られる所" };
             // 同じ種類・同じ階・同じ形の元(星・照明など同じ形のくり返し)は1行にまとめ、数と場所3つを書く(r2 は 4091 行のうち 2043 行が 7F の同じ形)
             var merged = new List<Row>();
             foreach (var g in Rows.GroupBy(r => r.grp == "" ? Guid.NewGuid().ToString() : r.kind + "|" + r.floor + "|" + r.grp))
