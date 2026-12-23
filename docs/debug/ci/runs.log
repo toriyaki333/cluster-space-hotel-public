@@ -177,3 +177,4 @@
 2026-12-23 08:13(JST) r13 979a6e7 版? 結果=ok  全体=390秒 Docker=73秒 Unity=83.1秒 画=0枚 → docs/debug/ci/2026-12-23-979a6e7-r13
 2026-12-23 08:20(JST) cluster-check windows r90 0fe9e95 結果=ok  → docs/debug/ci/2026-12-23-0fe9e95-cluster-windows-r90
 2026-12-23 09:06(JST) cluster-check android r91 d25eaf6 結果=ok  → docs/debug/ci/2026-12-23-d25eaf6-cluster-android-r91
+2026-12-23 14:03(JST) cluster-check windows r92 1df7aa5 結果=ok  → docs/debug/ci/2026-12-23-1df7aa5-cluster-windows-r92
