@@ -66,7 +66,8 @@ t0=$(date +%s.%N)
 echo "1. run.sh の守り"
 chk "UNITY_PROJECT が無ければ起こさない" '[ "$(runsh "")" != 0 ] && [ "$(starts)" = 0 ]'
 
-FAKE_MODE=hang "$FAKE" -batchmode -projectPath "$P" >/dev/null 2>&1 & sleep .5
+# 2026-12-23 [2F〜7F]: 0.5 秒待つだけだと、重い時に偽の Unity が出る前・start を書く前に次へ進み、この行が時々落ちた(push.sh が3回止まった)。両方そろうまで最大 5 秒待つ
+FAKE_MODE=hang "$FAKE" -batchmode -projectPath "$P" >/dev/null 2>&1 & for i in $(seq 50); do pgrep -f -- "-projectPath $P" >/dev/null 2>&1 && grep -q "^start" "$FAKE_LOG" && break; sleep .1; done   # 偽の Unity が自分の start を記録に書いてから記録を空にする(書く前に空にすると starts が 1 になる)
 : > "$FAKE_LOG"
 chk "同じプロジェクトの Unity が残っていれば起こさない" '[ "$(runsh)" != 0 ] && [ "$(starts)" = 0 ] && grep -q "残っています" "$W/out.txt"'
 cleanup

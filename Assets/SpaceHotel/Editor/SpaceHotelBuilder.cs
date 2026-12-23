@@ -721,11 +721,20 @@ namespace SpaceHotel
                 var g = S.geos[d.g]; var M = ToM(d.M); bool keep = M.determinant < 0; int b0 = c.Key.Count;
                 for (int i = 0; i < g.vn; i++) c.Key.Add(Fz(M.MultiplyPoint3x4(new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2)))));
                 int start = d.s, count = g.idx >= 0 ? (d.c < 0 ? g.inum - start : Math.Min(d.c, g.inum - start)) : (d.c < 0 ? g.vn - start : Math.Min(d.c, g.vn - start));
-                for (int t = 0; t + 2 < count; t += 3)
-                {   // z を反転すると面の向きが逆になるので、並びを入れ替えて元の向きに戻す(AddMesh と同じ)
-                    int a = Ix(g, start + t), e1 = Ix(g, start + t + 1), e2 = Ix(g, start + t + 2);
-                    if (keep) { c.Value.Add(b0 + a); c.Value.Add(b0 + e1); c.Value.Add(b0 + e2); } else { c.Value.Add(b0 + a); c.Value.Add(b0 + e2); c.Value.Add(b0 + e1); }
-                    tri++;
+                // 2026-12-23 総点検 r7(docs/debug/inspect/2026-12-23-34f28cb-r7/inspect_all.tsv#L598): 外周の壁(形#4021)・縦ガラス(形#4022)は両面の材質で、
+                //   当たり判定の形は片面だけ(表の向き)にしていた。Unity の当たり判定の問い合わせは裏の面を通り抜ける(Physics.queriesHitBackfaces の既定は false)ので、
+                //   建物の中から外へ出られた(⑦ 157)。見本の面の向き(0=表・1=裏・2=両面)どおりに、裏・両面の物は裏返した面も入れる(AddMesh の写しと同じ)
+                var mm = MatOf(d); int sd = mm == null ? 0 : mm.side;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    bool back = pass == 1; if ((sd == 0 && back) || (sd == 1 && !back)) continue;
+                    bool kk = keep ^ back;
+                    for (int t = 0; t + 2 < count; t += 3)
+                    {   // z を反転すると面の向きが逆になるので、並びを入れ替えて元の向きに戻す(AddMesh と同じ)
+                        int a = Ix(g, start + t), e1 = Ix(g, start + t + 1), e2 = Ix(g, start + t + 2);
+                        if (kk) { c.Value.Add(b0 + a); c.Value.Add(b0 + e1); c.Value.Add(b0 + e2); } else { c.Value.Add(b0 + a); c.Value.Add(b0 + e2); c.Value.Add(b0 + e1); }
+                        tri++;
+                    }
                 }
             }
             int nm = 0;
