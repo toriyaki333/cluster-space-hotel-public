@@ -41,7 +41,7 @@ namespace UnityEngine {
  public partial struct Keyframe{ public Keyframe(float t,float v,float i,float o){} }
  public partial class AnimationClip{ public string name; public float length; public void EnsureQuaternionContinuity(){} public void SampleAnimation(GameObject g,float t){} }
  public enum AnimatorCullingMode{AlwaysAnimate,CullUpdateTransforms,CullCompletely}
- public partial class Animator{ public AnimatorCullingMode cullingMode; }
+ public partial class Animator{ public AnimatorCullingMode cullingMode; public void Rebind(){} public void Update(float dt){} }
  public partial class RuntimeAnimatorController{ public AnimationClip[] animationClips; }
  public partial class Transform{ public void LookAt(Vector3 p){} }
 }

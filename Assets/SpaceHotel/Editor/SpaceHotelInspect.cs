@@ -43,10 +43,10 @@ namespace SpaceHotel
         static float F(int ofs, int i) => BitConverter.ToSingle(BIN, ofs + 4 * i);
         static int I(int ofs, int i) => (int)BitConverter.ToUInt32(BIN, ofs + 4 * i);
 
-        class Row { public string kind, floor, name, note; public Vector3 p; public float size; }
+        class Row { public string kind, floor, name, note, grp = ""; public Vector3 p; public float size; public int n = 1; public string more = ""; }
         static readonly List<Row> Rows = new List<Row>();
         static string Floor(float y) { int f = 0; for (int i = 0; i < FL.Length; i++) if (y >= FL[i] - .5f) f = i; return (f + 1) + "F"; }
-        static void Add(string kind, Vector3 p, float size, string name, string note) => Rows.Add(new Row { kind = kind, floor = Floor(p.y), p = p, size = size, name = name, note = note });
+        static void Add(string kind, Vector3 p, float size, string name, string note, string grp = "") => Rows.Add(new Row { grp = grp, kind = kind, floor = Floor(p.y), p = p, size = size, name = name, note = note });
 
         public static void RunCi()
         {
@@ -76,7 +76,7 @@ namespace SpaceHotel
             Collidable(box); Embedded(box); Floating(box); lap("① 当たり判定 ② めり込み ③ 浮き");
             Faces(); lap("④ 面");
             Motion(root); lap("⑤ 動き");
-            Doors(); lap("⑥ 扉");
+            Doors(); DoorsUnity(root); lap("⑥ 扉");
             Exits(root); lap("⑦ 外へ出られる所");
             Write(tm);
         }
@@ -113,7 +113,8 @@ namespace SpaceHotel
             }
             return L;
         }
-        static string Nm(DB x) => $"形#{x.i}({x.kind}{(x.opaque ? "" : "・半透明")})";
+        static string Nm(DB x) => $"形#{x.i}(形の元#{S.draws[x.i].g}・{x.kind}{(x.opaque ? "" : "・半透明")})";
+        static string Gk(DB x) => "g" + S.draws[x.i].g;
 
         // ① 人が触れる大きさ・高さの形で、当たり判定が付かない物
         static void Collidable(List<DB> L)
@@ -121,12 +122,13 @@ namespace SpaceHotel
             foreach (var x in L)
             {
                 if (x.col || x.mov) continue;
+                if (x.kind == "basic" && !x.opaque) continue;   // 2026-12-23 r2: 光の筋・輪など、触れる物でない半透明の光る形(r2 で 82 件)
                 var b = x.b; float fy = FloorY(b.min.y), rel = b.min.y - fy, h = b.size.y, wmax = Mathf.Max(b.size.x, b.size.z);
                 if (rel < -.3f || rel > 1.6f || h < .4f || wmax < .4f || b.size.magnitude > 15) continue;
                 // その場所にほかの当たり判定(見えない壁・家具の形)があれば触れても止まるので数えない
                 var c = b.center; var e = b.extents * .8f; e.y = Mathf.Max(.05f, e.y * .8f);
                 if (Physics.CheckBox(c, e, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;
-                Add("①当たり判定なし", c, b.size.magnitude, Nm(x), $"高さ {h:0.0} m・横 {wmax:0.0} m・床から {rel:0.0} m");
+                Add("①当たり判定なし", c, b.size.magnitude, Nm(x), $"高さ {h:0.0} m・横 {wmax:0.0} m・床から {rel:0.0} m", Gk(x));
             }
         }
 
@@ -136,10 +138,11 @@ namespace SpaceHotel
             foreach (var x in L)
             {
                 if (x.col || x.mov || x.b.size.magnitude > 3 || x.b.size.magnitude < .05f) continue;
+                if (!x.opaque || Mathf.Min(x.b.size.x, Mathf.Min(x.b.size.y, x.b.size.z)) < .03f) continue;   // 2026-12-23 r2: 床に貼った薄い模様・半透明の光(Floor_Mirror と重なる 2043 件など)は外す
                 var e = Vector3.Max(x.b.extents * .6f, Vector3.one * .01f);
                 var hits = Physics.OverlapBox(x.b.center, e, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
                 if (hits.Length == 0) continue;
-                Add("②めり込み", x.b.center, x.b.size.magnitude, Nm(x), "真ん中を通る当たり判定: " + string.Join("・", hits.Take(2).Select(h => h.name)));
+                Add("②めり込み", x.b.center, x.b.size.magnitude, Nm(x), "真ん中を通る当たり判定: " + string.Join("・", hits.Take(2).Select(h => h.name)), Gk(x));
             }
         }
 
@@ -159,6 +162,7 @@ namespace SpaceHotel
             foreach (var x in L)
             {
                 float s = x.b.size.magnitude; if (x.mov || s < .1f || s > 6) continue;
+                if (!x.opaque || x.b.min.y - FloorY(x.b.min.y) > 2.2f) continue;   // 2026-12-23 r2: 天井の飾り・半透明の光は外す(人が見て浮いていると分かる高さだけ)
                 var bx = x.b; bx.Expand(.06f); bool touch = false;
                 int[] lo = Cell(bx.min, C), hi = Cell(bx.max, C);
                 for (int a = lo[0]; a <= hi[0] && !touch; a++) for (int b = lo[1]; b <= hi[1] && !touch; b++) for (int c = lo[2]; c <= hi[2] && !touch; c++)
@@ -166,7 +170,7 @@ namespace SpaceHotel
                 if (touch) continue;
                 if (!x.col && Physics.CheckBox(bx.center, bx.extents, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;   // 当たり判定の無い物は、壁・床の当たり判定に触れていれば数えない
                 float gap = Physics.Raycast(new Vector3(bx.center.x, bx.min.y, bx.center.z), Vector3.down, out var hit, 80f) ? hit.distance : 80f;
-                Add("③浮いている", x.b.center, s, Nm(x), $"下の床まで {gap:0.00} m・どの形にも触れていない");
+                Add("③浮いている", x.b.center, s, Nm(x), $"下の床まで {gap:0.00} m・どの形にも触れていない", Gk(x));
             }
         }
 
@@ -214,35 +218,44 @@ namespace SpaceHotel
         static Vector3 P(Geo g, int v) => new Vector3(F(g.pos, v * 3), F(g.pos, v * 3 + 1), F(g.pos, v * 3 + 2));
         static Vector3 N(Geo g, int v) => new Vector3(F(g.nor, v * 3), F(g.nor, v * 3 + 1), F(g.nor, v * 3 + 2));
 
-        // ⑤ Animator の動きを時刻 0・1/3・2/3 にして、下の形が動かない物。見本のデータで動きの無い生き物
+        // ⑤ Unity で動きを本当に進めて(Animator.Rebind → Animator.Update、cluster で動く時と同じく全部の層を回す)、
+        //   見本のデータでは動く物(a{番号}_{群れ} の Transform)が Unity では動かない所を数える。
+        //   2026-12-23 r2: 初めは動きの1本目(層 0)を時刻で置くだけで、層 1 から下の魚を見ておらず、本人が見た「死んだ魚」を 0 件と数えた
+        static string MotionNote = "";
+        static Dictionary<string, Transform> ByName(GameObject root)
+        {
+            var d = new Dictionary<string, Transform>();
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (!d.ContainsKey(t.name)) d[t.name] = t;
+            return d;
+        }
         static void Motion(GameObject root)
         {
+            if (S.anim == null) return;
             var all = root.GetComponentsInChildren<Transform>(true);
             var keepP = Array.ConvertAll(all, x => x.localPosition); var keepR = Array.ConvertAll(all, x => x.localRotation); var keepS = Array.ConvertAll(all, x => x.localScale);
-            foreach (var a in root.GetComponentsInChildren<Animator>(true))
-            {
-                var clips = a.runtimeAnimatorController != null ? a.runtimeAnimatorController.animationClips : null;
-                if (clips == null || clips.Length == 0) { Add("⑤止まった動き", a.transform.position, 0, a.name, "動きの割り当てが無い"); continue; }
-                var ts = a.GetComponentsInChildren<Transform>(true); float len = Mathf.Max(.1f, clips[0].length), moved = 0;
-                clips[0].SampleAnimation(a.gameObject, 0); var p0 = Array.ConvertAll(ts, x => x.position); var r0 = Array.ConvertAll(ts, x => x.rotation);
-                foreach (var f in new[] { len / 3, len * 2 / 3 })
-                {
-                    clips[0].SampleAnimation(a.gameObject, f);
-                    for (int k = 0; k < ts.Length; k++) moved = Mathf.Max(moved, (ts[k].position - p0[k]).magnitude, Quaternion.Angle(r0[k], ts[k].rotation) * .01f);
-                }
-                if (moved < .001f) Add("⑤止まった動き", a.transform.position, 0, a.name, $"時刻 0・{len / 3:0.0}・{len * 2 / 3:0.0} 秒で下の形が動かない(周期 {len:0.0} 秒)");
-            }
-            for (int i = 0; i < all.Length; i++) { all[i].localPosition = keepP[i]; all[i].localRotation = keepR[i]; all[i].localScale = keepS[i]; }
-            if (S.anim == null) return;
-            var life = new HashSet<string> { "fish", "jelly", "aqf", "whale", "manta" };
+            var ans = root.GetComponentsInChildren<Animator>(true); var nm = ByName(root);
+            var idx = new List<int>(); var tr = new List<Transform>();
             for (int i = 0; i < S.anim.Length; i++)
             {
-                var n = S.anim[i]; if (n.grp == null || !life.Contains(n.grp) || Moves(n)) continue;
-                bool up = false; for (int q = n.par; q >= 0 && q < S.anim.Length; q = S.anim[q].par) if (Moves(S.anim[q])) { up = true; break; }
-                if (up) continue;
+                var n = S.anim[i]; if (!Moves(n)) continue;
+                nm.TryGetValue($"a{i}_{n.grp}", out var t);
                 var p = n.p0 != null && n.p0.Length >= 3 ? new Vector3(n.p0[0], n.p0[1], -n.p0[2]) : Vector3.zero;
-                Add("⑤止まった動き", p, 0, $"{n.grp}(動き#{i})", "見本の動きのデータに動きが無い");
+                if (t == null) { Add("⑤止まった動き", p, 0, $"{n.grp}(動き#{i})", "見本では動くのに Unity に形が無い", n.grp); continue; }
+                if (t.GetComponentInParent<Animator>() == null) { Add("⑤止まった動き", t.position, 0, $"{n.grp}(動き#{i})", "見本では動くのに Unity で動かす Animator が上に無い", n.grp); continue; }
+                idx.Add(i); tr.Add(t);
             }
+            foreach (var a in ans) { a.Rebind(); a.Update(0); }
+            var p0 = tr.Select(t => t.position).ToArray(); var r0 = tr.Select(t => t.rotation).ToArray(); var mv = new float[tr.Count];
+            for (int k = 0; k < 4; k++)
+            {
+                foreach (var a in ans) a.Update(1.7f);
+                for (int j = 0; j < tr.Count; j++) mv[j] = Mathf.Max(mv[j], (tr[j].position - p0[j]).magnitude + Quaternion.Angle(r0[j], tr[j].rotation) * .01f);
+            }
+            int moved = mv.Count(v => v >= .001f);
+            if (tr.Count > 0 && moved == 0) Add("⑤止まった動き", Vector3.zero, 0, "調べ方", "Unity で動きを進めても1つも動かなかった(この調べ方が効いていない見当)");
+            else for (int j = 0; j < tr.Count; j++) if (mv[j] < .001f) { var n = S.anim[idx[j]]; Add("⑤止まった動き", tr[j].position, 0, $"{n.grp}(動き#{idx[j]}・{tr[j].name})", "見本では動くのに、Unity で動きを 6.8 秒進めても動かない", n.grp); }
+            MotionNote = $"動く物 {idx.Count + Rows.Count(r => r.kind == "⑤止まった動き")}・Unity で動いた {moved}/{tr.Count}・Animator {ans.Length}";
+            for (int i = 0; i < all.Length; i++) { all[i].localPosition = keepP[i]; all[i].localRotation = keepR[i]; all[i].localScale = keepS[i]; }
         }
         static bool Moves(AnimNode n)
         {
@@ -287,6 +300,46 @@ namespace SpaceHotel
                 foreach (var kv in bad) Add("⑥カゴ無しで開く扉", kv.Value.p, 0, grp, $"{kv.Key} の扉が開いている時にカゴが最大 {kv.Value.gap:0.0} m 離れている(0.25 秒おきに {kv.Value.n} 回、最初 {kv.Value.t:0.0} 秒)");
             }
         }
+
+        // ⑥ の Unity 版: Unity で動きを進めて(0.5 秒おきに 1 周)、階の扉(a{番号}_lift*)が 10° 以上開いている時にカゴ(上下に動く a{番号}_lift*)がその階にいない所
+        //   2026-12-23 r2: 見本のデータだけで見て 0 件だった(本人は cluster で開いた扉を見た)。Unity の組み立て(カゴを骨でまとめる形など)で食い違う所を見る
+        static void DoorsUnity(GameObject root)
+        {
+            if (S.anim == null) return;
+            var nm = ByName(root); var all = root.GetComponentsInChildren<Transform>(true);
+            var keepP = Array.ConvertAll(all, x => x.localPosition); var keepR = Array.ConvertAll(all, x => x.localRotation); var keepS = Array.ConvertAll(all, x => x.localScale);
+            foreach (var grp in new[] { "lift0", "lift1" })
+            {
+                var ns = Enumerable.Range(0, S.anim.Length).Where(i => S.anim[i].grp == grp && S.anim[i].ch != null && S.anim[i].ch.Length >= 7).ToList();
+                if (ns.Count == 0) continue;
+                int car = ns.FirstOrDefault(i => S.anim[i].ch[1].v != null && S.anim[i].ch[1].v.Max() - S.anim[i].ch[1].v.Min() > 10);
+                nm.TryGetValue($"a{car}_{grp}", out var ct); if (ct == null) { Add("⑥カゴ無しで開く扉", Vector3.zero, 0, grp, "Unity にカゴが無い"); continue; }
+                var doors = ns.Where(i => i != car && S.anim[i].p0 != null && S.anim[i].p0.Length >= 7 && S.anim[i].p0[1] > 1 && Moves(S.anim[i])).ToList();
+                var dt = new List<Transform>(); foreach (var i in doors) { nm.TryGetValue($"a{i}_{grp}", out var t); if (t != null) dt.Add(t); }
+                var ans = new HashSet<Animator>(); var ca = ct.GetComponentInParent<Animator>(); if (ca != null) ans.Add(ca);
+                foreach (var t in dt) { var da = t.GetComponentInParent<Animator>(); if (da != null) ans.Add(da); }
+                foreach (var a in ans) { a.Rebind(); a.Update(0); }
+                var q0 = dt.Select(t => t.localRotation).ToArray(); var fy = dt.Select(t => t.position.y - 1.41f).ToArray();
+                var bad = new Dictionary<string, DoorBad>(); float len = Mathf.Max(1, S.anim[car].len), carMin = 1e9f, carMax = -1e9f;
+                for (float t = 0; t <= len; t += .5f)
+                {
+                    foreach (var a in ans) a.Update(.5f);
+                    float cy = ct.position.y; carMin = Mathf.Min(carMin, cy); carMax = Mathf.Max(carMax, cy);
+                    for (int j = 0; j < dt.Count; j++)
+                    {
+                        if (Quaternion.Angle(q0[j], dt[j].localRotation) < 10) continue;
+                        float gap = Mathf.Abs(cy - fy[j]); if (gap < .7f) continue;
+                        string k = Floor(fy[j] + .1f);
+                        if (!bad.TryGetValue(k, out var o)) bad[k] = o = new DoorBad { t = t, p = dt[j].position };
+                        o.n++; o.gap = Mathf.Max(o.gap, gap);
+                    }
+                }
+                foreach (var kv in bad) Add("⑥カゴ無しで開く扉", kv.Value.p, 0, grp + "(Unity)", $"{kv.Key} の扉が開いている時にカゴが最大 {kv.Value.gap:0.0} m 離れている(0.5 秒おきに {kv.Value.n} 回、最初 {kv.Value.t:0.0} 秒)");
+                DoorNote += $"{grp}: カゴの高さ {carMin:0.0}〜{carMax:0.0} m・扉 {dt.Count}・Animator {ans.Count} / ";
+            }
+            for (int i = 0; i < all.Length; i++) { all[i].localPosition = keepP[i]; all[i].localRotation = keepR[i]; all[i].localScale = keepS[i]; }
+        }
+        static string DoorNote = "";
 
         // ⑦ 出てくる所とエレベーターの行き先から歩ける所を広げ、宇宙へ落ちる所
         static float FloorY(float y) { float f = FL[0]; foreach (var v in FL) if (y >= v - .5f) f = v; return f; }
@@ -335,25 +388,33 @@ namespace SpaceHotel
         static void Write(StringBuilder tm)
         {
             var kinds = new[] { "①当たり判定なし", "②めり込み", "③浮いている", "④裏返った面", "④抜けた面", "⑤止まった動き", "⑥カゴ無しで開く扉", "⑦外へ出られる所" };
-            var order = Rows.OrderBy(r => Array.IndexOf(kinds, r.kind)).ThenBy(r => r.floor).ThenByDescending(r => r.size).ToList();
+            // 同じ種類・同じ階・同じ形の元(星・照明など同じ形のくり返し)は1行にまとめ、数と場所3つを書く(r2 は 4091 行のうち 2043 行が 7F の同じ形)
+            var merged = new List<Row>();
+            foreach (var g in Rows.GroupBy(r => r.grp == "" ? Guid.NewGuid().ToString() : r.kind + "|" + r.floor + "|" + r.grp))
+            {
+                var l = g.ToList(); var r0 = l[0]; r0.n = l.Count;
+                if (l.Count > 1) r0.more = "・同じ形 " + l.Count + " 個(ほか " + string.Join(" ", l.Skip(1).Take(3).Select(x => $"({x.p.x:0.0},{x.p.y:0.0},{x.p.z:0.0})")) + ")";
+                merged.Add(r0);
+            }
+            var order = merged.OrderBy(r => Array.IndexOf(kinds, r.kind)).ThenBy(r => r.floor).ThenByDescending(r => r.n).ThenByDescending(r => r.size).ToList();
             var all = new StringBuilder("種類\t階\tx\ty\tz\t差し渡し m\t形\t中身\n");
-            foreach (var r in order) all.AppendLine($"{r.kind}\t{r.floor}\t{r.p.x:0.0}\t{r.p.y:0.0}\t{r.p.z:0.0}\t{r.size:0.0}\t{r.name}\t{r.note}");
+            foreach (var r in order) all.AppendLine($"{r.kind}\t{r.floor}\t{r.p.x:0.0}\t{r.p.y:0.0}\t{r.p.z:0.0}\t{r.size:0.0}\t{r.name}\t{r.note}{r.more}");
             File.WriteAllText(Path.Combine(OutDir, "inspect_all.tsv"), all.ToString(), Encoding.UTF8);
             var floors = Enumerable.Range(1, 7).Select(i => i + "F").ToArray();
-            var L = new List<string> { $"宇宙ホテル 仕上げの総点検 {DateTime.Now:yyyy-MM-dd HH:mm}(全 {Rows.Count} 件、どれも見当。座標は Unity、行は inspect_all.tsv にも)", "",
+            var L = new List<string> { $"宇宙ホテル 仕上げの総点検 {DateTime.Now:yyyy-MM-dd HH:mm}(全 {merged.Count} 行・形 {Rows.Count} 個、どれも見当。座標は Unity、行は inspect_all.tsv にも)", "",
                 "| 種類 | " + string.Join(" | ", floors) + " | 計 |", "|---|" + string.Concat(floors.Select(_ => "---|")) + "---|" };
             foreach (var k in kinds)
             {
-                var rs = Rows.Where(r => r.kind == k).ToList();
-                L.Add($"| {k} | " + string.Join(" | ", floors.Select(f => rs.Count(r => r.floor == f).ToString())) + $" | {rs.Count} |");
+                var rs = merged.Where(r => r.kind == k).ToList();
+                L.Add($"| {k} | " + string.Join(" | ", floors.Select(f => rs.Count(r => r.floor == f).ToString())) + $" | {rs.Count}(形 {rs.Sum(r => r.n)}) |");
             }
             L.Add(""); L.Add("各種類の上から(全部は inspect_all.tsv、行の番号は tsv の行):");
             foreach (var k in kinds)
             {
                 foreach (var r in order.Where(r => r.kind == k).Take(4))
-                    L.Add($"- {k} {r.floor} ({r.p.x:0.0}, {r.p.y:0.0}, {r.p.z:0.0}) {r.name}: {r.note} [tsv#L{order.IndexOf(r) + 2}]");
+                    L.Add($"- {k} {r.floor} ({r.p.x:0.0}, {r.p.y:0.0}, {r.p.z:0.0}) {r.name}: {r.note}{r.more} [tsv#L{order.IndexOf(r) + 2}]");
             }
-            L.Add(""); L.Add("⑦: " + Exit); L.Add("かかった時間:"); L.AddRange(tm.ToString().Split('\n').Where(s => s.Trim().Length > 0));
+            L.Add(""); L.Add("⑤: " + MotionNote); L.Add("⑥: " + DoorNote); L.Add("⑦: " + Exit); L.Add("かかった時間:"); L.AddRange(tm.ToString().Split('\n').Where(s => s.Trim().Length > 0));
             if (L.Count > 60) L = L.Take(59).Concat(new[] { "(ここで切った。残りは inspect_all.tsv)" }).ToList();
             File.WriteAllText(Path.Combine(OutDir, "inspect.md"), string.Join("\n", L) + "\n", Encoding.UTF8);
             Debug.Log("[宇宙ホテル] 総点検: " + Rows.Count + " 件");
