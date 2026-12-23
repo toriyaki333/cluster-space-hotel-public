@@ -78,6 +78,9 @@ namespace SpaceHotel
             Motion(root); lap("⑤ 動き");
             Doors(); DoorsUnity(root); lap("⑥ 扉");
             Exits(root, box); lap("⑦ 外へ出られる所");
+            Flicker(box); lap("⑧ 重なる平らな面");
+            Tables(box); lap("⑨ 机の上");
+            View7F(box); lap("⑩ 7F の窓の外");
             Write(tm);
         }
 
@@ -454,9 +457,94 @@ namespace SpaceHotel
             return false;
         }
 
+
+        // ⑧ 高さの差 1 mm 未満で重なる平らな面(Unity で縞・ギザギザにちらつく見当。2026-12-23 指示 20261223070800226 1F の床の傷)
+        // 見本の形を全部の組で照らす。平ら=高さ 2 cm 未満・面積 0.005 m2 以上。重なり=小さい方の面積の 3 割以上
+        static string FlatNote = "";
+        static void Flicker(List<DB> L)
+        {
+            var fl = L.Where(x => x.b.size.y < .02f && x.b.size.x * x.b.size.z > .005f).OrderBy(x => x.b.center.y).ToList(); int pairs = 0;
+            for (int a = 0; a < fl.Count; a++)
+                for (int c = a + 1; c < fl.Count && fl[c].b.center.y - fl[a].b.center.y < .001f; c++)
+                {
+                    Bounds p = fl[a].b, q = fl[c].b;
+                    float ox = Mathf.Min(p.max.x, q.max.x) - Mathf.Max(p.min.x, q.min.x), oz = Mathf.Min(p.max.z, q.max.z) - Mathf.Max(p.min.z, q.min.z);
+                    if (ox <= 0 || oz <= 0) continue;
+                    float small = Mathf.Min(p.size.x * p.size.z, q.size.x * q.size.z); if (ox * oz < .3f * small) continue;
+                    pairs++;
+                    var big = p.size.x * p.size.z >= q.size.x * q.size.z ? fl[a] : fl[c]; var sm = big == fl[a] ? fl[c] : fl[a];
+                    var at = new Vector3((Mathf.Max(p.min.x, q.min.x) + Mathf.Min(p.max.x, q.max.x)) * .5f, p.center.y, (Mathf.Max(p.min.z, q.min.z) + Mathf.Min(p.max.z, q.max.z)) * .5f);
+                    Add("⑧重なる平らな面", at, Mathf.Sqrt(ox * ox + oz * oz), Nm(sm),
+                        $"下の面 {Nm(big)} と高さの差 {Mathf.Abs(p.center.y - q.center.y) * 1000:0.0} mm・重なり {ox:0.0}×{oz:0.0} m・小さい方 {sm.b.size.x:0.0}×{sm.b.size.z:0.0} m", Gk(sm) + "_" + Gk(big));
+                }
+            FlatNote = $"平らな形 {fl.Count}・1 mm 未満で重なる組 {pairs}";
+        }
+
+        // ⑨ 机の上(2026-12-23 指示 20261223071100229 ケーキ・グラス・ライラック): 机の天板ごとに上の物を数え、浮き・沈みを出す
+        // 天板=高さ 12 cm 未満・床から 0.6〜1.25 m・横縦とも 0.6 m 以上(椅子の座面 0.49 m・丸椅子 0.5 m 角を外す)・面積 6 m2 以下の不透明の形。上の物=高さ 35 cm 以下・底が天板の上 -3〜+5 cm で真ん中が天板の中の形(椅子の背 55 cm を外す)
+        static string TableNote = "";
+        static void Tables(List<DB> L)
+        {
+            int nt = 0, ni = 0, empty = 0, off = 0; var kinds = new Dictionary<string, int>();
+            foreach (var t in L)
+            {
+                var b = t.b; float top = b.max.y, rel = top - FloorY(b.min.y);
+                if (!t.opaque || t.mov || b.size.y >= .12f || rel < .6f || rel > 1.25f || b.size.x < .6f || b.size.z < .6f || b.size.x * b.size.z > 6) continue;
+                nt++; var on = new List<string>(); int bad = 0;
+                foreach (var x in L)
+                {
+                    if (x == t) continue; var c = x.b.center;
+                    if (c.x < b.min.x || c.x > b.max.x || c.z < b.min.z || c.z > b.max.z || x.b.size.magnitude > .8f || x.b.size.y > .35f) continue;
+                    float gap = x.b.min.y - top; if (gap < -.03f || gap > .05f) continue;
+                    if (x.b.max.y <= top + .005f) continue;   // 天板の一部(縁など)
+                    ni++; string what = x.kind == "std" || x.kind == "stdT" ? "物" : "光る物"; kinds[what] = kinds.TryGetValue(what, out int k0) ? k0 + 1 : 1;
+                    string flag = gap > .01f ? $"浮き {gap * 100:0.0} cm" : gap < -.005f ? $"沈み {-gap * 100:0.0} cm" : "";
+                    if (flag != "") bad++;
+                    on.Add($"形#{x.i}({x.kind}{(x.opaque ? "" : "・半透明")}・高さ {x.b.size.y * 100:0} cm{(flag != "" ? "・" + flag : "")})");
+                }
+                if (on.Count == 0) empty++; if (bad > 0) off++;
+                Add("⑨机の上", new Vector3(b.center.x, top, b.center.z), b.size.magnitude, $"天板 {Nm(t)} {b.size.x:0.0}×{b.size.z:0.0} m・床から {rel:0.00} m",
+                    on.Count == 0 ? "上に何も無い" : $"上の物 {on.Count}(浮き・沈み {bad}): " + string.Join("・", on.Take(4)), Gk(t));
+            }
+            TableNote = $"天板 {nt}・上の物 {ni}({string.Join("・", kinds.Select(kv => kv.Key + " " + kv.Value))})・何も無い机 {empty}・浮き/沈みのある机 {off}";
+        }
+
+        // ⑩ 7F の窓の外(2026-12-23 指示 20261223070600224「両サイドの建物が視界を遮りすぎ」): 7F の窓ぎわ 8 か所から外へ線を飛ばし、
+        // 建物の外の不透明の形(箱)に 300 m 以内で当たる割合と、多く当たる形を出す。箱で当てるので実際より多めに出る見当
+        static string ViewNote = "";
+        static void View7F(List<DB> L)
+        {
+            float eyeY = FL[6] + 1.7f, rIn = 45f; var outs = new List<DB>();
+            foreach (var x in L)
+            {
+                if (!x.opaque) continue; var b = x.b;
+                float nx = Mathf.Clamp(0f, b.min.x, b.max.x), nz = Mathf.Clamp(0f, b.min.z, b.max.z);
+                if (nx * nx + nz * nz > rIn * rIn) outs.Add(x);
+            }
+            double sum = 0; int pts = 0;
+            for (int a = 0; a < 8; a++)
+            {
+                float az = a * Mathf.PI / 4; var fwd = new Vector3(Mathf.Sin(az), 0, Mathf.Cos(az)); var eye = fwd * 40f + Vector3.up * eyeY;
+                int rays = 0, hit = 0; var by = new Dictionary<int, int>();
+                for (int h = -60; h <= 60; h += 4)
+                    for (int v = -16; v <= 36; v += 4)
+                    {
+                        float ha = az + h * Mathf.Deg2Rad, va = v * Mathf.Deg2Rad;
+                        var dir = new Vector3(Mathf.Sin(ha) * Mathf.Cos(va), Mathf.Sin(va), Mathf.Cos(ha) * Mathf.Cos(va)); rays++;
+                        float best = 300; DB who = null;
+                        foreach (var x in outs) { if (x.b.IntersectRay(new Ray(eye, dir), out float d) && d < best) { best = d; who = x; } }
+                        if (who != null) { hit++; by[who.i] = by.TryGetValue(who.i, out int n0) ? n0 + 1 : 1; }
+                    }
+                float pc = 100f * hit / rays; sum += pc; pts++;
+                string top = string.Join("・", by.OrderByDescending(kv => kv.Value).Take(3).Select(kv => { var x = outs.First(o => o.i == kv.Key); return $"{Nm(x)} {100f * kv.Value / rays:0}%(距離 {Vector3.Distance(eye, x.b.ClosestPoint(eye)):0} m)"; }));
+                Add("⑩7Fの窓の外", eye, 0, $"窓ぎわ 向き {a * 45} 度", $"外の形でふさがる {pc:0}%(線 {rays} 本)" + (top != "" ? "・多い順: " + top : ""));
+            }
+            ViewNote = $"建物の外の不透明の形 {outs.Count}・7F 8 方向の平均でふさがる {sum / Mathf.Max(1, pts):0}%(箱で当てるので多めの見当)";
+        }
+
         static void Write(StringBuilder tm)
         {
-            var kinds = new[] { "①当たり判定なし", "②めり込み", "③浮いている", "④裏返った面", "④抜けた面", "⑤止まった動き", "⑤床・壁にいる生き物", "⑥カゴ無しで開く扉", "⑦外へ出られる所" };
+            var kinds = new[] { "①当たり判定なし", "②めり込み", "③浮いている", "④裏返った面", "④抜けた面", "⑤止まった動き", "⑤床・壁にいる生き物", "⑥カゴ無しで開く扉", "⑦外へ出られる所", "⑧重なる平らな面", "⑨机の上", "⑩7Fの窓の外" };
             // 同じ種類・同じ階・同じ形の元(星・照明など同じ形のくり返し)は1行にまとめ、数と場所3つを書く(r2 は 4091 行のうち 2043 行が 7F の同じ形)
             var merged = new List<Row>();
             foreach (var g in Rows.GroupBy(r => r.grp == "" ? Guid.NewGuid().ToString() : r.kind + "|" + r.floor + "|" + r.grp))
@@ -480,10 +568,10 @@ namespace SpaceHotel
             L.Add(""); L.Add("各種類の上から(全部は inspect_all.tsv、行の番号は tsv の行):");
             foreach (var k in kinds)
             {
-                foreach (var r in order.Where(r => r.kind == k).Take(4))
+                foreach (var r in order.Where(r => r.kind == k).Take(3))
                     L.Add($"- {k} {r.floor} ({r.p.x:0.0}, {r.p.y:0.0}, {r.p.z:0.0}) {r.name}: {r.note}{r.more} [tsv#L{order.IndexOf(r) + 2}]");
             }
-            L.Add(""); L.Add("⑤: " + MotionNote); L.Add("⑥: " + DoorNote); L.Add("⑦: " + Exit); L.Add("かかった時間:"); L.AddRange(tm.ToString().Split('\n').Where(s => s.Trim().Length > 0));
+            L.Add(""); L.Add("⑤: " + MotionNote); L.Add("⑥: " + DoorNote); L.Add("⑦: " + Exit); L.Add("⑧: " + FlatNote); L.Add("⑨: " + TableNote); L.Add("⑩: " + ViewNote); L.Add("かかった時間: " + string.Join("・", tm.ToString().Split('\n').Where(s => s.Trim().Length > 0).Select(s => s.Trim())));
             if (L.Count > 60) L = L.Take(59).Concat(new[] { "(ここで切った。残りは inspect_all.tsv)" }).ToList();
             File.WriteAllText(Path.Combine(OutDir, "inspect.md"), string.Join("\n", L) + "\n", Encoding.UTF8);
             Debug.Log("[宇宙ホテル] 総点検: " + Rows.Count + " 件");

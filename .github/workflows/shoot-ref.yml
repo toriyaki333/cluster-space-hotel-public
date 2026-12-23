@@ -37,9 +37,8 @@ jobs:
           set -o pipefail
           # 2026-12-20 指示 20261220120500118: 撮るのは /tmp に。前は docs/ref の jpg を先に消してから撮り、撮れずに(ページが開かない)消したまま push して、
           #   見本の画 25 枚が main から消え、比べが4か所だけになった(ac1c4ec)。うまく撮れた時だけ docs/ref を入れ替える(CLAUDE.md「フォルダを消さない、/tmp に出す」)
-          node tools/export/shoot_ref.js /tmp/shot 800 450 docs/handoff/SpaceHotel_handoff.zip 2>&1 | tee /tmp/shoot.log
-          n=$(ls /tmp/shot/*.jpg 2>/dev/null | wc -l); [ "$n" -gt 0 ] || { echo "::error::1枚も撮れなかった(docs/ref は変えない)"; exit 1; }
-          rm -f docs/ref/*.jpg && cp /tmp/shot/*.jpg /tmp/shot/version.txt docs/ref/
+          # 2026-12-23 [2F〜7F]: 5F・6F の 26〜29(docs/ref/extra)も一緒に撮る(r95 で古い見本の画と比べて「捨てる」になった)。手順は tools/export/shoot_refs.sh(selftest が偽の node で動かす)
+          sh tools/export/shoot_refs.sh docs/handoff/SpaceHotel_handoff.zip 2>&1 | tee /tmp/shoot.log
       - name: push
         if: success()
         run: |
