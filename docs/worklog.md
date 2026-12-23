@@ -717,3 +717,5 @@
 - 2026-12-23 14:18 [予約表 Actions] claude/project-thread-234rox: 済(採る)・実測 20 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-23-1df7aa5-r92。確かめ: docs/debug/pipeline/2026-12-23-1df7aa5-r92/judge.txt
 - 2026-12-23 14:19 [2F〜7F] 総点検を回す(扉の直し r92 の後、カゴ無しで開く扉が 0 か・扉の行の曲線の値)。確かめ: 未確かめ
 - 2026-12-23 14:30 [予約表 Actions] claude/col-00228d: 済(採る)・実測 9 分・Actions 18 分・Claude 0 回・docs/debug/pipeline/2026-12-23-8a04b42-r94。確かめ: docs/debug/pipeline/2026-12-23-8a04b42-r94/judge.txt
+- 2026-12-23 14:23 [2F〜7F] 予約表に小魚の直しを積んだ(指示 20261223070500223)。確かめ: 未確かめ
+- 2026-12-23 14:30 [2F〜7F] 無駄の直し: 自己テスト「同じプロジェクトの Unity が残っていれば起こさない」が時々落ち、push.sh が3回止まった。なぜ: 偽の Unity を起こして 0.5 秒だけ待ち、出る前か start を記録に書く前に記録を空にしていた。仕組み: 偽の Unity が出て start を書くまで最大 5 秒待つ形に(selftest.sh)。確かめ: 手元で 4 回続けてその行が合格
