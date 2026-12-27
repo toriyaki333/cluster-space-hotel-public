@@ -6,7 +6,14 @@ O = sys.argv[1]; os.makedirs(O, exist_ok=True); log = open(os.path.join(O, "ai_l
 def L(*a): print(*a); print(*a, file=log); log.flush()
 UA = {"User-Agent": "space-hotel-world-tools/1.0 (GitHub Actions)"}
 ok = []
-for q in os.environ.get("LILAC_QUERIES", "lilac vase|lilacs in a vase|Syringa vulgaris vase|lilac bouquet|Flieder Vase|Syringa vulgaris flowers|lilac flowers").split("|"):
+# 名前を決めた写真(LILAC_TITLE)は、検索の並びが変わっても選べるよう、その名前で直接読む(r6: 検索の言葉を足して候補の並びが変わり、決めた写真が外れた)
+T0 = os.environ.get("LILAC_TITLE")
+if T0:
+    u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "titles": T0, "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1024})
+    for p in json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60)).get("query", {}).get("pages", {}).values():
+        ii = (p.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {}); lic = md.get("LicenseShortName", {}).get("value", "")
+        if any(k in lic.lower() for k in ("cc0", "public domain", "pd")): ok.append(("名前で", p["title"], lic, md.get("Artist", {}).get("value", "")[:120], ii.get("descriptionurl"), ii.get("thumburl") or ii.get("url")))
+for q in ([] if ok else os.environ.get("LILAC_QUERIES", "lilac vase|lilacs in a vase|Syringa vulgaris vase|lilac bouquet|Flieder Vase|Syringa vulgaris flowers|lilac flowers").split("|")):
     u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 40,
         "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1024})
     j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60))
