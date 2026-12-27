@@ -773,3 +773,4 @@
 - 2026-12-27 12:42 [色] ライラックの AI 4 回目: 写真の候補の上 2 枚が画家の絵(Windhausen・Arribas)、torchmcubes が組めず(KeyError '__version__')→写真は「Lilac bouquet 2017 G1」(Public domain)に決め、marching cubes は scikit-image で代える(mc_shim.py)、AI の形は両面で描く
 - 2026-12-27 12:51 [予約表 Actions] claude/table-00229-bar: ng(捨てる)・実測 23 分・Actions 39 分・Claude 0 回・docs/debug/pipeline/2026-12-27-5050cac-r110。確かめ: docs/debug/pipeline/2026-12-27-5050cac-r110/judge.txt
 - 2026-12-27 12:53 [色] 食卓のケーキ r110 は Unity の三角形 最大 2.94M→3.09M(+5.1%、01 ロビー)で捨てられた。食卓の分だけ細かさを落とす(lite)ように直して入れ直す(claude/table-00229-bar)。見本の近くの画では夜空のケーキと星の飲み物が食卓に出た(docs/debug/models/1f_table_bar)
+- 2026-12-27 12:59 [色] claude/table-00229-bar: 予約表が足した main の取り込みと、軽い版の直しを合わせた
