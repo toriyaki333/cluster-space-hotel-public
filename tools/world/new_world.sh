@@ -25,6 +25,14 @@ git add "docs/handoff/${ID}_handoff.zip"
 sed -i -e "s|^WORLD_ID=.*|WORLD_ID=$ID|" -e "s|^WORLD_TITLE=.*|WORLD_TITLE=$TITLE|" -e "s|^PREVIEW_ZIP=.*|PREVIEW_ZIP=docs/handoff/${ID}_handoff.zip|" -e "s|^REQUIRE_LINES=.*|REQUIRE_LINES=^CCK の検査: 通った|" tools/world/world.env
 # 予約表と記録は空から(頭の説明は残す)
 sed -i '/^\(待ち\|回し中\|済\|ng\) /d' tools/world/queue.txt
+# 2026-12-27 ④: 上げる印は空から(宇宙ホテルのワールドの VENUE・GROUP・指示の行を持ち込まない。cluster-upload は新しいワールドを新しく登録して上げる)
+cat > tools/cluster/upload.env <<'UP'
+# cluster に上げる印(.github/workflows/cluster-upload.yml)。UPLOAD=1 にしてよいのは、ユーザーの「上げて」の後だけ。その指示の番号と言葉を「# 指示:」の行に書く。
+# 新しいワールドは、初めて上げる時に cluster に新しく登録する(非公開のまま)。ID は鍵をかけて tools/cluster/venues/<名前>.enc に置く(tools/cluster/venue_ids.sh)。
+# VENUE・GROUP・REUSE_RUN は書かない(ほかのワールドに上げないため、cluster-upload が止める)。サムネイルは docs/ref の 01 の画
+UPLOAD=0
+UP
+rm -rf tools/cluster/venues
 # 記録は追記だけ(自己テスト 7h が消すのを止める)。宇宙ホテルの行の後ろに、このワールドの始まりの行を足す
 echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [new_world.sh] 新しいワールド「$TITLE」を始めた(枝 $B、見本は templates/preview の雛形。ここから上はこの枝の元の宇宙ホテルの記録)。確かめ: この枝の自己テスト" >> docs/worklog.md
 git add -A && git commit -q -m "新しいワールド「$TITLE」を始める(枝 $B、new_world.sh)" || exit 1
