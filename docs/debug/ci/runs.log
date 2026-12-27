@@ -188,3 +188,4 @@
 2026-12-27 13:10(JST) cluster-check mac r112 bef94be 結果=ok  → docs/debug/ci/2026-12-27-bef94be-cluster-mac-r112
 2026-12-27 13:15(JST) cluster-check ios r112 bef94be 結果=ok  → docs/debug/ci/2026-12-27-bef94be-cluster-ios-r112
 2026-12-27 13:24(JST) cluster-check android r112 bef94be 結果=ok  → docs/debug/ci/2026-12-27-bef94be-cluster-android-r112
+2026-12-27 13:36(JST) cluster-check android r114 38786d1 結果=ok  → docs/debug/ci/2026-12-27-38786d1-cluster-android-r114
