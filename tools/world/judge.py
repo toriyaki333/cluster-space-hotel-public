@@ -27,6 +27,18 @@ if base is None:   # 一番新しい ok の回のうち、比べた場所が一�
         mx = max(len(j.get("views", {})) for _, j in oks)
         bp, base = next((p, j) for p, j in oks if len(j.get("views", {})) == mx)
 cv, bv = c.get("views", {}), (base or {}).get("views", {})
+# 2026-12-27 [色] 指示 20261223…00226: 見本の画を撮り直した場所(7bd1529 で 5F・6F の 26〜29)は、相手の回と見本が違うので色の差を比べられない。
+#   r97(1F の床の傷の直し、1F の色 -0.20)が、直しと関係ない 26・27 の色の差 +0.5・+0.6(見本の画が変わっただけ)で捨てられた。
+#   相手の回と候補の回の間に docs/ref の画が変わった場所は比べない(git の差で決める。差が読めない時は今までどおり全部比べる)
+import subprocess
+REFCH = set()
+if base and base.get("sha") and c.get("sha"):
+    try:
+        out = subprocess.run(["git", "-C", R, "-c", "core.quotepath=off", "diff", "--name-only", base["sha"], c["sha"], "--", "docs/ref"], capture_output=True, text=True, timeout=30)
+        if out.returncode == 0: REFCH = {m.group(1) for m in (re.match(r"docs/ref/(?:extra/)?(\d{2})_", l) for l in out.stdout.splitlines()) if m}
+    except (OSError, subprocess.SubprocessError): REFCH = set()
+REFSKIP = sorted(k for k in cv if k in REFCH and k in bv)
+if REFSKIP: bv = {k: v for k, v in bv.items() if k not in REFCH}
 # 2026-12-21 軽い道(tools/world/route.py): 変わった階だけ撮った回は、相手もその階の場所だけと比べる(場所の数の見張りもその階だけで)
 FLR = [x for x in os.environ.get("JUDGE_FLOORS", "").split(",") if x]
 # 2026-12-21 指示 20261221144700178: 見た目に効かない直し(route.py が floors=none)は、比べの数字が無くて当たり前なので見ない
@@ -92,5 +104,6 @@ print("捨てる" if why else "採る")
 print("比べた相手: " + (bp if base else "なし") + " / " + "・".join(f"{g} {n}か所 形{s/n:+.3f} 色{col/n:+.2f}" for g, (n, s, col) in G.items()))
 for w in why: print("- " + w)
 for w in grow: print("- " + w)
+if REFSKIP: print("- 見本の画を撮り直した場所は比べない: " + "・".join(REFSKIP))
 if csp: print(f"{spl} 最大 {bsp if bsp else '-'}→{csp}")
 sys.exit(1 if why else 0)
