@@ -1,3 +1,8 @@
 候補(CC0・Public domain):
- - File:Ludwig Kandler - kandler flieder.jpg Public domain https://commons.wikimedia.org/wiki/File:Ludwig_Kandler_-_kandler_flieder.jpg
-止まった: 決めた写真が候補に無い: File:Lilac bouquet 2017 G1.jpg
+ - File:Lilac bouquet 2017 G1.jpg Public domain https://commons.wikimedia.org/wiki/File:Lilac_bouquet_2017_G1.jpg
+選んだ写真: File:Lilac bouquet 2017 G1.jpg ・ Public domain ・作者 <a href="//commons.wikimedia.org/wiki/User:George_Chernilevsky" title="User:George Chernilevsky">George Chernilevsky</a> ・ https://commons.wikimedia.org/wiki/File:Lilac_bouquet_2017_G1.jpg
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/trimesh/exchange/export.py", line 55, in export_mesh
+    file_obj = open(file_path, "wb")
+               ^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tsr/0/mesh.glb'
