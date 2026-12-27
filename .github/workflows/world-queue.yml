@@ -23,7 +23,10 @@ permissions:
 env: { BASE: "${{ github.ref_name }}" }
 # 2026-12-27 指示 20261227161100260: 待っている回は組に1つしか残らず、main の回が新しく待つと world/test-room の待ちの回(r126)が取り消された。
 #   queue: max で待ちを全部残す(unity-diag・unity-floors と同じ。出どころは unity-diag.yml 38 行)。1つずつ回すのは前のまま
-concurrency: { group: world-pipeline, cancel-in-progress: false, queue: max }
+#   列はワールド(枝)ごと: 新しいワールドの回が宇宙ホテルの回の後ろで 15 分以上待った(r131)。Unity の回は unity-diag・unity-floors の組が1つずつ回すので、
+#   枝ごとに分けても Unity が同時に増えすぎない
+#   main の組の名前は前のまま(world-pipeline)にして、切り替えの間に宇宙ホテルの回が2つ同時に回らないようにする
+concurrency: { group: "world-pipeline${{ github.ref_name != 'main' && format('-{0}', github.ref_name) || '' }}", cancel-in-progress: false, queue: max }
 jobs:
   pick:
     runs-on: ubuntu-latest
