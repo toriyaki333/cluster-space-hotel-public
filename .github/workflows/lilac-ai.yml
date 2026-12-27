@@ -7,7 +7,7 @@ name: lilac-ai
 on:
   push:
     branches: [main]
-    paths: [tools/ai3d/**, .github/workflows/lilac-ai.yml]
+    paths: [tools/ai3d/**, tools/models/table_set.js, .github/workflows/lilac-ai.yml]   # r12: table_set.js を直しても回らなかった
   workflow_dispatch:
 permissions:
   contents: write
