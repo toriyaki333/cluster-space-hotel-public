@@ -627,6 +627,13 @@ mkdir -p "$W/ba/Assets/SpaceHotel/Audio" "$W/ba/docs/debug/bgm" && printf x > "$
 chk "わざと作曲AI の曲を使えない権利(CC BY-NC)にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/ba" > /dev/null' 
 # 2026-12-22 指示 20261222081800195 の作業中のミス: 予約表の行を素の git push で送り、main の selftest が落ちた。pre-push が push.sh の印の無い push を止める
 chk "予約表の pick で先頭を ng にした回も、待ちが残っていれば次を回す(r108 の後に止まった。指示 20261227115000256)" 'sed -n "/^  pick:/,/^  ref:/p" "$REPO/.github/workflows/world-queue.yml" > "$W/pick.yml" && grep -q "steps.p.outputs.found != .1." "$W/pick.yml" && grep -q "world-queue.yml/dispatches" "$W/pick.yml" && grep -q "queue.py left" "$W/pick.yml"'
+# 2026-12-27 指示 20261227161100260: 新しいワールドでは見本の zip を templates/preview から作る(tools/world/pack_preview.sh)。表を直して zip を作り直し忘れると、古い見本で書き出す
+if [ "$WID" != space-hotel ]; then chk "新しいワールド: 見本の zip の中身が templates/preview と同じ(直したら tools/world/pack_preview.sh)" 'python3 -I - "$REPO" "$WID" <<"PY"
+import os, sys, zipfile
+r, i = sys.argv[1], sys.argv[2]; z = zipfile.ZipFile(os.path.join(r, "docs/handoff", i + "_handoff.zip"))
+d = os.path.join(r, "templates/preview"); fs = sorted(os.listdir(d))
+assert sorted(n.split("/")[-1] for n in z.namelist()) == fs and all(z.read(i + "_handoff/preview/" + f) == open(os.path.join(d, f), "rb").read() for f in fs)
+PY'; fi
 chk "ボタン1つ(tools/world/go.sh)はメモ無し・段の書き違いで止まり、予約表に積んで push.sh で送る(指示 20261227115000256)" '! sh "$REPO/tools/world/go.sh" "" > /dev/null 2>&1 && sh "$REPO/tools/world/go.sh" "x" "foo" 2>&1 | grep -q "go しない" && grep -q "queue.txt" "$REPO/tools/world/go.sh" && grep -q "tools/selftest/push.sh" "$REPO/tools/world/go.sh" && grep -q "merge-base --is-ancestor HEAD" "$REPO/tools/world/go.sh"'
 chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push_retry.sh" && grep -q "push_retry.sh" "$REPO/tools/selftest/push.sh"'
 # 2026-12-22 指示 20261222081800195 の作業中のミス: シェーダーの道具だけ直して書き出しを回し、動きの記録がずれて 06 の色の差が変わり、まとめ方のせいと読み違えた
