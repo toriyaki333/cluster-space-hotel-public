@@ -770,3 +770,4 @@
 - 2026-12-27 12:33 [go.sh] 予約表に claude/e2e-1227 を積んだ(ref,export,check,floors・windows,mac,ios,android): 20261227115000256 ボタン1つの通し(見本を撮る→書き出し→4つ向けの組み立てと CCK の検査→見本との比べ→採否。上げない・main に入れない) 試しだけ:20261227115000256。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-27 12:34 [色] 食卓のケーキの見本の近くの画: 1 回目は食卓の座標を 1.3 で割って食卓の外を撮った(見本は広げた後の座標)。座標を直して撮り直す。窓ぎわの場所の画では食卓に星の飲み物が写った(docs/debug/models/1f_table_bar)
 - 2026-12-27 12:42 [色] ライラックの AI 4 回目: 写真の候補の上 2 枚が画家の絵(Windhausen・Arribas)、torchmcubes が組めず(KeyError '__version__')→写真は「Lilac bouquet 2017 G1」(Public domain)に決め、marching cubes は scikit-image で代える(mc_shim.py)、AI の形は両面で描く
+- 2026-12-27 12:51 [予約表 Actions] claude/table-00229-bar: ng(捨てる)・実測 23 分・Actions 39 分・Claude 0 回・docs/debug/pipeline/2026-12-27-5050cac-r110。確かめ: docs/debug/pipeline/2026-12-27-5050cac-r110/judge.txt
