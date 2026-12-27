@@ -830,3 +830,4 @@
 - 2026-12-27 17:46 [予約表 Actions] claude/view-00224b: ng(捨てる)・実測 19 分・Actions 35 分・Claude 0 回・docs/debug/pipeline/2026-12-27-bf7f834-r124。確かめ: docs/debug/pipeline/2026-12-27-bf7f834-r124/judge.txt
 - 2026-12-27 17:48 [道具] 予約表の待ちが取り消された(world/test-room の r126 が main の r127 に押し出された)→ world-queue を queue: max に・自己テストで見張る。sync_world.sh は待ちの行があれば予約表を動かす。確かめ: 試しの部屋で
 - 2026-12-27 17:50 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
+- 2026-12-27 18:01 [go.sh] 予約表に claude/test-room-1 を積んだ(ref,export,check・windows): 20261227161100260 新しいワールドの試し(4回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r121・r123 の止まりは道具の側(前の書き出しの記録が無い・宇宙ホテルだけの場所と流れ星・組み立ての宇宙ホテルだけの作り)で、全部直して main から取り込んだ。確かめ: 未確かめ(予約表の結果待ち)
