@@ -24,22 +24,28 @@ const shot=(file,near)=>pg.evaluate(([near])=>{const S=window.__S,T=S.THREE,cam=
   const RI=S.renderer.info;RI.autoReset=false;RI.reset();S.composer.render();const inf={calls:RI.render.calls,tri:RI.render.triangles};RI.autoReset=true;
   return [S.renderer.domElement.toDataURL('image/jpeg',.9),inf]},[near]).then(([u,inf])=>{fs.writeFileSync(path.join(OUT,file),Buffer.from(u.split(',')[1],'base64'));return inf});
 // 食卓を探す: 光る玉(球 r .06)の高さが床 floorY から .7〜1.0 m。グラスはその玉から 0.7 m 以内の円柱 .05/.03/.16
-const tables=await pg.evaluate(TS=>{const S=window.__S,T=S.THREE;S.scene.updateMatrixWorld(true);const balls=[],glasses=[];
-  S.scene.traverse(m=>{if(!m.isMesh||!m.visible)return;const g=m.geometry,p=new T.Vector3();m.getWorldPosition(p);if(p.y<TS.floorY+.7||p.y>TS.floorY+1)return;
+const tables=await pg.evaluate(TS=>{const S=window.__S,T=S.THREE;S.scene.updateMatrixWorld(true);const tops=[],balls=[],glasses=[];
+  // 食卓は天板(円柱 .9/.9/.04、床から .76 m、見本 script.js 746 行)で探す。2026-12-27 r114 で光る玉とグラスがカウンターのケーキと飲み物に変わり、玉で探す形では 0 卓になった
+  S.scene.traverse(m=>{if(!m.isMesh||!m.visible)return;const g=m.geometry,p=new T.Vector3();m.getWorldPosition(p);
+    if(g.type==='CylinderGeometry'&&Math.abs(g.parameters.radiusTop-.9)<.003&&Math.abs(g.parameters.radiusBottom-.9)<.003&&Math.abs(g.parameters.height-.04)<.003&&Math.abs(p.y-TS.floorY-.76)<.02)tops.push({m,p});
+    if(p.y<TS.floorY+.7||p.y>TS.floorY+1)return;
     if(g.type==='SphereGeometry'&&Math.abs(g.parameters.radius-.06)<.003)balls.push({m,p});
     if(g.type==='CylinderGeometry'&&Math.abs(g.parameters.radiusTop-.05)<.003&&Math.abs(g.parameters.radiusBottom-.03)<.003&&Math.abs(g.parameters.height-.16)<.003)glasses.push({m,p})});
-  const out=balls.map(bl=>({bl,gl:glasses.filter(x=>Math.hypot(x.p.x-bl.p.x,x.p.z-bl.p.z)<.7)})).filter(t=>t.gl.length===3);window.__TB=out;   // 食卓はグラスが 3 つの玉だけ(r1: 光る玉 r .06 は食卓の外にも 6 つあった)
+  const TAU=Math.PI*2,out=tops.map(t=>{const c=new T.Vector3(t.p.x,t.p.y+.1,t.p.z);const near=a=>a.filter(x=>Math.hypot(x.p.x-c.x,x.p.z-c.z)<.7).map(x=>x.m);
+    // グラスの所は見本と同じ式(k/3*TAU+.4、半径 .5)。元の玉・グラスがあれば隠す物に入れる
+    const gp=[0,1,2].map(k=>{const a=k/3*TAU+.4;return new T.Vector3(c.x+Math.cos(a)*.5,c.y,c.z+Math.sin(a)*.5)});
+    return {bl:{p:c,m:null},gl:gp.map(p=>({p,m:null})),hide:[...near(balls),...near(glasses)]}});window.__TB=out;
   return out.map(t=>({c:[t.bl.p.x,t.bl.p.y,t.bl.p.z],g:t.gl.map(x=>[x.p.x,x.p.y,x.p.z])}))},TS);
-if(tables.length!==TS.expect)throw new Error(`食卓(グラス 3 つの光る玉) ${tables.length} 卓(決めた数 ${TS.expect})`);
+if(tables.length!==TS.expect)throw new Error(`食卓(天板) ${tables.length} 卓(決めた数 ${TS.expect})`);
 const top=t=>{if(TS.nearAt&&TS.nearAt!=='center'){const c=t.c,gl=t.g.slice().sort((p,q)=>Math.atan2(p[2]-c[2],p[0]-c[0])-Math.atan2(q[2]-c[2],q[0]-c[0]));const g=gl[+TS.nearAt.slice(5)];return [g[0],c[1]+.05,g[2]]}return [t.c[0],t.c[1]-.1,t.c[2]]};   // nearAt: 近くの画を置いた物の所に向ける(r9 は真ん中を見て花瓶が端に写った)   // 天板の上の面: 玉の真ん中(.86)から .1 下(.76)
 await go(TS.view);const before=await shot('00_前_近く.jpg',{p:top(tables[0]),dist:TS.near||1.6,up:TS.up||.7});await go(TS.view);await shot('00_前_場所.jpg');
-const oldTri=await pg.evaluate(()=>{let t=0;for(const x of window.__TB)for(const m of [x.bl.m,...x.gl.map(g=>g.m)]){const g=m.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3}return Math.round(t)});
+const oldTri=await pg.evaluate(()=>{let t=0;for(const x of window.__TB)for(const m of x.hide){const g=m.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3}return Math.round(t)});
 const lines=[`1F の食卓 ${tables.length} 卓(総点検 回10 tsv#L650 の天板)・元の玉とグラスの三角形 ${oldTri}(見本の数、${tables.length} 卓分)・前の近くの画 描く回数 ${before.calls}・三角形 ${before.tri}`];
 let k=0;
 for(const v of TS.variants){k++;
   const r=await pg.evaluate(async ([v,TS])=>{const S=window.__S,T=S.THREE,{scene}=S;
     for(const o of scene.children.filter(o=>o.name.startsWith('TRY_')))scene.remove(o);
-    for(const x of window.__TB){x.bl.m.visible=false;x.gl.forEach(g=>g.m.visible=false)}
+    for(const x of window.__TB)x.hide.forEach(m=>m.visible=false)
     const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');const out=[];
     for(const pc of v.pieces){const g=await new Promise((ok,ng)=>new GLTFLoader().load(pc.model,ok,undefined,ng));let tri=0,imgs=new Set(),hue=0;
       // 塗り直し(hue): 絵の中のピンクの所(色相 300〜360・0〜20 度、彩度 .2 以上)だけを色相 hue 度にする。葉の緑は変えない(配布物を改造してライラック色にする、本人「アセットの植物を改造してライラックにするとかもありよ」)

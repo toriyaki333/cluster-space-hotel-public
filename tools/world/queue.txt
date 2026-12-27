@@ -106,4 +106,5 @@ ng claude/table-00229-bar android ref,export,check,floors # 00229・202612271156
 # 2026-12-27 12:3x [道具] r108(pick で先頭を ng)の後に止まった予約表を動かすための行(Claude は workflow を直に呼べない、403)
 済 claude/e2e-1227 windows,mac,ios,android ref,export,check,floors # 20261227115000256 ボタン1つの通し(見本を撮る→書き出し→4つ向けの組み立てと CCK の検査→見本との比べ→採否。上げない・main に入れない) 試しだけ:20261227115000256 / 試しだけ(指示 20261227115000256、main に入れない・判定は 採る): docs/debug/pipeline/2026-12-27-bef94be-r112・実測 33 分・Actions 62 分
 済 claude/table-00229-bar android ref,export,check,floors # 00229・20261227115600257 食卓のケーキ(2回目): 食卓の分は細かさを落とした軽い版(r110 は三角形 +5.1% で捨て) / main に入れた: docs/debug/pipeline/2026-12-27-38786d1-r114・実測 21 分・Actions 35 分
-待ち claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(2回目、main と食い違ったので取り込み直した)
+ng claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(2回目、main と食い違ったので取り込み直した) / 捨てる: docs/debug/pipeline/2026-12-27-3df7ebe-r115/judge.txt・実測 20 分・Actions 36 分
+待ち claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(3回目): r115 は見本を撮り直した 13・14 を古い見本の数と比べて捨てた。judge.py が撮り直しを今の HEAD で見るようにした後で回し直す
