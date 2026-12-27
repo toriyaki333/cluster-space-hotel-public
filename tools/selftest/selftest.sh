@@ -328,7 +328,7 @@ SEC="UNITY_EMAIL=ci-user@example.invalid UNITY_PASSWORD=Pw-Secret-123"
 chk "秘密が無ければ Unity を起こさずに止まる" '[ "$(ci a)" = 3 ] && [ ! -s "$FAKE_LOG" ] && grep -q "秘密がありません" "$CW/outa/status.txt"'
 rc=$(eval ci b $SEC)
 chk "普通の1回: 撮った物・時間・設定を置き、ライセンスを返す" '[ "$rc" = 0 ] && [ -f "$CW/outb/diag_report.txt" ] && [ -f "$CW/outb/04_A.jpg" ] && grep -q "Unity で撮る" "$CW/outb/ci_times.txt" && grep -q "返した" "$CW/outb/ci_times.txt" && grep -q -- "-returnlicense" "$FAKE_LOG"'
-chk "Assets/SpaceHotel の下のフォルダ(Built・Cache を除く)は全部 Unity のプロジェクトに写る(2026-12-15 [色] Audio が写らず曲が入らなかった)" 'for m in $(cd "$REPO/Assets/SpaceHotel" && ls -d */ | tr -d /); do case "$m" in Built|Cache) continue;; esac; [ -d "$CW/proj/Assets/SpaceHotel/$m" ] || { echo "写らない: $m"; exit 1; }; done'
+chk "Assets/SpaceHotel の下のフォルダ(Built・Cache を除く)は全部 Unity のプロジェクトに写る(2026-12-15 [色] Audio が写らず曲が入らなかった)" '(for m in $(cd "$REPO/Assets/SpaceHotel" && ls -d */ | tr -d /); do case "$m" in Built|Cache) continue;; esac; [ -d "$CW/proj/Assets/SpaceHotel/$m" ] || { echo "写らない: $m"; exit 1; }; done)'
 chk "撮る物は tools/ci/diag.env のとおり(FAST・VIEWS・DIAG・SET)" 'grep -qx "SPACEHOTEL_FAST=1" "$CW/outb/run_diag.txt" && grep -qx "$(grep "^SPACEHOTEL_VIEWS=" "$REPO/tools/ci/diag.env")" "$CW/outb/run_diag.txt" && grep -qx "$(grep "^SPACEHOTEL_DIAG=" "$REPO/tools/ci/diag.env")" "$CW/outb/run_diag.txt" && { S=$(grep "^SPACEHOTEL_SET=." "$REPO/tools/ci/diag.env"); [ -z "$S" ] || grep -qxF "$S" "$CW/outb/run_diag.txt"; }'
 chk "結果のどこにもパスワードとメールが残らない(Unity がログに書いても消す)" '! grep -rqF "Pw-Secret-123" "$CW/outb" && ! grep -rqF "ci-user@example.invalid" "$CW/outb" && [ -f "$CW/outb/unity_tail.txt" ]'
 chk "初回だけ色空間の準備をする(1回目で1回)" '[ "$(grep -c "SpaceHotelCi.Prepare" "$FAKE_LOG")" = 1 ]'
@@ -471,7 +471,7 @@ printf '%s\n' '  U=$(git diff --name-only)   # 説明; [ -n "$U" ] || return 1' 
 chk "わざとシェルの行の途中のコメントで判定を飲ませると見つかる(pick.sh の形、指示 20261220223700157)" '! python3 -I "$REPO/tools/selftest/comment_swallow.py" "$REPO" "$CS/b.sh" > /dev/null'
 # 2026-12-21 指示 20261221111600169「7階の椅子も大丈夫？むき」: 椅子の向きの確かめを 2F(dining2f.js)だけに足し、7F(armchair7f.js)・2F のソファ(sofa2f.js)を照らしていなかった。
 #   配布元のモデルを読んで座る所を出す書き出しの道具は、全部 model_front.js で前向きを求めて、外れたら止める(throw)
-chk "モデルを読んで座る所を出す書き出しの道具は全部、前向きを形から確かめて外れたら止める(指示 00169)" 'for f in "$REPO"/tools/export/*.js; do grep -q GLTFLoader "$f" && grep -q "userData.seats" "$f" || continue; grep -q "frontOf(THREE" "$f" && grep -q "throw new Error(.*度" "$f" || { echo "$f"; exit 1; }; done'
+chk "モデルを読んで座る所を出す書き出しの道具は全部、前向きを形から確かめて外れたら止める(指示 00169)" '(for f in "$REPO"/tools/export/*.js; do grep -q GLTFLoader "$f" && grep -q "userData.seats" "$f" || continue; grep -q "frontOf(THREE" "$f" && grep -q "throw new Error(.*度" "$f" || { echo "$f"; exit 1; }; done)'
 mkdir -p "$W/mf/tools/export" && printf "const L=GLTFLoader;G.userData.seats=[];\n" > "$W/mf/tools/export/x.js"
 chk "わざと前向きを確かめない椅子の道具を作ると見つかる" '! (REPO="$W/mf"; for f in "$REPO"/tools/export/*.js; do grep -q GLTFLoader "$f" && grep -q "userData.seats" "$f" || continue; grep -q "frontOf(THREE" "$f" && grep -q "throw new Error(.*度" "$f" || { echo "$f"; exit 1; }; done)'
 # 前向きの求め方は、置いているモデルそのもので本物のコード(model_front.js)を動かして確かめる(2026-12-21: Python の別の計算だけで確かめて main に入れ、seats の書き出しで Sofa 02 が決まらず止まった)
@@ -513,7 +513,7 @@ chk "設定を変える関数(Set…)を名前で探して呼ぶ時、見つか�
 mkdir -p "$W/si" && printf 'x.GetMethod("SetFoo", F)?.Invoke(null, a);\n' > "$W/si/a.cs"
 chk "わざと Set… を ?.Invoke で呼ぶと見つかる" 'grep -rnqE "GetMethod\(\"Set[^\"]*\"[^;]*\)\?\.Invoke" "$W/si"'
 # 2026-12-21 指示 20261221185100181: 試しの画を後処理なし・画角 60 で撮って本人に見せ、「床が白っぽい」「こんなんやっけ？」と思わせた(見本や本番の見た目と違う撮り方)
-chk "見た目を比べる画を書き出す CI のコード(EncodeToJPG)は後処理(PostProcessLayer)を付けて撮る" 'for f in "$REPO"/tools/ci/*.cs; do if grep -q "EncodeToJPG" "$f" && ! grep -q "PostProcessLayer" "$f"; then exit 1; fi; done'
+chk "見た目を比べる画を書き出す CI のコード(EncodeToJPG)は後処理(PostProcessLayer)を付けて撮る" '(for f in "$REPO"/tools/ci/*.cs; do if grep -q "EncodeToJPG" "$f" && ! grep -q "PostProcessLayer" "$f"; then exit 1; fi; done)'
 mkdir -p "$W/pp" && printf 'tex.EncodeToJPG(90);\n' > "$W/pp/a.cs"
 chk "わざと後処理なしで画を書き出すと見つかる" 'grep -q "EncodeToJPG" "$W/pp/a.cs" && ! grep -q "PostProcessLayer" "$W/pp/a.cs"'
 chk "上げる回が予約表の組み立て物を使うのは、取り込みで組み立てに効くファイルが変わらず 4 つの成果物がそろい、BGM 入りの時だけ(指示 20261221151900179)" 'U="$REPO/.github/workflows/cluster-upload.yml"; grep -q "diff --name-only \"\$M^2\" \"\$M\" -- Assets tools/ci" "$U" && grep -q "for p in windows mac ios android; do echo \"\$A\" | grep -qx \"cluster-check-\$p-\$NUM\"" "$U" && grep -q "\[ \"\$n\" = 4 \]" "$U" && grep -q "needs.gate.outputs.bundles == .. && (needs.register" "$U" && grep -q "CLUSTER_VENUE_ID: \${{ inputs.venue == .secret. && secrets.CLUSTER_VENUE" "$REPO/.github/workflows/cluster-check.yml" && grep -q "mask_ids.py \"\$D\" \"\$CV\" \"\$CG\"" "$REPO/.github/workflows/cluster-check.yml"'
@@ -646,9 +646,16 @@ d = os.path.join(r, "templates/preview"); fs = sorted(os.listdir(d))
 assert sorted(n.split("/")[-1] for n in z.namelist()) == fs and all(z.read(i + "_handoff/preview/" + f) == open(os.path.join(d, f), "rb").read() for f in fs)
 PY'; fi
 # 2026-12-27 指示 20261227161100260 の ③: 1枚の説明から見本の表を作る道具。見本の説明は今の雛形と同じ表を作り、誤りの説明は止まる
-chk "1枚の説明(templates/world-spec.md)から今の雛形と同じ表を作る(spec_to_preview.py)" 'D=$(mktemp -d) && cp -r "$REPO/templates/preview/." "$D/" && python3 -I "$REPO/tools/world/spec_to_preview.py" "$REPO/templates/world-spec.md" "$D" > /dev/null && for f in rooms place views; do cmp -s "$D/$f.json" "$REPO/templates/preview/$f.json" || exit 1; done'
+# 2026-12-27 ミス: chk の中身は eval で回るので、中身に裸の exit があると自己テストごと終わる(試しの部屋で合計の行も出ずに止まった)。exit を使う中身は ( ) で包む
+chk "chk・hchk の中身の exit は ( ) の中だけ(裸の exit は自己テストごと止める)" 'python3 -I - "$REPO/tools/selftest/selftest.sh" <<"PY"
+import re, sys
+P = re.compile(r"^\s*h?chk \"[^\"]*\" \x27(.*)$")
+bad = [i for i, l in enumerate(open(sys.argv[1], encoding="utf-8"), 1) if (m := P.match(l)) and re.search(r"(\|\||;|\bthen|&&|\bdo)\s*exit\b", m.group(1)) and not m.group(1).lstrip("! ").startswith("(")]
+assert not bad, bad
+PY'
+hchk "1枚の説明(templates/world-spec.md)から今の雛形と同じ表を作る(spec_to_preview.py。新しいワールドの枝では雛形がそのワールドの見本なので下の行で見る)" '(D=$(mktemp -d) && cp -r "$REPO/templates/preview/." "$D/" && python3 -I "$REPO/tools/world/spec_to_preview.py" "$REPO/templates/world-spec.md" "$D" > /dev/null && for f in rooms place views; do cmp -s "$D/$f.json" "$REPO/templates/preview/$f.json" || exit 1; done)'
 chk "説明の誤り(知らない色・部品・部屋、部屋の外)は止めて全部出す" 'D=$(mktemp -d) && cp "$REPO/templates/preview/parts.js" "$D/" && printf "## 部屋\n| 名前 | 階 | 中心 | 大きさ | 色 | 灯り |\n|---|---|---|---|---|---|\n| 広間 | 1F | 0,0 | 10×10×4 | ピンク | なし |\n## 置く物\n| 部品 | 部屋 | 位置 | 向き |\n|---|---|---|---|\n| 竜 | 広間 | 0,0 | 0 |\n| 机 | 台所 | 0,0 | 0 |\n| 机 | 広間 | 9,0 | 0 |\n" > "$D/s.md" && ! python3 -I "$REPO/tools/world/spec_to_preview.py" "$D/s.md" "$D" > "$D/o.txt" && [ "$(grep -c "^- " "$D/o.txt")" = 4 ]'
-if [ "$WID" != space-hotel ] && [ -f "$REPO/docs/world-spec.md" ]; then chk "新しいワールド: 見本の表が説明(docs/world-spec.md)と同じ(直したら tools/world/pack_preview.sh)" 'D=$(mktemp -d) && cp -r "$REPO/templates/preview/." "$D/" && python3 -I "$REPO/tools/world/spec_to_preview.py" "$REPO/docs/world-spec.md" "$D" > /dev/null && for f in rooms place views; do cmp -s "$D/$f.json" "$REPO/templates/preview/$f.json" || exit 1; done'; fi
+if [ "$WID" != space-hotel ] && [ -f "$REPO/docs/world-spec.md" ]; then chk "新しいワールド: 見本の表が説明(docs/world-spec.md)と同じ(直したら tools/world/pack_preview.sh)" '(D=$(mktemp -d) && cp -r "$REPO/templates/preview/." "$D/" && python3 -I "$REPO/tools/world/spec_to_preview.py" "$REPO/docs/world-spec.md" "$D" > /dev/null && for f in rooms place views; do cmp -s "$D/$f.json" "$REPO/templates/preview/$f.json" || exit 1; done)'; fi
 # 2026-12-27 ④: 新しいワールドの cluster の ID は鍵をかけて置く。開ける・違う鍵では開けない。新しいワールドの upload.env に宇宙ホテルのワールドを持ち込まない
 chk "cluster の ID の鍵(venue_ids.sh): かけて開ける・違う鍵では開けない" 'B=$(TK=a sh "$REPO/tools/cluster/venue_ids.sh" seal v1 g1) && [ "$(TK=a BLOB="$B" sh "$REPO/tools/cluster/venue_ids.sh" open | tr "\n" " ")" = "VENUE=v1 GROUP=g1 " ] && ! TK=b BLOB="$B" sh "$REPO/tools/cluster/venue_ids.sh" open 2>/dev/null'
 chk "cluster-upload: 新しいワールドは宇宙ホテルのワールドに上げない(upload.env の VENUE で止める・鍵をかけた ID だけ)" 'grep -q "の upload.env に VENUE・GROUP・REUSE_RUN がある" "$REPO/.github/workflows/cluster-upload.yml" && grep -q "venue_ids.sh open" "$REPO/.github/workflows/cluster-upload.yml" && grep -q "venue_ids.sh seal" "$REPO/.github/workflows/cluster-upload.yml"'
