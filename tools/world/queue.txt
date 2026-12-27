@@ -97,3 +97,4 @@ ng claude/project-thread-234rox windows ref,export,check,floors # 00223 死ん�
 ng claude/floor-00226 android check,floors # 00226 1F の床の傷: 床の 1mm 上の光る帯(形#4404・4405)を床の映り込みの焼きから外す。前の結果: docs/debug/inspect/2026-12-23-4c92657-r10/inspect_all.tsv#L597 / 捨てる: docs/debug/pipeline/2026-12-27-e989c8d-r97/judge.txt・実測 10 分・Actions 21 分
 ng claude/project-thread-234rox windows ref,export,check,floors # 00223 死んだ魚(丸い水槽の小魚を水槽の中で動かす、動きのキーは上限 70 万)・00225 ソファの両端にふた(総点検 r8 L462・L463)・6F の飾りを小魚と数えない(r10 L596) / 捨てる: docs/debug/pipeline/2026-12-27-1e37d77-r98/judge.txt・実測 14 分・Actions 21 分
 回し中 claude/floor-00226 android check,floors # 00226 1F の床の傷(2回目): r97 は 1F の色の差 -0.20 なのに、見本の画を撮り直した 26・27 の差で捨てられた。judge.py が撮り直した場所を比べないようにした後で回し直す
+待ち claude/project-thread-234rox windows ref,export,check,floors # 00223 死んだ魚・00225 ソファの両端・6F の飾り(積み直し: r98 は書き出しの push の繰り返しが1回目で終わる形で届かず捨てた、main の 「|| true」の直しの後)

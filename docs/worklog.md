@@ -737,3 +737,4 @@
 - 2026-12-27 11:13 [2F〜7F] git stash を打ったミス(5回目、stash list のつもりで stash と打ち、すぐ pop で戻した。変更は戻った)。なぜ: この環境では git の見張りを飛ばし、push.sh の確かめも stash の数だけを見るので、作ってすぐ戻すと見つからない。記録: このworklog。仕組み: stash_check.sh が前の push の後に作られた stash の commit(pop の後も残る)を見つけて止める・tools/selftest/stash_pop_test.sh。やり直し: 不要(変更は元どおり)。確かめ: stash_pop_test 手元で通った
 - 2026-12-27 11:16 [予約表 Actions] claude/project-thread-234rox: ng(捨てる)・実測 14 分・Actions 21 分・Claude 0 回・docs/debug/pipeline/2026-12-27-1e37d77-r98。確かめ: docs/debug/pipeline/2026-12-27-1e37d77-r98/judge.txt
 - 2026-12-27 11:14 [道具] 総点検 回11(docs/debug/inspect/2026-12-27-ad2a8b8-r11): 床・壁にいる生き物 501→160 匹(341 匹は水槽の中)。残りは 3F〜6F の壁の水槽のガラス(形#16776 など奥行き 0.29 m)と奥の板の間のクラゲの見当なので、水槽の広さをガラスの奥行きの向きに前後 0.6 m 広げた。確かめ: 未確かめ(回12 待ち)
+- 2026-12-27 11:17 [2F〜7F] 小魚・ソファの行を積み直した(r98 は書き出しが届かず捨てた。workflow の直しの後)。確かめ: 未確かめ(予約表の結果待ち)
