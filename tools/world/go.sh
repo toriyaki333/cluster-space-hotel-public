@@ -14,6 +14,8 @@ echo "$PF" | grep -qE '^(windows|mac|ios|android)(,(windows|mac|ios|android))*$'
 # 候補に main に無い commit が無いと、予約表の pick が「候補の先が main に入り済み」で捨てる(12-27 の1回目の通しで捨てられた)。積む前に止める
 git -C "$REPO" fetch -q origin "$BASE" && if git -C "$REPO" merge-base --is-ancestor HEAD FETCH_HEAD; then echo "go しない: 候補に $BASE に無い直しが無い(commit してから)"; exit 1; fi
 # 1) 候補を push(自己テストとコンパイルの確かめは push.sh の中)
+# 2026-12-27: 前に積んだ同じ候補は、予約表が積む先を取り込んだ commit を足している(push が断られた)。先にそれを取り込む
+if git -C "$REPO" fetch -q origin "+refs/heads/$B:refs/remotes/origin/$B" 2>/dev/null; then git -C "$REPO" merge -q --no-edit "origin/$B" || { echo "go しない: 前に積んだ候補 origin/$B と食い違った"; exit 1; }; fi
 sh "$REPO/tools/selftest/push.sh" origin "HEAD:$B" || exit 1
 # 2) 積む先($BASE)の写しに予約表の行を足して push(作業中の木は触らない)
 W=$(mktemp -d); git -C "$REPO" fetch -q origin "$BASE" && git -C "$REPO" worktree add -q --detach "$W" FETCH_HEAD || exit 1
