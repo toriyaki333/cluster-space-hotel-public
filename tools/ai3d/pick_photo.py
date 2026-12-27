@@ -22,6 +22,8 @@ for q in os.environ.get("LILAC_QUERIES", "lilac vase|lilacs in a vase|Syringa vu
     if len(ok) >= 3: break
 L("候補(CC0・Public domain):"); [L(" -", x[1], x[2], x[4]) for x in ok]
 if not ok: L("止まった: CC0・Public domain の写真が無い"); sys.exit(1)
-q, t, lic, art, page, url = ok[int(os.environ.get("LILAC_PICK", "0"))]
+T = os.environ.get("LILAC_TITLE"); pick = [x for x in ok if x[1] == T] if T else ok
+if not pick: L("止まった: 決めた写真が候補に無い:", T); sys.exit(1)
+q, t, lic, art, page, url = pick[0]
 open(os.path.join(O, "photo.jpg"), "wb").write(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read())
 L("選んだ写真:", t, "・", lic, "・作者", art, "・", page)
