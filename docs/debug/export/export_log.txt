@@ -1,17 +1,18 @@
-書き出し: 2026-12-27T11:17:37Z コミット 16d78c495c8f1711c545320c1bf14bd55a4f561c
+書き出し: 2026-12-27T11:54:10Z コミット 9525f79c52445683e6db34a79960658634e28bae
 ok(雛形の見本をそのまま)
 動きの記録: なし(見本に動きの入れ物 __A が無い)
-geos 21 mats 21 texs 0 draws 21 lights 3 progs 0 warn []
+geos 23 mats 23 texs 0 draws 23 lights 3 progs 0 warn []
 ok 0
 凹凸・粗さ・金属の絵: 材質 0 個(指示 20261220185500154)
-ok 21 21 21
-書き出しの元が 92b73e3b2c8c7ddc219a0eacbfd96b2f0afbf0f2 から変わった: Data も書き出し直した物
+ok 23 23 23
+書き出しの元が 16d78c495c8f1711c545320c1bf14bd55a4f561c から変わった: Data も書き出し直した物
 新しいワールド test-room: world_id.txt・spawn.json を置いた
 --- 変わったファイル
+ M Assets/SpaceHotel/Data/geo.bin
  M Assets/SpaceHotel/Data/scene.json.gz
  M docs/debug/export/export_log.txt
 ?? Assets/SpaceHotel/progs_summary.json
 ?? node_modules/
- Assets/SpaceHotel/Data/scene.json.gz | Bin 1494 -> 1494 bytes
- docs/debug/export/export_log.txt     |   7 ++-----
- 2 files changed, 2 insertions(+), 5 deletions(-)
+ Assets/SpaceHotel/Data/scene.json.gz | Bin 1494 -> 1553 bytes
+ docs/debug/export/export_log.txt     |  12 +++++-------
+ 3 files changed, 5 insertions(+), 7 deletions(-)
