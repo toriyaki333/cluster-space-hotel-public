@@ -1,10 +1,10 @@
-書き出し: 2026-12-27T05:39:12Z コミット 3f3abb0b66a1852a489e8fdf8166826acfba0783
+書き出し: 2026-12-27T06:49:37Z コミット 6cef786d7548f98182f0d78c9d70f6c7a95ea20e
 ok
 動く物(周期あり) {"kiosk":3,"jelly":1155,"armi":4,"sign":1,"whale":8,"manta":6,"lift0":22,"lift1":22} 周期なし(止めたまま) {"const":1}
 並べた形 fish:387個(周期なし 0) aqf:256個(周期なし 0) aqf:256個(周期なし 0) other:46個(周期なし 0) other:46個(周期なし 0) other:46個(周期なし 0) 頂点が動く形 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 manta:147点 周期8.567秒 other:4点 周期なし other:4点 周期なし other:4点 周期なし other:4点 周期なし 模様のずれ 13
-記録の大きさ(gzip): anim.json.gz 15.85MB  scene_raw.json.gz 1.11MB  progs.json.gz 0.00MB
-エレベーターの1周(s・c は記録のこま、sec は秒、n は動く物の数): {"lift0":{"s":38,"c":2222,"sec":544.5,"n":22},"lift1":{"s":16,"c":2356,"sec":583.4,"n":22}}
-かかった時間: {"読み込み":"0.0秒","形・材質の書き出し":"40.1秒","動きの記録":"8.7秒"} ページの中: {"探す":"0.4秒","記録":"4.6秒","周期":"0.6秒","頂点":"0.3秒","流れ星":"1.3秒"}
+記録の大きさ(gzip): anim.json.gz 15.88MB  scene_raw.json.gz 1.11MB  progs.json.gz 0.00MB
+エレベーターの1周(s・c は記録のこま、sec は秒、n は動く物の数): {"lift0":{"s":91,"c":2520,"sec":605.6,"n":22},"lift1":{"s":42,"c":2275,"sec":556.8,"n":22}}
+かかった時間: {"読み込み":"0.0秒","形・材質の書き出し":"47.6秒","動きの記録":"10.1秒"} ページの中: {"探す":"0.5秒","記録":"5.2秒","周期":"0.8秒","頂点":"0.3秒","流れ星":"1.4秒"}
 geos 6426 mats 1344 texs 134 draws 22584 lights 29 progs 21 warn [ 'flipY-false-flipped' ]
 ok 21
 並べた形を動かす: fish 387 匹
@@ -13,21 +13,21 @@ ok 21
 並べた形を動かす: drift 46 匹
 並べた形を動かす: drift 46 匹
 並べた形を動かす: drift 46 匹
-流れ星: 板 4 枚・120 秒に 61 本・キー 2322
+流れ星: 板 4 枚・120 秒に 61 本・キー 2311
 動きの層 aqf: 5 種類の長さ [44.9, 52.4, 62.8, 69.8, 157.1]・キー 118667
 動きの層 drift: 28 種類の長さ [31.2, 46.9, 62.8, 78.3, 94.2, 125.7, 156.8, 172.5, 204.0, 219.9, 235.4, 251.8]・キー 14421
 動きの層 fish: 10 種類の長さ [26.4, 106.0, 125.2, 163.6, 266.8, 313.2, 364.0, 438.3, 594.9, 626.3]・キー 303861
 動きの層 jelly: 2 種類の長さ [3.5, 628.3]・キー 220048
 動きの層 manta: 4 種類の長さ [62.8, 125.7, 314.2, 628.3]・キー 16154
 動きの層 whale: 4 種類の長さ [62.8, 104.7, 125.7, 209.4]・キー 5944
-許す差を倍にした時のキー: {'jelly': 117925, 'lift0': 1877, 'lift1': 1770, 'fish': 224032, 'aqf': 96245, 'drift': 13617}
-動かす物: aqf,armi,drift,fish,jelly,lift0,lift1,manta,meteor,sign,whale → 2259 個 形 2115 個 ・キー全部 685837(見当 13.7 MB、1 キー 20 バイトで)
+許す差を倍にした時のキー: {'jelly': 117925, 'lift0': 2086, 'lift1': 2125, 'fish': 224032, 'aqf': 96245, 'drift': 13617}
+動かす物: aqf,armi,drift,fish,jelly,lift0,lift1,manta,meteor,sign,whale → 2259 個 形 2115 個 ・キー全部 686510(見当 13.7 MB、1 キー 20 バイトで)
 動きの数 armi: 周期あり 4 個・キー 459・周期なし 0・周期(秒)の種類 4 多い順 [(125.7, 1), (78.5, 1), (209.4, 1), (62.8, 1)]
 動きの数 const: 周期あり 0 個・キー 0・周期なし 1・周期(秒)の種類 0 多い順 []
 動きの数 jelly: 周期あり 1155 個・キー 69240・周期なし 0・周期(秒)の種類 2 多い順 [(3.5, 770), (628.3, 385)]
 動きの数 kiosk: 周期あり 3 個・キー 1325・周期なし 0・周期(秒)の種類 1 多い順 [(62.8, 3)]
-動きの数 lift0: 周期あり 22 個・キー 0・周期なし 0・周期(秒)の種類 1 多い順 [(544.5, 22)]
-動きの数 lift1: 周期あり 22 個・キー 0・周期なし 0・周期(秒)の種類 1 多い順 [(583.4, 22)]
+動きの数 lift0: 周期あり 22 個・キー 0・周期なし 0・周期(秒)の種類 1 多い順 [(605.6, 22)]
+動きの数 lift1: 周期あり 22 個・キー 0・周期なし 0・周期(秒)の種類 1 多い順 [(556.8, 22)]
 動きの数 manta: 周期あり 6 個・キー 16154・周期なし 0・周期(秒)の種類 4 多い順 [(314.2, 2), (125.7, 2), (628.3, 1), (62.8, 1)]
 動きの数 sign: 周期あり 1 個・キー 129・周期なし 0・周期(秒)の種類 1 多い順 [(18.0, 1)]
 動きの数 whale: 周期あり 8 個・キー 5944・周期なし 0・周期(秒)の種類 4 多い順 [(62.8, 4), (209.4, 2), (104.7, 1), (125.7, 1)]
@@ -41,16 +41,20 @@ ok 21
 模様のずれ: 画像 13 枚・材質の種類 {'basic': 20}(直線でない物 0 枚は動かさない)
 凹凸・粗さ・金属の絵: 材質 5 個(指示 20261220185500154)
 ok 6426 1344 22584
-書き出しの元が 3df7ebecaf1d08ea4a2a31c270f83049a4c75f68 から変わった: Data も書き出し直した物
+書き出しの元が 3f3abb0b66a1852a489e8fdf8166826acfba0783 から変わった: Data も書き出し直した物
 --- 変わったファイル
  M Assets/SpaceHotel/Data/Tex/t102.png
  M Assets/SpaceHotel/Data/Tex/t103.png
  M Assets/SpaceHotel/Data/Tex/t104.png
  M Assets/SpaceHotel/Data/Tex/t105.png
+ M Assets/SpaceHotel/Data/Tex/t126.png
+ M Assets/SpaceHotel/Data/Tex/t127.png
+ M Assets/SpaceHotel/Data/Tex/t128.png
+ M Assets/SpaceHotel/Data/Tex/t129.png
  M Assets/SpaceHotel/Data/scene.json.gz
  M docs/debug/export/export_log.txt
 ?? Assets/SpaceHotel/progs_summary.json
 ?? node_modules/
- Assets/SpaceHotel/Data/scene.json.gz | Bin 7444641 -> 7439497 bytes
- docs/debug/export/export_log.txt     |  28 ++++++++++------------------
- 6 files changed, 10 insertions(+), 18 deletions(-)
+ Assets/SpaceHotel/Data/scene.json.gz | Bin 7439497 -> 7443034 bytes
+ docs/debug/export/export_log.txt     |  27 ++++++++++++++-------------
+ 10 files changed, 14 insertions(+), 13 deletions(-)
