@@ -183,6 +183,14 @@ namespace SpaceHotel
                 sb.Append($"\n  ボタンの送る先: {tp.enumNames[tp.enumValueIndex]}({tp.intValue}、画面の名前 {tp.enumDisplayNames[tp.enumValueIndex]}、選べる名前 {string.Join(",", tp.enumNames)})・ワープの受け手: {wp.enumNames[wp.enumValueIndex]}({wp.intValue}、選べる名前 {string.Join(",", wp.enumNames)})");
             }
             if (ng.Count > 0) sb.Append("\n  だめな所(先頭 12): " + string.Join(" / ", ng.Take(12)));
+            // 2026-12-27 指示 20261227161100260: 新しいワールドの試しで「SpawnPoint(床なし)」が出た。組み立ての当たり判定の数と、出現場所の真下に何が当たるかを出す(原因を回の報告だけで読む)
+            sb.Append("\n  " + SpaceHotelBuilder.CollisionReport + $" / シーンの当たり判定 {UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Length} 個");
+            foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb == null || mb.GetType().Name != "SpawnPoint") continue;
+                var sp = mb.transform.position; var hs = Physics.RaycastAll(sp + Vector3.up * 50f, Vector3.down, 100f, ~0, QueryTriggerInteraction.Ignore);
+                sb.Append($"\n  出現場所 {sp.x:0.00},{sp.y:0.00},{sp.z:0.00} の真上 50 m から下へ当たる物: " + (hs.Length == 0 ? "なし" : string.Join(" / ", hs.OrderBy(h => h.distance).Take(4).Select(h => $"{h.collider.name} y={h.point.y:0.00}"))));
+            }
             return sb.ToString();
         }
 
