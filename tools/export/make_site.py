@@ -99,6 +99,20 @@ shutil.copy(os.path.join(R, 'tools/export/model_front.js'), '/tmp/sh/site/model_
 shutil.copy(os.path.join(R, 'tools/export/tables.js'), '/tmp/sh/site/tables.js')   # 2026-12-21 指示 20261221120300170: 机と、席が机のほうを向いているかの確かめ
 shutil.copytree(os.path.join(R, 'tools/fonts'), '/tmp/sh/site/fonts', dirs_exist_ok=True)
 shutil.copytree(os.path.join(R, 'docs/models/modern_arm_chair_01/original'), '/tmp/sh/site/models/modern_arm_chair_01', dirs_exist_ok=True)
+# 2026-12-27 [色] 指示 20261227115600257 本人「いやケーキはカウンターにあるやつをだせ」(00229「ケーキとかグラスにしてよ」の続き):
+#   1F の食卓(diningTable、script.js 746〜748 行、総点検 回10 tsv#L650)の光る玉とグラス 3 つを、バーのカウンターにある夜空のケーキ(cake、1245 行)と
+#   星の飲み物(drink、1239 行)に置き換える。ケーキと飲み物の作りはカウンターと同じ(関数をそのまま呼ぶ、高さだけ食卓の上 .78 m)。2F の黒い布の食卓(neon)は今のまま
+for o, n in [("function cake(x,z,rot){", "function cake(x,z,rot,yy=top){"),
+             ("g.position.set(x,top,z);g.rotation.y=rot;g.scale.setScalar(1.5);scene.add(g)}", "g.position.set(x,yy,z);g.rotation.y=rot;g.scale.setScalar(1.5);scene.add(g)}"),
+             ("function drink(x,z,rot){", "function drink(x,z,rot,yy=top){"),
+             ("g.position.set(x,top,z);g.rotation.y=rot;scene.add(g)}", "g.position.set(x,yy,z);g.rotation.y=rot;scene.add(g)}"),
+             ("  for(let k=0;k<18;k++){const a=k*20*D2R,p=PO(3.35,a,0);", "  window.__barCake=cake;window.__barDrink=drink;\n  for(let k=0;k<18;k++){const a=k*20*D2R,p=PO(3.35,a,0);"),
+             ("const c=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.6,.8)}));c.position.set(x,y+.86,z);scene.add(c);",
+              "if(!neon&&y===0&&window.__barCake)window.__barCake(x,z,Math.atan2(x,z),y+.78);else{const c=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.6,.8)}));c.position.set(x,y+.86,z);scene.add(c)}"),
+             ("for(let k=0;k<3;k++){const a=k/3*TAU+.4;const g=new THREE.Mesh(new THREE.CylinderGeometry(.05,.03,.16",
+              "for(let k=0;k<3;k++){const a=k/3*TAU+.4;if(!neon&&y===0&&window.__barDrink){window.__barDrink(x+Math.cos(a)*.5,z+Math.sin(a)*.5,a,y+.78);continue}const g=new THREE.Mesh(new THREE.CylinderGeometry(.05,.03,.16")]:
+    assert s.count(o) == 1, o
+    s = s.replace(o, n)
 open('/tmp/sh/site/script.js', 'w').write(s)
 h = z.read('SpaceHotel_handoff/preview/index.html').decode()
 i = h.find('<script type="module">'); j = h.find('</script>', i)
