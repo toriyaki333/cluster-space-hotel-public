@@ -109,3 +109,4 @@ ng claude/table-00229-bar android ref,export,check,floors # 00229・202612271156
 ng claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(2回目、main と食い違ったので取り込み直した) / 捨てる: docs/debug/pipeline/2026-12-27-3df7ebe-r115/judge.txt・実測 20 分・Actions 36 分
 ng claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(3回目): r115 は見本を撮り直した 13・14 を古い見本の数と比べて捨てた。judge.py が撮り直しを今の HEAD で見るようにした後で回し直す / 捨てる: docs/debug/pipeline/2026-12-27-3f3abb0-r116/judge.txt・実測 25 分・Actions 41 分
 ng claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(4回目): r116 は judge.py の直し(撮り直しを今の HEAD で見る)より前の main で回り、同じ理由で捨てられた / 同じ指示の直しが 2 回「捨てる」。やり方を見直し、メモに「見直し:」と何を変えたかを書いて積み直す
+待ち claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(5回目): judge.py が撮り直しを候補のブランチで探すようにした後

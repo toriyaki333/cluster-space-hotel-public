@@ -112,11 +112,15 @@ jobs:
       - name: 要約と採否
         env:
           RES: '{"ref":"${{ needs.ref.result }}","export":"${{ needs.export.result }}","bgm":"${{ needs.bgm.result }}","check":"${{ needs.check.result }}","floors":"${{ needs.floors.result }}"}'
+          # 2026-12-27 [色]: 採否が「見本を撮り直した場所」を候補のブランチ(ref の段はブランチへ push する)で探すため(judge.py の JUDGE_BRANCH)
+          JUDGE_BRANCH: ${{ needs.pick.outputs.branch }}
         run: |
           git pull -q --rebase origin main || true
+          # judge.py が撮り直した見本の画の前と後を比べるのに PIL を使う(pip で入れ、judge.py は -I なしで呼ぶ。CLAUDE.md 7w)
+          pip install -q pillow && python3 -c "import PIL;print('PIL',PIL.__version__)"
           D="docs/debug/pipeline/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
           python3 -I tools/world/summary.py . --sha "${{ github.sha }}" --run "${{ github.run_number }}" --results "$RES" --out "$D"
-          set +e; JUDGE_FLOORS="${{ needs.pick.outputs.floors }}" JUDGE_GROW="${{ needs.pick.outputs.grow }}" JUDGE_GROW_MB="${{ needs.pick.outputs.growmb }}" JUDGE_LOOK="${{ needs.pick.outputs.look }}" python3 -I tools/world/judge.py . "$D/summary.json" > "$D/judge.txt"; set -e   # 増えてよい:指示番号(指示 00154)
+          set +e; JUDGE_FLOORS="${{ needs.pick.outputs.floors }}" JUDGE_GROW="${{ needs.pick.outputs.grow }}" JUDGE_GROW_MB="${{ needs.pick.outputs.growmb }}" JUDGE_LOOK="${{ needs.pick.outputs.look }}" python3 tools/world/judge.py . "$D/summary.json" > "$D/judge.txt"; set -e   # 増えてよい:指示番号(指示 00154)
           # 効果の実測(Claude が別に出さない): 始めからの時間・この回の Actions の分・月の残りの見当・Claude が入った回数
           ST=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .run_started_at)
           MIN=$(python3 -I -c "import sys,datetime as D;print(int((D.datetime.now(D.timezone.utc)-D.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'))).total_seconds()//60))" "$ST")

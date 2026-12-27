@@ -792,3 +792,4 @@
 - 2026-12-27 15:02 [予約表 Actions] claude/view-00224a: ng(捨てる)・実測 25 分・Actions 41 分・Claude 0 回・docs/debug/pipeline/2026-12-27-3f3abb0-r116。確かめ: docs/debug/pipeline/2026-12-27-3f3abb0-r116/judge.txt
 - 2026-12-27 14:58 [色] try-model が毎回止まっていた: 1f_table_bar.json の置き換えの組が、ケーキの直しが main の見本に入った後は見つからない(0 回)。決まった試しなので done へ移した。確かめ: docs/debug/models/1f_table_bar/log.txt の止まった行
 - 2026-12-27 15:11 [色] 7F の案 A の r116 は、採否の直しより前に始まった回で同じ理由で捨てられた。入れ直した(4回目)
+- 2026-12-27 15:15 [色] ミス: 14:26 の judge.py の直し(base..HEAD)も効かなかった。予約表の ref の段は撮り直しを候補のブランチへ push し、要約の sha は拾った時の main なので、どちらの差でも見えない。r116 も同じ理由で捨てた。なぜ: ref の段がどこへ push するかを読まずに差の取り方を決めた。記録: この行。仕組み: world-queue の judge が JUDGE_BRANCH を渡し、judge.py は base..候補のブランチの先も見る。撮り直しで細かい揺れだけの場所(画の差 2 以下)は比べに残す。やり直し: claude/view-00224a を入れ直す。確かめ: r116 を r114 と比べ直すと採る(外すのは 09・13・14・19・25 の 5 か所、docs/debug/pipeline/2026-12-27-3f3abb0-r116/summary.json)
