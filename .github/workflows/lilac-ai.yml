@@ -5,9 +5,8 @@
 # 結果は /tmp に作り、できた時だけ docs/debug/models/lilac_ai/ と docs/models/lilac_ai/ に置いて push する(ほかのフォルダは消さない)。使うのは GITHUB_TOKEN だけ
 name: lilac-ai
 on:
-  push:
-    branches: [main]
-    paths: [tools/ai3d/**, tools/models/table_set.js, .github/workflows/lilac-ai.yml]   # r12: table_set.js を直しても回らなかった
+  # 2026-12-27 指示 20261227163700260「ガビガビのモデル」で AI の形はやめた(tools/models/lilac_proc.js で組む、試しは try-model)。
+  # table_set.js を直すたびに TripoSR を回し直さないよう、push では動かさない(要る時だけ手で回す)
   workflow_dispatch:
 permissions:
   contents: write
