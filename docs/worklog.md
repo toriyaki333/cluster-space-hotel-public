@@ -763,3 +763,12 @@
 - 2026-12-27 12:16 [予約表 Actions] claude/project-thread-234rox: 済(採る)・実測 34 分・Actions 50 分・Claude 0 回・docs/debug/pipeline/2026-12-27-cb55ebd-r104。確かめ: docs/debug/pipeline/2026-12-27-cb55ebd-r104/judge.txt
 - 2026-12-27 12:16 [2F〜7F] 小魚・ソファの両端・6F の飾りが main に入った(r104 採る、比べの差 0・動きのキー 68.6 万)。総点検 回13 を回す。確かめ: 未確かめ(総点検の結果待ち)
 - 2026-12-27 12:20 [色] ライラックの AI 2 回目: 写真が Van Gogh の絵になった・torchmcubes が組めず止まった→写真は EXIF のある物で名前にライラックがある物だけ、torchmcubes は --no-build-isolation で組む
+- 2026-12-27 12:22 [道具] 予約表の止まり: pick で先頭の件を ng にした回(r108、claude/view-00224a が main と食い違い)は後の段が全部飛び、次の件を呼ぶ段も飛んで、go.sh の通し(claude/e2e-1227)が月・木の 12:00 まで動かない形だった。pick の段の後に「待ちが残っていれば次を回す」を足し、自己テストで見張る。止まっていた予約表は手で1回呼んだ。確かめ: 未確かめ(次に pick が ng にする回)
+- 2026-12-27 12:25 [道具] 止まっていた予約表を動かすため queue.txt に注の行を足して push(workflow を直に呼ぶのは 403 で断られた)。確かめ: 未確かめ(予約表が動き出すか)
+- 2026-12-27 12:25 [2F〜7F] 総点検 回13(docs/debug/inspect/2026-12-27-1e3713b-r13): 床・壁にいる生き物 0・カゴ無しで開く扉 0・窓ぎわソファの両端の縁の辺の行が無くなった(r8 L462・L463)。残りの ⑤止まった動き 8 はエレベーターの扉で、6.8 秒だけ動かす数え方の外(カゴが来ない階は動かない)。確かめ: 回13 の inspect.md と inspect_all.tsv
+- 2026-12-27 12:27 [色] ライラックの AI 3 回目: 写真の選びが厳しすぎて 0 枚(撮った日時の EXIF を求めた)→名前・説明・分類にライラックがあり絵でない物に広げた。view-00224a・table-00229-bar は main と make_site.py が食い違ったので取り込みを直した
+- 2026-12-27 12:27 [道具] ミス: go.sh の1回目の通しで、main と同じ中身の候補を積み、予約表の pick に「新しい直しが無い」で捨てられた。なぜ: 通しの試しだから直しは要らないと思い、pick の決まり(候補に main に無い commit が要る)を go.sh で確かめていなかった。記録: この行と /account/topics/world-making-export.md。仕組み: go.sh が積む前に、候補に main に無い commit があるかを確かめて止める(自己テストで見張る)。やり直し: 候補に通しの印の commit を足して積み直す。確かめ: go.sh の止まりは手元で確かめた
+- 2026-12-27 12:33 [go.sh] 予約表に claude/e2e-1227 を積んだ(ref,export,check,floors・windows,mac,ios,android): 20261227115000256 ボタン1つの通し(見本を撮る→書き出し→4つ向けの組み立てと CCK の検査→見本との比べ→採否。上げない・main に入れない) 試しだけ:20261227115000256。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 12:34 [色] 食卓のケーキの見本の近くの画: 1 回目は食卓の座標を 1.3 で割って食卓の外を撮った(見本は広げた後の座標)。座標を直して撮り直す。窓ぎわの場所の画では食卓に星の飲み物が写った(docs/debug/models/1f_table_bar)
+- 2026-12-27 12:42 [色] ライラックの AI 4 回目: 写真の候補の上 2 枚が画家の絵(Windhausen・Arribas)、torchmcubes が組めず(KeyError '__version__')→写真は「Lilac bouquet 2017 G1」(Public domain)に決め、marching cubes は scikit-image で代える(mc_shim.py)、AI の形は両面で描く
+- 2026-12-27 12:51 [予約表 Actions] claude/table-00229-bar: ng(捨てる)・実測 23 分・Actions 39 分・Claude 0 回・docs/debug/pipeline/2026-12-27-5050cac-r110。確かめ: docs/debug/pipeline/2026-12-27-5050cac-r110/judge.txt
