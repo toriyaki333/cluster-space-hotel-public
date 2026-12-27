@@ -18,11 +18,15 @@ for(const v of all){cur=orig;for(const [a,c] of v.replace)cur=cur.replace(a,()=>
   await pg.waitForFunction(()=>window.__S,null,{timeout:180000});
   await pg.addStyleTag({content:'*{visibility:hidden!important} canvas{visibility:visible!important}'});
   const info=[];
-  for(const name of RV.views){const n=await pg.evaluate(k=>[...document.querySelectorAll('button[data-n]')].map(b=>b.dataset.n).find(x=>x.includes(k)),name);if(!n)throw new Error('ボタンが無い: '+name);
+  for(const vw of RV.views){const name=typeof vw==='string'?vw:vw.button,label=typeof vw==='string'?vw:vw.label;
+    const n=await pg.evaluate(k=>[...document.querySelectorAll('button[data-n]')].map(b=>b.dataset.n).find(x=>x.includes(k)),name);if(!n)throw new Error('ボタンが無い: '+name);
     await pg.evaluate(n=>document.querySelector(`button[data-n="${n}"]`).onclick(),n);
+
     await pg.evaluate(()=>new Promise(r=>{let k=0;const f=()=>++k>=4?r():requestAnimationFrame(f);requestAnimationFrame(f)}));
-    const [u,inf]=await pg.evaluate(()=>{const S=window.__S,RI=S.renderer.info;RI.autoReset=false;RI.reset();S.composer.render();const inf={calls:RI.render.calls,tri:RI.render.triangles};RI.autoReset=true;return [S.renderer.domElement.toDataURL('image/jpeg',.9),inf]});
-    fs.writeFileSync(path.join(OUT,`${v.label}_${name.replace(/[\s（）()]/g,'')}.jpg`),Buffer.from(u.split(',')[1],'base64'));info.push(`${name} 描く回数 ${inf.calls}・三角形 ${inf.tri}`)}
+    // 近くから撮る(views の {button,label,pos,at}、見本の座標): ボタンの場所に行ってから、撮る直前にカメラを pos に置いて at を見る
+    const [u,inf]=await pg.evaluate(vw=>{const S=window.__S,RI=S.renderer.info;if(vw.pos){const T=S.THREE,cam=S.camera,w=new T.Vector3(...vw.pos);
+      cam.parent?(cam.parent.updateMatrixWorld(true),cam.position.copy(cam.parent.worldToLocal(w))):cam.position.copy(w);cam.updateMatrixWorld(true);cam.lookAt(...vw.at);cam.updateMatrixWorld(true)}RI.autoReset=false;RI.reset();S.composer.render();const inf={calls:RI.render.calls,tri:RI.render.triangles};RI.autoReset=true;return [S.renderer.domElement.toDataURL('image/jpeg',.9),inf]},typeof vw==='string'?{}:vw);
+    fs.writeFileSync(path.join(OUT,`${v.label}_${label.replace(/[\s（）()]/g,'')}.jpg`),Buffer.from(u.split(',')[1],'base64'));info.push(`${label} 描く回数 ${inf.calls}・三角形 ${inf.tri}`)}
   const tri=await pg.evaluate(()=>{let t=0;window.__S.scene.traverse(m=>{if(m.isMesh&&m.visible){const g=m.geometry;t+=((g.index?g.index.count:g.attributes.position.count)/3)*(m.isInstancedMesh?m.count:1)}});return Math.round(t)});
   lines.push(`${v.label}${v.note?`(${v.note})`:''}: 全体の三角形 ${tri}(見本の数)・${info.join(' / ')}`);await pg.close()}
 fs.writeFileSync(path.join(OUT,'report.txt'),`見本の案の試し(${CFG.name}):\n`+lines.map(s=>'- '+s).join('\n')+'\n');console.log(lines.join('\n'));
