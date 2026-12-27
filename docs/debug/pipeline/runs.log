@@ -144,3 +144,5 @@
 2026-12-27 18:21(JST) world-pipeline r129 1b09fea 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-27-1b09fea-r129
 2026-12-27 19:13(JST) world-pipeline r135 469d4e8 結果=ng 見る所=1 → docs/debug/pipeline/2026-12-27-469d4e8-r135
 2026-12-27 19:14(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-27-469d4e8-r135
+2026-12-27 19:37(JST) world-pipeline r137 c94e6b8 結果=ng 見る所=1 → docs/debug/pipeline/2026-12-27-c94e6b8-r137
+2026-12-27 19:38(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-27-c94e6b8-r137
