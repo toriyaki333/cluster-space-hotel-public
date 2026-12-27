@@ -74,7 +74,7 @@ SKIN = {'fish', 'aqf', 'jelly', 'whale', 'manta'}
 #   2026-12-15 1回目(魚 .01 m・向き .002・1本 32 刻みまで)はキーが 76 万個(魚 42 万・クラゲ 30 万)で多すぎた。Unity の読み込み時のキー減らしの既定
 #   (回転 0.5 度・位置 0.5%、https://docs.unity3d.com/Manual/class-AnimationClip.html の Anim. Compression)にならい、四元数 .005(約 0.6 度)、
 #   位置は魚 3 cm(長さ 20 cm ほど、窓の外を泳ぐ)・クラゲ 1 cm・水槽の小魚 5 mm(窓のすぐ向こう)にし、1本の長さの上限を外した
-HTOL = {'fish': (.03, .005, .005), 'aqf': (.005, .005, .005), 'drift': (.005, .005, .005), 'jelly': (.01, .005, .005), 'whale': (.03, .005, .005), 'manta': (.03, .005, .005)}
+HTOL = {'fish': (.03, .005, .005), 'aqf': (.01, .01, .005), 'drift': (.005, .005, .005), 'jelly': (.01, .005, .005), 'whale': (.03, .005, .005), 'manta': (.03, .005, .005)}
 import base64, array
 def f32(b): a = array.array('f'); a.frombytes(base64.b64decode(b)); return a
 def hreduce(ts, vs, tol):
@@ -297,6 +297,10 @@ if os.path.exists(AP):
     print('許す差を倍にした時のキー:', dict(ALT))
     nk = sum(len(c['t']) for a in anims for c in a['ch'])
     print('動かす物:', ','.join(sorted(ON)), '→', len(anims), '個', '形', sum(1 for x in draws if x.get('an', -1) >= 0), '個', f'・キー全部 {nk}(見当 {nk*20/1e6:.1f} MB、1 キー 20 バイトで)')
+    # 2026-12-27 [2F〜7F] 指示 20261223070500223 のミス: 小魚を動かす直し(r95)で、動きのキーが 56.8 万 → 143 万(見当 11.4 → 28.6 MB)に増えたのを見ずに予約表に積んだ
+    #   (尾びれの速い揺れ 0.7〜1 秒を 0.25 秒ごとの記録で写せず、周期も 200π 秒まで伸びた)。キーの上限を超えたら書き出しを止める。上げる時は理由と本人の言葉を書く
+    KEYMAX = 700000   # 2026-12-27 main 567,779 + 小魚の見当 約 8.5 万 + 余り
+    if nk > KEYMAX: sys.exit(f'動きのキーが上限を超えた: {nk} > {KEYMAX}(見当 {nk*20/1e6:.1f} MB)。層ごとのキーの数(上の「動きの層」)を見て、多い物を減らす')
 # ---- 2026-12-15 [色] 指示 20261215113800070「魚が動いてない」: どの動く物をどう Unity の動きにするか決めるための数(書き出しの記録に出すだけ。形は変えない) ----
 if os.path.exists(AP):
     import base64, collections

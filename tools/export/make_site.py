@@ -108,7 +108,12 @@ shutil.copytree(os.path.join(R, 'docs/models/modern_arm_chair_01/original'), '/t
 #   ②泳ぐ速さと振れの比(.73・1.31)が1周(200π 秒)で元に戻らず、書き出しが周期を見つけられずに 256 匹のうち 161 匹(尾は 238 匹)を止めたまま置いていた。
 #   直し: 水槽の真ん中は横を HK 倍(泳ぐ幅は大きさを保つ)。速さは .04 刻み・振れの比は .75・1.25 にして 200π 秒で必ず元に戻す(rnd() を呼ぶ数は前と同じ)。
 #   書き出しが小魚と分かるように window.__AQF に置く(export.js が aqf と名を付け、Unity で動かす)
-for o, n in [("sp:rr(.3,.55)*(rnd()<.5?1:-1),y0:", "sp:Math.round(rr(.3,.55)/.04)*.04*(rnd()<.5?1:-1),y0:"),
+for o, n in [("sp:rr(.3,.55)*(rnd()<.5?1:-1),y0:", "sp:(x=>[.32,.36,.4,.48,.56].reduce((b,v)=>Math.abs(v-x)<Math.abs(b-x)?v:b))(rr(.3,.55))*(rnd()<.5?1:-1),y0:"),
+             # 2026-12-27: 速さは 200π 秒の記録(2520 コマ)の中で周期 8π/速さ がちょうどコマの整数倍になる .32・.36・.40・.48・.56 だけにする(.44・.52 は周期が見つからず 200π 秒まで伸び、キーが 11 倍になった)。
+             #   体と尾の速い揺れ(script.js 1105・1106 行の sin(T*6)・sin(T*9)、周期 1.0 秒・0.7 秒)は、書き出しの記録が 0.25 秒ごとで写せない(Unity では乱れた揺れになる)ので外す。
+             #   見当: 1 匹 201 キー(揺れあり 476・周期が伸びた物は ×11、r95 は 1 匹 1683 キー)。7 cm の小魚の揺れが無くなる
+             ("o.rotation.set(0,ry+hd+Math.sin(T*6+f.ph)*.1,", "o.rotation.set(0,ry+hd,"),
+             ("t.rotation.set(0,o.rotation.y+Math.sin(T*9+f.ph)*.4,", "t.rotation.set(0,o.rotation.y,"),
              ("ly=f.y0+Math.sin(u*.73+f.p2)*.12,lz=Math.sin(u*1.31+f.p3)*.13;", "ly=f.y0+Math.sin(u*.75+f.p2)*.12,lz=Math.sin(u*1.25+f.p3)*.13;"),
              ("vz=Math.cos(u*1.31+f.p3)*.13*1.31*f.sp,vy=Math.cos(u*.73+f.p2)*.12*.73*f.sp;", "vz=Math.cos(u*1.25+f.p3)*.13*1.25*f.sp,vy=Math.cos(u*.75+f.p2)*.12*.75*f.sp;"),
              ("o.position.set(f.q.c.x+Math.cos(ry)*lx+Math.sin(ry)*lz,f.q.c.y+ly,f.q.c.z-Math.sin(ry)*lx+Math.cos(ry)*lz);", "o.position.set(f.q.c.x*HK+Math.cos(ry)*lx+Math.sin(ry)*lz,f.q.c.y+ly,f.q.c.z*HK-Math.sin(ry)*lx+Math.cos(ry)*lz);"),
