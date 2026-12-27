@@ -40,7 +40,11 @@ for o, n in [("const NS=Math.round(span*r0/.08);", "const NS=Math.round(span*r0/
              ("const end=Math.min(1,Math.min(u,1-u)*NS/3);", "const end=Math.min(1,Math.min(u,1-u)*NS/6);"),
              ("if(i%8===4)obs(p.x,p.z,.55,PY);", "if(i%16===8)obs(p.x,p.z,.55,PY);"),
              ("if(i%14===7){const cu=", "if(i%28===14){const cu="),
-             ("if(i%40===20){const t=V(p.x+nx*1.15", "if(i%80===40){const t=V(p.x+nx*1.15")]:
+             ("if(i%40===20){const t=V(p.x+nx*1.15", "if(i%80===40){const t=V(p.x+nx*1.15"),
+             # 2026-12-27 [2F〜7F] 指示 20261223075000225「ソファ横のメッシュがおかしい」: 両端の輪(断面 10 点)が開いたままで、端の中が見えていた
+             #   (総点検 r8 docs/debug/inspect/2026-12-23-d52fcc3-r8/inspect_all.tsv#L462・L463「ほぼ閉じた形に縁の辺 20 本」= 両端 10 本ずつ)。
+             #   断面の 10 番目の点(-.5,0、座の後ろの下)から扇で閉じる(断面はこの点から全部見える形)。向きは横の面の辺と逆回りにして表を外へ
+             ("idx.push(a,c,b,b,c,d)}", "idx.push(a,c,b,b,c,d)}{const L=NS*M;for(let k=0;k<M-2;k++){idx.push(M-1,k,k+1);idx.push(L+M-1,L+k+1,L+k)}}")]:
     assert s.count(o) == 1, o
     s = s.replace(o, n)
 # 2026-12-20 指示 20261220185500154(本人「2F水槽まわりの Sofa 02 を Unity 版に反映してほしい」): 水槽まわりの arcBox 4 組(座面・背・金の縁、script.js 1283 行)を、
@@ -111,6 +115,23 @@ for o, n in [("function cake(x,z,rot){", "function cake(x,z,rot,yy=top){"),
               "if(!neon&&y===0&&window.__barCake)window.__barCake(x,z,Math.atan2(x,z),y+.78);else{const c=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.6,.8)}));c.position.set(x,y+.86,z);scene.add(c)}"),
              ("for(let k=0;k<3;k++){const a=k/3*TAU+.4;const g=new THREE.Mesh(new THREE.CylinderGeometry(.05,.03,.16",
               "for(let k=0;k<3;k++){const a=k/3*TAU+.4;if(!neon&&y===0&&window.__barDrink){window.__barDrink(x+Math.cos(a)*.5,z+Math.sin(a)*.5,a,y+.78);continue}const g=new THREE.Mesh(new THREE.CylinderGeometry(.05,.03,.16")]:
+    assert s.count(o) == 1, o
+    s = s.replace(o, n)
+# 2026-12-23 [2F〜7F] 指示 20261223070500223「死んだ魚？がある 3階に 他にもいるかも」: 3F〜6F の丸い水槽の小魚(AQF、script.js 1099〜1108 行、4 匹 × 64 水槽 = 256 匹)は、
+#   ①水槽の真ん中 q.c を建物を広げる前の座標のまま使い(InstancedMesh なので広げる処理が動かさない)、広げた水槽(半径 23.6 m)より 5.4 m 内側(18.2 m)の宙を泳いでいた。
+#   ②泳ぐ速さと振れの比(.73・1.31)が1周(200π 秒)で元に戻らず、書き出しが周期を見つけられずに 256 匹のうち 161 匹(尾は 238 匹)を止めたまま置いていた。
+#   直し: 水槽の真ん中は横を HK 倍(泳ぐ幅は大きさを保つ)。速さは .04 刻み・振れの比は .75・1.25 にして 200π 秒で必ず元に戻す(rnd() を呼ぶ数は前と同じ)。
+#   書き出しが小魚と分かるように window.__AQF に置く(export.js が aqf と名を付け、Unity で動かす)
+for o, n in [("sp:rr(.3,.55)*(rnd()<.5?1:-1),y0:", "sp:(x=>[.32,.36,.4,.48,.56].reduce((b,v)=>Math.abs(v-x)<Math.abs(b-x)?v:b))(rr(.3,.55))*(rnd()<.5?1:-1),y0:"),
+             # 2026-12-27: 速さは 200π 秒の記録(2520 コマ)の中で周期 8π/速さ がちょうどコマの整数倍になる .32・.36・.40・.48・.56 だけにする(.44・.52 は周期が見つからず 200π 秒まで伸び、キーが 11 倍になった)。
+             #   体と尾の速い揺れ(script.js 1105・1106 行の sin(T*6)・sin(T*9)、周期 1.0 秒・0.7 秒)は、書き出しの記録が 0.25 秒ごとで写せない(Unity では乱れた揺れになる)ので外す。
+             #   見当: 1 匹 201 キー(揺れあり 476・周期が伸びた物は ×11、r95 は 1 匹 1683 キー)。7 cm の小魚の揺れが無くなる
+             ("o.rotation.set(0,ry+hd+Math.sin(T*6+f.ph)*.1,", "o.rotation.set(0,ry+hd,"),
+             ("t.rotation.set(0,o.rotation.y+Math.sin(T*9+f.ph)*.4,", "t.rotation.set(0,o.rotation.y,"),
+             ("ly=f.y0+Math.sin(u*.73+f.p2)*.12,lz=Math.sin(u*1.31+f.p3)*.13;", "ly=f.y0+Math.sin(u*.75+f.p2)*.12,lz=Math.sin(u*1.25+f.p3)*.13;"),
+             ("vz=Math.cos(u*1.31+f.p3)*.13*1.31*f.sp,vy=Math.cos(u*.73+f.p2)*.12*.73*f.sp;", "vz=Math.cos(u*1.25+f.p3)*.13*1.25*f.sp,vy=Math.cos(u*.75+f.p2)*.12*.75*f.sp;"),
+             ("o.position.set(f.q.c.x+Math.cos(ry)*lx+Math.sin(ry)*lz,f.q.c.y+ly,f.q.c.z-Math.sin(ry)*lx+Math.cos(ry)*lz);", "o.position.set(f.q.c.x*HK+Math.cos(ry)*lx+Math.sin(ry)*lz,f.q.c.y+ly,f.q.c.z*HK-Math.sin(ry)*lx+Math.cos(ry)*lz);"),
+             ("body.setColorAt(i,c);tail.setColorAt(i,c)});scene.add(body,tail);", "body.setColorAt(i,c);tail.setColorAt(i,c)});scene.add(body,tail);window.__AQF={body,tail};")]:
     assert s.count(o) == 1, o
     s = s.replace(o, n)
 open('/tmp/sh/site/script.js', 'w').write(s)
