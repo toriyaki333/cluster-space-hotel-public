@@ -9,7 +9,7 @@ REPO=$(cd "$(dirname "$0")/../.." && pwd)
 W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
 # 2026-12-27 [色] r119: 予約表の採否の段は JUDGE_BRANCH などを env に置いたまま取り込み後の自己テストを回し、自己テストの中の judge.py まで
 #   候補のブランチ(origin/claude/view-00224a)の撮り直しを見て「同じ回どうしは採る」が落ち、採るになった直しが main に入らなかった。自己テストは採否の env を持ち込まない
-unset JUDGE_BRANCH JUDGE_FLOORS JUDGE_GROW JUDGE_GROW_MB JUDGE_LOOK
+unset JUDGE_BRANCH JUDGE_FLOORS JUDGE_GROW JUDGE_GROW_MB JUDGE_LOOK BASE GO_BASE   # BASE: 予約表の workflow の env(world/test-room の r134 で pick の試しが積む先を枝と読み落ちた)
 # 2026-12-23 00217 の作業中のミス: BGM の自己テストは ffmpeg で音を測るのに、自己テストを回す GitHub の workflow 7 つが ffmpeg を入れておらず、
 #   main の selftest と cluster へ上げる段の確かめが落ちた。workflow ごとに足すと抜けるので、ここ(全部が通る所)で、無い時だけ入れる(時間の線の前)
 if ! command -v ffmpeg >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
@@ -23,6 +23,8 @@ if ! HOME=/nonexistent python3 -c "import mido, numpy" >/dev/null 2>&1 && [ -n "
 fi
 # 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
 ( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
+# 2026-12-27: 自己テストが 60 秒を越えた(64 秒)。一番長い RTK の見張りの試し(hook-test.sh、約 7 秒)をほかの試しと同じく裏で先に回す
+( bash "$REPO/tools/rtk/hook-test.sh" > "$W/rtkhook_bg.txt" 2>&1; echo $? > "$W/rtkhook_bg.rc" ) &
 # 2026-12-23 指示 20261223071400230: inspect_gate_test.sh(約 13 秒、git で本当に commit・push する)も始めから裏で回す(自己テストが 60 秒の線を越えた)
 ( sh "$REPO/tools/selftest/inspect_gate_test.sh" > "$W/ig.txt" 2>&1; echo $? > "$W/ig_bg.rc" ) &
 # 2026-12-21 指示 20261221192500187: 自己テストが 49 秒になり 45 秒の線で push が止まった。重い pipeline_first.py の 3 回(約 9 秒)を始めから裏で回して重ねる
@@ -494,7 +496,7 @@ chk "push.sh が RTK の無い時・命令ごとの RTK の見張りが無い時
 # 2026-12-22 指示 20261222081800195 の作業中に見つけた: GitHub の selftest には RTK が無く、この2つが 00188 から毎回落ち、予約表の floors の段が回らなかった。
 #   ここで RTK を入れ(公式リリースを sha256 で確かめる、数秒)、~/.local/bin を PATH に足してから確かめる
 export PATH="$HOME/.local/bin:$PATH"; command -v rtk > /dev/null 2>&1 || sh "$REPO/tools/rtk/install.sh" > /dev/null 2>&1
-chk "命令ごとの見張りが git status を rtk git status に書き換え、RTK が無ければ自分で入れ、入らなければ止める(hook-test.sh で本当に動かす)" 'printf "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}" | sh "$REPO/tools/rtk/hook.sh" | grep -q "rtk git status" && bash "$REPO/tools/rtk/hook-test.sh" > /dev/null 2>&1 && grep -q "tools/rtk/hook.sh" "$REPO/.claude/settings.json"'
+chk "命令ごとの見張りが git status を rtk git status に書き換え、RTK が無ければ自分で入れ、入らなければ止める(hook-test.sh で本当に動かす)" 'printf "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}" | sh "$REPO/tools/rtk/hook.sh" | grep -q "rtk git status" && { while [ ! -f "$W/rtkhook_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/rtkhook_bg.rc")" = 0 ]; } && grep -q "tools/rtk/hook.sh" "$REPO/.claude/settings.json"'
 RK="$W/rk"; mkdir -p "$RK/tools/selftest" "$RK/tools/rtk" "$RK/.claude"; cp "$REPO/tools/selftest/push.sh" "$REPO/tools/selftest/stash_check.sh" "$RK/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$RK/tools/rtk/"; echo "{}" > "$RK/.claude/settings.json"
 chk "わざと見張りの無い settings.json で push.sh を動かすと止まる" '! env -u CI PUSH_NOW="6 1300 2026-12-26T13:00" sh "$RK/tools/selftest/push.sh" origin x > "$W/rk.txt" 2>&1 && grep -q "命令ごとに RTK を通す見張り" "$W/rk.txt"'
 PB="$W/pushbin"; mkdir -p "$PB"; printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"
