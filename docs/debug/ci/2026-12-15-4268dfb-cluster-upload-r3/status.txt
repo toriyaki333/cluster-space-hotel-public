@@ -1,1 +1,0 @@
-ng(cluster_report.txt に「結果: ok」が無い)
