@@ -31,7 +31,7 @@ const tables=await pg.evaluate(TS=>{const S=window.__S,T=S.THREE;S.scene.updateM
   const out=balls.map(bl=>({bl,gl:glasses.filter(x=>Math.hypot(x.p.x-bl.p.x,x.p.z-bl.p.z)<.7)})).filter(t=>t.gl.length===3);window.__TB=out;   // 食卓はグラスが 3 つの玉だけ(r1: 光る玉 r .06 は食卓の外にも 6 つあった)
   return out.map(t=>({c:[t.bl.p.x,t.bl.p.y,t.bl.p.z],g:t.gl.map(x=>[x.p.x,x.p.y,x.p.z])}))},TS);
 if(tables.length!==TS.expect)throw new Error(`食卓(グラス 3 つの光る玉) ${tables.length} 卓(決めた数 ${TS.expect})`);
-const top=t=>[t.c[0],t.c[1]-.1,t.c[2]];   // 天板の上の面: 玉の真ん中(.86)から .1 下(.76)
+const top=t=>{if(TS.nearAt&&TS.nearAt!=='center'){const c=t.c,gl=t.g.slice().sort((p,q)=>Math.atan2(p[2]-c[2],p[0]-c[0])-Math.atan2(q[2]-c[2],q[0]-c[0]));const g=gl[+TS.nearAt.slice(5)];return [g[0],c[1]+.05,g[2]]}return [t.c[0],t.c[1]-.1,t.c[2]]};   // nearAt: 近くの画を置いた物の所に向ける(r9 は真ん中を見て花瓶が端に写った)   // 天板の上の面: 玉の真ん中(.86)から .1 下(.76)
 await go(TS.view);const before=await shot('00_前_近く.jpg',{p:top(tables[0]),dist:TS.near||1.6,up:TS.up||.7});await go(TS.view);await shot('00_前_場所.jpg');
 const oldTri=await pg.evaluate(()=>{let t=0;for(const x of window.__TB)for(const m of [x.bl.m,...x.gl.map(g=>g.m)]){const g=m.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3}return Math.round(t)});
 const lines=[`1F の食卓 ${tables.length} 卓(総点検 回10 tsv#L650 の天板)・元の玉とグラスの三角形 ${oldTri}(見本の数、${tables.length} 卓分)・前の近くの画 描く回数 ${before.calls}・三角形 ${before.tri}`];
@@ -44,7 +44,7 @@ for(const v of TS.variants){k++;
     for(const pc of v.pieces){const g=await new Promise((ok,ng)=>new GLTFLoader().load(pc.model,ok,undefined,ng));let tri=0,imgs=new Set(),hue=0;
       // 塗り直し(hue): 絵の中のピンクの所(色相 300〜360・0〜20 度、彩度 .2 以上)だけを色相 hue 度にする。葉の緑は変えない(配布物を改造してライラック色にする、本人「アセットの植物を改造してライラックにするとかもありよ」)
       g.scene.traverse(m=>{if(!m.isMesh)return;const gg=m.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3;
-        for(const mt of [].concat(m.material)){if(pc.doubleSide)mt.side=T.DoubleSide;/* doubleSide: AI で作った形は面の向きがそろわないことがあるので両面で描く */for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'])if(mt[key]&&mt[key].image)imgs.add(mt[key].image);
+        if(pc.unlit){const old=[].concat(m.material)[0];m.material=new T.MeshBasicMaterial({vertexColors:!!m.geometry.attributes.color,map:old.map||null,color:new T.Color(pc.unlit,pc.unlit,pc.unlit),side:T.DoubleSide})}/* unlit: 光を受けない(写真の色そのまま) */for(const mt of [].concat(m.material)){if(pc.doubleSide)mt.side=T.DoubleSide;/* doubleSide: AI で作った形は面の向きがそろわないことがあるので両面で描く */for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'])if(mt[key]&&mt[key].image)imgs.add(mt[key].image);
           if(pc.hue!=null&&mt.map&&mt.map.image){const im=mt.map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
             for(let i=0;i<a.length;i+=4){const R=a[i]/255,G=a[i+1]/255,B=a[i+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,dd=mx-mn;if(dd<1e-3)continue;const s=dd/(1-Math.abs(2*l-1));
               let h=mx===R?((G-B)/dd)%6:mx===G?(B-R)/dd+2:(R-G)/dd+4;h*=60;if(h<0)h+=360;if(s<.2||!(h>=300||h<=20))continue;hue++;
