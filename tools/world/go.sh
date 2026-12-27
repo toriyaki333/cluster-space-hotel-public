@@ -17,6 +17,8 @@ sh "$REPO/tools/selftest/push.sh" origin "HEAD:$B" || exit 1
 W=$(mktemp -d); git -C "$REPO" fetch -q origin main && git -C "$REPO" worktree add -q --detach "$W" FETCH_HEAD || exit 1
 trap 'git -C "$REPO" worktree remove --force "$W" 2>/dev/null' EXIT
 echo "待ち $B $PF $ST # $M" >> "$W/tools/world/queue.txt"
-git -C "$W" commit -q -m "予約表: $B を積む($ST・$PF)" tools/world/queue.txt || exit 1
+# tools/ を変える commit には worklog の行が要る(selftest 7h)。1回目(12-27)はこれが無く、main の自己テストが落ちる形だった
+echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [go.sh] 予約表に $B を積んだ($ST・$PF): $M。確かめ: 未確かめ(予約表の結果待ち)" >> "$W/docs/worklog.md"
+git -C "$W" commit -q -m "予約表: $B を積む($ST・$PF)" tools/world/queue.txt docs/worklog.md || exit 1
 sh "$W/tools/selftest/push.sh" origin HEAD:main || exit 1
 echo "積んだ: $B($ST・$PF)。待って読むのは sh tools/world/wait.sh"
