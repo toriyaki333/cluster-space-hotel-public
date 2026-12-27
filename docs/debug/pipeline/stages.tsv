@@ -220,3 +220,9 @@
 2026-12-27T03:14:35+00:00	52045584455	claude/project-thread-234rox	,ref,export,check,floors,	judge	1.1	1	6c5504ec536730deab8ae2711c47b52335334ac2
 2026-12-27T03:14:35+00:00	52045584455	claude/project-thread-234rox	,ref,export,check,floors,	pick	0.4	1	6c5504ec536730deab8ae2711c47b52335334ac2
 2026-12-27T03:14:35+00:00	52045584455	claude/project-thread-234rox	,ref,export,check,floors,	ref	17.5	1	6c5504ec536730deab8ae2711c47b52335334ac2
+2026-12-27T03:51:05+00:00	52050559512	claude/table-00229-bar	,ref,export,check,floors,	check	7.7	1	9f79cb88e7b3c8f6ed41647652d6eac8609b604b
+2026-12-27T03:51:05+00:00	52050559512	claude/table-00229-bar	,ref,export,check,floors,	export	5.0	1	9f79cb88e7b3c8f6ed41647652d6eac8609b604b
+2026-12-27T03:51:05+00:00	52050559512	claude/table-00229-bar	,ref,export,check,floors,	floors	6.7	1	9f79cb88e7b3c8f6ed41647652d6eac8609b604b
+2026-12-27T03:51:05+00:00	52050559512	claude/table-00229-bar	,ref,export,check,floors,	judge	0.9	1	9f79cb88e7b3c8f6ed41647652d6eac8609b604b
+2026-12-27T03:51:05+00:00	52050559512	claude/table-00229-bar	,ref,export,check,floors,	pick	0.5	1	9f79cb88e7b3c8f6ed41647652d6eac8609b604b
+2026-12-27T03:51:05+00:00	52050559512	claude/table-00229-bar	,ref,export,check,floors,	ref	13.5	1	9f79cb88e7b3c8f6ed41647652d6eac8609b604b
