@@ -244,3 +244,9 @@
 2026-12-27T05:24:22+00:00	52060289799	claude/view-00224a	,ref,export,check,floors,	judge	0.9	1	b55850f6d102eb315fb94db1a64db0fc4cb2d09b
 2026-12-27T05:24:22+00:00	52060289799	claude/view-00224a	,ref,export,check,floors,	pick	0.5	1	b55850f6d102eb315fb94db1a64db0fc4cb2d09b
 2026-12-27T05:24:22+00:00	52060289799	claude/view-00224a	,ref,export,check,floors,	ref	11.1	1	b55850f6d102eb315fb94db1a64db0fc4cb2d09b
+2026-12-27T06:02:08+00:00	52063606551	claude/view-00224a	,ref,export,check,floors,	check	7.5	1	8003e0d0d826ab1aa9d2709ab44e3c2109dd0a57
+2026-12-27T06:02:08+00:00	52063606551	claude/view-00224a	,ref,export,check,floors,	export	3.6	1	8003e0d0d826ab1aa9d2709ab44e3c2109dd0a57
+2026-12-27T06:02:08+00:00	52063606551	claude/view-00224a	,ref,export,check,floors,	floors	6.6	1	8003e0d0d826ab1aa9d2709ab44e3c2109dd0a57
+2026-12-27T06:02:08+00:00	52063606551	claude/view-00224a	,ref,export,check,floors,	judge	1.1	1	8003e0d0d826ab1aa9d2709ab44e3c2109dd0a57
+2026-12-27T06:02:08+00:00	52063606551	claude/view-00224a	,ref,export,check,floors,	pick	0.4	1	8003e0d0d826ab1aa9d2709ab44e3c2109dd0a57
+2026-12-27T06:02:08+00:00	52063606551	claude/view-00224a	,ref,export,check,floors,	ref	16.3	1	8003e0d0d826ab1aa9d2709ab44e3c2109dd0a57
