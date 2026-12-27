@@ -1,8 +1,10 @@
 [
+  {"part": "sofa", "pos": [-5.6, 0, -4.2]},
+  {"part": "sofa", "pos": [5.6, 0, -4.2]},
   {"part": "table", "pos": [0, 0, 0]},
   {"part": "chair", "pos": [0, 0, -0.8]},
   {"part": "chair", "pos": [0, 0, 0.8], "rot": 180},
-  {"part": "sofa", "pos": [-6, 0, -5]},
-  {"part": "lamp", "pos": [-8, 0, -5]},
-  {"part": "spinner", "pos": [5, 0, 3]}
+  {"part": "lamp", "pos": [-5.6, 0, 4.2]},
+  {"part": "table", "pos": [0, 0, -13]},
+  {"part": "spinner", "pos": [3.5, 0, -14.8]}
 ]
