@@ -37,7 +37,10 @@ if base and base.get("sha") and c.get("sha"):
         # 2026-12-27 r115・r116(7F の窓の外の案 A、見本を直して ref の段で撮り直した): 予約表の ref の段は撮り直しを候補のブランチへ push し、
         #   要約の sha は拾った時の main なので、base..候補の sha でも base..HEAD(main)でも撮り直しが見えず、13・14 を古い見本の数と比べて2回捨てた。
         #   差は base..候補のブランチの先(origin/JUDGE_BRANCH、world-queue の judge が渡す)・候補の sha・HEAD の全部で見る
-        tg = [c["sha"], "HEAD"] + (["origin/" + os.environ["JUDGE_BRANCH"]] if re.fullmatch(r"[\w./-]+", os.environ.get("JUDGE_BRANCH", "")) else [])
+        #   2026-12-27 r122: HEAD をいつも見ていたので、取り込み後の自己テスト(HEAD = 撮り直しを含む取り込み後)で昔の回どうしの比べまで 09・13・14 などを外し、
+        #   「描く回数が増えた回は捨てる」が落ちて採るの直しが入らなかった。HEAD と候補のブランチは予約表の採否の段(JUDGE_BRANCH がある時)だけ見る
+        jb = os.environ.get("JUDGE_BRANCH", "")
+        tg = [c["sha"]] + (["HEAD", "origin/" + jb] if re.fullmatch(r"[\w./-]+", jb) else [])
         for t in tg:
             out = subprocess.run(["git", "-C", R, "-c", "core.quotepath=off", "diff", "--name-only", base["sha"], t, "--", "docs/ref"], capture_output=True, text=True, timeout=30)
             if out.returncode != 0: continue
