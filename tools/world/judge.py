@@ -34,7 +34,9 @@ import subprocess
 REFCH = set()
 if base and base.get("sha") and c.get("sha"):
     try:
-        out = subprocess.run(["git", "-C", R, "-c", "core.quotepath=off", "diff", "--name-only", base["sha"], c["sha"], "--", "docs/ref"], capture_output=True, text=True, timeout=30)
+        # 2026-12-27 r115(7F の窓の外の案 A、見本を直して ref の段で撮り直した): 撮り直しは候補の commit の後に main へ入るので、
+        #   base..候補 の差では見えず、13・14 を古い見本の数と比べて捨てた。差は base..今の HEAD(採否の段が取り出した main、撮り直しが入った後)で見る
+        out = subprocess.run(["git", "-C", R, "-c", "core.quotepath=off", "diff", "--name-only", base["sha"], "HEAD", "--", "docs/ref"], capture_output=True, text=True, timeout=30)
         if out.returncode == 0: REFCH = {m.group(1) for m in (re.match(r"docs/ref/(?:extra/)?(\d{2})_", l) for l in out.stdout.splitlines()) if m}
     except (OSError, subprocess.SubprocessError): REFCH = set()
 REFSKIP = sorted(k for k in cv if k in REFCH and k in bv)
