@@ -5,8 +5,8 @@
 // lilacCheck で向き(花瓶が下・花が上・花瓶の軸が上を向く)と縦横の比を確かめる。外れたら置かずに止める(試しは撮らずに止まり、見本は書き出しで止まる)。
 (function(G){
 const HSL=(h,s,l)=>{h/=360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return [f(h+1/3),f(h),f(h-1/3)]};
-// 色: 花は色相 275 度付近(本人「色がピンク色？で浮いてる」→薄紫)。葉は暗く色の弱い緑、花瓶は深い青に金の縁(店の色: 深い青・金・紫)
-const COLORS={flowerLight:HSL(276,.42,.72),flowerMid:HSL(273,.38,.60),flowerBud:HSL(280,.30,.82),core:HSL(270,.32,.40),stem:HSL(120,.18,.24),leaf:HSL(125,.22,.24),vase:HSL(228,.45,.30),rim:HSL(42,.55,.48)};
+// 色: 花は画で色相 275 度付近になるように 280〜285 度で置く(1 回目は 273〜280 度で置いて画では 267 度だった)(本人「色がピンク色？で浮いてる」→薄紫)。葉は暗く色の弱い緑、花瓶は深い青に金の縁(店の色: 深い青・金・紫)
+const COLORS={flowerLight:HSL(283,.42,.72),flowerMid:HSL(280,.38,.60),flowerBud:HSL(285,.34,.76),core:HSL(278,.34,.48),stem:HSL(120,.18,.22),leaf:HSL(125,.22,.20),vase:HSL(228,.45,.30),rim:HSL(42,.55,.48)};
 function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
   dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/Math.hypot(...a));
@@ -25,7 +25,7 @@ function cone(P,base,ax,L,R,seg){const [u,w]=perp(ax),tip=add(base,mul(ax,L));fo
   const p0=add(base,add(mul(u,Math.cos(a0)*R),mul(w,Math.sin(a0)*R))),p1=add(base,add(mul(u,Math.cos(a1)*R),mul(w,Math.sin(a1)*R)));tri(P,p0,tip,p1);tri(P,p0,p1,base)}}
 // 4 枚花びらの小花: 中心 c、外向き n、大きさ s、ひねり ph。花びらはひし形 2 三角形、先を外へ少し反らす(平らな板に見えないように)
 function flower(P,c,n,s,ph){const [u,w]=perp(n);for(let k=0;k<4;k++){const a=ph+k*Math.PI/2,d=add(mul(u,Math.cos(a)),mul(w,Math.sin(a))),e=cross(n,d);
-  const tip=add(add(c,mul(d,s)),mul(n,s*.3)),mid=add(add(c,mul(d,s*.5)),mul(n,s*.12)),p1=add(mid,mul(e,s*.32)),p2=add(mid,mul(e,-s*.32));tri(P,c,p1,tip);tri(P,c,tip,p2)}}
+  const tip=add(add(c,mul(d,s)),mul(n,s*.18)),mid=add(add(c,mul(d,s*.5)),mul(n,s*.08)),p1=add(mid,mul(e,s*.32)),p2=add(mid,mul(e,-s*.32));tri(P,c,p1,tip);tri(P,c,tip,p2)}}
 // 葉: 付け根 a から dir の向きへ長さ L・幅 W のハート形、真ん中で少し折る
 function leaf(P,a,dir,L,W){const d=norm(dir),side=norm(cross([0,1,0],d).some(x=>Math.abs(x)>1e-6)?cross([0,1,0],d):[1,0,0]),up=norm(cross(d,side));
   const pt=(x,y,z)=>add(a,add(add(mul(side,x*W),mul(d,y*L)),mul(up,z*W)));const R=[[.55,.18],[.6,.45],[.38,.72]],mid=[pt(0,.35,-.1),pt(0,.7,-.08)],tipP=pt(0,1,0);
@@ -41,12 +41,12 @@ function lilacParts(o={}){const H=o.height||.35,sc=H/.35,rnd=rng(o.seed||7);
   // 房は 5 つ: 真ん中 1(ほぼまっすぐ上)と周り 4(25 度ほど外へ)。房の付け根は口から 9 cm、長さ 12〜13 cm、底の半径 3.8 cm
   const pans=[{tilt:4,az:0,L:.13,n:80}].concat([0,1,2,3].map(k=>({tilt:24+rnd()*6,az:k*90+45+rnd()*20-10,L:.115+rnd()*.01,n:66})));
   for(const p of pans){const t=p.tilt*Math.PI/180,az=p.az*Math.PI/180,ax=norm([Math.sin(t)*Math.cos(az),Math.cos(t),Math.sin(t)*Math.sin(az)]);
-    const base=add(mouth,mul(ax,.085)),Rb=.038;rod(P.stem,mouth,add(base,mul(ax,.02)),.0025);cone(P.core,base,ax,p.L*.95,Rb*.72,8);
+    const base=add(mouth,mul(ax,.085)),Rb=.038;rod(P.stem,mouth,add(base,mul(ax,.02)),.0025);cone(P.core,base,ax,p.L*.98,Rb*.82,8);
     const [u,w]=perp(ax);
-    for(let i=0;i<p.n;i++){const tt=(i+.5)/p.n,R=Rb*Math.pow(1-tt,.75)*(.92+rnd()*.12),th=i*2.39996+rnd()*.3;
+    for(let i=0;i<p.n;i++){const tt=(i+.5)/p.n,R=Rb*Math.pow(1-tt,.6)*(.95+rnd()*.05),th=i*2.39996+rnd()*.3;
       const rad=add(mul(u,Math.cos(th)),mul(w,Math.sin(th))),c=add(add(base,mul(ax,tt*p.L)),mul(rad,R)),n=norm(add(rad,mul(ax,.45)));
-      const s=.0078*(1-.35*tt)*(.9+rnd()*.2),dst=tt>.82?P.bud:(rnd()<.55?P.light:P.mid);flower(dst,c,n,s,rnd()*Math.PI)}}
-  for(let k=0;k<4;k++){const az=(k*90+rnd()*20)*Math.PI/180;leaf(P.leaf,[Math.cos(az)*.02,.138,Math.sin(az)*.02],[Math.cos(az),-.35,Math.sin(az)],.07,.042)}
+      const s=.0078*(1-.2*tt)*(.92+rnd()*.16),dst=tt>.82?P.bud:(rnd()<.55?P.light:P.mid);flower(dst,c,n,s,rnd()*Math.PI)}}
+  for(let k=0;k<4;k++){const az=(k*90+rnd()*20)*Math.PI/180;leaf(P.leaf,[Math.cos(az)*.02,.138,Math.sin(az)*.02],[Math.cos(az),-.6,Math.sin(az)],.055,.032)}
   const parts=Object.values(P).filter(p=>p.pos.length);for(const p of parts)for(let i=0;i<p.pos.length;i++)p.pos[i]*=sc;return parts}
 // 向きと縦横の比の確かめ。parts の pos は置いた後の世界の座標でもよい(試し・見本は置いた後の座標を渡す)。
 // ① 全体の高さ ÷ 横の広い方 が 1.2〜2.6(倒れると 1 未満になる) ② 花瓶の底が全体の一番下(差 1 cm 以内) ③ 花(房の芯)の一番下が花瓶の真ん中の高さより上
