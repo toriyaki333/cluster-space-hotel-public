@@ -2,7 +2,7 @@
  "name": "1F の食卓の上をケーキ・グラス・花にする候補(指示 00229)",
  "_出どころ": "本人「そんな指示だっけ、ケーキとかグラスにしてよ」「花も欲しいなぁ ライラックの花が」「君が1から作る！のはやめとき」「アセットの植物を改造してライラックにするとかもありよ」。総点検 回10 docs/debug/inspect/2026-12-23-4c92657-r10/inspect_all.tsv#L650。モデルは Poly Haven(CC0、https://polyhaven.com/license)。ライラックの配布物は Poly Haven に無い(花の 9 つ: https://api.polyhaven.com/assets?type=models&categories=flowers)ので、C はピンクの小花の草(shrub_sorrel_01)の花だけを紫(色相 275 度)に塗り直した物",
  "tableSet": {
-  "floorY": 0, "expect": 14, "view": "窓ぎわ", "near": 1.6, "up": 0.7,
+  "floorY": 0, "expect": 14, "view": "窓ぎわ", "near": 0.9, "up": 0.45,
   "variants": [
    {"label": "A_キャロットケーキとゴブレット", "pieces": [
      {"label": "ケーキ", "model": "models/carrot_cake/carrot_cake_1k.gltf", "at": "center"},

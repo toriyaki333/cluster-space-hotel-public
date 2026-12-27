@@ -55,13 +55,13 @@ for(const v of TS.variants){k++;
       for(const x of window.__TB){const c=x.bl.p,gl=x.gl.map(q=>q.p).sort((p,q)=>Math.atan2(p.z-c.z,p.x-c.x)-Math.atan2(q.z-c.z,q.x-c.x));
         const at=pc.at==='center'?c:gl[+pc.at.slice(5)];const o=g.scene.clone(true);o.name='TRY_'+pc.label;const y=c.y-.1+(pc.lift||0);
         o.position.set(at.x,y,at.z);o.rotation.set(0,Math.atan2(c.x-at.x,c.z-at.z)+(pc.turn||0)*Math.PI/180,0);scene.add(o);o.updateMatrixWorld(true);
-        const bb=new T.Box3().setFromObject(o),cc=bb.getCenter(new T.Vector3());off=Math.max(off,Math.hypot(cc.x-at.x,cc.z-at.z));above=Math.min(above,bb.min.y-(c.y-.1));n++}
+        const bb=new T.Box3().setFromObject(o),cc=bb.getCenter(new T.Vector3());off=Math.max(off,Math.hypot(cc.x-at.x,cc.z-at.z));above=Math.min(above,bb.min.y-y);/* 置いた高さ(天板 + lift)からの浮き・沈み(r2: 花瓶に挿す花を天板からの高さで見て止まった) */n++}
       out.push({label:pc.label,n,tri:Math.round(tri),imgs:imgs.size,src:(g.parser.json.images||[]).length,off:+off.toFixed(3),above:+above.toFixed(3),hue})}
     return out},[v,TS]);
   for(const p of r){if(p.n!==tables.length)throw new Error(`${v.label} ${p.label}: 置いた数 ${p.n}`);if(p.off>.15)throw new Error(`${v.label} ${p.label}: 置いた所から ${p.off} m ずれた`);
-    if(p.above<-.02||p.above>.05)throw new Error(`${v.label} ${p.label}: 天板から ${p.above} m(浮き・沈み)`);if(p.imgs<p.src)throw new Error(`${v.label} ${p.label}: 絵を外した ${p.imgs}/${p.src}`)}
+    if(p.above<-.02||p.above>.05)throw new Error(`${v.label} ${p.label}: 置いた高さから ${p.above} m(浮き・沈み)`);if(p.imgs<p.src)throw new Error(`${v.label} ${p.label}: 絵を外した ${p.imgs}/${p.src}`)}
   await frames();const tag=String(k).padStart(2,'0')+'_'+v.label;await go(TS.view);const af=await shot(`${tag}_近く.jpg`,{p:top(tables[0]),dist:TS.near||1.6,up:TS.up||.7});await go(TS.view);await shot(`${tag}_場所.jpg`);
   const add=r.reduce((s,p)=>s+p.tri*p.n,0);
-  lines.push(`${v.label}: `+r.map(p=>`${p.label} 1つ 三角形 ${p.tri}・${p.n} 卓・絵 ${p.imgs} 枚${p.hue?`・ピンクを塗り直した点 ${p.hue}`:''}・天板から ${p.above} m`).join(' / ')+`・食卓の三角形 ${oldTri}→${add}(+${add-oldTri}、見本の数)・近くの画 描く回数 ${before.calls}→${af.calls}`)}
+  lines.push(`${v.label}: `+r.map(p=>`${p.label} 1つ 三角形 ${p.tri}・${p.n} 卓・絵 ${p.imgs} 枚${p.hue?`・ピンクを塗り直した点 ${p.hue}`:''}・置いた高さから ${p.above} m`).join(' / ')+`・食卓の三角形 ${oldTri}→${add}(+${add-oldTri}、見本の数)・近くの画 描く回数 ${before.calls}→${af.calls}`)}
 fs.writeFileSync(path.join(OUT,'report.txt'),`食卓の上の置き換えの試し(${CFG.name}):\n`+lines.map(s=>'- '+s).join('\n')+'\n');console.log(lines.join('\n'));
 await b.close();srv.close()})().catch(e=>{console.log('止まった:',e.message);process.exit(1)});
