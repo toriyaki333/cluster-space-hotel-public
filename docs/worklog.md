@@ -856,3 +856,7 @@
 - 2026-12-27 19:05 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
 - 2026-12-27 19:07 [go.sh] 予約表に claude/test-room-1 を積んだ(ref,export,check・windows): 20261227161100260 新しいワールドの試し(6回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r134 は全部の段が通り採否も採る、取り込み後の自己テストが予約表の設定を持ち込んで落ちた所を直した・出る場所の床の当たり判定も足した。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-27 19:19 [予約表 Actions] claude/test-room-1: ng(採る)・実測 9 分・Actions 12 分・Claude 0 回・docs/debug/pipeline/2026-12-27-9018cef-r136。確かめ: docs/debug/pipeline/2026-12-27-9018cef-r136/judge.txt
+- 2026-12-27 19:14 [予約表 Actions] claude/tool-newworld-2: ng(捨てる)・実測 8 分・Actions 12 分・Claude 0 回・docs/debug/pipeline/2026-12-27-469d4e8-r135。確かめ: docs/debug/pipeline/2026-12-27-469d4e8-r135/judge.txt
+- 2026-12-27 19:21 [道具] ミス: 自己テストを縮めるため RTK の見張りの試し(hook-test.sh)を裏で先に回し、GitHub の機械で落ちた(宇宙ホテルの r135・試しの部屋の r136 の取り込みが止まった)。なぜ: その試しは自己テストの途中で RTK を入れた後に回る順番に寄りかかっていて、手元では RTK が前から入っているので気づけなかった。記録: claude.ai の記録 world-making-export。仕組み: hook-test.sh が自分で RTK をそろえる(無ければ公式の入れ方で入れ、入らなければ失敗)。RTK の無い PATH で回して 52 個 OK を確かめた。やり直し: 2つとも積み直す。確かめ: RTK の無い PATH で hook-test.sh 52 個 OK
+- 2026-12-27 19:27 [go.sh] 予約表に claude/tool-newworld-2 を積んだ(check,floors・windows): 20261227161100260 道具の直し(宇宙ホテルの見た目は変えない): 新しいワールドは全部の止まった形に当たり判定を付ける(2回目) 見直し: r135 は取り込み前の自己テストの段が、裏で回した RTK の試しの誤りで落ちた(当たり判定の直しの側ではない)。直して main に入れた。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 19:29 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
