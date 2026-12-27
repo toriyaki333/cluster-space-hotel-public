@@ -22,13 +22,16 @@ const shot=(file,near)=>pg.evaluate(([near])=>{const S=window.__S,T=S.THREE,cam=
   if(near){const W=new T.Vector3();cam.getWorldPosition(W);const p=new T.Vector3(...near.p),d=W.clone().sub(p);d.y=0;d.normalize();const w=p.clone().addScaledVector(d,near.dist);w.y=p.y+near.up;
     cam.parent?(cam.parent.updateMatrixWorld(true),cam.position.copy(cam.parent.worldToLocal(w))):cam.position.copy(w);cam.updateMatrixWorld(true);cam.lookAt(p.x,p.y,p.z)}
   const RI=S.renderer.info;RI.autoReset=false;RI.reset();S.composer.render();const inf={calls:RI.render.calls,tri:RI.render.triangles};RI.autoReset=true;
-  return [S.renderer.domElement.toDataURL('image/jpeg',.9),inf]},[near]).then(([u,inf])=>{fs.writeFileSync(path.join(OUT,file),Buffer.from(u.split(',')[1],'base64'));return inf});
-// 飲み物の液(iceDrinkM を使う形)が画面のどこに写るか: 箱の 8 つの角を今のカメラで画面に写した、画面の上の箱 [x0,y0,x1,y1](800×450)。tools/models/color_check.py が箱の中の色を測る
-const rects=()=>pg.evaluate(()=>{const S=window.__S,T=S.THREE,cam=S.camera,W=800,H=450,out=[];cam.updateMatrixWorld(true);S.scene.traverse(m=>{if(!m.isMesh||!m.visible)return;const mt=m.material;
-  if(!(mt&&mt.isShaderMaterial&&(mt.userData.fs0||mt.fragmentShader).includes('vec3(.32,.36,.5)')))return;const b=new T.Box3().setFromObject(m);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,z=0;
-  for(const c of [[b.min.x,b.min.y,b.min.z],[b.max.x,b.max.y,b.max.z],[b.min.x,b.max.y,b.min.z],[b.max.x,b.min.y,b.max.z],[b.min.x,b.min.y,b.max.z],[b.max.x,b.max.y,b.min.z],[b.min.x,b.max.y,b.max.z],[b.max.x,b.min.y,b.min.z]]){
-    const p=new T.Vector3(...c).project(cam);if(p.z>1||p.z<-1)return;x0=Math.min(x0,(p.x+1)/2*W);x1=Math.max(x1,(p.x+1)/2*W);y0=Math.min(y0,(1-p.y)/2*H);y1=Math.max(y1,(1-p.y)/2*H)}
-  const c=[Math.max(0,x0),Math.max(0,y0),Math.min(W,x1),Math.min(H,y1)];if(c[2]-c[0]>4&&c[3]-c[1]>4)out.push(c.map(Math.round))});return out.sort((a,b)=>(b[2]-b[0])*(b[3]-b[1])-(a[2]-a[0])*(a[3]-a[1])).slice(0,4)});
+  /* 撮ったのと同じカメラで、飲み物の液(iceDrinkM)と置いた物(TRY_)が画面のどこに写るかの箱 [x0,y0,x1,y1](800×450)。tools/models/color_check.py・lilac_check.py が箱の中だけの色を測る。
+     1 回目は撮った後の別の呼び出しで求め、その間に見本の動きがカメラを戻して箱がずれた */
+  if(near){const W=800,H=450,box=(m)=>{const b=new T.Box3().setFromObject(m);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<8;k++){const p=new T.Vector3(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).project(cam);
+      if(p.z>1||p.z<-1)return null;x0=Math.min(x0,(p.x+1)/2*W);x1=Math.max(x1,(p.x+1)/2*W);y0=Math.min(y0,(1-p.y)/2*H);y1=Math.max(y1,(1-p.y)/2*H)}
+      const c=[Math.max(0,x0),Math.max(0,y0),Math.min(W,x1),Math.min(H,y1)].map(Math.round);return c[2]-c[0]>4&&c[3]-c[1]>4?c:null};
+    const P=new T.Vector3(...near.p),drink=[],put=[];S.scene.traverse(m=>{if(!m.isMesh||!m.visible)return;const mt=m.material;const w=new T.Vector3();m.getWorldPosition(w);if(w.distanceTo(P)>1.2)return;
+      if(mt&&mt.isShaderMaterial&&(mt.userData.fs0||mt.fragmentShader).includes('vec3(.32,.36,.5)')){const c=box(m);if(c)drink.push(c)}});
+    for(const o of S.scene.children.filter(o=>o.name.startsWith('TRY_'))){const w=new T.Box3().setFromObject(o).getCenter(new T.Vector3());if(w.distanceTo(P)<.6){const c=box(o);if(c)put.push(c)}}
+    const ar=c=>(c[2]-c[0])*(c[3]-c[1]);inf.boxes={drink:drink.sort((a,b)=>ar(b)-ar(a)).slice(0,3),put}}
+  return [S.renderer.domElement.toDataURL('image/jpeg',.9),inf]},[near]).then(([u,inf])=>{fs.writeFileSync(path.join(OUT,file),Buffer.from(u.split(',')[1],'base64'));if(inf.boxes)fs.writeFileSync(path.join(OUT,file.replace('_近く.jpg','_箱.json')),JSON.stringify(inf.boxes));return inf});
 // 食卓を探す: 光る玉(球 r .06)の高さが床 floorY から .7〜1.0 m。グラスはその玉から 0.7 m 以内の円柱 .05/.03/.16
 const tables=await pg.evaluate(TS=>{const S=window.__S,T=S.THREE;S.scene.updateMatrixWorld(true);const tops=[],balls=[],glasses=[];
   // 食卓は天板(円柱 .9/.9/.04、床から .76 m、見本 script.js 746 行)で探す。2026-12-27 r114 で光る玉とグラスがカウンターのケーキと飲み物に変わり、玉で探す形では 0 卓になった
@@ -44,7 +47,7 @@ const tables=await pg.evaluate(TS=>{const S=window.__S,T=S.THREE;S.scene.updateM
   return out.map(t=>({c:[t.bl.p.x,t.bl.p.y,t.bl.p.z],g:t.gl.map(x=>[x.p.x,x.p.y,x.p.z])}))},TS);
 if(tables.length!==TS.expect)throw new Error(`食卓(天板) ${tables.length} 卓(決めた数 ${TS.expect})`);
 const top=t=>{if(TS.nearAt&&TS.nearAt!=='center'){const c=t.c,gl=t.g.slice().sort((p,q)=>Math.atan2(p[2]-c[2],p[0]-c[0])-Math.atan2(q[2]-c[2],q[0]-c[0]));if(TS.nearAt.startsWith('mid')){const p=gl[+TS.nearAt[3]],q=gl[+TS.nearAt[4]];let a1=Math.atan2(p[2]-c[2],p[0]-c[0]),a2=Math.atan2(q[2]-c[2],q[0]-c[0]);if(a2<a1)a2+=Math.PI*2;const m=(a1+a2)/2;return [c[0]+Math.cos(m)*.45,c[1]+.05,c[2]+Math.sin(m)*.45]}const g=gl[+TS.nearAt.slice(5)];return [g[0],c[1]+.05,g[2]]}return [t.c[0],t.c[1]-.1,t.c[2]]};   // nearAt: 近くの画を置いた物の所に向ける(r9 は真ん中を見て花瓶が端に写った)   // 天板の上の面: 玉の真ん中(.86)から .1 下(.76)
-await go(TS.view);const before=await shot('00_前_近く.jpg',{p:top(tables[0]),dist:TS.near||1.6,up:TS.up||.7});fs.writeFileSync(path.join(OUT,'00_前_飲み物の箱.json'),JSON.stringify(await rects()));await go(TS.view);await shot('00_前_場所.jpg');
+await go(TS.view);const before=await shot('00_前_近く.jpg',{p:top(tables[0]),dist:TS.near||1.6,up:TS.up||.7});await go(TS.view);await shot('00_前_場所.jpg');
 const oldTri=await pg.evaluate(()=>{let t=0;for(const x of window.__TB)for(const m of x.hide){const g=m.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3}return Math.round(t)});
 const lines=[`1F の食卓 ${tables.length} 卓(総点検 回10 tsv#L650 の天板)・元の玉とグラスの三角形 ${oldTri}(見本の数、${tables.length} 卓分)・前の近くの画 描く回数 ${before.calls}・三角形 ${before.tri}`];
 let k=0;
@@ -77,7 +80,7 @@ for(const v of TS.variants){k++;
     return out},[v,TS]);
   for(const p of r){if(p.n!==tables.length)throw new Error(`${v.label} ${p.label}: 置いた数 ${p.n}`);if(p.ck.length)throw new Error(`${v.label} ${p.label}: 向きか縦横の比が外れた(撮らずに止める): ${p.ck.join(' | ')}`);if(p.off>.15)throw new Error(`${v.label} ${p.label}: 置いた所から ${p.off} m ずれた`);
     if(p.above<-.02||p.above>.05)throw new Error(`${v.label} ${p.label}: 置いた高さから ${p.above} m(浮き・沈み)`);if(p.imgs<p.src)throw new Error(`${v.label} ${p.label}: 絵を外した ${p.imgs}/${p.src}`)}
-  await frames();const tag=String(k).padStart(2,'0')+'_'+v.label;await go(TS.view);const af=await shot(`${tag}_近く.jpg`,{p:top(tables[0]),dist:TS.near||1.6,up:TS.up||.7});fs.writeFileSync(path.join(OUT,`${tag}_飲み物の箱.json`),JSON.stringify(await rects()));await go(TS.view);await shot(`${tag}_場所.jpg`);
+  await frames();const tag=String(k).padStart(2,'0')+'_'+v.label;await go(TS.view);const af=await shot(`${tag}_近く.jpg`,{p:top(tables[0]),dist:TS.near||1.6,up:TS.up||.7});await go(TS.view);await shot(`${tag}_場所.jpg`);
   const add=r.reduce((s,p)=>s+p.tri*p.n,0);
   lines.push(`${v.label}: `+r.map(p=>`${p.label} 1つ 三角形 ${p.tri}・${p.n} 卓・絵 ${p.imgs} 枚${p.hue?`・ピンクを塗り直した点 ${p.hue}`:''}${p.ckOk.length?`・向きの確かめ ${p.ckOk.length} 卓とも通った(縦横の比 ${Math.min(...p.ckOk)}〜${Math.max(...p.ckOk)}・花瓶の軸は真上から 10 度以内)`:''}・置いた高さから ${p.above} m`).join(' / ')+`・食卓の三角形 ${oldTri}→${add}(+${add-oldTri}、見本の数)・近くの画 描く回数 ${before.calls}→${af.calls}`)}
 fs.writeFileSync(path.join(OUT,'report.txt'),`食卓の上の置き換えの試し(${CFG.name}):\n`+lines.map(s=>'- '+s).join('\n')+'\n');console.log(lines.join('\n'));

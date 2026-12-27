@@ -9,7 +9,7 @@ const HSL=(h,s,l)=>{h/=360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t%1+1)%
 const COLORS={core:HSL(262,.36,.42),stem:HSL(120,.18,.22),leaf:HSL(125,.22,.20),vase:HSL(228,.45,.30),rim:HSL(42,.55,.48)};
 // 花の色は 6 段: 房の根元(f=0)は濃く、先(f=1)は淡い。色相は hue(既定 262 度、2026-12-27 本人「もっと青寄りの紫にしようか」で 275→262)から先へ +4 度。
 // 一つ一つの花は段を ±1 ずらして揺らす(本人「色が均一すぎる」)。部品ごとに 1 色なのは前と同じ(書き出しは材質の色で扱う)
-const SHADES=6,shade=(j,hue)=>{const f=j/(SHADES-1);return HSL(hue+4*f,.44-.12*f,.46+.26*f)};
+const SHADES=6,shade=(j,hue)=>{const f=j/(SHADES-1);return HSL(hue-4+12*f,.50-.20*f,.36+.40*f)};/* 4 回目は差が小さく(明るさ .46〜.72・色相 +4 度)まだ均一に見えたので、明るさ .36〜.76・色相 -4〜+8 度・彩度 .50〜.30 に広げた */
 function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
   dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/Math.hypot(...a));
@@ -48,7 +48,7 @@ function lilacParts(o={}){const H=o.height||.35,sc=H/.35,rnd=rng(o.seed||7);
     const [u,w]=perp(ax);
     for(let i=0;i<p.n;i++){const tt=(i+.5)/p.n,R=Rb*Math.pow(1-tt,.6)*(.90+rnd()*.05),th=i*2.39996+rnd()*.3;
       const rad=add(mul(u,Math.cos(th)),mul(w,Math.sin(th))),c=add(add(base,mul(ax,tt*p.L)),mul(rad,R)),n=norm(add(rad,mul(ax,.45)));
-      const s=.007*(1-.2*tt)*(.92+rnd()*.16),dst=FL[Math.max(0,Math.min(SHADES-1,Math.round(tt*(SHADES-1)+(rnd()*2-1)*1.2)))];flower(dst,c,n,s,rnd()*Math.PI)}}
+      const s=.007*(1-.2*tt)*(.92+rnd()*.16),dst=FL[Math.max(0,Math.min(SHADES-1,Math.round(tt*(SHADES-1)+(rnd()*2-1)*1.8)))];flower(dst,c,n,s,rnd()*Math.PI)}}
   for(let k=0;k<4;k++){const az=(k*90+rnd()*20)*Math.PI/180;leaf(P.leaf,[Math.cos(az)*.02,.138,Math.sin(az)*.02],[Math.cos(az),-.6,Math.sin(az)],.055,.032)}
   const parts=Object.values(P).filter(p=>p.pos.length);for(const p of parts)for(let i=0;i<p.pos.length;i++)p.pos[i]*=sc;return parts}
 // 向きと縦横の比の確かめ。parts の pos は置いた後の世界の座標でもよい(試し・見本は置いた後の座標を渡す)。
