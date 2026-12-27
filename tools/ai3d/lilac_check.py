@@ -20,3 +20,9 @@ for p in sorted(glob.glob(os.path.join(S, "0[1-9]_*_近く.jpg"))):
     h, s, l = hsl(a); c = m & (s >= .15)
     hh = float(np.median(h[c])) if c.any() else 0; ss = float(np.median(s[c])) if c.any() else 0
     print(f"{os.path.basename(p)}: 色のある点の色相 {hh:.0f} 度・彩度 {ss:.2f}・明るさ {l[m].mean():.2f}(周りとの差 {l[m].mean()-ring:+.2f})・点 {int(m.sum())}")
+# 飲み物の液の色(table_set.js が書く *_飲み物の箱.json があれば)。色は測った数と color_check.color_word の言葉で言う(2026-12-27 本人「これが青？」)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models")); import json; from color_check import measure, color_word
+for bj in sorted(glob.glob(os.path.join(S, "*_飲み物の箱.json"))):
+    im = bj.replace("_飲み物の箱.json", "_近く.jpg"); bx = json.load(open(bj, encoding="utf-8"))
+    for k, b in enumerate(bx[:2]):
+        h, s_, v, n = measure(im, b); print(f"{os.path.basename(im)} 飲み物{k + 1}: 色相 {h} 度・彩度 {s_}・明るさ {v} → {color_word(h, s_, v)}")
