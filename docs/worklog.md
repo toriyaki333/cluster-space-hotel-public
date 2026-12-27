@@ -785,3 +785,4 @@
 - 2026-12-27 13:53 [色] ライラックの AI 9 回目は形ができた(写真 Public domain → TripoSR、紫の房は出たが 1 つ 18.7 万三角形・暗い)。Blender で約 2.2% に減らし、光を受けない版と並べて花瓶に寄せて撮り直す。7F の案 A を予約表に入れ直した。食卓のケーキは r114 で main に入った(Unity の三角形 最大 2.94M→2.98M・描く回数 最大 203→207)。確かめ: docs/debug/models/lilac_ai/shots/report.txt・docs/debug/pipeline/2026-12-27-38786d1-r114/summary.md
 - 2026-12-27 14:08 [色] ライラックの AI 10 回目: Blender の glTF 読み込みが numpy を要り止まった→ python3-numpy を入れる(try-model と同じ)
 - 2026-12-27 14:24 [予約表 Actions] claude/view-00224a: ng(捨てる)・実測 20 分・Actions 36 分・Claude 0 回・docs/debug/pipeline/2026-12-27-3df7ebe-r115。確かめ: docs/debug/pipeline/2026-12-27-3df7ebe-r115/judge.txt
+- 2026-12-27 14:22 [色] ライラックの AI 11 回目: 形は 3,933 三角形に減らせたが、食卓の見つけ方が光る玉(r114 でケーキに変わった)のままで 0 卓で止まった→天板で探し、グラスの所は見本の式で出す
