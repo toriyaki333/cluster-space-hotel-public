@@ -1,0 +1,24 @@
+#!/bin/sh
+# ボタン1つ(2026-12-27 [道具] 指示 20261227115000256 本人「もう半分最優先実行」): 見本の書き出しから cluster に上げる手前(4つ向けの組み立て・CCK の検査・見本との比べ・採否)まで。
+#   今のブランチ(claude/…)を候補として push し、予約表(tools/world/queue.txt)に1行足して main に push する。あとは world-queue.yml が Claude なしで最後まで回す
+#   使い方: sh tools/world/go.sh "メモ(指示の番号と何を見るか)" [段(既定 ref,export,check,floors)] [向け(既定 windows,mac,ios,android)]
+#   上げるのは本人の「上げて」の後だけ: 候補で tools/cluster/upload.env を UPLOAD=1 と指示の行にし、段に upload を足して回す(docs/new-world.md の 4)
+#   結果を待って読む: sh tools/world/wait.sh
+REPO=$(cd "$(dirname "$0")/../.." && pwd)
+M=$1; ST=${2:-ref,export,check,floors}; PF=${3:-windows,mac,ios,android}
+[ -n "$M" ] || { echo "go しない: メモ(指示の番号と何を見るか)が無い"; exit 1; }
+B=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
+case "$B" in claude/*) ;; *) echo "go しない: 候補は claude/ のブランチから(今は $B)"; exit 1;; esac
+echo "$ST" | grep -qE '^(ref|export|bgm|check|floors|upload)(,(ref|export|bgm|check|floors|upload))*$' || { echo "go しない: 段の書き方が違う($ST)"; exit 1; }
+echo "$PF" | grep -qE '^(windows|mac|ios|android)(,(windows|mac|ios|android))*$' || { echo "go しない: 向けの書き方が違う($PF)"; exit 1; }
+# 1) 候補を push(自己テストとコンパイルの確かめは push.sh の中)
+sh "$REPO/tools/selftest/push.sh" origin "HEAD:$B" || exit 1
+# 2) main の写しに予約表の行を足して push(作業中の木は触らない)
+W=$(mktemp -d); git -C "$REPO" fetch -q origin main && git -C "$REPO" worktree add -q --detach "$W" FETCH_HEAD || exit 1
+trap 'git -C "$REPO" worktree remove --force "$W" 2>/dev/null' EXIT
+echo "待ち $B $PF $ST # $M" >> "$W/tools/world/queue.txt"
+# tools/ を変える commit には worklog の行が要る(selftest 7h)。1回目(12-27)はこれが無く、main の自己テストが落ちる形だった
+echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [go.sh] 予約表に $B を積んだ($ST・$PF): $M。確かめ: 未確かめ(予約表の結果待ち)" >> "$W/docs/worklog.md"
+git -C "$W" commit -q -m "予約表: $B を積む($ST・$PF)" tools/world/queue.txt docs/worklog.md || exit 1
+sh "$W/tools/selftest/push.sh" origin HEAD:main || exit 1
+echo "積んだ: $B($ST・$PF)。待って読むのは sh tools/world/wait.sh"

@@ -22,7 +22,7 @@ Claude が入るのは「直しを積む(予約表に1行)」と「要約を読�
 - 直したら見本の zip を置き、`tools/world/run.env` を `STEPS=ref` にして push → 要約の「見本の画: 変わった N 枚」で、変わった所だけ見る
 
 ## 3. 本番(Unity・cluster)の1回り = 予約表(2026-12-27 に今の道に書き直し。12-20 から実際に回っているのはこちら)
-1. 直しを `claude/何か` のブランチに push し、`tools/world/queue.txt` に「待ち ブランチ 向け 段 # 指示の番号と何を見るか」を1行足して main に push(`sh tools/selftest/push.sh`)。段は `export,check,floors`(見本を直したら先頭に `ref`)
+1. **ボタン1つ:** 直しを `claude/何か` のブランチで commit し、`sh tools/world/go.sh "指示の番号と何を見るか" [段] [向け]`(既定は ref,export,check,floors と4つ向け)。中で次の2つをする: 候補のブランチを push し、`tools/world/queue.txt` に「待ち ブランチ 向け 段 # 指示の番号と何を見るか」を1行足して main に push(`sh tools/selftest/push.sh`)。段は `export,check,floors`(見本を直したら先頭に `ref`)
 2. ここから先は Claude なしで `world-queue.yml` が最後まで回す: 書き出し → 組み立て(Unity・CCK の検査) → 見本との比べ(4項目) → 採否(`tools/world/judge.py`) → 採るなら main に取り込み・自己テスト → 予約表の行・worklog・実測(時間・Actions の分) → 見本の書き出し・組み立てが変わったら仕上げの総点検(`inspect.yml`)も続けて回す
 3. 読むのは予約表の行と `docs/debug/pipeline/` の一番新しい `summary.md`、総点検は `docs/debug/inspect/` の一番新しい `inspect.md` だけ(どちらも 60 行まで)
 4. 待つ間は何もしない(GitHub の機械の時間はクレジットを使わない。公開リポジトリは Actions の分も使わない)

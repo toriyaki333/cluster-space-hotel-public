@@ -614,6 +614,7 @@ chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 
 mkdir -p "$W/ba/Assets/SpaceHotel/Audio" "$W/ba/docs/debug/bgm" && printf x > "$W/ba/Assets/SpaceHotel/Audio/bgm_loop.ogg" && printf '{"source":"x","ai_model":"m","license":"CC BY-NC","seconds":87,"seam_jump":0,"edge_rms":0,"bytes":1}' > "$W/ba/docs/debug/bgm/bgm_loop.ogg.json"
 chk "わざと作曲AI の曲を使えない権利(CC BY-NC)にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/ba" > /dev/null' 
 # 2026-12-22 指示 20261222081800195 の作業中のミス: 予約表の行を素の git push で送り、main の selftest が落ちた。pre-push が push.sh の印の無い push を止める
+chk "ボタン1つ(tools/world/go.sh)はメモ無し・段の書き違いで止まり、予約表に積んで push.sh で送る(指示 20261227115000256)" '! sh "$REPO/tools/world/go.sh" "" > /dev/null 2>&1 && sh "$REPO/tools/world/go.sh" "x" "foo" 2>&1 | grep -q "go しない" && grep -q "queue.txt" "$REPO/tools/world/go.sh" && grep -q "tools/selftest/push.sh" "$REPO/tools/world/go.sh"'
 chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push_retry.sh" && grep -q "push_retry.sh" "$REPO/tools/selftest/push.sh"'
 # 2026-12-22 指示 20261222081800195 の作業中のミス: シェーダーの道具だけ直して書き出しを回し、動きの記録がずれて 06 の色の差が変わり、まとめ方のせいと読み違えた
 chk "書き出しの元が前と同じなら Data は前のまま・元が変われば書き出し直した物(keep_data.sh を本当に動かす)" 'sh "$REPO/tools/selftest/keep_data_test.sh" "$REPO" && grep -q "keep_data.sh" "$REPO/.github/workflows/export-scene.yml"'
@@ -672,6 +673,9 @@ chk "エレベーターの扉(1F の 1 番は 7F・7F の 0 番は 1F へ直行)
 
 chk "見本の撮り直しは 01〜25 と 5F/6F(26〜29)を両方入れ替え、片方撮れなければ何も変えない(shoot_refs.sh を偽の node で動かす。r95 で 26・27 が古いまま)" 'sh "$REPO/tools/selftest/shoot_refs_test.sh" "$REPO"'
 chk "予約表の見本の撮り直し(shoot-ref.yml)は shoot_refs.sh を使う" 'grep -q "sh tools/export/shoot_refs.sh" "$REPO/.github/workflows/shoot-ref.yml"'
+chk "名前の無い並べた形を周期で決めた名前(to_unity の drift)は、総点検の生き物の組に入れない(r10 L596 で 6F の飾りを生き物と数えた)" 'sh "$REPO/tools/selftest/lifeg_check.sh" "$REPO/tools/export/to_unity.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs"'
+chk "わざと生き物の組に drift を入れると見つかる" 'sed "s/\"manta\" }/\"manta\", \"drift\" }/" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs" > "$W/insp.cs" && grep -q "\"drift\"" "$W/insp.cs" && ! sh "$REPO/tools/selftest/lifeg_check.sh" "$REPO/tools/export/to_unity.py" "$W/insp.cs"'
+chk "動きのキーに上限があり、超えたら書き出しを止める(r95 で 56.8 万→143 万キーを見ずに積んだ)" 'grep -q "if nk > KEYMAX: sys.exit" "$REPO/tools/export/to_unity.py"'
 chk "stash を作ってすぐ pop で戻しても push の前に止まる(stash_pop_test.sh、2026-12-27 の5回目)" 'sh "$REPO/tools/selftest/stash_pop_test.sh" "$REPO"'
 chk "workflow の取り込んで push の繰り返しは、1回目が断られても bash -e で残りを試す(push_retry_test.sh、2026-12-27 予約表の書き出しが 1 回目で終わった)" 'sh "$REPO/tools/selftest/push_retry_test.sh" "$REPO"'
 echo "8. 後片付け"

@@ -1,0 +1,60 @@
+{
+ "name": "1F の食卓にカウンターのケーキと飲み物(指示 00229・20261227115600257)",
+ "_出どころ": "本人「いやケーキはカウンターにあるやつをだせ」。置き換えの組は claude/table-00229-bar の make_site.py と同じ。近くの場所は総点検 回10 tsv#L650 の天板(Unity (6.8,0.8,-21.0) = 見本 (5.23,0.8,16.15))",
+ "refVariants": {
+  "views": [
+   {
+    "button": "1F 窓ぎわのくぼみ席",
+    "label": "食卓の近く",
+    "pos": [
+     4.89,
+     1.35,
+     15.1
+    ],
+    "at": [
+     5.23,
+     0.82,
+     16.15
+    ]
+   },
+   "1F 窓ぎわのくぼみ席",
+   "バーのケーキと飲み物"
+  ],
+  "variants": [
+   {
+    "label": "カウンターのケーキと飲み物",
+    "note": "光る玉→夜空のケーキ・グラス 3 つ→星の飲み物",
+    "replace": [
+     [
+      "function cake(x,z,rot){",
+      "function cake(x,z,rot,yy=top){"
+     ],
+     [
+      "g.position.set(x,top,z);g.rotation.y=rot;g.scale.setScalar(1.5);scene.add(g)}",
+      "g.position.set(x,yy,z);g.rotation.y=rot;g.scale.setScalar(1.5);scene.add(g)}"
+     ],
+     [
+      "function drink(x,z,rot){",
+      "function drink(x,z,rot,yy=top){"
+     ],
+     [
+      "g.position.set(x,top,z);g.rotation.y=rot;scene.add(g)}",
+      "g.position.set(x,yy,z);g.rotation.y=rot;scene.add(g)}"
+     ],
+     [
+      "  for(let k=0;k<18;k++){const a=k*20*D2R,p=PO(3.35,a,0);",
+      "  window.__barCake=cake;window.__barDrink=drink;\n  for(let k=0;k<18;k++){const a=k*20*D2R,p=PO(3.35,a,0);"
+     ],
+     [
+      "const c=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.6,.8)}));c.position.set(x,y+.86,z);scene.add(c);",
+      "if(!neon&&y===0&&window.__barCake)window.__barCake(x,z,Math.atan2(x,z),y+.78);else{const c=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.6,.8)}));c.position.set(x,y+.86,z);scene.add(c)}"
+     ],
+     [
+      "for(let k=0;k<3;k++){const a=k/3*TAU+.4;const g=new THREE.Mesh(new THREE.CylinderGeometry(.05,.03,.16",
+      "for(let k=0;k<3;k++){const a=k/3*TAU+.4;if(!neon&&y===0&&window.__barDrink){window.__barDrink(x+Math.cos(a)*.5,z+Math.sin(a)*.5,a,y+.78);continue}const g=new THREE.Mesh(new THREE.CylinderGeometry(.05,.03,.16"
+     ]
+    ]
+   }
+  ]
+ }
+}
