@@ -158,6 +158,10 @@ jobs:
             # 椅子の置き方・向きが変わったら 7F を上から撮り直す(2026-12-21 指示 20261221120300170: 予約表の取り込みは GITHUB_TOKEN の push で shoot-top7f が走らなかった)
             if echo "$CH" | grep -qE "^tools/export/(armchair7f|dining2f|sofa2f|tables|model_front)\.js|^tools/export/chairs7f_skip\.json"; then
               gh api -X POST "repos/${{ github.repository }}/actions/workflows/shoot-top7f.yml/dispatches" -f ref=main && echo "7F を上から撮り直す段を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
+            # 2026-12-27 [道具](本人「ワールド制作の自動化ってどうなったん」): 見本の書き出し・組み立てが変わって main に入ったら、仕上げの総点検(inspect.yml)も続けて回す。
+            #   前は総点検だけ tools/inspect/run.env の push を手でしていた(直しのたびに Claude が1回入っていた)
+            if echo "$CH" | grep -qE "^Assets/SpaceHotel/(Data/|Editor/SpaceHotel(Builder|Inspect)\.cs$)"; then
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/inspect.yml/dispatches" -f ref=main && echo "仕上げの総点検を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
             # ブラウザ版(Pages)に載る物が変わったら載せ直す
             if echo "$CH" | grep -qE "^(templates/|Assets/SpaceHotel/Data/(seats|seats_on|lift_buttons)\.json|tools/export/(make_pages_hotel\.py|test_hotel_sit\.js))"; then
               gh api -X POST "repos/${{ github.repository }}/actions/workflows/template-shot.yml/dispatches" -f ref=main && echo "ブラウザ版を載せ直す段を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
