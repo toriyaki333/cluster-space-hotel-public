@@ -864,3 +864,7 @@
 - 2026-12-27 19:27 [go.sh] 予約表に claude/tool-newworld-2 を積んだ(check,floors・windows): 20261227161100260 道具の直し(宇宙ホテルの見た目は変えない): 新しいワールドは全部の止まった形に当たり判定を付ける(2回目) 見直し: r135 は取り込み前の自己テストの段が、裏で回した RTK の試しの誤りで落ちた(当たり判定の直しの側ではない)。直して main に入れた。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-27 19:29 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
 - 2026-12-27 19:31 [go.sh] 予約表に claude/test-room-1 を積んだ(ref,export,check・windows): 20261227161100260 新しいワールドの試し(7回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r136 も全部の段が通り採否は採る、取り込み後の自己テストの RTK の試しの誤り(裏で回して RTK が無かった)を直した。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 19:43 [予約表 Actions] claude/test-room-1: ng(採る)・実測 9 分・Actions 11 分・Claude 0 回・docs/debug/pipeline/2026-12-27-92b73e3-r138。確かめ: docs/debug/pipeline/2026-12-27-92b73e3-r138/judge.txt
+- 2026-12-27 19:38 [予約表 Actions] claude/tool-newworld-2: ng(捨てる)・実測 8 分・Actions 13 分・Claude 0 回・docs/debug/pipeline/2026-12-27-c94e6b8-r137。確かめ: docs/debug/pipeline/2026-12-27-c94e6b8-r137/judge.txt
+- 2026-12-27 19:53 [道具] 自己テストの時間: RTK の見張りの試しは元の順番(RTK を入れた後・表で回す)に戻し、代わりにリポジトリを読むだけの privacy_guard(3 回で約 6 秒)を裏で先に回す(RTK の試しは裏では GitHub で落ちた r135・r137、手元でも裏では結果を待ったまま止まった)。確かめ: 手元の自己テスト 53 秒・失敗は worklog の行だけ(この行で直る)
+- 2026-12-27 20:10 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)

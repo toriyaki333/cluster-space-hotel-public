@@ -21,3 +21,8 @@
 2026-12-27T10:18:39+00:00	52092711127	claude/test-room-1	,ref,export,check,	judge	1.1	1	a286994bea253e1e45c247984e93caf4f1a020cc
 2026-12-27T10:18:39+00:00	52092711127	claude/test-room-1	,ref,export,check,	pick	0.4	1	a286994bea253e1e45c247984e93caf4f1a020cc
 2026-12-27T10:18:39+00:00	52092711127	claude/test-room-1	,ref,export,check,	ref	1.4	1	a286994bea253e1e45c247984e93caf4f1a020cc
+2026-12-27T10:42:40+00:00	52095421485	claude/test-room-1	,ref,export,check,	check	3.9	1	411e1b81ff0ba103cf80d23ab7c59b47a900c84e
+2026-12-27T10:42:40+00:00	52095421485	claude/test-room-1	,ref,export,check,	export	1.3	1	411e1b81ff0ba103cf80d23ab7c59b47a900c84e
+2026-12-27T10:42:40+00:00	52095421485	claude/test-room-1	,ref,export,check,	judge	1.0	1	411e1b81ff0ba103cf80d23ab7c59b47a900c84e
+2026-12-27T10:42:40+00:00	52095421485	claude/test-room-1	,ref,export,check,	pick	0.4	1	411e1b81ff0ba103cf80d23ab7c59b47a900c84e
+2026-12-27T10:42:40+00:00	52095421485	claude/test-room-1	,ref,export,check,	ref	1.7	1	411e1b81ff0ba103cf80d23ab7c59b47a900c84e
