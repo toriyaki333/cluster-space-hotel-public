@@ -751,3 +751,4 @@
 - 2026-12-27 11:51 [道具] 指示 20261227115000256「もう半分最優先実行」: ボタン1つ tools/world/go.sh を作った(候補の push と予約表の1行を1回で)。ミス: push_retry.sh を直に回して自己テストを通さず push した(入ってきたのは記録だけで中身は無事)→push_retry.sh は push.sh が自己テストを通した木の番号を渡した時だけ動く形にし、試しを足した。確かめ: 試し 3 個 OK ミス: push_retry.sh を直に回して自己テストを通さず push した(入ってきたのは記録だけで中身は無事)。なぜ: push_retry.sh が自分で push の印を付けるので、push.sh を通さずに回せる抜け道になっていた。記録: この行と /account/topics/world-making-export.md。仕組み: push_retry.sh は push.sh が自己テストを通した木の番号を渡した時だけ動く(inspect_gate_test.sh の試し)。やり直し: 今回の push は push.sh から回した。確かめ: 試し 3 個 OK
 - 2026-12-27 11:52 [色] 予約表に 7F の窓の外の案 A(claude/view-00224a)を入れた。未確かめ
 - 2026-12-27 11:56 [道具] go.sh: 予約表の行と一緒に worklog の行も足す(tools/ を変える commit に要る、selftest 7h)。確かめ: 次の go.sh の通し
+- 2026-12-27 11:59 [go.sh] 予約表に claude/e2e-1227 を積んだ(ref,export,check,floors・windows,mac,ios,android): 20261227115000256 ボタン1つの通し(見本を撮る→書き出し→4つ向けの組み立てと CCK の検査→見本との比べ→採否。上げない・main に入れない) 試しだけ:20261227115000256。確かめ: 未確かめ(予約表の結果待ち)
