@@ -56,5 +56,5 @@ jobs:
           git add Assets/SpaceHotel/Data/seats.json docs/ref/extra/seats_log.txt; [ ! -f docs/ref/extra/rails_gaps.json ] || git add docs/ref/extra/rails_gaps.json; [ ! -f Assets/SpaceHotel/Data/lift_buttons.json ] || git add Assets/SpaceHotel/Data/lift_buttons.json
           git commit -q -m "見本の椅子の座る所・エレベーターのボタンを書き出した(seats.json・lift_buttons.json、GitHub Actions)" || exit 0
           # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

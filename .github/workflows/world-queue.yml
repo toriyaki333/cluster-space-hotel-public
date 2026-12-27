@@ -144,7 +144,7 @@ jobs:
           python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" "$S" "$N・$M"
           echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [予約表 Actions] $B: $S($V)・$M・Claude 0 回・$D。確かめ: $D/judge.txt" >> docs/worklog.md
           git commit -q -am "予約表: $B は $S [skip ci]"
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase=merges --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase=merges --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
           echo "$S $B: $N" >> "$GITHUB_STEP_SUMMARY"
           # 2026-12-20 指示 20261220142800131「通ったら上げて」・00132「上げるまでの流れも最適化」: GITHUB_TOKEN の push は他の workflow を起こさないので、

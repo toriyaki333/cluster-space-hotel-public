@@ -52,7 +52,7 @@ jobs:
       - name: try
         run: |
           set -o pipefail; mkdir -p /tmp/try
-          for f in tools/models/*.json; do [ -f "$f" ] || continue; n=$(basename "$f" .json); T=try_model.js; grep -qE '"(add|swap|variants)"' "$f" && T=add_model.js; grep -q '"tableSet"' "$f" && T=table_set.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
+          for f in tools/models/*.json; do [ -f "$f" ] || continue; n=$(basename "$f" .json); T=try_model.js; grep -qE '"(add|swap|variants)"' "$f" && T=add_model.js; grep -q '"tableSet"' "$f" && T=table_set.js; grep -q '"refVariants"' "$f" && T=ref_variant.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
           [ ! -f /tmp/try/failed ] || { echo "::error::止まった設定: $(cat /tmp/try/failed)"; exit 1; }
       - name: Blender で開ける形にする(元のモデル・塗り直した版・曲げた版、指示 20261220171800144)
         if: always()

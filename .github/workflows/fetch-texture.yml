@@ -20,5 +20,5 @@ jobs:
           git config user.name "fetch-texture (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/textures; git commit -q -m "Poly Haven の絵(CC0)を docs/textures に [skip ci]" || exit 0
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "push できなかった"; exit 1; }

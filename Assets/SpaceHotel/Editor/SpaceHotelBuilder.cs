@@ -114,7 +114,7 @@ namespace SpaceHotel
             if (!NOSKYBOX) SkyToSkybox(root);   // 2026-12-15 指示 20261215120000086: 遠すぎる空の形をスカイボックスに
             BuildLights(root);
             if (!NOFOLD) FoldLights(root);   // 2026-12-15 指示 20261215141000091: 動かない点光源をシェーダーで1回に(描き足しの回を無くす)
-            BakeTimes.Clear(); BuildMirrorProbe(root); lap("床の映り込みを焼く"); tm.AppendLine($"    焼き 1 回ごとの秒:{BakeTimes}");
+            BakeTimes.Clear(); BuildMirrorProbe(root); lap("床の映り込みを焼く"); tm.AppendLine($"    焼き 1 回ごとの秒:{BakeTimes}"); tm.AppendLine($"    {FloorDecalReport}");
             BuildPostProcess(root);
             SpaceHotelFloors.BuildUpperPost(root);   // 2F〜7F の場所ごとの後処理(見本 script.js 1687 行: 2F〜は仕上げ 1。2F〜7F のスレッド、SpaceHotelFloors.cs)
             // 2026-12-14 指示 20261214070400060: 見本の霧は 1F のカメラだけ(script.js 26 行 密度 0、1687 行 カメラの高さ 11 未満で .016)。
@@ -1134,6 +1134,15 @@ namespace SpaceHotel
             // 撮る点・床の点・映る先が一直線になるので、04 から見た床の映り込みは箱の形によらず見本の鏡と同じ向きを引く(受付の机が壁を隠す所も)
             var cap = RefPos(15.4f, 2 * .002f - 1.7f, -7.2f);
             go.transform.localPosition = cap;
+            // 2026-12-23 総点検 回10(docs/debug/inspect/2026-12-23-4c92657-r10/inspect_all.tsv#L597、指示 20261223…00226「床の表面が変 1階」「傷？があるよ」):
+            //   床の 1.0 mm 上に貼った光る帯(形#4404・4405、加算の両面、t39 の銀河の帯)が、床の下から焼く箱の映り込みに入り、
+            //   256 の粗い箱で場所のずれた水色の段々の帯として床に映っていた。見本の鏡(Reflector.js)では床に貼った物の映り込みは
+            //   その物と重なって見えない。床に貼った平らな物(厚さ 5 cm 未満・床から 5 cm 以内)は焼く間だけ消して箱に入れない
+            var flat = FloorDecals(root);
+            if (flat.Count == 0) throw new Exception("床に貼った光る帯(総点検 回10 tsv#L597 の形#4404・4405)が見つからない。ほかの物とまとめられて映り込みの焼きから外せていない");
+            foreach (var r in flat) r.enabled = false;
+            FloorDecalReport = $"床に貼った物 {flat.Count} 個を映り込みの焼きから外した";
+            try {
             var rp = go.AddComponent<ReflectionProbe>();
             // 箱: Unity の資料(AdvancedRefProbe)は「箱の大きさを部屋に合わせる」。箱は向きを持てないので、丸い壁のうち 04 の奥の受付の壁にだけ +x の面を合わせる:
             // 受付の瓶の棚の壁は半径 31.7・向き -25°(index.html 1052・1066行)、×1.3(152・1841行)→ +x の面 = 31.7×1.3×cos25° = 37.35。
@@ -1142,7 +1151,7 @@ namespace SpaceHotel
             rp.mode = ReflectionProbeMode.Baked; rp.size = new Vector3(xMax - xMin, 24f, 2 * zH); rp.center = new Vector3((xMax + xMin) / 2, 3f, 0) - cap;
             rp.resolution = 256; rp.boxProjection = true; rp.intensity = 1f; rp.hdr = true;   // 2026-12-14 指示 20261214062700054(ユーザー「おすすめで」): 512→256(重さ 12.6MB→3.2MB)
             // 色空間ごとに別の名前で残す(v9 までの MirrorProbe.exr は Gamma で焼いた物なので使わず消す。FAST=1 でも Linear で1回は焼き直す)
-            string path = $"{CACHE}/MirrorProbe_{PlayerSettings.colorSpace}_v35.exr"; // 撮る点が変わったら名前も変え、前の点で焼いた物を使い回さない
+            string path = $"{CACHE}/MirrorProbe_{PlayerSettings.colorSpace}_v38.exr"; // 撮る点が変わったら名前も変え、前の点で焼いた物を使い回さない
             if (AssetDatabase.LoadAssetAtPath<Texture>($"{CACHE}/MirrorProbe.exr") != null) AssetDatabase.DeleteAsset($"{CACHE}/MirrorProbe.exr");
             var old = Fast ? AssetDatabase.LoadAssetAtPath<Texture>(path) : null;
             if (old != null) { rp.mode = ReflectionProbeMode.Custom; rp.customBakedTexture = old; }
@@ -1152,6 +1161,20 @@ namespace SpaceHotel
                 catch (Exception e) { Debug.LogWarning("[宇宙ホテル] 床の映り込みを焼けませんでした: " + e.Message); }
             }
             BuildOwnCubes(root, rp.transform.position + rp.center, rp.size);
+            } finally { foreach (var r in flat) r.enabled = true; }
+        }
+        public static string FloorDecalReport = "";
+        // 1F の床(高さ 0)に貼った平らな物。Floor_Mirror(鏡そのもの)は外す
+        static List<Renderer> FloorDecals(Transform root)
+        {
+            var L = new List<Renderer>();
+            foreach (var r in root.GetComponentsInChildren<Renderer>())
+            {
+                if (r.name == "Floor_Mirror" || !r.enabled) continue;
+                var b = r.bounds;
+                if (b.size.y < .05f && b.min.y > -.05f && b.max.y < .06f) L.Add(r);
+            }
+            return L;
         }
 
         // v37: 撮る点が 04 用1つだと、ほかの 1F の場所で受付の壁などが床に大きく映った(v36: 10 は床の形 0.32、12 は 0.38)。
@@ -1169,7 +1192,7 @@ namespace SpaceHotel
             {
                 var v = OwnViews[i]; var cap = RefPos(v.x, 2 * .002f - v.y, v.z);
                 go.transform.position = cap; rp.center = boxCenter - cap;
-                string path = $"{CACHE}/MirrorOwn_{PlayerSettings.colorSpace}_v37_{i}.exr";
+                string path = $"{CACHE}/MirrorOwn_{PlayerSettings.colorSpace}_v38_{i}.exr";
                 var tex = Fast ? AssetDatabase.LoadAssetAtPath<Texture>(path) : null;
                 if (tex == null)
                 {

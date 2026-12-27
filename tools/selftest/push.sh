@@ -36,7 +36,7 @@ fi
 if [ -z "$CI" ]; then
   if ! command -v rtk > /dev/null 2>&1; then echo "push しない: RTK が入っていない(sh tools/rtk/install.sh)"; exit 1; fi
   if ! grep -q 'tools/rtk/hook.sh' "$REPO/.claude/settings.json" 2>/dev/null || ! grep -q '"PreToolUse"' "$REPO/.claude/settings.json"; then echo "push しない: 命令ごとに RTK を通す見張り(.claude/settings.json の PreToolUse → tools/rtk/hook.sh)が無い"; exit 1; fi
-  if ! printf '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | sh "$REPO/tools/rtk/hook.sh" 2>/dev/null | grep -q '"rtk git status"'; then echo "push しない: tools/rtk/hook.sh が命令を RTK の形に書き換えない"; exit 1; fi
+  if ! printf '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | sh "$REPO/tools/rtk/hook.sh" 2>/dev/null | grep -q 'rtk git status'; then echo "push しない: tools/rtk/hook.sh が命令を RTK の形に書き換えない"; exit 1; fi
 fi
 # 2026-12-22 指示 20261222081800195(本人「クレジット泥棒あかんていうたよな」): フックが読まれないスレッドでも、自己テストから先の長い出力は中で rtk に通す。
 #   同じ日: push.sh を「| tail -4」でつないだ(断りが隠れる形、2026-12-14 の決まり)。出力の先がパイプなら止める。
@@ -74,4 +74,8 @@ case "$*" in *:claude/*) git -C "$REPO" fetch -q origin main 2>/dev/null
   if [ -n "$W" ]; then echo "$W"; echo "push しない: 候補に main と違う workflow がある(予約表の Actions は workflow を push できない)。先に main へ入れる"; exit 1; fi;; esac
 # 2026-12-14 [2F〜7F]: `push.sh | tail -1` で git push の断り(non-fast-forward)が隠れ、credit-log の行が main に入らなかった。
 #   最後の行に必ず「push 済」か「push 失敗」を出す(tail -1 でも分かるように)
-if PUSH_VIA_SH=1 git -C "$REPO" push -q "$@"; then echo "push 済: $*"; [ -n "$CI" ] || sh "$REPO/tools/selftest/stash_check.sh" "$REPO" record; else echo "push 失敗: $* (取り込み直してからやり直す)"; exit 1; fi
+# 2026-12-27 [道具]: 自己テスト(約 50 秒)の間に main が進み、push が「fetch first」で2回断られ、自己テストを2回やり直した(無駄)。
+#   main 向けで断られたら取り込み直し、入ってきた変更が記録(docs/ と tools/world/queue.txt・allow.txt)だけなら自己テストを回し直さず push し直す(3回まで)。
+#   コード(Assets/・tools/ のほか・.github)が入ってきたら、そのまま止める(自己テストを回し直す)
+ok=0; sh "$REPO/tools/selftest/push_retry.sh" "$REPO" "$@" && ok=1
+if [ $ok = 1 ]; then echo "push 済: $*"; [ -n "$CI" ] || sh "$REPO/tools/selftest/stash_check.sh" "$REPO" record; else echo "push 失敗: $* (取り込み直してからやり直す)"; exit 1; fi

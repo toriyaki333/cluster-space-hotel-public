@@ -308,6 +308,6 @@ jobs:
           git config user.name "cluster-upload (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$D" docs/debug/ci/runs.log; git commit -q -m "cluster に上げた回 r${{ github.run_number }}($(head -c 60 "$O/status.txt" 2>/dev/null))" || exit 0
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった"; exit 1; }
           [ "$(cat "$RUNNER_TEMP/rc" 2>/dev/null)" = 0 ]
