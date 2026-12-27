@@ -822,3 +822,4 @@
 - 2026-12-27 17:46 [予約表 Actions] claude/view-00224b: ng(捨てる)・実測 19 分・Actions 35 分・Claude 0 回・docs/debug/pipeline/2026-12-27-bf7f834-r124。確かめ: docs/debug/pipeline/2026-12-27-bf7f834-r124/judge.txt
 - 2026-12-27 17:48 [道具] 予約表の待ちが取り消された(world/test-room の r126 が main の r127 に押し出された)→ world-queue を queue: max に・自己テストで見張る。sync_world.sh は待ちの行があれば予約表を動かす。確かめ: 試しの部屋で
 - 2026-12-27 17:54 [色] 7F の案 A の r124 は check の計画の段で GitHub につながらず止まった(git の取得が 3 回とも切れた)。同じブランチ claude/view-00224b を予約表にもう一度積んだ
+- 2026-12-27 17:54 [道具] 指示 20261227161100260 の ③: 1枚の説明(docs/world-spec.md、部屋・置く物・視点の表)から見本の表を作る tools/world/spec_to_preview.py。見本の説明 templates/world-spec.md は今の雛形と同じ表を作る(3つとも同じ)、誤りは全部並べて止まる(4つ出た)。pack_preview.sh が先に回し、new_world.sh が説明を写す。自己テスト 3 個。docs/new-world.md の 1・2 を今の道に。確かめ: 手元で同じ表・誤り 4 件
