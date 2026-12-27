@@ -66,7 +66,7 @@ AP = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'anim.json.gz')
 # 2026-12-15 [色] 指示 20261215113800070「魚が動いてない」: 海の生き物(魚の群れ・水槽の小魚・クラゲ・クジラ・エイ)も動かす
 # 2026-12-15 [2F〜7F] 指示 20261215121400071「看板の表示、動かなくなっている」: 入口の看板の輪の回転(sign、見本 script.js 826・1685 行)も動かす
 #   指示 20261215121400075「カゴはアニメーションで動くはず」: エレベーター2台(カゴ・乗り場の扉・階の針、lift0・lift1、見本 1649・1677 行)も動かす
-ON = set((sys.argv[3] if len(sys.argv) > 3 else 'armi,fish,aqf,jelly,whale,manta,meteor,sign,lift0,lift1').split(','))
+ON = set((sys.argv[3] if len(sys.argv) > 3 else 'armi,fish,aqf,drift,jelly,whale,manta,meteor,sign,lift0,lift1').split(','))
 # 骨でまとめる群れ(Builder が群れと材質ごとに1つの SkinnedMeshRenderer にし、群れごとに Animator 1つで動かす。
 #   1匹ずつ形と Animator を作ると、描く回数と Animator が千を超えて重いため)
 SKIN = {'fish', 'aqf', 'jelly', 'whale', 'manta'}
@@ -74,7 +74,7 @@ SKIN = {'fish', 'aqf', 'jelly', 'whale', 'manta'}
 #   2026-12-15 1回目(魚 .01 m・向き .002・1本 32 刻みまで)はキーが 76 万個(魚 42 万・クラゲ 30 万)で多すぎた。Unity の読み込み時のキー減らしの既定
 #   (回転 0.5 度・位置 0.5%、https://docs.unity3d.com/Manual/class-AnimationClip.html の Anim. Compression)にならい、四元数 .005(約 0.6 度)、
 #   位置は魚 3 cm(長さ 20 cm ほど、窓の外を泳ぐ)・クラゲ 1 cm・水槽の小魚 5 mm(窓のすぐ向こう)にし、1本の長さの上限を外した
-HTOL = {'fish': (.03, .005, .005), 'aqf': (.005, .005, .005), 'jelly': (.01, .005, .005), 'whale': (.03, .005, .005), 'manta': (.03, .005, .005)}
+HTOL = {'fish': (.03, .005, .005), 'aqf': (.01, .01, .005), 'drift': (.005, .005, .005), 'jelly': (.01, .005, .005), 'whale': (.03, .005, .005), 'manta': (.03, .005, .005)}
 import base64, array
 def f32(b): a = array.array('f'); a.frombytes(base64.b64decode(b)); return a
 def hreduce(ts, vs, tol):
@@ -212,7 +212,9 @@ if os.path.exists(AP):
         if x.get('ii') is not None: byii.setdefault((x.get('nd'), x['ii']), []).append(i)
     for e in A['inst']:
         g = e['grp']
-        if g == 'other' and e['n'] <= 64 and all(x['p'] > 0 for x in e['per']): g = 'aqf'
+        # 2026-12-27 [2F〜7F] 総点検 r10(docs/debug/inspect/2026-12-23-4c92657-r10/inspect_all.tsv#L596): ここで aqf と呼んでいた物は小魚でなく、6F の上で浮き沈みする飾りや星だった
+        #   (生き物として数えられ「当たり判定の中の生き物」になる)。本当の小魚は export.js が window.__AQF に aqf と名を付けるので、こちらは生き物でない drift にする
+        if g == 'other' and e['n'] <= 64 and all(x['p'] > 0 for x in e['per']): g = 'drift'
         if g not in ON: continue
         Wb = m4(W[str(e['nid'])]); S = mm(mm(FZ, Wb), FZ); Uq, sg, V = svd3([row[:3] for row in S[:3]]); Vt = [[V[j][i] for j in range(3)] for i in range(3)]
         y = f32(e['b64']); nm = 0
@@ -230,6 +232,10 @@ if os.path.exists(AP):
             for i in di: draws[i]['an'] = len(anims); draws[i]['M'] = e16(I4)   # 形は動く物そのものの場所(並べた1匹の行列 = 動く物)
             anims.append(dict(par=-1, bp=[S[0][3], S[1][3], S[2][3]], bq=quat(Uq), bs=sg, cq=quat(Vt), len=pp['p']*e['dt'], grp=g, nid=-1, ch=ch, sk=1, p0=p0)); nm += 1
         print(f'並べた形を動かす: {g} {nm} 匹')
+    # 2026-12-23 [2F〜7F] 指示 20261223070500223「死んだ魚」: 見本で動くのに名前が無く(grp other)、Unity で止めたまま置く並べた形があれば書き出しを止める
+    #   (3F〜6F の丸い水槽の小魚 256 匹が other のまま止まって置かれていた。動く並べた形は export.js の lab で名前を付けるか、上の aqf の決まりに入れる)
+    still = [f"{e['grp']}:{e['n']}個(周期あり {sum(1 for x in e['per'] if x['p'] > 0)})" for e in A['inst'] if (e['grp'] == 'other' and not (e['n'] <= 64 and all(x['p'] > 0 for x in e['per']))) or (e['grp'] in ON and any(x['p'] <= 0 for x in e['per']))]
+    if still: sys.exit('動くのに Unity で止めたまま置く並べた形がある: ' + ' '.join(still) + '(export.js の lab で名前を付けて ON に入れる)')
     # ---- 2026-12-15 [色] 指示 20261215121400073「流れ星はどこ行った」: 流れ星(script.js 1266〜1279 行)。export.js ⑥ の記録(頂点4つ・濃さ、30 コマ/秒、120 秒)から、
     #   1×1 の板の 位置(真ん中)・向き(長さの向き x・幅の向き y)・大きさ(長さ・幅) と 濃さ にする。出ていない間は濃さ 0(位置・向きの間はつながっても見えない)
     MT = A.get('meteor')
@@ -291,6 +297,10 @@ if os.path.exists(AP):
     print('許す差を倍にした時のキー:', dict(ALT))
     nk = sum(len(c['t']) for a in anims for c in a['ch'])
     print('動かす物:', ','.join(sorted(ON)), '→', len(anims), '個', '形', sum(1 for x in draws if x.get('an', -1) >= 0), '個', f'・キー全部 {nk}(見当 {nk*20/1e6:.1f} MB、1 キー 20 バイトで)')
+    # 2026-12-27 [2F〜7F] 指示 20261223070500223 のミス: 小魚を動かす直し(r95)で、動きのキーが 56.8 万 → 143 万(見当 11.4 → 28.6 MB)に増えたのを見ずに予約表に積んだ
+    #   (尾びれの速い揺れ 0.7〜1 秒を 0.25 秒ごとの記録で写せず、周期も 200π 秒まで伸びた)。キーの上限を超えたら書き出しを止める。上げる時は理由と本人の言葉を書く
+    KEYMAX = 700000   # 2026-12-27 main 567,779 + 小魚の見当 約 8.5 万 + 余り
+    if nk > KEYMAX: sys.exit(f'動きのキーが上限を超えた: {nk} > {KEYMAX}(見当 {nk*20/1e6:.1f} MB)。層ごとのキーの数(上の「動きの層」)を見て、多い物を減らす')
 # ---- 2026-12-15 [色] 指示 20261215113800070「魚が動いてない」: どの動く物をどう Unity の動きにするか決めるための数(書き出しの記録に出すだけ。形は変えない) ----
 if os.path.exists(AP):
     import base64, collections
