@@ -124,7 +124,8 @@ for g, (n, s, col) in G.items():
 #   見た目が変わらないことをここで確かめる: 比べた全部の場所で 形の差 0.003・色の差 0.15 まで(値の出どころ: 同じ見本・同じ組み立ての回どうしの揺れの見当。広すぎれば下げる)
 SAME = "道具の直し(宇宙ホテルの見た目は変えない)"
 JB = os.environ.get("JUDGE_BRANCH", ""); JBASE = os.environ.get("BASE", "main")
-if re.fullmatch(r"[\w./-]+", JB) and re.fullmatch(r"[\w./-]+", JBASE):
+ok_ref = lambda r: subprocess.run(["git", "-C", R, "rev-parse", "-q", "--verify", r + "^{commit}"], capture_output=True).returncode == 0
+if re.fullmatch(r"[\w./-]+", JB) and re.fullmatch(r"[\w./-]+", JBASE) and ok_ref(f"origin/{JB}") and ok_ref(f"origin/{JBASE}"):   # 枝が無い所(自己テストの使い捨ての git)では見ない
     lr = subprocess.run(["git", "-C", R, "log", "--format=%B", f"origin/{JBASE}..origin/{JB}"], capture_output=True, text=True); lg = lr.stdout
     if lr.returncode != 0: why.append(f"候補の commit(origin/{JBASE}..origin/{JB})を読めず、「{SAME}」の確かめができない")
     if SAME in lg:
