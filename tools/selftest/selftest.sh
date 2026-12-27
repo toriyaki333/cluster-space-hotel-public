@@ -23,8 +23,10 @@ if ! HOME=/nonexistent python3 -c "import mido, numpy" >/dev/null 2>&1 && [ -n "
 fi
 # 2026-12-21: 一番長い pick_test.sh(約 7.7 秒、git の取り込みと push を本当に動かす)を始めから裏で回し、ほかのチェックと重ねる(全体が 45 秒の線に近づいて push が 2 回止まった)
 ( sh "$REPO/tools/selftest/pick_test.sh" "$REPO" > "$W/pick_bg.txt" 2>&1; echo $? > "$W/pick_bg.rc" ) &
-# 2026-12-27: 自己テストが 60 秒を越えた(64 秒)。一番長い RTK の見張りの試し(hook-test.sh、約 7 秒)をほかの試しと同じく裏で先に回す
-( bash "$REPO/tools/rtk/hook-test.sh" > "$W/rtkhook_bg.txt" 2>&1; echo $? > "$W/rtkhook_bg.rc" ) &
+# 2026-12-27: 自己テストが 60 秒を越えた(64 秒)。リポジトリを読むだけの見張り privacy_guard(3 回で約 6 秒)を裏で先に回す。
+#   (最初は RTK の見張りの試しを裏にしたが、それは途中で RTK を入れた後でしか動かず、GitHub で落ちた r135・r137。読むだけで前の段に寄りかからない物だけを裏にする)
+( python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" > "$W/pg.txt" 2>&1; echo $? > "$W/pg_bg.rc" ) &
+( python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" --public > "$W/pgp.txt" 2>&1; echo $? > "$W/pgp_bg.rc" ) &
 # 2026-12-23 指示 20261223071400230: inspect_gate_test.sh(約 13 秒、git で本当に commit・push する)も始めから裏で回す(自己テストが 60 秒の線を越えた)
 ( sh "$REPO/tools/selftest/inspect_gate_test.sh" > "$W/ig.txt" 2>&1; echo $? > "$W/ig_bg.rc" ) &
 # 2026-12-21 指示 20261221192500187: 自己テストが 49 秒になり 45 秒の線で push が止まった。重い pipeline_first.py の 3 回(約 9 秒)を始めから裏で回して重ねる
@@ -384,7 +386,7 @@ chk "わざと流れに入れないブラウザの手順を足すと失敗する
 chk "わざと要約の記録 runs.log を .gitignore で外すと失敗する(world-pipeline 回1 の形)" '[ "$(cut -d" " -f3 "$W/pf_bg.rc")" != 0 ]'
 # 2026-12-15 [道具] 指示 20261215125900090: 公開してよいのはワールドの話だけ。クレジット額・プランの使用率・呼び名・claude.ai の URL はリポジトリに入れない
 #   (額の記録はリポジトリの外の CREDIT_LOG)。公開用の写し(tools/publish/snapshot.py)は cluster の ID も置き換え、--public で確かめる
-chk "リポジトリにクレジット額・使用率・呼び名・claude.ai の URL が無い" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" > "$W/pg.txt" || { cat "$W/pg.txt"; false; }'
+chk "リポジトリにクレジット額・使用率・呼び名・claude.ai の URL が無い" '(while [ ! -f "$W/pg_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/pg_bg.rc")" = 0 ]) || { cat "$W/pg.txt"; false; }'
 PG="$W/pg"; mkdir -p "$PG/docs"; git -C "$PG" init -q; printf 'ok\n' > "$PG/docs/a.md"; git -C "$PG" add -A
 chk "写しの見張り: 何も無ければ通る" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PG" > /dev/null'
 printf '\343\202\223\343\201\212\343\201\225\343\202\223\n' > "$PG/docs/b.md"; git -C "$PG" add -A
@@ -397,7 +399,7 @@ PP="$W/pp"; mkdir -p "$PP"; printf 'VENUE=venue_%s\n' "$(printf '%032d' 7 | tr 0
 chk "公開用の写しで、わざと cluster の ID を残すと失敗する(--public)" '! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PP" --public > /dev/null'
 chk "作業用(非公開)では cluster の ID は見ない(上げる道に要る)" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$PP" > /dev/null'
 # 2026-12-15 指示 20261215141000092: 公開用のリポジトリ(印 tools/publish/PUBLIC)では cluster の ID も見る。上げるのは止まる。写しは回せる形(workflows を残す)で、最初の push は [skip ci]
-if [ -f "$REPO/tools/publish/PUBLIC" ]; then chk "公開用: cluster の ID も無い(--public)" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" --public > /dev/null'; fi
+if [ -f "$REPO/tools/publish/PUBLIC" ]; then chk "公開用: cluster の ID も無い(--public)" '(while [ ! -f "$W/pgp_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/pgp_bg.rc")" = 0 ])'; fi
 # 2026-12-20 指示 20261220120500117: 公開用でも上げる。ID はファイルに置かず Secrets から、結果の ID は push の前に置き換える
 chk "公開用の cluster-upload は ID を Secrets から読み、結果の ID を置き換える" 'grep -q "secrets.CLUSTER_VENUE" "$REPO/.github/workflows/cluster-upload.yml" && grep -q "mask_ids.py" "$REPO/.github/workflows/cluster-upload.yml"'
 MI="$W/mi"; mkdir -p "$MI"; printf 'venue_abc123 group_xyz\n' > "$MI/r.txt"; python3 -I "$REPO/tools/cluster/mask_ids.py" "$MI" venue_abc123 group_xyz
@@ -496,7 +498,7 @@ chk "push.sh が RTK の無い時・命令ごとの RTK の見張りが無い時
 # 2026-12-22 指示 20261222081800195 の作業中に見つけた: GitHub の selftest には RTK が無く、この2つが 00188 から毎回落ち、予約表の floors の段が回らなかった。
 #   ここで RTK を入れ(公式リリースを sha256 で確かめる、数秒)、~/.local/bin を PATH に足してから確かめる
 export PATH="$HOME/.local/bin:$PATH"; command -v rtk > /dev/null 2>&1 || sh "$REPO/tools/rtk/install.sh" > /dev/null 2>&1
-chk "命令ごとの見張りが git status を rtk git status に書き換え、RTK が無ければ自分で入れ、入らなければ止める(hook-test.sh で本当に動かす)" 'printf "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}" | sh "$REPO/tools/rtk/hook.sh" | grep -q "rtk git status" && { while [ ! -f "$W/rtkhook_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/rtkhook_bg.rc")" = 0 ]; } && grep -q "tools/rtk/hook.sh" "$REPO/.claude/settings.json"'
+chk "命令ごとの見張りが git status を rtk git status に書き換え、RTK が無ければ自分で入れ、入らなければ止める(hook-test.sh で本当に動かす)" 'printf "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}" | sh "$REPO/tools/rtk/hook.sh" | grep -q "rtk git status" && bash "$REPO/tools/rtk/hook-test.sh" > /dev/null 2>&1 && grep -q "tools/rtk/hook.sh" "$REPO/.claude/settings.json"'
 RK="$W/rk"; mkdir -p "$RK/tools/selftest" "$RK/tools/rtk" "$RK/.claude"; cp "$REPO/tools/selftest/push.sh" "$REPO/tools/selftest/stash_check.sh" "$RK/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$RK/tools/rtk/"; echo "{}" > "$RK/.claude/settings.json"
 chk "わざと見張りの無い settings.json で push.sh を動かすと止まる" '! env -u CI PUSH_NOW="6 1300 2026-12-26T13:00" sh "$RK/tools/selftest/push.sh" origin x > "$W/rk.txt" 2>&1 && grep -q "命令ごとに RTK を通す見張り" "$W/rk.txt"'
 PB="$W/pushbin"; mkdir -p "$PB"; printf "#!/bin/sh\nexit 0\n" > "$PB/git"; chmod +x "$PB/git"
@@ -538,7 +540,7 @@ printf -- "- 印の無い決まり\n" > "$W/rg/CLAUDE.md" 2>/dev/null || { mkdir
 chk "わざと印の無い決まりを足すと見つかる" '! python3 -I "$REPO/tools/selftest/rules_gate_check.py" "$W/rg" > /dev/null'
 # 2026-12-21: 公開側の仕組み図鑑には型の説明だけ。本人の言葉・チャットの記録・非公開側の中身が入ったら privacy_guard(pre-commit・push.sh の selftest)が止める
 mkdir -p "$W/pgc/docs" && cp "$REPO/docs/mechanism-catalog.md" "$W/pgc/docs/" && echo "本人「試し」" >> "$W/pgc/docs/mechanism-catalog.md" && (cd "$W/pgc" && git init -q && git add -A)
-chk "公開側の仕組み図鑑に本人の言葉が入ると privacy_guard が止め、今の図鑑は通る" 'python3 -I "$REPO/tools/selftest/privacy_guard.py" "$REPO" --public > /dev/null && ! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$W/pgc" --public > /dev/null'
+chk "公開側の仕組み図鑑に本人の言葉が入ると privacy_guard が止め、今の図鑑は通る" '(while [ ! -f "$W/pgp_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/pgp_bg.rc")" = 0 ]) && ! python3 -I "$REPO/tools/selftest/privacy_guard.py" "$W/pgc" --public > /dev/null'
 SW=$(mktemp -d); mkdir -p "$SW/tools/models"; echo '{"swap":[{"label":"x"}]}' > "$SW/tools/models/a.json"
 chk "わざと shapeMatch の無い入れ替えを足すと見つかる" '! python3 -I -c "import json,glob,sys;b=[x for f in glob.glob(sys.argv[1]+\"/tools/models/*.json\") for x in json.load(open(f)).get(\"swap\",[]) if \"→\" not in x.get(\"shapeMatch\",\"\")];sys.exit(1 if b else 0)" "$SW"'
 cp "$REPO/tools/export/seats.js" "$SC/tools/export/"; python3 -c "import json,sys;d=json.load(open(sys.argv[1]));d['seats']=d['seats']+d['seats'][:21];json.dump(d,open(sys.argv[1],'w'))" "$SC/Assets/SpaceHotel/Data/seats.json"
