@@ -23,4 +23,13 @@ git commit -q --amend -m "直し(本人の写真) 回す: u"; python3 "$C" . ori
 mkdir -p "$(git rev-parse --absolute-git-dir)/rebase-merge" tools/selftest; cp "$(dirname "$G")/push.sh" tools/selftest/push.sh
 O=$(sh tools/selftest/push.sh origin HEAD:main 2>&1); case "$O" in *"rebase か取り込みの途中"*) echo "OK   rebase の途中の push を止める";; *) echo "NG   rebase の途中の push を止めない: $O" | head -3; F=1;; esac
 rmdir "$(git rev-parse --absolute-git-dir)/rebase-merge"
+# push_retry.sh: main が進んだ時、記録だけなら push し直し、コードなら止める
+PR="$(cd "$(dirname "$G")" && pwd)/push_retry.sh"; T2=$(mktemp -d)
+( cd "$T2" && git init -q --bare -b main r.git && git init -q -b main a && cd a && git config user.email t@t && git config user.name t && git remote add origin ../r.git && echo x > f && git add f && git commit -qm 1 && git push -q origin HEAD:main
+  git clone -q ../r.git ../b && cd ../b && git config user.email t@t && git config user.name t && mkdir -p docs && echo d > docs/w.md && git add -A && git commit -qm d && git push -q origin HEAD:main
+  cd ../a && echo y > g && git add g && git commit -qm 2 ) > /dev/null 2>&1
+O=$(sh "$PR" "$T2/a" origin HEAD:main 2>&1); case "$O" in *"取り込み直した"*) [ "$(git -C "$T2/r.git" log --oneline main | wc -l)" = 3 ] && echo "OK   main が記録だけ進んだら push し直す" || { echo "NG   push し直しが main に入らない: $O"; F=1; };; *) { echo "NG   記録だけ進んだのに push し直さない: $O"; F=1; };; esac
+( cd "$T2/b" && git pull -q --rebase origin main && mkdir -p Assets && echo c > Assets/c.cs && git add -A && git commit -qm c && git push -q origin HEAD:main; cd ../a && echo z > h && git add h && git commit -qm 3 ) > /dev/null 2>&1
+O=$(sh "$PR" "$T2/a" origin HEAD:main 2>&1); case "$O" in *"記録でない変更"*) echo "OK   main にコードが入ったら止める";; *) { echo "NG   main にコードが入っても止めない: $O"; F=1; };; esac
+rm -rf "$T2"
 cd /; rm -rf "$T"; [ "$F" = 0 ] && echo "全部OK" || { echo "失敗あり"; exit 1; }
