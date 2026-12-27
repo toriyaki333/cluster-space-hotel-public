@@ -730,3 +730,5 @@
 - 2026-12-27 10:59 [予約表 Actions] claude/floor-00226: ng(捨てる)・実測 10 分・Actions 21 分・Claude 0 回・docs/debug/pipeline/2026-12-27-e989c8d-r97。確かめ: docs/debug/pipeline/2026-12-27-e989c8d-r97/judge.txt
 - 2026-12-27 11:00 [2F〜7F] 予約表に積んだ: 小魚(作り直し)・ソファの両端のふた・6F の飾りの名前。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-27 10:59 [色] 00224 7F の景色: 見本の script.js を書き換えた案を元と同じ場所から撮る道具(tools/models/ref_variant.js、try-model.yml が refVariants を回す)と、ホテル棟の案 3 つ(A 14m 下げ・B 1.5 倍遠く 8m 下げ・C 1.3 倍遠く 14m 下げ、7f_view.json)。未確かめ
+- 2026-12-27 10:57 [見回り] 非公開側にだけあった関門(tools/gates 12件・tools/rtk の見張り8件・settings.json のフック)を公開側に入れた。公開用に呼び名・リポジトリ名・メッセージIDを外した。shared_dirs.py が .yaml の workflow を見ていなかったのを直した(わざと違反の .yaml で 1 を確かめた)。確かめ: privacy_guard --public の引っかかり 0 個・関門の試し 6 本(gate・handover・post-gate・search-gate・shell-gate・hook)全部OK
+- 2026-12-27 11:01 [見回り] 入れた見張り(書き換えを cap.py で包む・RTK が無ければ自分で入れる)に push.sh と自己テストの確かめを合わせた(rtk git status を引用符なしで探す、rtk_out_test の写しに check.py・cap.py を足す)。確かめ: rtk_out_test の確かめ 6 個 ok・hook-test 全部OK

@@ -11,7 +11,7 @@ ng=0
 unset CI RTK_WRAPPED
 # push.sh は本物のリポジトリで動かさない(push_failed の印を消し書きするため)。写しの git で動かす
 SB="$T/sb"; mkdir -p "$SB/tools/selftest" "$SB/tools/rtk" "$SB/.claude"; git -C "$SB" init -q
-cp "$REPO/tools/selftest/push.sh" "$REPO/tools/selftest/stash_check.sh" "$SB/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$REPO/tools/rtk/out.sh" "$SB/tools/rtk/"; cp "$REPO/.claude/settings.json" "$SB/.claude/"
+cp "$REPO/tools/selftest/push.sh" "$REPO/tools/selftest/stash_check.sh" "$SB/tools/selftest/"; cp "$REPO/tools/rtk/hook.sh" "$REPO/tools/rtk/out.sh" "$REPO/tools/rtk/check.py" "$REPO/tools/rtk/cap.py" "$SB/tools/rtk/"; cp "$REPO/.claude/settings.json" "$SB/.claude/"  # 見張りは check.py・cap.py も使う(12/27 非公開側の見張りを入れた)
 export PUSH_NOW="6 1300 2026-12-26T13:00"
 # 1. push.sh: 出力が rtk を通る
 rm -f "$T/used"; PATH="$T/bin:$PATH" PUSH_RTK_TEST=1 sh "$SB/tools/selftest/push.sh" origin x > "$T/o" 2>&1; o=$(cat "$T/o")

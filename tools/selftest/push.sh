@@ -36,7 +36,7 @@ fi
 if [ -z "$CI" ]; then
   if ! command -v rtk > /dev/null 2>&1; then echo "push しない: RTK が入っていない(sh tools/rtk/install.sh)"; exit 1; fi
   if ! grep -q 'tools/rtk/hook.sh' "$REPO/.claude/settings.json" 2>/dev/null || ! grep -q '"PreToolUse"' "$REPO/.claude/settings.json"; then echo "push しない: 命令ごとに RTK を通す見張り(.claude/settings.json の PreToolUse → tools/rtk/hook.sh)が無い"; exit 1; fi
-  if ! printf '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | sh "$REPO/tools/rtk/hook.sh" 2>/dev/null | grep -q '"rtk git status"'; then echo "push しない: tools/rtk/hook.sh が命令を RTK の形に書き換えない"; exit 1; fi
+  if ! printf '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | sh "$REPO/tools/rtk/hook.sh" 2>/dev/null | grep -q 'rtk git status'; then echo "push しない: tools/rtk/hook.sh が命令を RTK の形に書き換えない"; exit 1; fi
 fi
 # 2026-12-22 指示 20261222081800195(本人「クレジット泥棒あかんていうたよな」): フックが読まれないスレッドでも、自己テストから先の長い出力は中で rtk に通す。
 #   同じ日: push.sh を「| tail -4」でつないだ(断りが隠れる形、2026-12-14 の決まり)。出力の先がパイプなら止める。
