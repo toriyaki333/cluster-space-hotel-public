@@ -53,8 +53,8 @@ for(const v of TS.variants){k++;
             x.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.colorSpace=mt.map.colorSpace;t.flipY=mt.map.flipY;t.wrapS=mt.map.wrapS;t.wrapT=mt.map.wrapT;mt.map=t;mt.needsUpdate=true}}});
       let n=0,off=0,above=1e9;
       for(const x of window.__TB){const c=x.bl.p,gl=x.gl.map(q=>q.p).sort((p,q)=>Math.atan2(p.z-c.z,p.x-c.x)-Math.atan2(q.z-c.z,q.x-c.x));
-        const at=pc.at==='center'?c:gl[+pc.at.slice(5)];const o=g.scene.clone(true);o.name='TRY_'+pc.label;const y=c.y-.1+(pc.lift||0);
-        o.position.set(at.x,y,at.z);o.rotation.set(0,Math.atan2(c.x-at.x,c.z-at.z)+(pc.turn||0)*Math.PI/180,0);scene.add(o);o.updateMatrixWorld(true);
+        const at=pc.at==='center'?c:gl[+pc.at.slice(5)];const o=g.scene.clone(true);o.name='TRY_'+pc.label;if(pc.height){const b0=new T.Box3().setFromObject(o),h0=b0.max.y-b0.min.y;if(h0>0)o.scale.setScalar(pc.height/h0)}/* height: AI で作った形(大きさが決まっていない)を高さ m に合わせる */const y=c.y-.1+(pc.lift||0);
+        o.position.set(at.x,y,at.z);o.rotation.set(0,Math.atan2(c.x-at.x,c.z-at.z)+(pc.turn||0)*Math.PI/180,0);scene.add(o);o.updateMatrixWorld(true);if(pc.height){const b1=new T.Box3().setFromObject(o);o.position.y+=y-b1.min.y;const cc1=b1.getCenter(new T.Vector3());o.position.x+=at.x-cc1.x;o.position.z+=at.z-cc1.z;o.updateMatrixWorld(true)}
         const bb=new T.Box3().setFromObject(o),cc=bb.getCenter(new T.Vector3());off=Math.max(off,Math.hypot(cc.x-at.x,cc.z-at.z));above=Math.min(above,bb.min.y-y);/* 置いた高さ(天板 + lift)からの浮き・沈み(r2: 花瓶に挿す花を天板からの高さで見て止まった) */n++}
       out.push({label:pc.label,n,tri:Math.round(tri),imgs:imgs.size,src:(g.parser.json.images||[]).length,off:+off.toFixed(3),above:+above.toFixed(3),hue})}
     return out},[v,TS]);

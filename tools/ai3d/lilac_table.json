@@ -1,0 +1,11 @@
+{
+ "name": "AI で作った花瓶のライラックを 1F の食卓に置く(指示 20261227115600258)",
+ "_出どころ": "本人「ライラックも改善しろ」。形は tools/ai3d/make_lilac.py(FLUX.1-schnell Apache-2.0 → TRELLIS MIT)。高さ 0.35 m は花瓶とライラックの見当(カウンターの飲み物 .32 m に近い高さ)",
+ "tableSet": {
+  "floorY": 0, "expect": 14, "view": "窓ぎわ", "near": 0.9, "up": 0.45,
+  "variants": [
+   {"label": "AIのライラック", "pieces": [
+     {"label": "花瓶のライラック", "model": "models/lilac_ai/lilac_ai.glb", "at": "glass1", "height": 0.35}]}
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+# 花瓶のライラックを無料の AI で作り、1F の食卓に置いて撮る(2026-12-27 指示 20261227115600258 本人「ライラックも改善しろ」・00229)。Unity も cluster も使わない。
+# ① tools/ai3d/make_lilac.py: FLUX.1-schnell(画)→ TRELLIS(形)の公開 Space を gradio_client で呼ぶ(ログインなし・お金なし)
+# ② tools/models/table_set.js: 見本の食卓に置いて、元と並べて撮る。③ 画の中のライラック色(色相 250〜300 度)の割合を、AI に渡した画と撮った画で比べる
+# 結果は /tmp に作り、できた時だけ docs/debug/models/lilac_ai/ と docs/models/lilac_ai/ に置いて push する(ほかのフォルダは消さない)。使うのは GITHUB_TOKEN だけ
+name: lilac-ai
+on:
+  push:
+    branches: [main]
+    paths: [tools/ai3d/**, .github/workflows/lilac-ai.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: lilac-ai, cancel-in-progress: true }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: 道具
+        run: |
+          pip install -q gradio_client pillow numpy && python3 -c "import gradio_client,PIL,numpy;print('ok')"
+          npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: AI で形を作る
+        run: python3 tools/ai3d/make_lilac.py /tmp/ai3d
+      - name: 食卓に置いて撮る
+        run: |
+          python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+          mkdir -p /tmp/sh/site/models/lilac_ai && cp /tmp/ai3d/lilac_ai.glb /tmp/sh/site/models/lilac_ai/
+          node tools/models/table_set.js tools/ai3d/lilac_table.json /tmp/ai3d/shots 2>&1 | tee /tmp/ai3d/shots_log.txt
+          python3 tools/ai3d/lilac_check.py /tmp/ai3d | tee /tmp/ai3d/check.txt
+      - name: push
+        if: always()
+        run: |
+          [ -d /tmp/ai3d ] || exit 0
+          mkdir -p /tmp/out/lilac_ai && cp -r /tmp/ai3d/. /tmp/out/lilac_ai/ && rm -f /tmp/out/lilac_ai/lilac_ai.glb
+          git config user.name "lilac-ai (GitHub Actions)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin main && git show FETCH_HEAD:tools/ci/push_result.sh > "$RUNNER_TEMP/push_result.sh"
+          rm -rf docs/debug/models/lilac_ai && mkdir -p docs/debug/models && cp -r /tmp/out/lilac_ai docs/debug/models/lilac_ai
+          sh "$RUNNER_TEMP/push_result.sh" main "AI のライラックの試しを撮った(docs/debug/models/lilac_ai) [skip ci]" docs/debug/models/lilac_ai
+          if [ -f /tmp/ai3d/lilac_ai.glb ]; then mkdir -p /tmp/glb && cp /tmp/ai3d/lilac_ai.glb /tmp/glb/ && rm -rf docs/models/lilac_ai && mkdir -p docs/models && cp -r /tmp/glb docs/models/lilac_ai && sh "$RUNNER_TEMP/push_result.sh" main "AI のライラックの形(docs/models/lilac_ai) [skip ci]" docs/models/lilac_ai; fi
