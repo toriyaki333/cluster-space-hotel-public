@@ -1,11 +1,14 @@
 # export.js の書き出し(scene.json)を、Unity の JsonUtility で読める形(決まった項目だけ)に直す
 import json, sys, gzip, colorsys
+# 2026-12-27 指示 20261227161100260(0 から完成まで): 新しいワールド(world.env の WORLD_ID が space-hotel でない)では宇宙ホテルの見本だけの決まりを見ない
+import os as _os
+_W = next((l.split("=", 1)[1].strip() for l in open("tools/world/world.env", encoding="utf-8") if l.startswith("WORLD_ID=")), "space-hotel") if _os.path.exists("tools/world/world.env") else "space-hotel"
 d = json.load(gzip.open(sys.argv[1]) if sys.argv[1].endswith('.gz') else open(sys.argv[1])); out = sys.argv[2]
 SRGB = lambda x: 12.92*x if x <= .0031308 else 1.055*x**(1/2.4)-.055
 LIN = lambda x: x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4
 mats = []
 # v59: 見本の差し替え(瓶・グラスのふち frs、液体の発光 liq)が1つも写っていなければ止める(9a53304 で包み直しに気づかず 0 個のまま書き出した)
-if not any(m.get('frs') for m in d['mats']) or not any(m.get('liq') for m in d['mats']): sys.exit('差し替えが写っていない: frs か liq の材質が 0 個(export.js の onBeforeCompile の読み方を見る)')
+if _W == 'space-hotel' and (not any(m.get('frs') for m in d['mats']) or not any(m.get('liq') for m in d['mats'])): sys.exit('差し替えが写っていない: frs か liq の材質が 0 個(export.js の onBeforeCompile の読み方を見る)')
 for m in d['mats']:
     t = m['type']; tr = bool(m.get('transparent')); bl = m.get('blending', 1)
     blend = 0 if not tr else (2 if bl == 2 else 1)
@@ -325,6 +328,8 @@ if os.path.exists(AP):
     kinds = _co.Counter(m['kind'] for m in mats for k in ('map', 'emap', 'amap') if m[k] >= 0 and 'scr' in texs[m[k]])
     print(f'模様のずれ: 画像 {nsc} 枚・材質の種類 {dict(kinds)}(直線でない物 {sum(1 for sc in A.get("scroll", []) if not sc["lin"])} 枚は動かさない)')
 print(f"凹凸・粗さ・金属の絵: 材質 {sum(1 for m in mats if max(m['nmap'], m['rmap'], m['mmap']) >= 0)} 個(指示 20261220185500154)")
-U = dict(geos=geos, mats=mats, draws=draws, texs=texs, lights=lights, fogCol=d['fog']['color'], fogD=.016, anim=anims)
+# 霧の濃さ .016 は宇宙ホテルの見本の 1F の霧(script.js 1687 行)。新しいワールドは見本の霧のまま(無ければ 0)
+FOGD = .016 if _W == "space-hotel" else float(d['fog'].get('density') or 0)
+U = dict(geos=geos, mats=mats, draws=draws, texs=texs, lights=lights, fogCol=d['fog']['color'], fogD=FOGD, anim=anims)
 with gzip.open(out, 'wt') as f: json.dump(U, f, separators=(',', ':'))
 print('ok', len(geos), len(mats), len(draws))
