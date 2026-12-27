@@ -46,7 +46,7 @@ jobs:
       - name: 三角形を減らす(Blender の Decimate、tools/models/decimate.py。r9 は 1 つ 18.7 万三角形で 14 卓 +262 万になった)
         run: |
           set -e -o pipefail
-          sudo apt-get -qq update && sudo apt-get -qq install -y blender >/dev/null
+          sudo apt-get -qq update && sudo apt-get -qq install -y blender python3-numpy >/dev/null   # r10: Blender の glTF 読み込みが numpy を要る(try-model と同じ)
           blender -b --factory-startup --python tools/models/decimate.py -- /tmp/ai3d/lilac_ai.glb /tmp/ai3d/lilac_ai_lite.glb 0.022 2>&1 | grep -E "^decimate:|Error" | tee -a /tmp/ai3d/ai_log.txt
           [ "$(stat -c %s /tmp/ai3d/lilac_ai_lite.glb)" -gt 5000 ] || { echo "::error::減らした glb が小さすぎる"; exit 1; }
       - name: 食卓に置いて撮る

@@ -783,3 +783,4 @@
 - 2026-12-27 13:27 [色] ライラックの AI 8 回目: 形の書き出しで trimesh が numpy 2 で止まり、失敗がパイプで隠れて 0 バイトの glb で先へ進んだ(撮る段で止まった)→ numpy<2・pipefail・glb の大きさの見張り
 - 2026-12-27 13:48 [予約表 Actions] claude/table-00229-bar: 済(採る)・実測 21 分・Actions 35 分・Claude 0 回・docs/debug/pipeline/2026-12-27-38786d1-r114。確かめ: docs/debug/pipeline/2026-12-27-38786d1-r114/judge.txt
 - 2026-12-27 13:53 [色] ライラックの AI 9 回目は形ができた(写真 Public domain → TripoSR、紫の房は出たが 1 つ 18.7 万三角形・暗い)。Blender で約 2.2% に減らし、光を受けない版と並べて花瓶に寄せて撮り直す。7F の案 A を予約表に入れ直した。食卓のケーキは r114 で main に入った(Unity の三角形 最大 2.94M→2.98M・描く回数 最大 203→207)。確かめ: docs/debug/models/lilac_ai/shots/report.txt・docs/debug/pipeline/2026-12-27-38786d1-r114/summary.md
+- 2026-12-27 14:08 [色] ライラックの AI 10 回目: Blender の glTF 読み込みが numpy を要り止まった→ python3-numpy を入れる(try-model と同じ)
