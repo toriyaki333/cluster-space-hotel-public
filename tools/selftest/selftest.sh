@@ -573,6 +573,13 @@ chk "採否: 描く回数が増えた回(r13 升目)も、三角形が増えた�
 RB="$W/rb"; for r in 2026-12-20-2d1968b-r12 2026-12-20-0d144e2-r13; do mkdir -p "$RB/docs/debug/pipeline/$r"; cp "$REPO/docs/debug/pipeline/$r/summary.json" "$RB/docs/debug/pipeline/$r/"; done
 printf 'x 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-2d1968b-r12\nx 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-0d144e2-r13\nx 戻した r13 → docs/debug/pipeline/2026-12-20-0d144e2-r13\n' > "$RB/docs/debug/pipeline/runs.log"
 chk "採否: main から戻した回(r13)は比べる相手に選ばない" 'python3 -I "$REPO/tools/world/judge.py" "$RB" "$RB/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > "$RB/o.txt"; grep -q "比べた相手: なし" "$RB/o.txt" || ! grep -q "0d144e2-r13" "$RB/o.txt"'
+# 2026-12-27 [色] 7F の窓の外の案 A(指示 00224)を予約表に6回積んだ(食い違い1・撮り直しの見落としで捨てる2・関門1)。根本の原因: judge.py の撮り直しの探し方を、
+#   予約表の ref の段が候補のブランチへ push する流れと同じ形で試さずに2回直した。流れと同じ形(base・main・候補のブランチ)で本当に動かす
+chk "採否: 候補のブランチで撮り直した見本の場所は比べず採り、揺れだけの場所は比べる(r115・r116)" 'python3 "$REPO/tools/selftest/judge_refskip.py" "$REPO" > "$W/jr.txt" 2>&1'
+cat "$W/jr.txt"
+mkdir -p "$W/jr/tools/world" "$W/jr/tools/selftest" && sed 's/os.environ.get("JUDGE_BRANCH", "")/""/' "$REPO/tools/world/judge.py" > "$W/jr/tools/world/judge.py" && cp "$REPO/tools/selftest/judge_refskip.py" "$W/jr/tools/selftest/"
+chk "わざと候補のブランチを見ない judge.py(r116 の形)にすると失敗する" '! python3 "$W/jr/tools/selftest/judge_refskip.py" "$W/jr" > "$W/jr2.txt" 2>&1'
+
 PV="$W/pv"; mkdir -p "$PV/a" "$PV/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'
 printf '{"ok": true, %s, "cluster": {"windows": {"play_ng": 3}}}' "$V" > "$PV/a/summary.json"; printf '{"ok": true, %s, "cluster": {"windows": {"play_ng": 1}}}' "$V" > "$PV/b/summary.json"
 chk "採否: 動きの確かめのだめが相手より増えた回は捨てる・同じなら採る" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$PV/a/summary.json" "$PV/b/summary.json" > "$PV/o.txt" && grep -q "1 → 3 に増えた" "$PV/o.txt" && python3 -I "$REPO/tools/world/judge.py" "$REPO" "$PV/b/summary.json" "$PV/b/summary.json" > /dev/null'
