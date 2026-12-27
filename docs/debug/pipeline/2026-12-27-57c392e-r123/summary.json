@@ -1,0 +1,19 @@
+{
+ "run": "123",
+ "sha": "57c392eb0d4a43db8b8df527bba5a00f6a58900c",
+ "ok": false,
+ "results": {
+  "ref": "failure",
+  "export": "failure",
+  "bgm": "skipped",
+  "check": "skipped",
+  "floors": "skipped"
+ },
+ "cluster": {},
+ "views": {},
+ "weight": {},
+ "look": [
+  "段 ref が失敗(Actions の r123 のその段のログ)",
+  "段 export が失敗(Actions の r123 のその段のログ)"
+ ]
+}

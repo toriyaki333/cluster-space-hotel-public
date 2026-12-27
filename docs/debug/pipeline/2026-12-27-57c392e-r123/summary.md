@@ -1,0 +1,8 @@
+試しの部屋 ワールドの流れ r123(57c392e): ng
+段: ref ng / export ng / bgm - / check - / floors -
+
+Claude が見る所: 
+- 段 ref が失敗(Actions の r123 のその段のログ)
+- 段 export が失敗(Actions の r123 のその段のログ)
+段ごとの時間(分): export 0.9・judge 0.9・pick 0.5・ref 0.5
+無駄: なし
