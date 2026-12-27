@@ -854,6 +854,7 @@
 - 2026-12-27 18:51 [予約表 Actions] claude/test-room-1: ng(採る)・実測 5 分・Actions 10 分・Claude 0 回・docs/debug/pipeline/2026-12-27-64a6d98-r134。確かめ: docs/debug/pipeline/2026-12-27-64a6d98-r134/judge.txt
 - 2026-12-27 18:53 [道具] 新しいワールドの試し5回目(r134): 撮り直し→書き出し→組み立て→CCK が全部通り採否も「採る」、取り込み後の自己テストで pick の試しだけ落ちた(予約表の workflow の env BASE=world/test-room を自己テストが持ち込んだ)→ 自己テストの頭で BASE・GO_BASE も外す。確かめ: 6回目で
 - 2026-12-27 19:01 [道具] 自己テストが 60 秒の上限を越えた(62〜64 秒)→ 一番長い RTK の見張りの試し(約 7 秒)を、ほかの試しと同じく裏で先に回す。確かめ: 50 秒
+- 2026-12-27 19:02 [道具] 予約表に積む: 道具の直し(宇宙ホテルの見た目は変えない)、新しいワールドは全部の止まった形に当たり判定を付ける(Builder の InWalk、宇宙ホテルは今まで通り)。試しの部屋 r134 で当たり判定 0・出る場所の下に床なし。確かめ: 未確かめ(予約表で)
 - 2026-12-27 19:04 [go.sh] 予約表に claude/tool-newworld-2 を積んだ(check,floors・windows): 20261227161100260 道具の直し(宇宙ホテルの見た目は変えない): 新しいワールドは全部の止まった形に当たり判定を付ける。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-27 19:05 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
 - 2026-12-27 19:06 [道具] 試しの部屋: 当たり判定の直し(claude/tool-newworld-2 と同じ)を候補に入れ、6回目を積む
@@ -870,3 +871,6 @@
 - 2026-12-27 20:10 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
 - 2026-12-27 20:15 [go.sh] 予約表に claude/test-room-1 を積んだ(ref,export,check・windows): 20261227161100260 新しいワールドの試し(8回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r138 も全部の段が通り採否は採る、取り込み後の自己テストの RTK の試しを元の順番に戻した。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-27 20:28 [予約表 Actions] claude/test-room-1: 済(採る)・実測 9 分・Actions 11 分・Claude 0 回・docs/debug/pipeline/2026-12-27-16d78c4-r140。確かめ: docs/debug/pipeline/2026-12-27-16d78c4-r140/judge.txt
+- 2026-12-27 20:12 [go.sh] 予約表に claude/tool-newworld-2 を積んだ(check,floors・windows): 20261227161100260 道具の直し(宇宙ホテルの見た目は変えない): 新しいワールドは全部の止まった形に当たり判定を付ける(3回目) 見直し: r135・r137 は取り込み前の自己テストの段が、裏で回した RTK の試しの誤りで落ちた。RTK の試しは元の順番に戻した。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 20:25 [予約表 Actions] claude/tool-newworld-2: 済(採る)・実測 9 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-27-d98bb93-r139。確かめ: docs/debug/pipeline/2026-12-27-d98bb93-r139/judge.txt
+- 2026-12-27 20:34 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
