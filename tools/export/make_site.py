@@ -40,7 +40,11 @@ for o, n in [("const NS=Math.round(span*r0/.08);", "const NS=Math.round(span*r0/
              ("const end=Math.min(1,Math.min(u,1-u)*NS/3);", "const end=Math.min(1,Math.min(u,1-u)*NS/6);"),
              ("if(i%8===4)obs(p.x,p.z,.55,PY);", "if(i%16===8)obs(p.x,p.z,.55,PY);"),
              ("if(i%14===7){const cu=", "if(i%28===14){const cu="),
-             ("if(i%40===20){const t=V(p.x+nx*1.15", "if(i%80===40){const t=V(p.x+nx*1.15")]:
+             ("if(i%40===20){const t=V(p.x+nx*1.15", "if(i%80===40){const t=V(p.x+nx*1.15"),
+             # 2026-12-27 [2F〜7F] 指示 20261223075000225「ソファ横のメッシュがおかしい」: 両端の輪(断面 10 点)が開いたままで、端の中が見えていた
+             #   (総点検 r8 docs/debug/inspect/2026-12-23-d52fcc3-r8/inspect_all.tsv#L462・L463「ほぼ閉じた形に縁の辺 20 本」= 両端 10 本ずつ)。
+             #   断面の 10 番目の点(-.5,0、座の後ろの下)から扇で閉じる(断面はこの点から全部見える形)。向きは横の面の辺と逆回りにして表を外へ
+             ("idx.push(a,c,b,b,c,d)}", "idx.push(a,c,b,b,c,d)}{const L=NS*M;for(let k=0;k<M-2;k++){idx.push(M-1,k,k+1);idx.push(L+M-1,L+k+1,L+k)}}")]:
     assert s.count(o) == 1, o
     s = s.replace(o, n)
 # 2026-12-20 指示 20261220185500154(本人「2F水槽まわりの Sofa 02 を Unity 版に反映してほしい」): 水槽まわりの arcBox 4 組(座面・背・金の縁、script.js 1283 行)を、

@@ -66,7 +66,7 @@ AP = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'anim.json.gz')
 # 2026-12-15 [色] 指示 20261215113800070「魚が動いてない」: 海の生き物(魚の群れ・水槽の小魚・クラゲ・クジラ・エイ)も動かす
 # 2026-12-15 [2F〜7F] 指示 20261215121400071「看板の表示、動かなくなっている」: 入口の看板の輪の回転(sign、見本 script.js 826・1685 行)も動かす
 #   指示 20261215121400075「カゴはアニメーションで動くはず」: エレベーター2台(カゴ・乗り場の扉・階の針、lift0・lift1、見本 1649・1677 行)も動かす
-ON = set((sys.argv[3] if len(sys.argv) > 3 else 'armi,fish,aqf,jelly,whale,manta,meteor,sign,lift0,lift1').split(','))
+ON = set((sys.argv[3] if len(sys.argv) > 3 else 'armi,fish,aqf,drift,jelly,whale,manta,meteor,sign,lift0,lift1').split(','))
 # 骨でまとめる群れ(Builder が群れと材質ごとに1つの SkinnedMeshRenderer にし、群れごとに Animator 1つで動かす。
 #   1匹ずつ形と Animator を作ると、描く回数と Animator が千を超えて重いため)
 SKIN = {'fish', 'aqf', 'jelly', 'whale', 'manta'}
@@ -74,7 +74,7 @@ SKIN = {'fish', 'aqf', 'jelly', 'whale', 'manta'}
 #   2026-12-15 1回目(魚 .01 m・向き .002・1本 32 刻みまで)はキーが 76 万個(魚 42 万・クラゲ 30 万)で多すぎた。Unity の読み込み時のキー減らしの既定
 #   (回転 0.5 度・位置 0.5%、https://docs.unity3d.com/Manual/class-AnimationClip.html の Anim. Compression)にならい、四元数 .005(約 0.6 度)、
 #   位置は魚 3 cm(長さ 20 cm ほど、窓の外を泳ぐ)・クラゲ 1 cm・水槽の小魚 5 mm(窓のすぐ向こう)にし、1本の長さの上限を外した
-HTOL = {'fish': (.03, .005, .005), 'aqf': (.005, .005, .005), 'jelly': (.01, .005, .005), 'whale': (.03, .005, .005), 'manta': (.03, .005, .005)}
+HTOL = {'fish': (.03, .005, .005), 'aqf': (.005, .005, .005), 'drift': (.005, .005, .005), 'jelly': (.01, .005, .005), 'whale': (.03, .005, .005), 'manta': (.03, .005, .005)}
 import base64, array
 def f32(b): a = array.array('f'); a.frombytes(base64.b64decode(b)); return a
 def hreduce(ts, vs, tol):
@@ -212,7 +212,9 @@ if os.path.exists(AP):
         if x.get('ii') is not None: byii.setdefault((x.get('nd'), x['ii']), []).append(i)
     for e in A['inst']:
         g = e['grp']
-        if g == 'other' and e['n'] <= 64 and all(x['p'] > 0 for x in e['per']): g = 'aqf'
+        # 2026-12-27 [2F〜7F] 総点検 r10(docs/debug/inspect/2026-12-23-4c92657-r10/inspect_all.tsv#L596): ここで aqf と呼んでいた物は小魚でなく、6F の上で浮き沈みする飾りや星だった
+        #   (生き物として数えられ「当たり判定の中の生き物」になる)。本当の小魚は export.js が window.__AQF に aqf と名を付けるので、こちらは生き物でない drift にする
+        if g == 'other' and e['n'] <= 64 and all(x['p'] > 0 for x in e['per']): g = 'drift'
         if g not in ON: continue
         Wb = m4(W[str(e['nid'])]); S = mm(mm(FZ, Wb), FZ); Uq, sg, V = svd3([row[:3] for row in S[:3]]); Vt = [[V[j][i] for j in range(3)] for i in range(3)]
         y = f32(e['b64']); nm = 0

@@ -231,6 +231,13 @@ namespace SpaceHotel
             foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (!d.ContainsKey(t.name)) d[t.name] = t;
             return d;
         }
+        static bool Standable(Vector3 p)
+        {
+            if (Physics.Raycast(p + Vector3.up * .05f, Vector3.up, 1.6f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            var c = p + Vector3.up * 1f;
+            for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4; if (!Physics.Raycast(c, new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)), 2.5f, ~0, QueryTriggerInteraction.Ignore)) return true; }
+            return false;
+        }
         static void Motion(GameObject root)
         {
             if (S.anim == null) return;
@@ -261,6 +268,9 @@ namespace SpaceHotel
                 var n = S.anim[idx[j]]; if (!lifeG.Contains(n.grp)) continue; var q = tr[j].position;
                 bool inside = Physics.CheckSphere(q, .05f, ~0, QueryTriggerInteraction.Ignore);
                 bool low = Physics.Raycast(q + Vector3.up * .05f, Vector3.down, out var fh, .65f, ~0, QueryTriggerInteraction.Ignore) && fh.normal.y > .7f;
+                // 2026-12-27 [2F〜7F] 総点検 r10(inspect_all.tsv#L591〜L595): 当たり判定が見本の面の向きどおり両面になり(4c92657)、丸い水槽(筒、半径 .56 m)の内側の底に当たって、
+                //   水槽の中のクラゲ 350 匹を「床の上」と数えていた。客が立てる床だけを床とする: 当たった所の上に 1.6 m の空き(人の背)があり、横 8 方向のどれかが 2.5 m 以上開いている(水槽のガラスに囲まれていない)
+                if (low) low = Standable(fh.point);
                 if (inside || low) Add("⑤床・壁にいる生き物", q, 0, $"{n.grp}(動き#{idx[j]}・{tr[j].name})", inside ? "当たり判定(壁・床・家具)の中にいる" : $"床の上 {fh.distance - .05f:0.00} m にいる(水槽の外の見当)", n.grp + "_" + Floor(q.y));
             }
             int moved = mv.Count(v => v >= .001f);

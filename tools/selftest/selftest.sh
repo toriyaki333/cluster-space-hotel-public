@@ -672,6 +672,8 @@ chk "エレベーターの扉(1F の 1 番は 7F・7F の 0 番は 1F へ直行)
 
 chk "見本の撮り直しは 01〜25 と 5F/6F(26〜29)を両方入れ替え、片方撮れなければ何も変えない(shoot_refs.sh を偽の node で動かす。r95 で 26・27 が古いまま)" 'sh "$REPO/tools/selftest/shoot_refs_test.sh" "$REPO"'
 chk "予約表の見本の撮り直し(shoot-ref.yml)は shoot_refs.sh を使う" 'grep -q "sh tools/export/shoot_refs.sh" "$REPO/.github/workflows/shoot-ref.yml"'
+chk "名前の無い並べた形を周期で決めた名前(to_unity の drift)は、総点検の生き物の組に入れない(r10 L596 で 6F の飾りを生き物と数えた)" 'sh "$REPO/tools/selftest/lifeg_check.sh" "$REPO/tools/export/to_unity.py" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs"'
+chk "わざと生き物の組に drift を入れると見つかる" 'sed "s/\"manta\" }/\"manta\", \"drift\" }/" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelInspect.cs" > "$W/insp.cs" && grep -q "\"drift\"" "$W/insp.cs" && ! sh "$REPO/tools/selftest/lifeg_check.sh" "$REPO/tools/export/to_unity.py" "$W/insp.cs"'
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"
