@@ -77,7 +77,7 @@ const res=await pg.evaluate(()=>{const {scene,THREE}=__S;scene.updateMatrixWorld
    if(o.isInstancedMesh){const im=new THREE.Matrix4(),cc=new THREE.Color();for(let i=0;i<o.count;i++){o.getMatrixAt(i,im);mw.multiplyMatrices(o.matrixWorld,im);let ic=null;if(o.instanceColor){o.getColorAt(i,cc);ic=[cc.r,cc.g,cc.b]}emit([...mw.elements],ic,i)}}
    else emit([...o.matrixWorld.elements])});
  const total=new Uint8Array(off);let p=0;for(const u of bufs){total.set(u,p);p+=u.byteLength}
- return {bin:b64(total),geos,mats,texs,draws,lights,progs,warn:[...warn],fog:{color:C(scene.fog.color),density:scene.fog.density}}});
+ return {bin:b64(total),geos,mats,texs,draws,lights,progs,warn:[...warn],fog:scene.fog?{color:C(scene.fog.color),density:scene.fog.density||0}:{color:[0,0,0],density:0}}});
 fs.writeFileSync(OUT+'/geo.bin',zlib.gzipSync(Buffer.from(res.bin,'base64'),{level:9}));
 for(const t of res.texs){fs.writeFileSync(`${OUT}/tex/t${t.id}.png`,Buffer.from(t.png,'base64'));delete t.png}
 fs.writeFileSync(OUT+'/progs.json',JSON.stringify(res.progs,null,1));delete res.bin;
