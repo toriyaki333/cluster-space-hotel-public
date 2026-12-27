@@ -1,2 +1,14 @@
-00_今の見本: 全体の三角形 3713972(見本の数)・食卓の近く 描く回数 933・三角形 1302500 / 1F 窓ぎわのくぼみ席 描く回数 616・三角形 1095762 / バーのケーキと飲み物 描く回数 3636・三角形 2741874
-01_カウンターのケーキと飲み物(光る玉→夜空のケーキ・グラス 3 つ→星の飲み物): 全体の三角形 3824740(見本の数)・食卓の近く 描く回数 1078・三角形 1361080 / 1F 窓ぎわのくぼみ席 描く回数 629・三角形 1103418 / バーのケーキと飲み物 描く回数 3798・三角形 2803026
+/home/runner/work/cluster-space-hotel-public/cluster-space-hotel-public/tools/models/ref_variant.js:13
+for(const v of all)for(const [a] of v.replace){const n=orig.split(a).length-1;if(n!==1)throw new Error(`${v.label}: 元の文が ${n} 回(1 回のはず): ${a.slice(0,80)}`)}
+                                                                                       ^
+
+Error: 01_カウンターのケーキと飲み物: 元の文が 0 回(1 回のはず): function cake(x,z,rot){
+    at Object.<anonymous> (/home/runner/work/cluster-space-hotel-public/cluster-space-hotel-public/tools/models/ref_variant.js:13:94)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+    at node:internal/main/run_main_module:28:49
+
+Node.js v20.20.2
