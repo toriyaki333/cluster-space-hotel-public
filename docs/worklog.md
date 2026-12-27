@@ -772,3 +772,4 @@
 - 2026-12-27 12:42 [色] ライラックの AI 4 回目: 写真の候補の上 2 枚が画家の絵(Windhausen・Arribas)、torchmcubes が組めず(KeyError '__version__')→写真は「Lilac bouquet 2017 G1」(Public domain)に決め、marching cubes は scikit-image で代える(mc_shim.py)、AI の形は両面で描く
 - 2026-12-27 12:51 [予約表 Actions] claude/table-00229-bar: ng(捨てる)・実測 23 分・Actions 39 分・Claude 0 回・docs/debug/pipeline/2026-12-27-5050cac-r110。確かめ: docs/debug/pipeline/2026-12-27-5050cac-r110/judge.txt
 - 2026-12-27 12:54 [色] 予約表に食卓のケーキの軽い版を入れ直した
+- 2026-12-27 13:01 [色] ライラックの AI 5 回目: GitHub の機械の python3 が 3.14 で TripoSR の部品が組めず止まった(KeyError '__version__')→ python 3.11 を使う

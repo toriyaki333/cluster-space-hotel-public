@@ -20,6 +20,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      # GitHub の機械の python3 が 3.14 で、TripoSR の部品(moderngl・xatlas など)の出来上がりの wheel が無く、組むところで止まった(r5 KeyError '__version__')。3.11 にする
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
       - name: 道具
         run: |
           pip install -q pillow numpy && python3 -c "import PIL,numpy;print('ok')"
