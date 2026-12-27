@@ -5,7 +5,7 @@
 # 使い方: sh tools/world/sync_world.sh world/<名前> [push]
 B=$1; [ -n "${B##world/*}" ] && { echo "使い方: sh tools/world/sync_world.sh world/<名前> [push]"; exit 1; }
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-WORLD="Assets/SpaceHotel/Data Assets/SpaceHotel/Audio docs/ref docs/debug docs/handoff templates/preview tools/world/world.env tools/world/queue.txt"
+WORLD="Assets/SpaceHotel/Data Assets/SpaceHotel/Audio docs/ref docs/debug docs/handoff docs/world-spec.md templates/preview tools/world/world.env tools/world/queue.txt tools/cluster/upload.env tools/cluster/venues"   # upload.env・venues はワールドごと(宇宙ホテルの上げる印を持ち込まない)
 W=$(mktemp -d); git -C "$REPO" fetch -q origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$B:refs/remotes/origin/$B" || exit 1
 git -C "$REPO" worktree add -q --detach "$W" "origin/$B" || exit 1
 cd "$W" || exit 1

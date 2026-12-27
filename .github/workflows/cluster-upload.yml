@@ -46,6 +46,7 @@ jobs:
       reuse: ${{ steps.g.outputs.reuse }}
       venue: ${{ steps.g.outputs.venue }}
       group: ${{ steps.g.outputs.group }}
+      blob: ${{ steps.g.outputs.blob }}
       bundles: ${{ steps.b.outputs.bundles }}
       num: ${{ steps.b.outputs.num }}
     steps:
@@ -69,14 +70,22 @@ jobs:
           # 2026-12-15 指示 20261215141000092: cluster の ID は公開しない。2026-12-20 指示 20261220120500117「あげてみて」(非公開側の Actions が月の上限で止まった):
           #   公開用のリポジトリ(tools/publish/PUBLIC がある)では、ID をファイルに置かず Secrets の CLUSTER_VENUE・CLUSTER_GROUP から読み、前に登録したワールドにだけ上げる(新しく登録しない)。
           #   結果のファイルに出た ID は、push の前に sha256 の頭に置き換える
-          if [ -f tools/publish/PUBLIC ]; then
+          # 2026-12-27 指示 20261227161100260 の ④: 新しいワールド(world.env の WORLD_ID が space-hotel でない枝)は、宇宙ホテルのワールド(Secrets の CLUSTER_VENUE)には
+          #   決して上げない。この手順で登録したワールド(鍵をかけた tools/cluster/venues/<WORLD_ID>.enc)にだけ上げ、無ければ新しく登録する(非公開のまま)
+          WID=$(sed -n 's/^WORLD_ID=//p' tools/world/world.env); WID=${WID:-space-hotel}
+          if [ "$WID" != space-hotel ] && grep -q '^\(VENUE\|GROUP\|REUSE_RUN\)=' tools/cluster/upload.env; then echo "::error::新しいワールド $WID の upload.env に VENUE・GROUP・REUSE_RUN がある(ほかのワールドに上げない)"; exit 1; fi
+          if [ -f tools/publish/PUBLIC ] && [ "$WID" = space-hotel ]; then
             [ -n "$CV" ] && [ -n "$CG" ] || { echo "::error::公開用では Secrets の CLUSTER_VENUE・CLUSTER_GROUP(前に上げたワールドの ID)が要る"; exit 1; }
           fi
           grep -q '^# 指示: 20[0-9]\{15\}' tools/cluster/upload.env || { echo "::error::指示の行が無い"; exit 1; }
           [ -n "$E" ] && [ -n "$PW" ] || { echo "::error::Unity のライセンスの秘密が無い"; exit 1; }
           [ -n "$TK" ] || { echo "::error::cluster のトークン(Secrets の CLUSTER_ACCESS_TOKEN)が無い"; exit 1; }
           v() { sed -n "s/^$1=//p" tools/cluster/upload.env; }
-          if [ -f tools/publish/PUBLIC ]; then
+          if [ "$WID" != space-hotel ]; then
+            E="tools/cluster/venues/$WID.enc"
+            if [ -f "$E" ]; then echo "venue=enc" >> "$GITHUB_OUTPUT"; echo "group=enc" >> "$GITHUB_OUTPUT"; echo "blob=$(cat "$E")" >> "$GITHUB_OUTPUT"; echo "新しいワールド $WID: この手順で登録したワールドに上げる(非公開のまま)"
+            else echo "新しいワールド $WID: まだ登録していないので、新しく登録してから上げる(非公開のまま)"; fi
+          elif [ -f tools/publish/PUBLIC ]; then
             echo "venue=secret" >> "$GITHUB_OUTPUT"; echo "group=secret" >> "$GITHUB_OUTPUT"
             echo "公開用: Secrets のワールドに、組み立て直して上げる(登録はしない)"
           elif [ -n "$(v REUSE_RUN)" ]; then
@@ -104,6 +113,7 @@ jobs:
           BU: ${{ inputs.bundles }}
           M: ${{ inputs.merge }}
         run: |
+          [ "$(sed -n 's/^WORLD_ID=//p' tools/world/world.env)" = space-hotel ] || { echo "新しいワールドは、そのワールドの ID で組み立て直す"; exit 0; }
           RID=${BU%%:*}; NUM=${BU##*:}
           CH=$(git -c core.quotePath=false diff --name-only "$M^2" "$M" -- Assets tools/ci tools/export tools/cluster/thumbnail.jpg docs/handoff 2>/dev/null) || CH="読めない"
           [ -z "$CH" ] || { echo "取り込みで組み立てに効くファイルが変わった($CH)。組み立て直す"; exit 0; }
@@ -127,6 +137,7 @@ jobs:
     outputs:
       venue: ${{ steps.ids.outputs.venue }}
       group: ${{ steps.ids.outputs.group }}
+      blob: ${{ steps.ids.outputs.blob }}
     steps:
       - name: 場所を空ける(Unity の像は大きく、無いと場所が足りない。2026-12-15 r2 の登録が残り 73 MB で止まった)
         # 2026-12-21 指示 20261221151900179: 消す前から空きは 86G あり(cluster-check android r3)、消すのに 2〜3 分かかって取るのと取り合っていた。40G 未満の時だけ消す
@@ -141,16 +152,32 @@ jobs:
           CI_METHOD: SpaceHotel.SpaceHotelClusterUpload.Register
           CI_NO_QUIT: '1'
         run: |
+          # 新しいワールドは world.env の題名で登録する(宇宙ホテルは今まで通り「宇宙ホテル(試し)」)
+          W=$(sed -n 's/^WORLD_ID=//p' tools/world/world.env); [ "${W:-space-hotel}" = space-hotel ] || { CLUSTER_WORLD_NAME="$(sed -n 's/^WORLD_TITLE=//p' tools/world/world.env)(試し)"; export CLUSTER_WORLD_NAME; }
           mkdir -p "$RUNNER_TEMP/out" .ci/cluster-base
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
-            -e UNITY_EMAIL -e UNITY_PASSWORD -e CLUSTER_ACCESS_TOKEN -e CI_PROJECT -e CI_MANIFEST -e CI_EXTRA_CS -e CI_METHOD \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e CLUSTER_ACCESS_TOKEN -e CLUSTER_WORLD_NAME -e CI_PROJECT -e CI_MANIFEST -e CI_EXTRA_CS -e CI_METHOD \
             -e CI_RESULT -e CI_REPORT -e CI_OK_GREP -e CI_UNITY_TIMEOUT -e CI_NO_QUIT \
             "$IMAGE_BASE-base-4" sh /work/tools/ci/unity_diag.sh
       - name: ワールドの ID
         id: ids
+        env: { TK: "${{ secrets.CLUSTER_ACCESS_TOKEN }}" }
         run: |
           sudo chown -R "$(id -u)" "$RUNNER_TEMP/out"
           f="$RUNNER_TEMP/out/cluster_ids.txt"; [ -f "$f" ] || { cat "$RUNNER_TEMP/out/cluster_report.txt" 2>/dev/null; exit 1; }
+          W=$(sed -n 's/^WORLD_ID=//p' tools/world/world.env)
+          if [ "${W:-space-hotel}" != space-hotel ]; then
+            # 新しいワールド: ID は鍵をかけて tools/cluster/venues/<名前>.enc に置き(この手順で登録した印)、後の段へは鍵をかけた物だけ渡す
+            VID=$(sed -n 's/^VENUE=//p' "$f"); GID=$(sed -n 's/^GROUP=//p' "$f"); echo "::add-mask::$VID"; echo "::add-mask::$GID"
+            BLOB=$(TK="$TK" sh tools/cluster/venue_ids.sh seal "$VID" "$GID") && [ -n "$BLOB" ] || { echo "::error::ID に鍵をかけられない"; exit 1; }
+            mkdir -p tools/cluster/venues && printf '%s\n' "$BLOB" > "tools/cluster/venues/$W.enc"
+            git config user.name "cluster-upload (GitHub Actions)"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "tools/cluster/venues/$W.enc" && git commit -q -m "新しいワールド $W を cluster に登録した(ID は鍵をかけて置く) [skip ci]"
+            ok=0; for i in 1 2 3 4; do if git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
+            [ "$ok" = 1 ] || { echo "::error::鍵をかけた ID を push できなかった(次の上げで同じワールドを登録し直さないよう、ここで止める)"; exit 1; }
+            echo "venue=enc" >> "$GITHUB_OUTPUT"; echo "group=enc" >> "$GITHUB_OUTPUT"; echo "blob=$BLOB" >> "$GITHUB_OUTPUT"
+            grep -v "VENUE\|GROUP" "$RUNNER_TEMP/out/cluster_report.txt" 2>/dev/null; exit 0
+          fi
           echo "venue=$(sed -n 's/^VENUE=//p' "$f")" >> "$GITHUB_OUTPUT"; echo "group=$(sed -n 's/^GROUP=//p' "$f")" >> "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/out/cluster_report.txt"
 
@@ -182,12 +209,22 @@ jobs:
             .ci/cluster-${{ matrix.p }}/Packages/packages-lock.json
           key: cluster-lib-6000.2.6f2-${{ matrix.p }}-${{ hashFiles('Assets/SpaceHotel/**', 'tools/ci/cluster/**') }}
           restore-keys: cluster-lib-6000.2.6f2-${{ matrix.p }}-
+      # 2026-12-27 ④: 新しいワールドは、鍵をかけた ID(登録の段か tools/cluster/venues/<名前>.enc)をここで開く。開けなければ止める
+      - name: 新しいワールドの ID を開く
+        if: needs.gate.outputs.venue == 'enc' || needs.register.outputs.venue == 'enc'
+        env:
+          TK: ${{ secrets.CLUSTER_ACCESS_TOKEN }}
+          BLOB: ${{ needs.register.outputs.blob || needs.gate.outputs.blob }}
+        run: |
+          IDS=$(TK="$TK" BLOB="$BLOB" sh tools/cluster/venue_ids.sh open) || exit 1
+          V=$(echo "$IDS" | sed -n 's/^VENUE=//p'); G=$(echo "$IDS" | sed -n 's/^GROUP=//p'); echo "::add-mask::$V"; echo "::add-mask::$G"
+          echo "NW_VENUE=$V" >> "$GITHUB_ENV"; echo "NW_GROUP=$G" >> "$GITHUB_ENV"
       - name: 組み立て(この回に登録したワールドの ID の名前で)
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           CLUSTER_PLATFORM: ${{ matrix.p }}
-          CLUSTER_VENUE_ID: ${{ needs.gate.outputs.venue == 'secret' && secrets.CLUSTER_VENUE || (needs.register.outputs.venue || needs.gate.outputs.venue) }}
+          CLUSTER_VENUE_ID: ${{ needs.gate.outputs.venue == 'secret' && secrets.CLUSTER_VENUE || env.NW_VENUE || (needs.register.outputs.venue || needs.gate.outputs.venue) }}
           CI_BUILD_TARGET: ${{ matrix.bt }}
           CI_PROJECT: /work/.ci/cluster-${{ matrix.p }}
           CI_METHOD: SpaceHotel.SpaceHotelCluster.Check
@@ -268,16 +305,28 @@ jobs:
         run: |
           mkdir -p .ci/upl .ci/rep
           n=0; for d in .ci/chk/cluster-check-*; do p=$(basename "$d" | sed 's/^cluster-check-//; s/-[0-9]*$//')
-            grep -q "結果: ok" "$d/cluster_report.txt" && grep -q "^音: BGM / bgm_loop" "$d/cluster_report.txt" || { echo "::error::$p の組み立てが ok でないか BGM が無い"; exit 1; }
+            # 曲は宇宙ホテルだけの決まり(新しいワールドは曲が無くても上げる。2026-12-27 ④)
+            WB=$(sed -n 's/^WORLD_ID=//p' tools/world/world.env); BG='^音: BGM / bgm_loop'; [ "${WB:-space-hotel}" = space-hotel ] || BG='^'
+            grep -q "結果: ok" "$d/cluster_report.txt" && grep -q "$BG" "$d/cluster_report.txt" || { echo "::error::$p の組み立てが ok でないか BGM が無い"; exit 1; }
             cp -r "$d/bundles/." .ci/upl/ && cp "$d/cluster_report.txt" ".ci/rep/build_$p.txt" && n=$((n+1)); done
           [ "$n" = 4 ] || { echo "::error::組み立て物が $n 個(4 つのはず)"; exit 1; }
+      # 2026-12-27 ④: 新しいワールドは、鍵をかけた ID(登録の段か tools/cluster/venues/<名前>.enc)をここで開く。開けなければ止める
+      - name: 新しいワールドの ID を開く
+        if: needs.gate.outputs.venue == 'enc' || needs.register.outputs.venue == 'enc'
+        env:
+          TK: ${{ secrets.CLUSTER_ACCESS_TOKEN }}
+          BLOB: ${{ needs.register.outputs.blob || needs.gate.outputs.blob }}
+        run: |
+          IDS=$(TK="$TK" BLOB="$BLOB" sh tools/cluster/venue_ids.sh open) || exit 1
+          V=$(echo "$IDS" | sed -n 's/^VENUE=//p'); G=$(echo "$IDS" | sed -n 's/^GROUP=//p'); echo "::add-mask::$V"; echo "::add-mask::$G"
+          echo "NW_VENUE=$V" >> "$GITHUB_ENV"; echo "NW_GROUP=$G" >> "$GITHUB_ENV"
       - name: 4 つを登録したワールドに上げる(非公開のまま)
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           CLUSTER_ACCESS_TOKEN: ${{ secrets.CLUSTER_ACCESS_TOKEN }}
-          CLUSTER_VENUE_ID: ${{ needs.gate.outputs.venue == 'secret' && secrets.CLUSTER_VENUE || (needs.register.outputs.venue || needs.gate.outputs.venue) }}
-          CLUSTER_GROUP_ID: ${{ needs.gate.outputs.group == 'secret' && secrets.CLUSTER_GROUP || (needs.register.outputs.group || needs.gate.outputs.group) }}
+          CLUSTER_VENUE_ID: ${{ needs.gate.outputs.venue == 'secret' && secrets.CLUSTER_VENUE || env.NW_VENUE || (needs.register.outputs.venue || needs.gate.outputs.venue) }}
+          CLUSTER_GROUP_ID: ${{ needs.gate.outputs.group == 'secret' && secrets.CLUSTER_GROUP || env.NW_GROUP || (needs.register.outputs.group || needs.gate.outputs.group) }}
           CLUSTER_BUNDLES_DIR: /work/.ci/upl
           CLUSTER_THUMBNAIL: /work/tools/cluster/thumbnail.jpg
           CI_PROJECT: /work/.ci/cluster-base
@@ -287,6 +336,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out" .ci/cluster-base; ls -lR .ci/upl
           # 2026-12-21 指示 20261221141300177: upload.env の TEST=1 で、通常の上げの後に「テスト用にアップロード」でも上げる
           SPACEHOTEL_TEST_UPLOAD=$(sed -n 's/^TEST=//p' tools/cluster/upload.env); export SPACEHOTEL_TEST_UPLOAD
+          # 新しいワールドのサムネイルは、そのワールドの見本の最初の画(docs/ref の 01、撮り直しの段が作る)。無ければ上げない(cluster が断る)
+          WB=$(sed -n 's/^WORLD_ID=//p' tools/world/world.env)
+          if [ "${WB:-space-hotel}" != space-hotel ]; then T1=$(ls docs/ref/01_*.jpg 2>/dev/null | head -1); [ -n "$T1" ] || { echo "::error::新しいワールドのサムネイル(docs/ref/01_*.jpg)が無い"; exit 1; }; CLUSTER_THUMBNAIL="/work/$T1"; export CLUSTER_THUMBNAIL; fi
           set +e
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/out:/out" \
             -e UNITY_EMAIL -e UNITY_PASSWORD -e CLUSTER_ACCESS_TOKEN -e CLUSTER_VENUE_ID -e CLUSTER_GROUP_ID -e CLUSTER_BUNDLES_DIR -e CLUSTER_THUMBNAIL -e SPACEHOTEL_TEST_UPLOAD \
@@ -304,7 +356,7 @@ jobs:
           mkdir -p "$D"; for f in cluster_report.txt status.txt unity_tail.txt ci_times.txt; do [ -f "$O/$f" ] && cp "$O/$f" "$D/"; done; cp .ci/rep/build_*.txt "$D/" 2>/dev/null || true
           echo "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')(JST) cluster-upload r${{ github.run_number }} $(echo ${{ github.sha }} | cut -c1-7) 結果=$(head -c 80 "$O/status.txt" 2>/dev/null | tr '\n' ' ') → $D" >> docs/debug/ci/runs.log
           # 公開用: 結果のファイルに出た cluster の ID を sha256 の頭に置き換えてから push する(ID は公開しない)
-          if [ -f tools/publish/PUBLIC ]; then python3 -I tools/cluster/mask_ids.py "$D" "$CV" "$CG"; fi
+          if [ -f tools/publish/PUBLIC ]; then python3 -I tools/cluster/mask_ids.py "$D" "${NW_VENUE:-$CV}" "${NW_GROUP:-$CG}"; fi
           git config user.name "cluster-upload (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$D" docs/debug/ci/runs.log; git commit -q -m "cluster に上げた回 r${{ github.run_number }}($(head -c 60 "$O/status.txt" 2>/dev/null))" || exit 0

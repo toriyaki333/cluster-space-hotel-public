@@ -16,13 +16,18 @@ ring = np.sort(l0.ravel())[-int(l0.size * .1):].mean()
 print(f"周りの食卓の物の明るさ(置く前の画の明るい点の上 10%): {ring:.2f}")
 for p in sorted(glob.glob(os.path.join(S, "0[1-9]_*_近く.jpg"))):
     a = ld(p); m = np.abs(a - b0).max(-1) > .12
+    bj = p.replace("_近く.jpg", "_箱.json")
+    if os.path.exists(bj):  # 置いた物(TRY_)の箱の中だけ(飲み物の色を変えた版でも、飲み物の変わりを数えない)。箱は 800×450、ここの画は 400×225
+        import json as _j; bx = _j.load(open(bj, encoding="utf-8")).get("put", []); k = np.zeros_like(m)
+        for x0, y0, x1, y1 in bx: k[y0 // 2:y1 // 2 + 1, x0 // 2:x1 // 2 + 1] = True
+        if bx: m &= k
     if m.sum() < 20: print(os.path.basename(p), "置いた所が見えない"); continue
     h, s, l = hsl(a); c = m & (s >= .15)
     hh = float(np.median(h[c])) if c.any() else 0; ss = float(np.median(s[c])) if c.any() else 0
     print(f"{os.path.basename(p)}: 色のある点の色相 {hh:.0f} 度・彩度 {ss:.2f}・明るさ {l[m].mean():.2f}(周りとの差 {l[m].mean()-ring:+.2f})・点 {int(m.sum())}")
-# 飲み物の液の色(table_set.js が書く *_飲み物の箱.json があれば)。色は測った数と color_check.color_word の言葉で言う(2026-12-27 本人「これが青？」)
+# 飲み物の液の色(table_set.js が書く *_箱.json の drink があれば)。色は測った数と color_check.color_word の言葉で言う(2026-12-27 本人「これが青？」)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models")); import json; from color_check import measure, color_word
-for bj in sorted(glob.glob(os.path.join(S, "*_飲み物の箱.json"))):
-    im = bj.replace("_飲み物の箱.json", "_近く.jpg"); bx = json.load(open(bj, encoding="utf-8"))
+for bj in sorted(glob.glob(os.path.join(S, "*_箱.json"))):
+    im = bj.replace("_箱.json", "_近く.jpg"); bx = json.load(open(bj, encoding="utf-8")).get("drink", [])
     for k, b in enumerate(bx[:2]):
         h, s_, v, n = measure(im, b); print(f"{os.path.basename(im)} 飲み物{k + 1}: 色相 {h} 度・彩度 {s_}・明るさ {v} → {color_word(h, s_, v)}")

@@ -18,6 +18,9 @@ namespace SpaceHotel
     {
         const string ROOT = "SpaceHotel_1F";
         const string DATA = "Assets/SpaceHotel/Data";
+        // 2026-12-27 指示 20261227161100260(0 から完成まで): 新しいワールド(雛形の見本から作った枝)は Data/world_id.txt を持つ(書き出しの段が world.env から書く)。
+        //   宇宙ホテルだけの作り(床の映り込みを焼く箱・2F〜7F の後処理・エレベーターのボタン)はその時は作らない
+        static bool HOTEL => !File.Exists(DATA + "/world_id.txt");
         const string BUILT = "Assets/SpaceHotel/Built";     // 毎回作り直す(材質・形・後処理)
         const string CACHE = "Assets/SpaceHotel/Cache";     // 焼いた映り込み(SPACEHOTEL_FAST=1 の時に使い回す)
         const float HK = 1.3f;
@@ -114,9 +117,9 @@ namespace SpaceHotel
             if (!NOSKYBOX) SkyToSkybox(root);   // 2026-12-15 指示 20261215120000086: 遠すぎる空の形をスカイボックスに
             BuildLights(root);
             if (!NOFOLD) FoldLights(root);   // 2026-12-15 指示 20261215141000091: 動かない点光源をシェーダーで1回に(描き足しの回を無くす)
-            BakeTimes.Clear(); BuildMirrorProbe(root); lap("床の映り込みを焼く"); tm.AppendLine($"    焼き 1 回ごとの秒:{BakeTimes}"); tm.AppendLine($"    {FloorDecalReport}");
+            BakeTimes.Clear(); if (HOTEL) BuildMirrorProbe(root); lap("床の映り込みを焼く"); tm.AppendLine($"    焼き 1 回ごとの秒:{BakeTimes}"); tm.AppendLine($"    {FloorDecalReport}");
             BuildPostProcess(root);
-            SpaceHotelFloors.BuildUpperPost(root);   // 2F〜7F の場所ごとの後処理(見本 script.js 1687 行: 2F〜は仕上げ 1。2F〜7F のスレッド、SpaceHotelFloors.cs)
+            if (HOTEL) SpaceHotelFloors.BuildUpperPost(root);   // 2F〜7F の場所ごとの後処理(見本 script.js 1687 行: 2F〜は仕上げ 1。2F〜7F のスレッド、SpaceHotelFloors.cs)
             // 2026-12-14 指示 20261214070400060: 見本の霧は 1F のカメラだけ(script.js 26 行 密度 0、1687 行 カメラの高さ 11 未満で .016)。
             // 霧は全体でオンにし、シェーダー(SpaceHotelStd.cginc の SHFog・Basic など)がカメラの高さ 11 以上では霧を足さない。
             // (00055 で 29 か所の平均 1 つで全体を霧なしにしたのはミス: 1F は霧あり 5.15・霧なし 6.32、2F〜7F は霧なしが近く、階で向きが逆だった。docs/look-decisions.md)
@@ -125,7 +128,7 @@ namespace SpaceHotel
             lap("後処理と霧");
             BuildAudio(root);   // 2026-12-15 [色] 見本の「音を出す」の音(指示 20261215081600066)
             BuildSeats(root);   // 2026-12-15 [2F〜7F] 椅子に座れるように(指示 20261215090800068)
-            BuildLiftButtons(root);   // 2026-12-15 [2F〜7F] エレベーターのボタンで階へワープ(指示 20261215121400076)
+            if (HOTEL) BuildLiftButtons(root);   // 2026-12-15 [2F〜7F] エレベーターのボタンで階へワープ(指示 20261215121400076)
             PlaceSpawn(); lap("音・席・エレベーター・出現場所");
             AssetDatabase.SaveAssets(); lap("保存");
             tm.AppendLine($"  合計: {(DateTime.Now - t0).TotalSeconds:0.0} 秒(終わった時刻 {DateTime.Now:HH:mm:ss})");
@@ -1593,9 +1596,18 @@ namespace SpaceHotel
             Debug.Log("[宇宙ホテル] " + LiftReport);
         }
 
+        [Serializable] class Spawn { public float[] pos; public float[] look; }
         static void PlaceSpawn()
         {
             var pos = new Vector3(0, 0, 29 * HK); var rot = Quaternion.Euler(0, 180, 0);
+            // 2026-12-27 指示 20261227161100260: 新しいワールドは見本の最初の視点(views.json の1つ目、書き出しの段が Data/spawn.json に写す)に出る
+            if (File.Exists(DATA + "/spawn.json"))
+            {
+                var sp = JsonUtility.FromJson<Spawn>(File.ReadAllText(DATA + "/spawn.json"));
+                pos = RefPos(sp.pos[0], Mathf.Max(0, sp.pos[1] - 1.6f), sp.pos[2]);
+                var d = RefPos(sp.look[0], 0, sp.look[2]) - new Vector3(pos.x, 0, pos.z);
+                if (d.sqrMagnitude > 1e-6f) rot = Quaternion.LookRotation(d.normalized, Vector3.up);
+            }
             bool found = false;
             foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
             {

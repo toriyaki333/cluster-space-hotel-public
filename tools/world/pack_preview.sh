@@ -4,6 +4,8 @@
 REPO=$(cd "$(dirname "$0")/../.." && pwd); cd "$REPO" || exit 1
 ID=$(sed -n 's/^WORLD_ID=//p' tools/world/world.env)
 [ -n "$ID" ] && [ "$ID" != space-hotel ] || { echo "作らない: 宇宙ホテル(main)の見本は docs/handoff/SpaceHotel_handoff.zip のまま"; exit 1; }
+# 2026-12-27 ③: 1枚の説明(docs/world-spec.md)があれば、先にそこから見本の表(rooms・place・views)を作り直す。説明に誤りがあれば止める
+if [ -f docs/world-spec.md ]; then python3 -I tools/world/spec_to_preview.py docs/world-spec.md templates/preview || exit 1; fi
 python3 -I - "$ID" <<'PY'
 import os, sys, zipfile
 i = sys.argv[1]; os.makedirs("docs/handoff", exist_ok=True)

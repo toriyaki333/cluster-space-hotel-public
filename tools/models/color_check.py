@@ -1,5 +1,5 @@
 # 色を言う時は測った数で言う(2026-12-27 本人「これが青？」: 灰色がかった白の飲み物を「青白」と言った)。
-# 画の中の箱(tools/models/table_set.js が書く *_飲み物の箱.json など)の真ん中(横 5 割・縦 6 割、まわりの机や空を入れないため)の点の
+# 画の中の箱(tools/models/table_set.js が書く *_箱.json の drink など)の真ん中(横 5 割・縦 6 割、まわりの机や空を入れないため)の点の
 # 色相・彩度(HSV)・明るさの中央値を出し、color_word で言葉にする。彩度が .15 より低ければ白・灰・黒、.35 より低ければ「灰色がかった〜」と言う
 # 使い方: python3 color_check.py 画.jpg 箱.json [名前]   /   import して color_word(色相, 彩度, 明るさ)
 import sys, json, colorsys
@@ -21,7 +21,7 @@ def measure(img, box):
     return round(hh), round(ss, 2), round(vv, 2), len(px)
 if __name__ == "__main__":
     img, bj = sys.argv[1], sys.argv[2]; nm = sys.argv[3] if len(sys.argv) > 3 else "飲み物"
-    boxes = json.load(open(bj, encoding="utf-8"))
+    boxes = json.load(open(bj, encoding="utf-8")); boxes = boxes.get("drink", []) if isinstance(boxes, dict) else boxes
     if not boxes: print(f"{nm}: 画に写っていない"); sys.exit(1)
     for k, b in enumerate(boxes[:2]):
         h, s, v, n = measure(img, b)
