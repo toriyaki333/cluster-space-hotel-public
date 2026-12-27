@@ -12,3 +12,4 @@ ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワ�
 # 2026-12-27 17:50 main の道具を取り込んだので予約表を動かす(sync_world.sh)
 待ち claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(4回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r121・r123 の止まりは道具の側(前の書き出しの記録が無い・宇宙ホテルだけの場所と流れ星・組み立ての宇宙ホテルだけの作り)で、全部直して main から取り込んだ
 # 2026-12-27 18:06 main の道具を取り込んだので予約表を動かす(sync_world.sh)
+# 2026-12-27 18:18 main の道具を取り込んだので予約表を動かす(sync_world.sh)

@@ -839,3 +839,5 @@
 - 2026-12-27 18:04 [道具] 指示 20261227161100260 の ④: 新しいワールドを cluster に上げる道(上げるのは本人の「上げて」の後だけ)。cluster-upload は WORLD_ID が space-hotel でない枝では宇宙ホテルのワールド(Secrets)に決して上げず、upload.env に VENUE・GROUP があれば止める。初めては新しく登録し(題名は world.env)、ID は CLUSTER_ACCESS_TOKEN から作る鍵をかけて tools/cluster/venues/<名前>.enc に置く(tools/cluster/venue_ids.sh)。曲の決まりは宇宙ホテルだけ、サムネイルは docs/ref の 01、組み立て物の使い回しはしない。new_world.sh は upload.env を空から作り、sync_world.sh は upload.env・venues を枝のままにする。自己テスト 3 個。確かめ: 鍵の試し OK・本番の登録は未確かめ(「上げて」の後)
 - 2026-12-27 18:06 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
 - 2026-12-27 18:06 [道具] 試しの部屋: 上げる印 upload.env を空から(宇宙ホテルのワールドの VENUE・GROUP・指示の行を外した。new_world.sh と同じ形)
+- 2026-12-27 18:17 [道具] 予約表の列をワールド(枝)ごとに分けた: 新しいワールドの回(r131)が宇宙ホテルの回の後ろで 15 分以上待った。main の組の名前は world-pipeline のまま(切り替えの間に宇宙ホテルの回が2つ同時に回らない)、ほかの枝は world-pipeline-<枝>。Unity は unity-diag・unity-floors の組が1つずつ回す。自己テストの見張りも直した。確かめ: 試しの部屋で
+- 2026-12-27 18:18 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)

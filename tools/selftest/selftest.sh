@@ -316,7 +316,7 @@ ci() { # $1=名前 残りは環境変数。結果のコードを返す
     sh "$REPO/tools/ci/unity_diag.sh" > "$CW/log$n.txt" 2>&1; echo $?
 }
 # 2026-12-27 指示 20261227161100260: 予約表の待ちが組に1つしか残らず、world/test-room の待ちの回(r126)が main の回に取り消された
-chk "予約表(world-queue)は待ちを全部残す(queue: max)" 'grep -q "^concurrency: { group: world-pipeline, cancel-in-progress: false, queue: max }" "$REPO/.github/workflows/world-queue.yml"'
+chk "予約表(world-queue)は待ちを全部残す(queue: max)" 'grep -q "^concurrency: { group: \"world-pipeline\${{ github.ref_name != .main. && format(.-{0}., github.ref_name) || .. }}\", cancel-in-progress: false, queue: max }" "$REPO/.github/workflows/world-queue.yml"'
 chk "Unity を回すワークフローは全部 queue: max で、組は2つまで(1席は同時に2台まで)" 'python3 -I "$REPO/tools/selftest/unity_groups.py" "$REPO" > "$CW/ug.txt" 2>&1'
 cat "$CW/ug.txt"
 mkdir -p "$CW/wf/.github/workflows"; for n in a b c; do printf 'env: { IMAGE: unityci/editor:x }\nconcurrency: { group: u%s, cancel-in-progress: false, queue: max }\n' $n > "$CW/wf/.github/workflows/$n.yml"; done
