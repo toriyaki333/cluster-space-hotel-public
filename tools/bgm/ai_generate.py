@@ -58,7 +58,7 @@ def eta(per, dur):
     print(msg); open(os.path.join(OUT, "eta.txt"), "w", encoding="utf-8").write(msg + "\n")
     if os.environ.get("CI"):
         b = os.environ.get("GITHUB_REF_NAME", "")
-        subprocess.run(f'git config user.name "bgm-ai (GitHub Actions)" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add "{OUT}/eta.txt" && git commit -q -m "作曲AI の終わる見込み [skip ci]" && for i in 1 2 3; do git pull -q --rebase --autostash origin "{b}" && git push -q origin "HEAD:{b}" && break; git rebase --abort 2>/dev/null; sleep 3; done', shell=True)
+        subprocess.run(f'git config user.name "bgm-ai (GitHub Actions)" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add "{OUT}/eta.txt" && git commit -q -m "作曲AI の終わる見込み [skip ci]" && for i in 1 2 3; do git pull -q --rebase --autostash origin "{b}" && git push -q origin "HEAD:{b}" && break; git rebase --abort 2>/dev/null || true; sleep 3; done', shell=True)
 if FIX:
     t = time.time(); gen(SONGS[0], 10.0); per = (time.time() - t) / 10.0; eta(per, FIX); dur, n = FIX, len(SONGS)
 else:

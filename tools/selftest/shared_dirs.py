@@ -4,7 +4,8 @@
 # ルール: workflow の「rm -rf docs/…」のフォルダに、ほかの workflow や tools/export のスクリプトが書き込んでいたら失敗。
 import re, sys, os, glob
 repo = sys.argv[1]
-wf = {p: open(p, encoding='utf-8').read() for p in glob.glob(os.path.join(repo, '.github/workflows/*.yml'))}
+# .yaml も workflow なので両方見る(12/27 #71 の約束3の確かめで .yaml を見ていなかった)
+wf = {p: open(p, encoding='utf-8').read() for p in glob.glob(os.path.join(repo, '.github/workflows/*.yml')) + glob.glob(os.path.join(repo, '.github/workflows/*.yaml'))}
 bad = []
 for p, t in wf.items():
     for d in re.findall(r'rm -rf (docs/[^\s&;|]+)', t):

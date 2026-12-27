@@ -51,5 +51,5 @@ jobs:
           git add docs/ref
           git commit -q -m "見本を今の版で撮り直した(docs/ref、800×450、GitHub Actions)" || exit 0
           # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(2026-12-15 [色] r59: runs.log の食い違いで rebase が途中で止まり、残りの回も「unmerged files」で止まって結果が消えたのに、段は成功になった)
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase && git push -q; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase && git push -q; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

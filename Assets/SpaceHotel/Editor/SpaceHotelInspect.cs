@@ -75,7 +75,7 @@ namespace SpaceHotel
             var box = DrawBoxes(); lap("形ごとの箱");
             Collidable(box); Embedded(box); Floating(box); lap("① 当たり判定 ② めり込み ③ 浮き");
             Faces(); lap("④ 面");
-            Motion(root); lap("⑤ 動き");
+            Motion(root, box); lap("⑤ 動き");
             Doors(); DoorsUnity(root); lap("⑥ 扉");
             Exits(root, box); lap("⑦ 外へ出られる所");
             Flicker(box); lap("⑧ 重なる平らな面");
@@ -231,7 +231,7 @@ namespace SpaceHotel
             foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (!d.ContainsKey(t.name)) d[t.name] = t;
             return d;
         }
-        static void Motion(GameObject root)
+        static void Motion(GameObject root, List<DB> box)
         {
             if (S.anim == null) return;
             var all = root.GetComponentsInChildren<Transform>(true);
@@ -256,17 +256,22 @@ namespace SpaceHotel
             }
             // 2026-12-23 本人「3F に死んだ魚(他階も)」: 動いていても、床のすぐ上(0.6 m 以内)か壁・床の当たり判定の中にいる生き物を数える(水槽の外へ出た・床に落ちた魚の見当)
             var lifeG = new HashSet<string> { "fish", "jelly", "aqf", "whale", "manta" };
+            // 2026-12-27 回10: 水槽(半透明のガラスの箱、各辺 0.2〜60 m)の中にいる物は数えない。回10 の 501 匹は、2F の円い水槽(形#20600、2.9×4.7 m)と
+            // 3F〜6F の壁の小さな水槽(形#16776 など 1.1×1.1×0.3 m)の中のクラゲが床に近いと数えていた
+            var tanks = box.Where(x => !x.opaque || x.kind == "stdT").Where(x => Mathf.Min(x.b.size.x, Mathf.Min(x.b.size.y, x.b.size.z)) >= .2f && Mathf.Max(x.b.size.x, Mathf.Max(x.b.size.y, x.b.size.z)) <= 60).ToList();
+            int inTank = 0;
             for (int j = 0; j < tr.Count; j++)
             {
                 var n = S.anim[idx[j]]; if (!lifeG.Contains(n.grp)) continue; var q = tr[j].position;
                 bool inside = Physics.CheckSphere(q, .05f, ~0, QueryTriggerInteraction.Ignore);
                 bool low = Physics.Raycast(q + Vector3.up * .05f, Vector3.down, out var fh, .65f, ~0, QueryTriggerInteraction.Ignore) && fh.normal.y > .7f;
+                if ((inside || low) && tanks.Any(x => { var e = x.b; e.Expand(.2f); return e.Contains(q); })) { inTank++; continue; }
                 if (inside || low) Add("⑤床・壁にいる生き物", q, 0, $"{n.grp}(動き#{idx[j]}・{tr[j].name})", inside ? "当たり判定(壁・床・家具)の中にいる" : $"床の上 {fh.distance - .05f:0.00} m にいる(水槽の外の見当)", n.grp + "_" + Floor(q.y));
             }
             int moved = mv.Count(v => v >= .001f);
             if (tr.Count > 0 && moved == 0) Add("⑤止まった動き", Vector3.zero, 0, "調べ方", "Unity で動きを進めても1つも動かなかった(この調べ方が効いていない見当)");
             else for (int j = 0; j < tr.Count; j++) if (mv[j] < .001f) { var n = S.anim[idx[j]]; Add("⑤止まった動き", tr[j].position, 0, $"{n.grp}(動き#{idx[j]}・{tr[j].name})", "見本では動くのに、Unity で動きを 6.8 秒進めても動かない", n.grp); }
-            MotionNote = $"動く物 {idx.Count + Rows.Count(r => r.kind == "⑤止まった動き")}・Unity で動いた {moved}/{tr.Count}・Animator {ans.Length}";
+            MotionNote = $"動く物 {idx.Count + Rows.Count(r => r.kind == "⑤止まった動き")}・Unity で動いた {moved}/{tr.Count}・Animator {ans.Length}・水槽の中で床に近い・壁に触れるので数えなかった生き物 {inTank}";
             for (int i = 0; i < all.Length; i++) { all[i].localPosition = keepP[i]; all[i].localRotation = keepR[i]; all[i].localScale = keepS[i]; }
         }
         static bool Moves(AnimNode n)

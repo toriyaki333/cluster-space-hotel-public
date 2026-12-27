@@ -48,5 +48,5 @@ jobs:
           git add Assets/SpaceHotel/Audio docs/debug/bgm docs/worklog.md
           git commit -q -m "BGM をピアノの録音(ジムノペディ1番)にした(render-bgm、GitHub Actions)" || exit 0
           # 取り込みが食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(selftest 7t)
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$PB" && git push -q origin "HEAD:$PB"; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$PB" && git push -q origin "HEAD:$PB"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

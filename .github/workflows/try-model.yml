@@ -27,7 +27,7 @@ jobs:
           # tools/models/keep.txt の名前は、ワールドに入れるモデルとして docs/models/<名前>/original に配布元のまま置く(指示 20261220191600155)
           for f in tools/models/*.json tools/models/keep.txt; do
             [ -f "$f" ] || continue
-            for m in $([ "${f##*.}" = txt ] && grep -v '^#' "$f" ||python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(sorted({x['model'].split('/')[1] for x in ([j] if 'model' in j else j.get('add',[])+j.get('swap',[])+j.get('variants',[])) if x.get('model') and not x.get('local')})))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
+            for m in $([ "${f##*.}" = txt ] && grep -v '^#' "$f" ||python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(sorted({x['model'].split('/')[1] for x in ([j] if 'model' in j else j.get('add',[])+j.get('swap',[])+j.get('variants',[])+[pc for v in j.get('tableSet',{}).get('variants',[]) for pc in v['pieces']]) if x.get('model') and not x.get('local')})))" "$f"); do   # add の設定は家具ごとに(指示 20261220175100148)
             [ -d "/tmp/sh/site/models/$m" ] && continue
             curl -sSfL "https://api.polyhaven.com/files/$m" -o /tmp/files.json
             python3 - "$m" <<'PY'
@@ -52,7 +52,7 @@ jobs:
       - name: try
         run: |
           set -o pipefail; mkdir -p /tmp/try
-          for f in tools/models/*.json; do [ -f "$f" ] || continue; n=$(basename "$f" .json); T=try_model.js; grep -qE '"(add|swap|variants)"' "$f" && T=add_model.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
+          for f in tools/models/*.json; do [ -f "$f" ] || continue; n=$(basename "$f" .json); T=try_model.js; grep -qE '"(add|swap|variants)"' "$f" && T=add_model.js; grep -q '"tableSet"' "$f" && T=table_set.js; grep -q '"refVariants"' "$f" && T=ref_variant.js; node tools/models/$T "$f" "/tmp/try/$n" 2>&1 | tee "/tmp/try/$n.log" || echo "$n" >> /tmp/try/failed; done   # 1つが止まってもほかの設定は回す
           [ ! -f /tmp/try/failed ] || { echo "::error::止まった設定: $(cat /tmp/try/failed)"; exit 1; }
       - name: Blender で開ける形にする(元のモデル・塗り直した版・曲げた版、指示 20261220171800144)
         if: always()
