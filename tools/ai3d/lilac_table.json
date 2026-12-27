@@ -14,7 +14,7 @@
      {
       "label": "花瓶のライラック",
       "model": "models/lilac_ai/lilac_ai_lite.glb",
-      "at": "glass1",
+      "at": "mid01",
       "height": 0.35,
       "doubleSide": true
      }
@@ -26,7 +26,7 @@
      {
       "label": "花瓶のライラック",
       "model": "models/lilac_ai/lilac_ai_lite.glb",
-      "at": "glass1",
+      "at": "mid01",
       "height": 0.35,
       "doubleSide": true,
       "unlit": 0.85
@@ -34,6 +34,6 @@
     ]
    }
   ],
-  "nearAt": "glass1"
+  "nearAt": "mid01"
  }
 }

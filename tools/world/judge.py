@@ -34,10 +34,25 @@ import subprocess
 REFCH = set()
 if base and base.get("sha") and c.get("sha"):
     try:
-        # 2026-12-27 r115(7F の窓の外の案 A、見本を直して ref の段で撮り直した): 撮り直しは候補の commit の後に main へ入るので、
-        #   base..候補 の差では見えず、13・14 を古い見本の数と比べて捨てた。差は base..今の HEAD(採否の段が取り出した main、撮り直しが入った後)で見る
-        out = subprocess.run(["git", "-C", R, "-c", "core.quotepath=off", "diff", "--name-only", base["sha"], "HEAD", "--", "docs/ref"], capture_output=True, text=True, timeout=30)
-        if out.returncode == 0: REFCH = {m.group(1) for m in (re.match(r"docs/ref/(?:extra/)?(\d{2})_", l) for l in out.stdout.splitlines()) if m}
+        # 2026-12-27 r115・r116(7F の窓の外の案 A、見本を直して ref の段で撮り直した): 予約表の ref の段は撮り直しを候補のブランチへ push し、
+        #   要約の sha は拾った時の main なので、base..候補の sha でも base..HEAD(main)でも撮り直しが見えず、13・14 を古い見本の数と比べて2回捨てた。
+        #   差は base..候補のブランチの先(origin/JUDGE_BRANCH、world-queue の judge が渡す)・候補の sha・HEAD の全部で見る
+        tg = [c["sha"], "HEAD"] + (["origin/" + os.environ["JUDGE_BRANCH"]] if re.fullmatch(r"[\w./-]+", os.environ.get("JUDGE_BRANCH", "")) else [])
+        for t in tg:
+            out = subprocess.run(["git", "-C", R, "-c", "core.quotepath=off", "diff", "--name-only", base["sha"], t, "--", "docs/ref"], capture_output=True, text=True, timeout=30)
+            if out.returncode != 0: continue
+            for l in out.stdout.splitlines():
+                m = re.match(r"docs/ref/(?:extra/)?(\d{2})_", l)
+                if not m or m.group(1) in REFCH: continue
+                # 撮り直しで jpg の細かい揺れだけ変わった場所は比べる(r116: ブランチで全部撮り直し、24 か所が「変わった」になり 5 か所しか比べなかった)。
+                #   前と後の画の明るさの平均の差(0〜255)が 2 より大きい場所だけを「見本が変わった」とする。画が読めない時は変わったとする
+                try:
+                    import io
+                    from PIL import Image, ImageChops, ImageStat
+                    g = lambda rev: Image.open(io.BytesIO(subprocess.run(["git", "-C", R, "show", f"{rev}:{l}"], capture_output=True, timeout=30).stdout)).convert("L").resize((200, 112))
+                    if sum(ImageStat.Stat(ImageChops.difference(g(base["sha"]), g(t))).mean) <= 2: continue
+                except Exception: pass
+                REFCH.add(m.group(1))
     except (OSError, subprocess.SubprocessError): REFCH = set()
 REFSKIP = sorted(k for k in cv if k in REFCH and k in bv)
 if REFSKIP: bv = {k: v for k, v in bv.items() if k not in REFCH}
