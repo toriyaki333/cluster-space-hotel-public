@@ -21,7 +21,9 @@ permissions:
   actions: write
 # 2026-12-27 指示 20261227161100260(0 から完成まで): 予約表は main(宇宙ホテル)と world/<名前>(new_world.sh で作った新しいワールド)の両方で回す。取り込む先 = この回の枝
 env: { BASE: "${{ github.ref_name }}" }
-concurrency: { group: world-pipeline, cancel-in-progress: false }
+# 2026-12-27 指示 20261227161100260: 待っている回は組に1つしか残らず、main の回が新しく待つと world/test-room の待ちの回(r126)が取り消された。
+#   queue: max で待ちを全部残す(unity-diag・unity-floors と同じ。出どころは unity-diag.yml 38 行)。1つずつ回すのは前のまま
+concurrency: { group: world-pipeline, cancel-in-progress: false, queue: max }
 jobs:
   pick:
     runs-on: ubuntu-latest
