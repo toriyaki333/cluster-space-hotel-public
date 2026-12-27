@@ -58,7 +58,9 @@ if [ -z "$CI" ]; then
     if [ "$N" != 0 ]; then git -C "$REPO" add "$MT" && git -C "$REPO" commit -q -m "記録: 関門が止めた「手で探した」$N 回(tools/gates/search_gate.py) [skip ci]" -- "$MT" || { echo "push しない: 手で探した記録を commit できなかった"; exit 1; }; fi
   fi
   git -C "$REPO" fetch -q origin main 2>/dev/null
-  python3 "$REPO/tools/selftest/inspect_gate.py" "$REPO" origin/main || exit 1
+  # 2026-12-27 指示 20261227161100260: 「見た目は変えない」道具の直しは main へ直に送らせない(予約表の比べで変わらないと確かめてから入る)
+  TOMAIN=0; for a in "$@"; do case "$a" in *:main|*:refs/heads/main) TOMAIN=1;; esac; done
+  PUSH_TO_MAIN=$TOMAIN python3 "$REPO/tools/selftest/inspect_gate.py" "$REPO" origin/main || exit 1
   # 2026-12-23 [道具] 総点検を main に入れた push で、要らない unity-diag まで動き出した(止められない)。main への push で動き出す Unity の回を commit に書かせる
   case " $* " in *:main" "*|*" main "*) python3 "$REPO/tools/selftest/trigger_check.py" "$REPO" origin/main || exit 1;; esac
 fi

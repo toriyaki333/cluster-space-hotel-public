@@ -22,7 +22,16 @@ const shot=(file,near)=>pg.evaluate(([near])=>{const S=window.__S,T=S.THREE,cam=
   if(near){const W=new T.Vector3();cam.getWorldPosition(W);const p=new T.Vector3(...near.p),d=W.clone().sub(p);d.y=0;d.normalize();const w=p.clone().addScaledVector(d,near.dist);w.y=p.y+near.up;
     cam.parent?(cam.parent.updateMatrixWorld(true),cam.position.copy(cam.parent.worldToLocal(w))):cam.position.copy(w);cam.updateMatrixWorld(true);cam.lookAt(p.x,p.y,p.z)}
   const RI=S.renderer.info;RI.autoReset=false;RI.reset();S.composer.render();const inf={calls:RI.render.calls,tri:RI.render.triangles};RI.autoReset=true;
-  return [S.renderer.domElement.toDataURL('image/jpeg',.9),inf]},[near]).then(([u,inf])=>{fs.writeFileSync(path.join(OUT,file),Buffer.from(u.split(',')[1],'base64'));return inf});
+  /* 撮ったのと同じカメラで、飲み物の液(iceDrinkM)と置いた物(TRY_)が画面のどこに写るかの箱 [x0,y0,x1,y1](800×450)。tools/models/color_check.py・lilac_check.py が箱の中だけの色を測る。
+     1 回目は撮った後の別の呼び出しで求め、その間に見本の動きがカメラを戻して箱がずれた */
+  if(near){const W=800,H=450,box=(m)=>{const b=new T.Box3().setFromObject(m);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<8;k++){const p=new T.Vector3(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).project(cam);
+      if(p.z>1||p.z<-1)return null;x0=Math.min(x0,(p.x+1)/2*W);x1=Math.max(x1,(p.x+1)/2*W);y0=Math.min(y0,(1-p.y)/2*H);y1=Math.max(y1,(1-p.y)/2*H)}
+      const c=[Math.max(0,x0),Math.max(0,y0),Math.min(W,x1),Math.min(H,y1)].map(Math.round);return c[2]-c[0]>4&&c[3]-c[1]>4?c:null};
+    const P=new T.Vector3(...near.p),drink=[],put=[];S.scene.traverse(m=>{if(!m.isMesh||!m.visible)return;const mt=m.material;const w=new T.Vector3();m.getWorldPosition(w);if(w.distanceTo(P)>1.2)return;
+      if(mt&&mt.isShaderMaterial&&(mt.userData.fs0||mt.fragmentShader).includes('vec3(.32,.36,.5)')){const c=box(m);if(c)drink.push(c)}});
+    for(const o of S.scene.children.filter(o=>o.name.startsWith('TRY_'))){const w=new T.Box3().setFromObject(o).getCenter(new T.Vector3());if(w.distanceTo(P)<.6){const c=box(o);if(c)put.push(c)}}
+    const ar=c=>(c[2]-c[0])*(c[3]-c[1]);inf.boxes={drink:drink.sort((a,b)=>ar(b)-ar(a)).slice(0,3),put}}
+  return [S.renderer.domElement.toDataURL('image/jpeg',.9),inf]},[near]).then(([u,inf])=>{fs.writeFileSync(path.join(OUT,file),Buffer.from(u.split(',')[1],'base64'));if(inf.boxes)fs.writeFileSync(path.join(OUT,file.replace('_近く.jpg','_箱.json')),JSON.stringify(inf.boxes));return inf});
 // 食卓を探す: 光る玉(球 r .06)の高さが床 floorY から .7〜1.0 m。グラスはその玉から 0.7 m 以内の円柱 .05/.03/.16
 const tables=await pg.evaluate(TS=>{const S=window.__S,T=S.THREE;S.scene.updateMatrixWorld(true);const tops=[],balls=[],glasses=[];
   // 食卓は天板(円柱 .9/.9/.04、床から .76 m、見本 script.js 746 行)で探す。2026-12-27 r114 で光る玉とグラスがカウンターのケーキと飲み物に変わり、玉で探す形では 0 卓になった
@@ -45,9 +54,13 @@ let k=0;
 for(const v of TS.variants){k++;
   const r=await pg.evaluate(async ([v,TS])=>{const S=window.__S,T=S.THREE,{scene}=S;
     for(const o of scene.children.filter(o=>o.name.startsWith('TRY_')))scene.remove(o);
+    /* drink: 食卓とカウンターの星の飲み物(見本 script.js の iceDrinkM、液の下 .32,.36,.5・上 .06,.14,.42)の色を [下,上] に変える(2026-12-27 本人「飲み物が黄色いのはなぜ」「青にすべきでは」「これが青？」)。glass: グラス(fluteM 0xcfe4ff)の色 */
+    scene.traverse(m=>{if(!m.isMesh)return;const mt=m.material;if(mt&&mt.isShaderMaterial&&(mt.userData.fs0||mt.fragmentShader).includes('vec3(.32,.36,.5)')){mt.userData.fs0=mt.userData.fs0||mt.fragmentShader;
+      const f=a=>`vec3(${a.map(x=>(+x).toFixed(3)).join(',')})`;mt.fragmentShader=v.drink?mt.userData.fs0.replace('vec3(.32,.36,.5)',f(v.drink[0])).replace('vec3(.06,.14,.42)',f(v.drink[1])):mt.userData.fs0;mt.needsUpdate=true;m.userData.drink=1}
+      if(mt&&mt.isMeshPhysicalMaterial&&mt.opacity===.22&&(mt.userData.c0!=null||mt.color.getHex()===0xcfe4ff)){if(mt.userData.c0==null)mt.userData.c0=mt.color.getHex();mt.color.setHex(v.glass!=null?v.glass:mt.userData.c0)}});
     for(const x of window.__TB)x.hide.forEach(m=>m.visible=false)
     const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');const out=[];
-    for(const pc of v.pieces){/* proc: 手続きで組む形(tools/models/lilac_proc.js、2026-12-27 指示 20261227163700260「ガビガビのモデル」)。色は部品ごとなので、下の unlit の置き換えは使わず形の側で光を受けない版にする */const g=pc.proc==='lilac'?{scene:window.__lilac.lilacMesh(T,{height:pc.height||.35,unlit:pc.unlit,seed:pc.seed}),parser:{json:{}}}:await new Promise((ok,ng)=>new GLTFLoader().load(pc.model,ok,undefined,ng));let tri=0,imgs=new Set(),hue=0;
+    for(const pc of v.pieces){/* proc: 手続きで組む形(tools/models/lilac_proc.js、2026-12-27 指示 20261227163700260「ガビガビのモデル」)。色は部品ごとなので、下の unlit の置き換えは使わず形の側で光を受けない版にする */const g=pc.proc==='lilac'?{scene:window.__lilac.lilacMesh(T,{height:pc.height||.35,unlit:pc.unlit,seed:pc.seed,hue:pc.hue}),parser:{json:{}}}:await new Promise((ok,ng)=>new GLTFLoader().load(pc.model,ok,undefined,ng));let tri=0,imgs=new Set(),hue=0;
       // 塗り直し(hue): 絵の中のピンクの所(色相 300〜360・0〜20 度、彩度 .2 以上)だけを色相 hue 度にする。葉の緑は変えない(配布物を改造してライラック色にする、本人「アセットの植物を改造してライラックにするとかもありよ」)
       g.scene.traverse(m=>{if(!m.isMesh)return;const gg=m.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3;
         if(pc.vcolHue!=null&&m.geometry.attributes.color){const C=m.geometry.attributes.color,c3=new T.Color();for(let i=0;i<C.count;i++){c3.setRGB(C.getX(i),C.getY(i),C.getZ(i));const h={};c3.getHSL(h);const hd=h.h*360;

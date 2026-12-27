@@ -19,7 +19,7 @@ cd "$W" || exit 1
 git rm -rq --ignore-unmatch Assets/SpaceHotel/Data Assets/SpaceHotel/Audio docs/ref docs/debug docs/handoff > /dev/null
 mkdir -p Assets/SpaceHotel/Data docs/handoff && : > Assets/SpaceHotel/Data/.keep && git add Assets/SpaceHotel/Data/.keep
 # 見本の zip を雛形から作る(中は <名前>_handoff/preview/…、宇宙ホテルの SpaceHotel_handoff/preview/ と同じ形)
-sed -i -e "s|^WORLD_ID=.*|WORLD_ID=$ID|" tools/world/world.env && sh tools/world/pack_preview.sh > /dev/null || exit 1
+cp templates/world-spec.md docs/world-spec.md && sed -i -e "s|^WORLD_ID=.*|WORLD_ID=$ID|" tools/world/world.env && sh tools/world/pack_preview.sh > /dev/null || exit 1   # 見本は1枚の説明(docs/world-spec.md)から作る
 git add "docs/handoff/${ID}_handoff.zip"
 # 設定をこのワールドの物に
 sed -i -e "s|^WORLD_ID=.*|WORLD_ID=$ID|" -e "s|^WORLD_TITLE=.*|WORLD_TITLE=$TITLE|" -e "s|^PREVIEW_ZIP=.*|PREVIEW_ZIP=docs/handoff/${ID}_handoff.zip|" -e "s|^REQUIRE_LINES=.*|REQUIRE_LINES=^CCK の検査: 通った|" tools/world/world.env

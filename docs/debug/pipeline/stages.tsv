@@ -268,3 +268,13 @@
 2026-12-27T08:04:38+00:00	52076250979	claude/view-00224a	,ref,export,check,floors,	judge	1.1	1	d98559c3c8a48bbedf853a5552dc51863a60a48e
 2026-12-27T08:04:38+00:00	52076250979	claude/view-00224a	,ref,export,check,floors,	pick	0.4	1	d98559c3c8a48bbedf853a5552dc51863a60a48e
 2026-12-27T08:04:38+00:00	52076250979	claude/view-00224a	,ref,export,check,floors,	ref	14.4	1	d98559c3c8a48bbedf853a5552dc51863a60a48e
+2026-12-27T08:46:16+00:00	52081200209	claude/view-00224b	,ref,export,check,floors,	check	7.3	1	c29ff775bfb5fc7fe125fed6de030ce63bbed7dc
+2026-12-27T08:46:16+00:00	52081200209	claude/view-00224b	,ref,export,check,floors,	export	5.4	1	c29ff775bfb5fc7fe125fed6de030ce63bbed7dc
+2026-12-27T08:46:16+00:00	52081200209	claude/view-00224b	,ref,export,check,floors,	floors	7.7	1	c29ff775bfb5fc7fe125fed6de030ce63bbed7dc
+2026-12-27T08:46:16+00:00	52081200209	claude/view-00224b	,ref,export,check,floors,	judge	1.2	1	c29ff775bfb5fc7fe125fed6de030ce63bbed7dc
+2026-12-27T08:46:16+00:00	52081200209	claude/view-00224b	,ref,export,check,floors,	pick	0.5	1	c29ff775bfb5fc7fe125fed6de030ce63bbed7dc
+2026-12-27T08:46:16+00:00	52081200209	claude/view-00224b	,ref,export,check,floors,	ref	8.9	1	c29ff775bfb5fc7fe125fed6de030ce63bbed7dc
+2026-12-27T08:56:35+00:00	52083445531	claude/tool-newworld-1	,check,floors,	check	6.2	1	c0ac79938fd3cb9a8e6ef327aa90d717f522e232
+2026-12-27T08:56:35+00:00	52083445531	claude/tool-newworld-1	,check,floors,	floors	5.9	1	c0ac79938fd3cb9a8e6ef327aa90d717f522e232
+2026-12-27T08:56:35+00:00	52083445531	claude/tool-newworld-1	,check,floors,	judge	1.2	1	c0ac79938fd3cb9a8e6ef327aa90d717f522e232
+2026-12-27T08:56:35+00:00	52083445531	claude/tool-newworld-1	,check,floors,	pick	0.4	1	c0ac79938fd3cb9a8e6ef327aa90d717f522e232

@@ -14,7 +14,8 @@ await pg.evaluate(()=>{window.requestAnimationFrame=()=>0});await pg.waitForTime
 //   止めた形(時刻 10)では頂点が全部 0。Unity では 1×1 の板を動かすので、書き出す形だけ 1×1 の板(長さ x・幅 y)にしておく(動きの記録 ⑥ で毎コマの頂点を取る)
 const nMet=await pg.evaluate(()=>{const {scene,THREE}=__S;window.__MET=[];scene.traverse(o=>{if(o.isMesh&&o.renderOrder===-5&&o.frustumCulled===false&&o.material&&o.material.blending===THREE.AdditiveBlending&&o.material.fog===false&&o.geometry.attributes.position.count===4)__MET.push(o)});
  for(const o of __MET){const P=o.geometry.attributes.position;P.setXYZ(0,-.5,-.5,0);P.setXYZ(1,.5,-.5,0);P.setXYZ(2,.5,.5,0);P.setXYZ(3,-.5,.5,0);P.needsUpdate=true}return __MET.length});
-if(nMet!==4)throw new Error('流れ星の板が 4 枚でない: '+nMet+'(script.js 1268 行の作りが変わった?)');
+// 2026-12-27 指示 20261227161100260: 流れ星は宇宙ホテルの見本だけ(動きの入れ物 __A がある見本)。雛形の見本は 0 枚でよい
+if(nMet!==4&&(nMet!==0||await pg.evaluate(()=>!!window.__A)))throw new Error('流れ星の板が 4 枚でない: '+nMet+'(script.js 1268 行の作りが変わった?)');
 const res=await pg.evaluate(()=>{const {scene,THREE}=__S;scene.updateMatrixWorld(true);
  window.__NID=new Map();scene.traverse(o=>__NID.set(o,__NID.size));   // 物の番号(動きの記録と結ぶ)
  const geos=[],gid=new Map(),mats=[],mid=new Map(),texs=[],tid=new Map(),draws=[],lights=[],progs=[],pid=new Map();const bufs=[];let off=0;
