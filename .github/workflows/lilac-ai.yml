@@ -20,22 +20,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      # GitHub の機械の python3 が 3.14 で、TripoSR の部品(moderngl・xatlas など)の出来上がりの wheel が無く、組むところで止まった(r5 KeyError '__version__')。3.11 にする
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
       - name: 道具
         run: |
           pip install -q pillow numpy && python3 -c "import PIL,numpy;print('ok')"
           npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: 写真を選ぶ(Wikimedia Commons の CC0・Public domain)
-        run: python3 tools/ai3d/pick_photo.py /tmp/ai3d
+        run: LILAC_TITLE='File:Lilac bouquet 2017 G1.jpg' python3 tools/ai3d/pick_photo.py /tmp/ai3d   # r4 の候補 3 枚のうち、絵でない写真(上の 2 枚は画家の絵)
       - name: AI で形を作る(TripoSR、MIT、CPU。公開 Space の TRELLIS は GitHub の機械だと ZeroGPU の枠が 0 で使えなかった)
         run: |
-          set -e
+          set -e -o pipefail   # r8: run.py の失敗が「| tail | tee」で隠れ、0 バイトの glb を写して先へ進んだ
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
           pip install -q "rembg[cpu]" onnxruntime
           python3 tools/ai3d/prep_photo.py /tmp/ai3d
           git clone -q --depth 1 https://github.com/VAST-AI-Research/TripoSR /tmp/tsr_src
-          cd /tmp/tsr_src && grep -v -E "^torch|^gradio|^rembg" requirements.txt > /tmp/req.txt && pip install -q setuptools wheel scikit-build-core cmake ninja pybind11 && pip install -q --no-build-isolation -r /tmp/req.txt   # torchmcubes は入れた torch に合わせて組む(r2 で build isolation のため torch が見えず止まった)
+          cd /tmp/tsr_src && grep -v -E "^torch|^gradio|^rembg|torchmcubes" requirements.txt > /tmp/req.txt && pip install -q -r /tmp/req.txt scikit-image "numpy<2"   # r8: trimesh(TripoSR の時代の版)が numpy 2 で消えた ptp を使い、glb が 0 バイトになった
+          # torchmcubes は組めなかった(r2 torch が見えない・r4 KeyError '__version__')ので、scikit-image の marching_cubes を同じ形で使う(tools/ai3d/mc_shim.py)
+          cp "$GITHUB_WORKSPACE/tools/ai3d/mc_shim.py" tsr/models/mc_shim.py && grep -rl "from torchmcubes import marching_cubes" tsr | xargs sed -i 's/from torchmcubes import marching_cubes/from tsr.models.mc_shim import marching_cubes/' && grep -rn "mc_shim" tsr | head -3
+          mkdir -p /tmp/tsr/0   # r7: 形はできたが、--no-remove-bg だと run.py が出力のフォルダを作らず書き出しで止まった
           python3 run.py /tmp/ai3d/lilac_input.png --output-dir /tmp/tsr --device cpu --no-remove-bg --model-save-format glb --mc-resolution 256 2>&1 | tail -5 | tee -a /tmp/ai3d/ai_log.txt
           cp /tmp/tsr/0/mesh.glb /tmp/ai3d/lilac_ai.glb && ls -la /tmp/ai3d/lilac_ai.glb | tee -a /tmp/ai3d/ai_log.txt
+          [ "$(stat -c %s /tmp/ai3d/lilac_ai.glb)" -gt 10000 ] || { echo "::error::glb が小さすぎる(形ができていない)"; exit 1; }
       - name: 食卓に置いて撮る
         run: |
           python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
