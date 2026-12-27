@@ -7,6 +7,9 @@
 set -u
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 W=$(mktemp -d); FAKE="$REPO/tools/selftest/fake_unity.sh"
+# 2026-12-27 [色] r119: 予約表の採否の段は JUDGE_BRANCH などを env に置いたまま取り込み後の自己テストを回し、自己テストの中の judge.py まで
+#   候補のブランチ(origin/claude/view-00224a)の撮り直しを見て「同じ回どうしは採る」が落ち、採るになった直しが main に入らなかった。自己テストは採否の env を持ち込まない
+unset JUDGE_BRANCH JUDGE_FLOORS JUDGE_GROW JUDGE_GROW_MB JUDGE_LOOK
 # 2026-12-23 00217 の作業中のミス: BGM の自己テストは ffmpeg で音を測るのに、自己テストを回す GitHub の workflow 7 つが ffmpeg を入れておらず、
 #   main の selftest と cluster へ上げる段の確かめが落ちた。workflow ごとに足すと抜けるので、ここ(全部が通る所)で、無い時だけ入れる(時間の線の前)
 if ! command -v ffmpeg >/dev/null 2>&1 && [ -n "${CI:-}" ]; then
