@@ -7,4 +7,4 @@
 # 2026-12-20 公開用で予約表を回し始めた(指示 20261220103700111。非公開側の Actions が月の上限で止まったため。この行は次の写しで消える)
 # 2026-12-27 12:3x [道具] r108(pick で先頭を ng)の後に止まった予約表を動かすための行(Claude は workflow を直に呼べない、403)
 ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し: 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む / 捨てる: docs/debug/pipeline/2026-12-27-402aad1-r121/judge.txt・実測 3 分・Actions 4 分
-回し中 claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(2回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む
+ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(2回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む / 捨てる: docs/debug/pipeline/2026-12-27-57c392e-r123/judge.txt・実測 21 分・Actions 4 分
