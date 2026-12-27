@@ -1,6 +1,7 @@
 // 見本(three.js)の今の姿で、VIEWS の全部の場所を同じ大きさで撮り直す(見本の screenshots は古い位置・古い中身の物があるため。2026-12-13)
 // 使い方: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip のあと
 //   node tools/export/shoot_ref.js [出力フォルダ] [幅] [高さ] [見本のzip]   既定は /tmp/sh/ref 800 450 docs/handoff/SpaceHotel_handoff.zip
+// 2026-12-27 ボタン1つ(go.sh)の通しの印(指示 20261227115000256。試しだけで main に入れない候補の差)
 // 画面の上の文字やボタンは隠し、絵(canvas)だけを撮る。場所はボタンと同じ手順(歩きの位置・向き)で決める
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root='/tmp/sh/site',OUT=process.argv[2]||'/tmp/sh/ref',W=+(process.argv[3]||800),H=+(process.argv[4]||450);
