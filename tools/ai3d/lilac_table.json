@@ -1,11 +1,39 @@
 {
  "name": "AI で作った花瓶のライラックを 1F の食卓に置く(指示 20261227115600258)",
- "_出どころ": "本人「ライラックも改善しろ」。形は Wikimedia Commons の CC0・Public domain の写真から TripoSR(MIT、CPU)で作る(lilac-ai.yml)。高さ 0.35 m は花瓶とライラックの見当(カウンターの飲み物 .32 m に近い高さ)",
+ "_出どころ": "本人「ライラックも改善しろ」。形は Wikimedia Commons の CC0・Public domain の写真から TripoSR(MIT、CPU)で作る(lilac-ai.yml)。高さ 0.35 m は花瓶とライラックの見当(カウンターの飲み物 .32 m に近い高さ)。r9: 1 つ 18.7 万三角形・暗い→約 2.2%(約 4 千)に減らし、光を受けない(写真の色そのまま、明るさ 0.85)版と並べる。光を受けない版は見本の食卓の暗さに負けない見当",
  "tableSet": {
-  "floorY": 0, "expect": 14, "view": "窓ぎわ", "near": 0.9, "up": 0.45,
+  "floorY": 0,
+  "expect": 14,
+  "view": "窓ぎわ",
+  "near": 0.75,
+  "up": 0.35,
   "variants": [
-   {"label": "AIのライラック", "pieces": [
-     {"label": "花瓶のライラック", "model": "models/lilac_ai/lilac_ai.glb", "at": "glass1", "height": 0.35, "doubleSide": true}]}
-  ]
+   {
+    "label": "AIのライラック_減らした形",
+    "pieces": [
+     {
+      "label": "花瓶のライラック",
+      "model": "models/lilac_ai/lilac_ai_lite.glb",
+      "at": "glass1",
+      "height": 0.35,
+      "doubleSide": true
+     }
+    ]
+   },
+   {
+    "label": "AIのライラック_光を受けない",
+    "pieces": [
+     {
+      "label": "花瓶のライラック",
+      "model": "models/lilac_ai/lilac_ai_lite.glb",
+      "at": "glass1",
+      "height": 0.35,
+      "doubleSide": true,
+      "unlit": 0.85
+     }
+    ]
+   }
+  ],
+  "nearAt": "glass1"
  }
 }
