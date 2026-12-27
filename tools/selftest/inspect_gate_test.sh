@@ -20,6 +20,9 @@ echo e > Assets/SpaceHotel/Data/y.json && git add -A && git commit -qm "直し(�
 python3 "$C" . origin/main > /dev/null 2>&1; [ $? = 1 ] && echo "OK   動き出す Unity の回が書かれていないと止める" || { echo "NG   動き出す Unity の回を止めない"; F=1; }
 git commit -q --amend -m "直し(本人の写真) 回す: u"; python3 "$C" . origin/main > /dev/null 2>&1; [ $? = 0 ] && echo "OK   回す: と書けば通る" || { echo "NG   回す: と書いても止まる"; F=1; }
 # push.sh: rebase の途中なら止める(本物の push.sh を、時間・RTK の確かめを飛ばす印で回す)
+echo s > Assets/SpaceHotel/Data/y.json && git add -A && git commit -qm "Builder の切り替え 道具の直し(宇宙ホテルの見た目は変えない)"
+PUSH_TO_MAIN=1 t 1 "「見た目は変えない」道具の直しを main へ直に送ると止める"; t 0 "「見た目は変えない」道具の直しは候補のブランチへは送れる(予約表で比べる)"
+git reset -q --hard HEAD~1
 mkdir -p tools/world && echo WORLD_ID=test-room > tools/world/world.env && echo w > Assets/SpaceHotel/Data/x.json && git add -A && git commit -qm "新しいワールドの床"; t 0 "新しいワールド(WORLD_ID が space-hotel でない)の直しは止めない"
 echo WORLD_ID=space-hotel > tools/world/world.env && git commit -qam "戻す"; t 1 "宇宙ホテルに戻すと、一覧の無い直しはまた止める"
 git reset -q --hard HEAD~2

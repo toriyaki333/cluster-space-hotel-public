@@ -11,6 +11,6 @@ $N tools/export/shoot_ref.js "$T/shot" 800 450 "$Z"
 if [ -f /tmp/sh/site/script.js ] || [ -n "$SHOOT_NODE" ]; then X=1; $N tools/export/shoot_extra.js "$T/extra_out" "$Z"; else X=0; fi
 n=$(ls "$T"/shot/*.jpg 2>/dev/null | wc -l); e=$(ls "$T"/extra_out/*.jpg 2>/dev/null | wc -l)
 [ "$n" -gt 0 ] && { [ "$e" -gt 0 ] || [ "$X" = 0 ]; } || { echo "::error::撮れなかった(01〜25 $n 枚・5F/6F $e 枚)。docs/ref は変えない"; exit 1; }
-rm -f docs/ref/*.jpg && cp "$T"/shot/*.jpg "$T/shot/version.txt" docs/ref/
+mkdir -p docs/ref && rm -f docs/ref/*.jpg && cp "$T"/shot/*.jpg "$T/shot/version.txt" docs/ref/
 if [ "$X" = 1 ]; then mkdir -p docs/ref/extra && cp "$T"/extra_out/*.jpg "$T/extra_out/version.txt" docs/ref/extra/; fi
 echo "見本の画を撮り直した: 01〜25 $n 枚・5F/6F $e 枚"

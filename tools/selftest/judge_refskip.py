@@ -30,8 +30,13 @@ os.makedirs(os.path.join(R, "b")); os.makedirs(os.path.join(R, "c"))
 json.dump(bj, open(os.path.join(R, "b/summary.json"), "w")); json.dump(cj, open(os.path.join(R, "c/summary.json"), "w"))
 o = subprocess.run([sys.executable, os.path.join(R, "tools/world/judge.py"), R, os.path.join(R, "c/summary.json"), os.path.join(R, "b/summary.json")],
                    capture_output=True, text=True, env={**os.environ, "JUDGE_BRANCH": "claude/x"}).stdout
+# 2026-12-27 r122: 取り込み後の自己テストは HEAD が撮り直しを含む。JUDGE_BRANCH が無い時(予約表の採否の段の外)は HEAD を見ず、13 も比べに残す
+g("merge", "-q", "--ff-only", "claude/x"); env2 = {k: x for k, x in os.environ.items() if k != "JUDGE_BRANCH"}
+o2 = subprocess.run([sys.executable, os.path.join(R, "tools/world/judge.py"), R, os.path.join(R, "c/summary.json"), os.path.join(R, "b/summary.json")],
+                    capture_output=True, text=True, env=env2).stdout
 shutil.rmtree(T)
 bad = []
+if "比べない: 13" in o2: bad.append("JUDGE_BRANCH が無いのに HEAD の撮り直しを見て 13 を外した(取り込み後の自己テストで昔の回の比べが崩れる)")
 if not o.startswith("採る"): bad.append("候補のブランチで撮り直した 13 を比べから外さず捨てた")
 if "比べない: 13" not in o: bad.append("撮り直した場所の行に 13 が無い")
 if pil and "14" in o.split("比べない:")[-1].split("\n")[0]: bad.append("揺れだけの 14 まで比べから外した")
