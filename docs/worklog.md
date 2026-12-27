@@ -761,3 +761,4 @@
 - 2026-12-27 12:14 [色] ライラックの AI の 1 回目: FLUX・TRELLIS の公開 Space は GitHub の機械だと ZeroGPU の枠が 0 で止まった(13 時間後まで)。写真(Commons の CC0・PD)→ 背景を消す(rembg)→ TripoSR(MIT、CPU)に変えて回し直す
 - 2026-12-27 12:16 [予約表 Actions] claude/project-thread-234rox: 済(採る)・実測 34 分・Actions 50 分・Claude 0 回・docs/debug/pipeline/2026-12-27-cb55ebd-r104。確かめ: docs/debug/pipeline/2026-12-27-cb55ebd-r104/judge.txt
 - 2026-12-27 12:16 [2F〜7F] 小魚・ソファの両端・6F の飾りが main に入った(r104 採る、比べの差 0・動きのキー 68.6 万)。総点検 回13 を回す。確かめ: 未確かめ(総点検の結果待ち)
+- 2026-12-27 12:20 [色] ライラックの AI 2 回目: 写真が Van Gogh の絵になった・torchmcubes が組めず止まった→写真は EXIF のある物で名前にライラックがある物だけ、torchmcubes は --no-build-isolation で組む

@@ -13,6 +13,9 @@ for q in os.environ.get("LILAC_QUERIES", "lilac vase|lilacs in a vase|Syringa vu
     for p in sorted(j.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99)):
         ii = (p.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {}); lic = md.get("LicenseShortName", {}).get("value", "")
         if not any(k in lic.lower() for k in ("cc0", "public domain", "pd")): continue
+        # 写真だけ(撮った日時の EXIF がある物)。絵(r2 で Van Gogh の静物画を選んだ)・図は外す
+        if "DateTimeOriginal" not in md or any(w in p["title"].lower() for w in ("gogh", "painting", "gemälde", "still life", "drawing", "illustration")): continue
+        if not any(w in p["title"].lower() for w in ("lilac", "syringa", "flieder", "lila")): continue
         ok.append((q, p["title"], lic, md.get("Artist", {}).get("value", "")[:120], ii.get("descriptionurl"), ii.get("thumburl") or ii.get("url")))
     if len(ok) >= 3: break
 L("候補(CC0・Public domain):"); [L(" -", x[1], x[2], x[4]) for x in ok]

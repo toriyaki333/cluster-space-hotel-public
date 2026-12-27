@@ -33,7 +33,7 @@ jobs:
           pip install -q "rembg[cpu]" onnxruntime
           python3 tools/ai3d/prep_photo.py /tmp/ai3d
           git clone -q --depth 1 https://github.com/VAST-AI-Research/TripoSR /tmp/tsr_src
-          cd /tmp/tsr_src && grep -v -E "^torch|^gradio|^rembg" requirements.txt > /tmp/req.txt && pip install -q -r /tmp/req.txt
+          cd /tmp/tsr_src && grep -v -E "^torch|^gradio|^rembg" requirements.txt > /tmp/req.txt && pip install -q setuptools wheel scikit-build-core cmake ninja pybind11 && pip install -q --no-build-isolation -r /tmp/req.txt   # torchmcubes は入れた torch に合わせて組む(r2 で build isolation のため torch が見えず止まった)
           python3 run.py /tmp/ai3d/lilac_input.png --output-dir /tmp/tsr --device cpu --no-remove-bg --model-save-format glb --mc-resolution 256 2>&1 | tail -5 | tee -a /tmp/ai3d/ai_log.txt
           cp /tmp/tsr/0/mesh.glb /tmp/ai3d/lilac_ai.glb && ls -la /tmp/ai3d/lilac_ai.glb | tee -a /tmp/ai3d/ai_log.txt
       - name: 食卓に置いて撮る
