@@ -1,0 +1,18 @@
+{
+ "run": "133",
+ "sha": "db5e4917daeb491820bb081aef80476a055658fd",
+ "ok": false,
+ "results": {
+  "ref": "success",
+  "export": "failure",
+  "bgm": "skipped",
+  "check": "skipped",
+  "floors": "skipped"
+ },
+ "cluster": {},
+ "views": {},
+ "weight": {},
+ "look": [
+  "段 export が失敗(Actions の r133 のその段のログ)"
+ ]
+}

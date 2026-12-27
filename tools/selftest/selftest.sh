@@ -316,7 +316,7 @@ ci() { # $1=名前 残りは環境変数。結果のコードを返す
     sh "$REPO/tools/ci/unity_diag.sh" > "$CW/log$n.txt" 2>&1; echo $?
 }
 # 2026-12-27 指示 20261227161100260: 予約表の待ちが組に1つしか残らず、world/test-room の待ちの回(r126)が main の回に取り消された
-chk "予約表(world-queue)は待ちを全部残す(queue: max)" 'grep -q "^concurrency: { group: world-pipeline, cancel-in-progress: false, queue: max }" "$REPO/.github/workflows/world-queue.yml"'
+chk "予約表(world-queue)は待ちを全部残す(queue: max)" 'grep -q "^concurrency: { group: \"world-pipeline\${{ github.ref_name != .main. && format(.-{0}., github.ref_name) || .. }}\", cancel-in-progress: false, queue: max }" "$REPO/.github/workflows/world-queue.yml"'
 chk "Unity を回すワークフローは全部 queue: max で、組は2つまで(1席は同時に2台まで)" 'python3 -I "$REPO/tools/selftest/unity_groups.py" "$REPO" > "$CW/ug.txt" 2>&1'
 cat "$CW/ug.txt"
 mkdir -p "$CW/wf/.github/workflows"; for n in a b c; do printf 'env: { IMAGE: unityci/editor:x }\nconcurrency: { group: u%s, cancel-in-progress: false, queue: max }\n' $n > "$CW/wf/.github/workflows/$n.yml"; done
@@ -645,6 +645,14 @@ r, i = sys.argv[1], sys.argv[2]; z = zipfile.ZipFile(os.path.join(r, "docs/hando
 d = os.path.join(r, "templates/preview"); fs = sorted(os.listdir(d))
 assert sorted(n.split("/")[-1] for n in z.namelist()) == fs and all(z.read(i + "_handoff/preview/" + f) == open(os.path.join(d, f), "rb").read() for f in fs)
 PY'; fi
+# 2026-12-27 指示 20261227161100260 の ③: 1枚の説明から見本の表を作る道具。見本の説明は今の雛形と同じ表を作り、誤りの説明は止まる
+chk "1枚の説明(templates/world-spec.md)から今の雛形と同じ表を作る(spec_to_preview.py)" 'D=$(mktemp -d) && cp -r "$REPO/templates/preview/." "$D/" && python3 -I "$REPO/tools/world/spec_to_preview.py" "$REPO/templates/world-spec.md" "$D" > /dev/null && for f in rooms place views; do cmp -s "$D/$f.json" "$REPO/templates/preview/$f.json" || exit 1; done'
+chk "説明の誤り(知らない色・部品・部屋、部屋の外)は止めて全部出す" 'D=$(mktemp -d) && cp "$REPO/templates/preview/parts.js" "$D/" && printf "## 部屋\n| 名前 | 階 | 中心 | 大きさ | 色 | 灯り |\n|---|---|---|---|---|---|\n| 広間 | 1F | 0,0 | 10×10×4 | ピンク | なし |\n## 置く物\n| 部品 | 部屋 | 位置 | 向き |\n|---|---|---|---|\n| 竜 | 広間 | 0,0 | 0 |\n| 机 | 台所 | 0,0 | 0 |\n| 机 | 広間 | 9,0 | 0 |\n" > "$D/s.md" && ! python3 -I "$REPO/tools/world/spec_to_preview.py" "$D/s.md" "$D" > "$D/o.txt" && [ "$(grep -c "^- " "$D/o.txt")" = 4 ]'
+if [ "$WID" != space-hotel ] && [ -f "$REPO/docs/world-spec.md" ]; then chk "新しいワールド: 見本の表が説明(docs/world-spec.md)と同じ(直したら tools/world/pack_preview.sh)" 'D=$(mktemp -d) && cp -r "$REPO/templates/preview/." "$D/" && python3 -I "$REPO/tools/world/spec_to_preview.py" "$REPO/docs/world-spec.md" "$D" > /dev/null && for f in rooms place views; do cmp -s "$D/$f.json" "$REPO/templates/preview/$f.json" || exit 1; done'; fi
+# 2026-12-27 ④: 新しいワールドの cluster の ID は鍵をかけて置く。開ける・違う鍵では開けない。新しいワールドの upload.env に宇宙ホテルのワールドを持ち込まない
+chk "cluster の ID の鍵(venue_ids.sh): かけて開ける・違う鍵では開けない" 'B=$(TK=a sh "$REPO/tools/cluster/venue_ids.sh" seal v1 g1) && [ "$(TK=a BLOB="$B" sh "$REPO/tools/cluster/venue_ids.sh" open | tr "\n" " ")" = "VENUE=v1 GROUP=g1 " ] && ! TK=b BLOB="$B" sh "$REPO/tools/cluster/venue_ids.sh" open 2>/dev/null'
+chk "cluster-upload: 新しいワールドは宇宙ホテルのワールドに上げない(upload.env の VENUE で止める・鍵をかけた ID だけ)" 'grep -q "の upload.env に VENUE・GROUP・REUSE_RUN がある" "$REPO/.github/workflows/cluster-upload.yml" && grep -q "venue_ids.sh open" "$REPO/.github/workflows/cluster-upload.yml" && grep -q "venue_ids.sh seal" "$REPO/.github/workflows/cluster-upload.yml"'
+if [ "$WID" != space-hotel ]; then chk "新しいワールド: upload.env に VENUE・GROUP・REUSE_RUN が無い" '! grep -q "^\(VENUE\|GROUP\|REUSE_RUN\)=" "$REPO/tools/cluster/upload.env"'; fi
 chk "ボタン1つ(tools/world/go.sh)はメモ無し・段の書き違いで止まり、予約表に積んで push.sh で送る(指示 20261227115000256)" '! sh "$REPO/tools/world/go.sh" "" > /dev/null 2>&1 && sh "$REPO/tools/world/go.sh" "x" "foo" 2>&1 | grep -q "go しない" && grep -q "queue.txt" "$REPO/tools/world/go.sh" && grep -q "tools/selftest/push.sh" "$REPO/tools/world/go.sh" && grep -q "merge-base --is-ancestor HEAD" "$REPO/tools/world/go.sh"'
 chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push_retry.sh" && grep -q "push_retry.sh" "$REPO/tools/selftest/push.sh"'
 # 2026-12-22 指示 20261222081800195 の作業中のミス: シェーダーの道具だけ直して書き出しを回し、動きの記録がずれて 06 の色の差が変わり、まとめ方のせいと読み違えた

@@ -110,6 +110,14 @@ shutil.copy(os.path.join(R, 'tools/export/model_front.js'), '/tmp/sh/site/model_
 shutil.copy(os.path.join(R, 'tools/export/tables.js'), '/tmp/sh/site/tables.js')   # 2026-12-21 指示 20261221120300170: 机と、席が机のほうを向いているかの確かめ
 shutil.copytree(os.path.join(R, 'tools/fonts'), '/tmp/sh/site/fonts', dirs_exist_ok=True)
 shutil.copytree(os.path.join(R, 'docs/models/modern_arm_chair_01/original'), '/tmp/sh/site/models/modern_arm_chair_01', dirs_exist_ok=True)
+# 2026-12-27 [色] 指示 20261223…00224「もっと壮大な景色にしたい」「両サイドの建物？が視界を遮りすぎかも」・20261227114500254(本人「おまかせ」→ 案 A):
+#   外のホテル棟(hotelWing、script.js 497 行)と紫の網の屋根(canopy、523 行)を 14 m 下げる(半径・角度・高さは変えない)。7F の目の高さ 51 m より上に出ず、
+#   窓の外の惑星と星が見える(案の画: docs/debug/models/7f_view、総点検 回10 tsv#L783〜790 の 7F の窓ぎわでふさがる 0〜30%)。三角形は今と同じ(見本の数 3713940)
+for o, n in [("hotelWing(62,-150,-30,40,-12,-90,[-125,-55]);hotelWing(86,-10,62,62,-24,26,[8,44]);hotelWing(78,135,205,46,-16,null,[150,190]);",
+              "hotelWing(62,-150,-30,40,-26,-90,[-125,-55]);hotelWing(86,-10,62,62,-38,26,[8,44]);hotelWing(78,135,205,46,-30,null,[150,190]);"),
+             ("canopy(86,-14,66,-24,62,0);canopy(62,-156,-24,-12,40,1.5);", "canopy(86,-14,66,-38,62,0);canopy(62,-156,-24,-26,40,1.5);")]:
+    assert s.count(o) == 1, o
+    s = s.replace(o, n)
 # 2026-12-27 [色] 指示 20261227115600257 本人「いやケーキはカウンターにあるやつをだせ」(00229「ケーキとかグラスにしてよ」の続き):
 #   1F の食卓(diningTable、script.js 746〜748 行、総点検 回10 tsv#L650)の光る玉とグラス 3 つを、バーのカウンターにある夜空のケーキ(cake、1245 行)と
 #   星の飲み物(drink、1239 行)に置き換える。ケーキと飲み物の作りはカウンターと同じ(関数をそのまま呼ぶ、高さだけ食卓の上 .78 m)。2F の黒い布の食卓(neon)は今のまま
