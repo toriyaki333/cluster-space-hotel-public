@@ -15,4 +15,4 @@ ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワ�
 # 2026-12-27 18:18 main の道具を取り込んだので予約表を動かす(sync_world.sh)
 ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(5回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r133 の止まり(霧の無い見本)は書き出しの道具の側で、直して main から取り込んだ / 自己テストが通らず入れない: docs/debug/pipeline/2026-12-27-64a6d98-r134・実測 5 分・Actions 10 分
 ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(6回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r134 は全部の段が通り採否も採る、取り込み後の自己テストが予約表の設定を持ち込んで落ちた所を直した・出る場所の床の当たり判定も足した / 自己テストが通らず入れない: docs/debug/pipeline/2026-12-27-9018cef-r136・実測 9 分・Actions 12 分
-回し中 claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(7回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r136 も全部の段が通り採否は採る、取り込み後の自己テストの RTK の試しの誤り(裏で回して RTK が無かった)を直した
+ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(7回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r136 も全部の段が通り採否は採る、取り込み後の自己テストの RTK の試しの誤り(裏で回して RTK が無かった)を直した / 自己テストが通らず入れない: docs/debug/pipeline/2026-12-27-92b73e3-r138・実測 9 分・Actions 11 分
