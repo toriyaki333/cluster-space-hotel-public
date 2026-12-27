@@ -838,3 +838,4 @@
 - 2026-12-27 17:56 [色] 00266・00267 4 回目の画を自分で見た: 飲み物はグラス・手前のカップとも青くなった。ライラックは青寄りの紫になったが、花ごとの差が小さくまだ均一に見える。色を測る箱は撮った後の別の呼び出しで求めていて、その間に見本の動きがカメラを戻し箱がずれた(机の端を測っていた)。箱は撮るのと同じ呼び出しで出すように直し、段の差を広げて 5 回目を撮る
 - 2026-12-27 18:04 [道具] 指示 20261227161100260 の ④: 新しいワールドを cluster に上げる道(上げるのは本人の「上げて」の後だけ)。cluster-upload は WORLD_ID が space-hotel でない枝では宇宙ホテルのワールド(Secrets)に決して上げず、upload.env に VENUE・GROUP があれば止める。初めては新しく登録し(題名は world.env)、ID は CLUSTER_ACCESS_TOKEN から作る鍵をかけて tools/cluster/venues/<名前>.enc に置く(tools/cluster/venue_ids.sh)。曲の決まりは宇宙ホテルだけ、サムネイルは docs/ref の 01、組み立て物の使い回しはしない。new_world.sh は upload.env を空から作り、sync_world.sh は upload.env・venues を枝のままにする。自己テスト 3 個。確かめ: 鍵の試し OK・本番の登録は未確かめ(「上げて」の後)
 - 2026-12-27 18:06 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
+- 2026-12-27 18:06 [道具] 試しの部屋: 上げる印 upload.env を空から(宇宙ホテルのワールドの VENUE・GROUP・指示の行を外した。new_world.sh と同じ形)
