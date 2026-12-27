@@ -9,3 +9,4 @@
 ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し: 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む / 捨てる: docs/debug/pipeline/2026-12-27-402aad1-r121/judge.txt・実測 3 分・Actions 4 分
 ng claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(2回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む / 捨てる: docs/debug/pipeline/2026-12-27-57c392e-r123/judge.txt・実測 21 分・Actions 4 分
 待ち claude/test-room-1 windows ref,export,check # 20261227161100260 新しいワールドの試し(3回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む
+# 2026-12-27 17:50 main の道具を取り込んだので予約表を動かす(sync_world.sh)
