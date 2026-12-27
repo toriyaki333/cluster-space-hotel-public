@@ -789,3 +789,4 @@
 - 2026-12-27 14:26 [色] ミス(仕組み): 採否(judge.py)の「見本を撮り直した場所は比べない」が、base..候補の commit の差で撮り直しを探していて、予約表の ref の段が候補の後に入れた撮り直し(13・14・25)が見えず、7F の窓の外の案 A(r115)を 13 の形 0.834→0.811・14 の色 5.4→6.7 で捨てた。なぜ: 撮り直しが候補の commit より後に main へ入る流れを確かめずに差の取り方を決めた。記録: この行。仕組み: judge.py の差を base..HEAD(採否の段が取り出した main)にした。やり直し: claude/view-00224a を入れ直した。確かめ: docs/debug/pipeline/2026-12-27-38786d1-r114/summary.json を r104 と比べ直して採る(撮り直し 18 か所を外す)
 - 2026-12-27 14:39 [色] lilac-ai が tools/models/table_set.js の直しで回らなかった(paths に無い)→ paths に足して回す
 - 2026-12-27 14:51 [色] ライラックの AI 12 回目: 食卓に置いて撮れた(3,933 三角形・14 卓 +5.5 万、確かめ: docs/debug/models/lilac_ai/shots/report.txt)。ただ飲み物と同じ所に置いて重なった→飲み物 1 と 2 の間(半径 .45)に置いて撮り直す
+- 2026-12-27 15:02 [予約表 Actions] claude/view-00224a: ng(捨てる)・実測 25 分・Actions 41 分・Claude 0 回・docs/debug/pipeline/2026-12-27-3f3abb0-r116。確かめ: docs/debug/pipeline/2026-12-27-3f3abb0-r116/judge.txt
