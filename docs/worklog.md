@@ -855,3 +855,4 @@
 - 2026-12-27 19:04 [go.sh] 予約表に claude/tool-newworld-2 を積んだ(check,floors・windows): 20261227161100260 道具の直し(宇宙ホテルの見た目は変えない): 新しいワールドは全部の止まった形に当たり判定を付ける。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-27 19:05 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
 - 2026-12-27 19:07 [go.sh] 予約表に claude/test-room-1 を積んだ(ref,export,check・windows): 20261227161100260 新しいワールドの試し(6回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む 見直し: r134 は全部の段が通り採否も採る、取り込み後の自己テストが予約表の設定を持ち込んで落ちた所を直した・出る場所の床の当たり判定も足した。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 19:19 [予約表 Actions] claude/test-room-1: ng(採る)・実測 9 分・Actions 12 分・Claude 0 回・docs/debug/pipeline/2026-12-27-9018cef-r136。確かめ: docs/debug/pipeline/2026-12-27-9018cef-r136/judge.txt
