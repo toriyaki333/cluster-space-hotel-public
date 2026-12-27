@@ -1606,8 +1606,9 @@ namespace SpaceHotel
             if (File.Exists(DATA + "/spawn.json"))
             {
                 var sp = JsonUtility.FromJson<Spawn>(File.ReadAllText(DATA + "/spawn.json"));
-                pos = RefPos(sp.pos[0], Mathf.Max(0, sp.pos[1] - 1.6f), sp.pos[2]);
-                var d = RefPos(sp.look[0], 0, sp.look[2]) - new Vector3(pos.x, 0, pos.z);
+                // 雛形の見本の座標はそのまま書き出した形の座標(宇宙ホテルの見本と違い 1.3 倍は形の中に無い)ので、z の反転だけ(RefPos の ×1.3 を掛けると部屋の外に出た、試しの部屋 r144)
+                pos = Fz(new Vector3(sp.pos[0], Mathf.Max(0, sp.pos[1] - 1.6f), sp.pos[2]));
+                var d = Fz(new Vector3(sp.look[0], 0, sp.look[2])) - new Vector3(pos.x, 0, pos.z);
                 if (d.sqrMagnitude > 1e-6f) rot = Quaternion.LookRotation(d.normalized, Vector3.up);
             }
             bool found = false;
