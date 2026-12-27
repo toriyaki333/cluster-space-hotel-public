@@ -265,7 +265,7 @@ namespace SpaceHotel
                 var n = S.anim[idx[j]]; if (!lifeG.Contains(n.grp)) continue; var q = tr[j].position;
                 bool inside = Physics.CheckSphere(q, .05f, ~0, QueryTriggerInteraction.Ignore);
                 bool low = Physics.Raycast(q + Vector3.up * .05f, Vector3.down, out var fh, .65f, ~0, QueryTriggerInteraction.Ignore) && fh.normal.y > .7f;
-                if ((inside || low) && tanks.Any(x => { var e = x.b; e.Expand(.2f); return e.Contains(q); })) { inTank++; continue; }
+                if ((inside || low) && tanks.Any(x => TankBox(x.b).Contains(q))) { inTank++; continue; }
                 if (inside || low) Add("⑤床・壁にいる生き物", q, 0, $"{n.grp}(動き#{idx[j]}・{tr[j].name})", inside ? "当たり判定(壁・床・家具)の中にいる" : $"床の上 {fh.distance - .05f:0.00} m にいる(水槽の外の見当)", n.grp + "_" + Floor(q.y));
             }
             int moved = mv.Count(v => v >= .001f);
@@ -273,6 +273,14 @@ namespace SpaceHotel
             else for (int j = 0; j < tr.Count; j++) if (mv[j] < .001f) { var n = S.anim[idx[j]]; Add("⑤止まった動き", tr[j].position, 0, $"{n.grp}(動き#{idx[j]}・{tr[j].name})", "見本では動くのに、Unity で動きを 6.8 秒進めても動かない", n.grp); }
             MotionNote = $"動く物 {idx.Count + Rows.Count(r => r.kind == "⑤止まった動き")}・Unity で動いた {moved}/{tr.Count}・Animator {ans.Length}・水槽の中で床に近い・壁に触れるので数えなかった生き物 {inTank}";
             for (int i = 0; i < all.Length; i++) { all[i].localPosition = keepP[i]; all[i].localRotation = keepR[i]; all[i].localScale = keepS[i]; }
+        }
+        // 水槽の中の広さ: ガラスの箱を、いちばん薄い向き(ガラスの奥行き)に前後 0.6 m、ほかの向きに 0.1 m 広げる。
+        // 2026-12-27 回11: 3F〜6F の壁の水槽は、ガラス(形#16776、奥行き 0.29 m)と奥の板(形#16773)の間にクラゲがいて、0.2 m 広げただけでは外れた(160 匹)
+        static Bounds TankBox(Bounds b)
+        {
+            var s = b.size; var add = new Vector3(.2f, .2f, .2f);
+            if (s.x <= s.y && s.x <= s.z) add.x = 1.2f; else if (s.y <= s.z) add.y = 1.2f; else add.z = 1.2f;
+            return new Bounds(b.center, s + add);
         }
         static bool Moves(AnimNode n)
         {
