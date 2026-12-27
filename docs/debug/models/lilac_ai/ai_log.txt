@@ -1,0 +1,17 @@
+画の文: a small bouquet of purple lilac flowers (Syringa vulgaris), dense cone-shaped clusters of tiny four-petal lavender blossoms with a few green heart-shaped leaves, in a small clear glass vase, single object centered, isolated on plain white background, studio product photo, soft even light
+FLUX の受け口: Client.predict() Usage Info
+---------------------------
+Named API endpoints: 1
+
+ - predict(prompt, seed, randomize_seed, width, height, num_inference_steps, api_name="/infer") -> (result, seed)
+    Parameters:
+     - [Textbox] prompt: str (required)  
+     - [Slider] seed: float (not required, defaults to:   0)  
+     - [Checkbox] randomize_seed: bool (not required, defaults to:   True)  
+     - [Slider] width: float (not required, defaults to:   1024)  
+     - [Slider] height: float (not required, defaults to:   1024)  
+     - [Slider] num_inference_steps: float (not required, defaults to:   4)  
+    Returns:
+     - [Image] result: dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any)) 
+     - [Slider] seed: float (numeric value between 0 and 2147483647) 
+
