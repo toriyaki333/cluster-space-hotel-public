@@ -56,6 +56,8 @@ PASS=0; FAIL=0
 ok() { PASS=$((PASS+1)); echo "  合格: $1"; }
 ng() { FAIL=$((FAIL+1)); echo "  失敗: $1"; }
 chk() { if eval "$2"; then ok "$1"; else ng "$1"; fi; }
+# 2026-12-27 指示 20261227161100260(0 から完成まで): 新しいワールド(world/名前 の枝)では、宇宙ホテルの中身(見本の zip・席・BGM・過去の回)に結びついた見張りを飛ばす。tools/world/world.env の WORLD_ID で見分ける
+WID=$(sed -n "s/^WORLD_ID=//p" "$REPO/tools/world/world.env" 2>/dev/null); hchk() { if [ "$WID" = space-hotel ]; then chk "$@"; else ok "飛ばし(宇宙ホテルだけ): $1"; fi; }
 starts() { grep -c '^start' "$FAKE_LOG"; }
 maxc() { sed -n 's/.*count=//p' "$FAKE_LOG" | sort -n | tail -1; }
 leftovers() { pgrep -f -- "-projectPath $P" | wc -l; }
@@ -116,10 +118,10 @@ chk "2つ目の keep_unity.sh は止まる(Unity は1つのまま)" '[ "$rc" = 1
 pkill -f "keep_unity_run" 2>/dev/null; cleanup; wait 2>/dev/null
 
 echo "6. 見本のシェーダー差し替え(v19: 太陽を外す差し替えを見落として v14〜v18 の床に白い筋。一覧に無い差し替えがあれば失敗)"
-chk "見本の差し替えが全部 docs/ref-patches.txt に書いてある" 'python3 -I "$REPO/tools/selftest/ref_patches.py" "$REPO" > "$W/patch.txt" 2>&1'
+hchk "見本の差し替えが全部 docs/ref-patches.txt に書いてある" 'python3 -I "$REPO/tools/selftest/ref_patches.py" "$REPO" > "$W/patch.txt" 2>&1'
 cat "$W/patch.txt"
 mkdir -p "$W/pt/docs/handoff" "$W/pt/tools/selftest"; cp "$REPO/docs/handoff/SpaceHotel_handoff.zip" "$W/pt/docs/handoff/"; grep -v "^m	" "$REPO/docs/ref-patches.txt" > "$W/pt/docs/ref-patches.txt"
-chk "わざと1行消すと失敗する(太陽を外す差し替えが無い一覧)" '! python3 -I "$REPO/tools/selftest/ref_patches.py" "$W/pt" > "$W/patch2.txt" 2>&1 && grep -q "一覧に無い: m" "$W/patch2.txt"'
+hchk "わざと1行消すと失敗する(太陽を外す差し替えが無い一覧)" '! python3 -I "$REPO/tools/selftest/ref_patches.py" "$W/pt" > "$W/patch2.txt" 2>&1 && grep -q "一覧に無い: m" "$W/patch2.txt"'
 
 echo "7. 試しは GameCI だけで回し、Muse は使わない(2026-12-13 ユーザー「もうミューズつかいたくない」。結果は main の push で docs/debug/ci/ に届く)"
 chk "tools/ci/diag.env に今の版があり、Muse 向けの新しい版が無い" 'python3 -I "$REPO/tools/selftest/ci_trial.py" "$REPO" > "$W/ct.txt" 2>&1'
@@ -285,12 +287,12 @@ printf '# 今\n**版: v99**\n変わったファイル:\n- `Assets/SpaceHotel/Sha
 chk "行があれば通る" 'python3 -I "$REPO/tools/selftest/official_first.py" "$W/of" > "$W/of3.txt" 2>&1'
 
 echo "7e. 進み具合は docs/progress.md から数える(2026-12-13: 見本は7階なのに「建物は済・半分」と記憶で答えた)"
-chk "見本の階の数と表の階の行の数、全体の割合が合う" 'python3 -I "$REPO/tools/selftest/progress_floors.py" "$REPO" > "$W/pf.txt" 2>&1'
+hchk "見本の階の数と表の階の行の数、全体の割合が合う" 'python3 -I "$REPO/tools/selftest/progress_floors.py" "$REPO" > "$W/pf.txt" 2>&1'
 cat "$W/pf.txt"
 mkdir -p "$W/pf/docs"; grep -v "^| 7F" "$REPO/docs/progress.md" > "$W/pf/docs/progress.md"
-chk "わざと 7F の行を消すと失敗する" '! python3 -I "$REPO/tools/selftest/progress_floors.py" "$W/pf" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > "$W/pf2.txt" 2>&1 && grep -q "階の数が合わない" "$W/pf2.txt"'
+hchk "わざと 7F の行を消すと失敗する" '! python3 -I "$REPO/tools/selftest/progress_floors.py" "$W/pf" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > "$W/pf2.txt" 2>&1 && grep -q "階の数が合わない" "$W/pf2.txt"'
 sed 's/全体: [0-9]*%/全体: 50%/' "$REPO/docs/progress.md" > "$W/pf/docs/progress.md"
-chk "わざと全体を 50% にすると失敗する" '! python3 -I "$REPO/tools/selftest/progress_floors.py" "$W/pf" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > "$W/pf3.txt" 2>&1 && grep -q "全体の割合が表と合わない" "$W/pf3.txt"'
+hchk "わざと全体を 50% にすると失敗する" '! python3 -I "$REPO/tools/selftest/progress_floors.py" "$W/pf" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > "$W/pf3.txt" 2>&1 && grep -q "全体の割合が表と合わない" "$W/pf3.txt"'
 
 echo "7f. 試しの値には出どころを書く(2026-12-13: v27 で床の金属感を当てずっぽう3通りで撮ろうとした)"
 chk "v27 からの版で、SPACEHOTEL_SET の値ごとに「値の出どころ:」(URL か index.html NNN行)がある" 'python3 -I "$REPO/tools/selftest/value_sources.py" "$REPO" > "$W/vs.txt" 2>&1'
@@ -340,7 +342,7 @@ chk "cluster の確かめ: 報告が ok でなければ失敗(7)にする" '[ "$
 chk "cluster の確かめの workflow は run.env か手で押した時だけ回り、cluster のトークンを読まない(上げない)" '[ "$(sed -n "/^ *push:/,/^ *workflow_dispatch:/p" "$REPO/.github/workflows/cluster-check.yml" | grep -c "paths: \[tools/cluster/run.env\]")" = 1 ] && grep -q "^PLATFORMS=" "$REPO/tools/cluster/run.env" && ! grep -q "CLUSTER_ACCESS_TOKEN" "$REPO/.github/workflows/cluster-check.yml" "$REPO/tools/ci/SpaceHotelCluster.cs" && ! grep -q "UploadVenueService\|PostRegisterNewVenue" "$REPO/tools/ci/SpaceHotelCluster.cs"'
 : > "$FAKE_LOG"; rc=$(eval ci i $SEC CLUSTER_ACCESS_TOKEN=Cl-Tok-98765 CI_NO_QUIT=1 CI_MANIFEST=tools/ci/cluster/manifest.json "CI_EXTRA_CS='tools/ci/SpaceHotelCluster.cs tools/ci/SpaceHotelClusterUpload.cs'" CI_METHOD=SpaceHotel.SpaceHotelClusterUpload.Register CI_RESULT=Unity_cluster CI_REPORT=cluster_report.txt)
 chk "cluster の登録: -quit なしで起こし、cluster のトークンは結果のどこにも残さない" '[ "$rc" = 0 ] && grep "ClusterUpload.Register" "$FAKE_LOG" | grep -qv -- " -quit " && ! grep -rqF "Cl-Tok-98765" "$CW/outi" && [ -f "$CW/outi/cluster_ids.txt" ]'
-chk "cluster に上げる所: 決めた CCK の関数だけ・本番の上げ・upload.env の push だけ・UPLOAD=1 には「上げて」の指示の行" 'python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$REPO"'
+hchk "cluster に上げる所: 決めた CCK の関数だけ・本番の上げ・upload.env の push だけ・UPLOAD=1 には「上げて」の指示の行" 'python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$REPO"'
 CG="$W/cg"; mkdir -p "$CG/tools/ci" "$CG/tools/cluster" "$CG/.github/workflows"; cp "$REPO/tools/ci/SpaceHotelClusterUpload.cs" "$CG/tools/ci/"; cp "$REPO/.github/workflows/cluster-upload.yml" "$CG/.github/workflows/"; cp "$REPO/tools/cluster/thumbnail.jpg" "$CG/tools/cluster/"; printf '# 指示: (まだ無い)\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"
 chk "わざと「上げて」の指示なしで UPLOAD=1 にすると失敗する" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
 printf '# 指示: 20261215090000070 「上げて」\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"; sed -i "s/\"GetGroupVenues\"/\"PatchVenue\"/" "$CG/tools/ci/SpaceHotelClusterUpload.cs"
@@ -361,7 +363,7 @@ chk "わざと上げ直し(REUSE_RUN)に REUSE_SHA・VENUE・GROUP を書かな�
 printf '# 指示: 20261215090000070 「上げて」\nVENUE=venue_xxxx_not_ours\nGROUP=group_x\nUPLOAD=1\n' > "$CG/tools/cluster/upload.env"
 chk "わざとこの手順で登録していないワールド(VENUE)に上げると失敗する(既存のワールドは触らない、2026-12-15 指示 00070)" '! python3 -I "$REPO/tools/selftest/cluster_upload_guard.py" "$CG" > /dev/null'
 
-chk "cluster のカメラの描く範囲が見本(script.js のカメラ)以上(2026-12-15 星・太陽が消えた、指示 00073)" 'python3 -I "$REPO/tools/selftest/cluster_camera_guard.py" "$REPO"'
+hchk "cluster のカメラの描く範囲が見本(script.js のカメラ)以上(2026-12-15 星・太陽が消えた、指示 00073)" 'python3 -I "$REPO/tools/selftest/cluster_camera_guard.py" "$REPO"'
 CC="$W/cc"; mkdir -p "$CC/tools/ci" "$CC/docs/handoff"; cp "$REPO/docs/handoff/SpaceHotel_handoff.zip" "$CC/docs/handoff/"; sed 's/FAR = 6000f/FAR = 1000f/' "$REPO/tools/ci/SpaceHotelCluster.cs" > "$CC/tools/ci/SpaceHotelCluster.cs"
 chk "わざと描く範囲を cluster の既定 1000 m にすると失敗する" '! python3 -I "$REPO/tools/selftest/cluster_camera_guard.py" "$CC" > /dev/null'
 
@@ -419,14 +421,14 @@ SM="$W/sm"; mkdir -p "$SM/tools/world" "$SM/docs/debug/ci/2026-12-15-abcdef1-clu
 printf 'CCK の検査: 通った\n座れる椅子: 3 席\n合計 20.0 MB・1 個\n空: スカイボックス SpaceHotel/G0Sky・まわりの光 Trilight・描く範囲 6000 m を超える形 0 個\n動きの確かめ(Play しない): 席 3(降りられる 2・降りる所なし 0・足元がだめ 1) / ボタン 0(行き先あり 0) / ワープ 0(着く所よし 0) / 動く物 Animator 0(動きあり 0) / 出現場所 1(立てる 1) / だめ 1\n  だめな所(先頭 12): Seat_1F_piano_000(床なし)\n全体: 1 秒 / 結果: ok\n' > "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9/cluster_report.txt"; echo ok > "$SM/docs/debug/ci/2026-12-15-abcdef1-cluster-windows-r9/status.txt"
 printf '| 01 | 1F | 入口 | 形 0.900 | 色 4.0 | 明るさ +1.0 | 物 ずれ(0,0)・違うマス 0/32 |\n' > "$SM/docs/debug/floors/2026-12-15-abcdef1-r9/floors_report.txt"; echo ok > "$SM/docs/debug/floors/2026-12-15-abcdef1-r9/status.txt"
 python3 -I "$REPO/tools/world/summary.py" "$SM" --sha abcdef1 --run 9 --results '{"check":"success","floors":"success"}' --out "$SM/o" > /dev/null 2>&1
-chk "要約: 60 行まで・BGM の行が無い組み立てを ng にして見る所に出す" '[ "$(wc -l < "$SM/o/summary.md")" -le 60 ] && head -1 "$SM/o/summary.md" | grep -q ": ng$" && grep -q "無い行 ^音: BGM" "$SM/o/summary.md" && grep -q "| 1F | 1 | 0.900 | 4.0 |" "$SM/o/summary.md"'
+hchk "要約: 60 行まで・BGM の行が無い組み立てを ng にして見る所に出す" '[ "$(wc -l < "$SM/o/summary.md")" -le 60 ] && head -1 "$SM/o/summary.md" | grep -q ": ng$" && grep -q "無い行 ^音: BGM" "$SM/o/summary.md" && grep -q "| 1F | 1 | 0.900 | 4.0 |" "$SM/o/summary.md"'
 chk "要約に空(スカイボックス)の行が出る" 'grep -q "^  空: スカイボックス SpaceHotel/G0Sky" "$SM/o/summary.md"'
 # 2026-12-20 指示 20261220132600127「clusterでの確認も自動化できないか？」: 上げる前の動きの確かめ(席・ボタン・ワープ・動く物)が報告と要約に出て、だめが増えたら採否で捨てる
 chk "上げる前の動きの確かめが SpaceHotelCluster にあり報告に書く" 'grep -q "rep.AppendLine(PlayCheck())" "$REPO/tools/ci/SpaceHotelCluster.cs" && grep -q "public static string PlayCheck()" "$REPO/tools/ci/SpaceHotelCluster.cs"'
 chk "要約に動きの確かめとだめな所の行が出る" 'grep -q "^  動きの確かめ(Play しない): 席 3" "$SM/o/summary.md" && grep -q "Seat_1F_piano_000(床なし)" "$SM/o/summary.md" && grep -q "\"play_ng\": 1" "$SM/o/summary.json"'
 
 # 2026-12-20 [予約表] 指示 20261218035500099・00101(相手の回は決めて渡す: runs.log の一番新しい ok は回るたびに変わり、予約表 r1 で取り込みの後の自己テストが落ちた)。直しの採否は数字で Actions が決める。回4(13・23 の形が下がった)を捨てると決められるか
-chk "予約表の採否: 回4 を捨てる(13 窓の外・23 ピアノの形、2F〜7F の平均)" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-15-e2a9ccf-r4/summary.json" "$REPO/docs/debug/pipeline/2026-12-15-69a0f78-r3/summary.json" > "$CW/jd.txt" && grep -q "^- 13 窓の外" "$CW/jd.txt" && grep -q "^- 23 " "$CW/jd.txt" && grep -q "2F〜7F の形の平均" "$CW/jd.txt"'
+hchk "予約表の採否: 回4 を捨てる(13 窓の外・23 ピアノの形、2F〜7F の平均)" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-15-e2a9ccf-r4/summary.json" "$REPO/docs/debug/pipeline/2026-12-15-69a0f78-r3/summary.json" > "$CW/jd.txt" && grep -q "^- 13 窓の外" "$CW/jd.txt" && grep -q "^- 23 " "$CW/jd.txt" && grep -q "2F〜7F の形の平均" "$CW/jd.txt"'
 QT="$CW/q.txt"; printf '# x\n待ち claude/a windows\n待ち bad;x windows\n' > "$QT"
 chk "予約表: 先頭の待ちを回し中にし、形の違う行は ng にする" 'python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^branch=claude/a" && python3 -I "$REPO/tools/world/queue.py" mark "$QT" claude/a 済 x && python3 -I "$REPO/tools/world/queue.py" pick "$QT" | grep -q "^found=0" && grep -q "^ng bad;x" "$QT" && grep -q "^済 claude/a" "$QT"'
 printf '#x\n待ち claude/b windows export,check,floors # m\n待ち claude/c windows rm # bad\n' > "$QT"
@@ -435,13 +437,13 @@ chk "予約表: 段(export など)を読み、知らない段の行は ng にす
 chk "OmniRoute の決まり(素の serve なし・入口1つ・TLS を切らない)、わざと素の serve を書くと失敗する" 'while [ ! -f "$W/omni_bg.rc" ]; do sleep .2; done; [ "$(cut -d" " -f1,2 "$W/omni_bg.rc")" = "0 1" ]'
 chk "中身の見張りがメールアドレスを止め、ふつうの要約は通す" '[ "$(cut -d" " -f3,4 "$W/omni_bg.rc")" = "1 0" ]'
 chk "わざと stash を作ると push の前の確かめ(stash_check.sh)が止まる" '[ "$(cut -d" " -f5 "$W/omni_bg.rc")" = 1 ]'
-chk "全部の席が近くの机を向いている(組み立てに入るデータで数える seat_face.py。2026-12-21 指示 00187)、わざと 1 席を逆にすると見つかる" 'while [ ! -f "$W/seat_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/seat_bg.rc")" = "0 1" ]'
+hchk "全部の席が近くの机を向いている(組み立てに入るデータで数える seat_face.py。2026-12-21 指示 00187)、わざと 1 席を逆にすると見つかる" 'while [ ! -f "$W/seat_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/seat_bg.rc")" = "0 1" ]'
 chk "予約表: 候補に main を取り込む pick.sh が本当に動く(queue.txt が違う候補・食い違う候補)" 'while [ ! -f "$W/pick_bg.rc" ]; do sleep .2; done; [ "$(cat "$W/pick_bg.rc")" = 0 ] && cp "$W/pick_bg.txt" "$CW/pick.txt" && grep -q "sh tools/world/pick.sh" "$REPO/.github/workflows/world-queue.yml"'
 chk "予約表: 実測を自動で書く" 'grep -q "minutes.py . --run" "$REPO/.github/workflows/world-queue.yml" && grep -q "予約表 Actions" "$REPO/.github/workflows/world-queue.yml"'
 # 2026-12-20 [予約表]: 回5 windows は場所を空ける rm と Docker を取るのを同時に始め、残り 5.6G で層を広げられず止まった。消し終えてから取る形を見張る
 chk "Docker を取る手順は、場所を空けてから取る(別々の nohup にしない)" '! grep -l "nohup sudo rm -rf" "$REPO"/.github/workflows/*.yml | xargs -r grep -l "docker pull" | grep -q .'
 chk "CLAUDE.md にコマンドの出力は RTK を通す決まり・根本原因の決まり" 'grep -q "RTK を通す" "$REPO/CLAUDE.md" && grep -q "根本原因" "$REPO/CLAUDE.md"'
-chk "座れる席の数が決めた数(274・1F sofa 22 など)で、seats.js のソファの間隔が見本のクッションと同じ(2026-12-15 輪切りを変えて 22 → 43 席、指示 00072)" 'python3 -I "$REPO/tools/selftest/seat_count.py" "$REPO"'
+hchk "座れる席の数が決めた数(274・1F sofa 22 など)で、seats.js のソファの間隔が見本のクッションと同じ(2026-12-15 輪切りを変えて 22 → 43 席、指示 00072)" 'python3 -I "$REPO/tools/selftest/seat_count.py" "$REPO"'
 SC="$W/sc"; mkdir -p "$SC/Assets/SpaceHotel/Data" "$SC/tools/export"; cp "$REPO/tools/export/make_site.py" "$SC/tools/export/"
 sed 's/i+=28)/i+=14)/' "$REPO/tools/export/seats.js" > "$SC/tools/export/seats.js"; cp "$REPO/Assets/SpaceHotel/Data/seats.json" "$SC/Assets/SpaceHotel/Data/"
 chk "わざと seats.js のソファを 14 枚ごとのままにすると失敗する" '! python3 -I "$REPO/tools/selftest/seat_count.py" "$SC" > /dev/null'
@@ -495,7 +497,7 @@ chk "わざと RTK の無い道で push.sh を動かすと止まる" '! env -u C
 # 2026-12-21 本人「それは効率悪いやり方やな？」: 予約表の軽い道(見本の画に効かない直しは撮り直しを省く・変わった階だけ比べる)
 chk "予約表の軽い道(route.py)が段と階を正しく選ぶ" 'python3 -I "$REPO/tools/selftest/route_test.py" "$REPO" > /dev/null'
 mkdir -p "$W/jn" && echo '{"ok": true, "views": {}, "cluster": {}}' > "$W/jn/s.json"
-chk "見た目に効かない直し(floors=none)は比べの数字なしで採り、ふつうは捨てる(指示 20261221144700178)" 'JUDGE_FLOORS=none python3 -I "$REPO/tools/world/judge.py" "$REPO" "$W/jn/s.json" > /dev/null && ! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$W/jn/s.json" > /dev/null'
+hchk "見た目に効かない直し(floors=none)は比べの数字なしで採り、ふつうは捨てる(指示 20261221144700178)" 'JUDGE_FLOORS=none python3 -I "$REPO/tools/world/judge.py" "$REPO" "$W/jn/s.json" > /dev/null && ! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$W/jn/s.json" > /dev/null'
 chk "最適化の記録: 目標・前・後が数で書いてあり、worklog の最適化の指示に行がある(指示 20261221151900179)" 'python3 -I "$REPO/tools/selftest/opt_check.py" "$REPO" > /dev/null'
 mkdir -p "$W/op/docs" && printf "| 指示 | 何を | 目標 | 前 | 後 | 確かめ |\n| 20261222000000999 | 速くする | 速く | 遅い | した | - |\n" > "$W/op/docs/optimizations.md" && : > "$W/op/docs/worklog.md"
 chk "わざと数の無い最適化の行を書くと見つかる" '! python3 -I "$REPO/tools/selftest/opt_check.py" "$W/op" > /dev/null'
@@ -569,7 +571,7 @@ chk "見本の雛形: rooms・place・views の表が読め、place の部品が
 chk "shoot-ref は /tmp に撮り、撮れた時だけ docs/ref を入れ替える" '! grep -q "rm -f docs/ref/\*.jpg && node" "$REPO/.github/workflows/shoot-ref.yml" && grep -q "T/shot" "$REPO/tools/export/shoot_refs.sh" && grep -q "if: success()" "$REPO/.github/workflows/shoot-ref.yml"'
 JV="$W/jv"; mkdir -p "$JV/a" "$JV/b"; printf '{"ok": true, "views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}}' > "$JV/a/summary.json"
 printf '{"ok": true, "views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}, "02": {"floor": "2F", "name": "y", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}}' > "$JV/b/summary.json"
-chk "採否: 描く回数が増えた回(r13 升目)も、三角形が増えた回(r12 色まとめ)も捨てる・同じ回どうしは採る" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-0d144e2-r13/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > "$JV/w.txt" && grep -q "描く回数 最大 656→1676 に増えた" "$JV/w.txt" && ! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-93f1300-r8/summary.json" > "$JV/w2.txt" && grep -q "三角形 最大 2.23M→2.39M に増えた" "$JV/w2.txt" && python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > /dev/null'
+hchk "採否: 描く回数が増えた回(r13 升目)も、三角形が増えた回(r12 色まとめ)も捨てる・同じ回どうしは採る" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-0d144e2-r13/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > "$JV/w.txt" && grep -q "描く回数 最大 656→1676 に増えた" "$JV/w.txt" && ! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-93f1300-r8/summary.json" > "$JV/w2.txt" && grep -q "三角形 最大 2.23M→2.39M に増えた" "$JV/w2.txt" && python3 -I "$REPO/tools/world/judge.py" "$REPO" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" "$REPO/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > /dev/null'
 RB="$W/rb"; for r in 2026-12-20-2d1968b-r12 2026-12-20-0d144e2-r13; do mkdir -p "$RB/docs/debug/pipeline/$r"; cp "$REPO/docs/debug/pipeline/$r/summary.json" "$RB/docs/debug/pipeline/$r/"; done
 printf 'x 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-2d1968b-r12\nx 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-20-0d144e2-r13\nx 戻した r13 → docs/debug/pipeline/2026-12-20-0d144e2-r13\n' > "$RB/docs/debug/pipeline/runs.log"
 chk "採否: main から戻した回(r13)は比べる相手に選ばない" 'python3 -I "$REPO/tools/world/judge.py" "$RB" "$RB/docs/debug/pipeline/2026-12-20-2d1968b-r12/summary.json" > "$RB/o.txt"; grep -q "比べた相手: なし" "$RB/o.txt" || ! grep -q "0d144e2-r13" "$RB/o.txt"'
@@ -586,7 +588,7 @@ chk "採否: 動きの確かめのだめが相手より増えた回は捨てる�
 chk "採否: 比べた場所が相手より少ない回は捨てる" '! python3 -I "$REPO/tools/world/judge.py" "$REPO" "$JV/a/summary.json" "$JV/b/summary.json" > "$JV/o.txt" && grep -q "相手の 2 か所より少ない" "$JV/o.txt"'
 
 # 2026-12-20 指示 20261220134100129「ブラウザでテストしたい」: 宇宙ホテルのブラウザ版に座る・ワープの仕掛けが入り、文法が通り、自動の試しが template-shot で回る
-chk "ブラウザ版の宇宙ホテル: 歩きの中身を出し、座る・ワープの仕掛けと席の表が入る" 'python3 "$REPO/tools/export/make_site.py" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > /dev/null && (cd "$REPO" && python3 tools/export/make_pages_hotel.py "$W/hotel" > /dev/null) && grep -q "window.__W=" "$W/hotel/script.js" && grep -q "if(window.__SIT)" "$W/hotel/script.js" && grep -q "sit.js" "$W/hotel/index.html" && node --check "$W/hotel/sit.js" && [ -s "$W/hotel/seats.json" ] && grep -q "test_hotel_sit.js" "$REPO/.github/workflows/template-shot.yml"'
+hchk "ブラウザ版の宇宙ホテル: 歩きの中身を出し、座る・ワープの仕掛けと席の表が入る" 'python3 "$REPO/tools/export/make_site.py" "$REPO/docs/handoff/SpaceHotel_handoff.zip" > /dev/null && (cd "$REPO" && python3 tools/export/make_pages_hotel.py "$W/hotel" > /dev/null) && grep -q "window.__W=" "$W/hotel/script.js" && grep -q "if(window.__SIT)" "$W/hotel/script.js" && grep -q "sit.js" "$W/hotel/index.html" && node --check "$W/hotel/sit.js" && [ -s "$W/hotel/seats.json" ] && grep -q "test_hotel_sit.js" "$REPO/.github/workflows/template-shot.yml"'
 
 # 2026-12-20 指示 20261220142800131「通ったら上げて」: 予約表の行の段 upload で、main に入った後に上げる段を呼ぶ。upload.env が変わった時だけ・ブラウザ版も載せ直す
 QU="$W/qu.txt"; printf '待ち claude/a windows check,floors,upload # x\n' > "$QU"
@@ -608,13 +610,13 @@ printf 'public static class BadWhy { static bool S(out string w){w="";return tru
 sh "$RS/tools/compile-check/check.sh" > "$RS/o.txt" 2>&1; echo "  わざと入れた未代入: $(grep -E "Roslyn|CS0165" "$RS/o.txt" | head -2 | tr '\n' ' ')"
 chk "わざと未代入の変数を使うと、Roslyn の段で止まる(dotnet の無い所は飛ばす)" 'if ! command -v mcs >/dev/null 2>&1; then grep -q "mcs が無い(apt install mono-mcs)。C# を変えたので通さない" "$RS/o.txt"; elif command -v dotnet >/dev/null 2>&1; then grep -q "CS0165" "$RS/o.txt" && grep -q "Roslyn(Unity と同じ)で止まった" "$RS/o.txt"; else grep -q "dotnet が無いので飛ばした" "$RS/o.txt"; fi'
 # 2026-12-20 指示 20261220141300130「2にしよう」: 座れる席はブラウザ版と Unity が同じ1つの表(seats_on.json)を読み、案2 は 104 席
-chk "座れる席の表を Builder と sit.js が両方読み、全部の席(308、指示 00139「座れない椅子はおかしい」・00154 で 2F のソファ 16 席)" 'grep -q "seats_on.json" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "Assets/SpaceHotel/Data/seats_on.json" "$REPO/tools/export/make_pages_hotel.py" && [ ! -e "$REPO/templates/hotel/seats_on.json" ] && [ "$(python3 -c "import json;s=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats.json\"))[\"seats\"];o=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats_on.json\"));print(len(s) if o[\"all\"] else sum(f\"{q[chr(102)]}F {q[chr(107)]}\" in o[\"on\"] for q in s))")" = 281 ]'
+hchk "座れる席の表を Builder と sit.js が両方読み、全部の席(308、指示 00139「座れない椅子はおかしい」・00154 で 2F のソファ 16 席)" 'grep -q "seats_on.json" "$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs" && grep -q "Assets/SpaceHotel/Data/seats_on.json" "$REPO/tools/export/make_pages_hotel.py" && [ ! -e "$REPO/templates/hotel/seats_on.json" ] && [ "$(python3 -c "import json;s=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats.json\"))[\"seats\"];o=json.load(open(\"$REPO/Assets/SpaceHotel/Data/seats_on.json\"));print(len(s) if o[\"all\"] else sum(f\"{q[chr(102)]}F {q[chr(107)]}\" in o[\"on\"] for q in s))")" = 281 ]'
 
 # 2026-12-20 指示 20261220150500133: ブラウザ版の試しは人と同じくマウスで画面の点を押す(座る・ワープの関数を直接呼ばない)
 chk "ブラウザ版の試しはマウスで押す(関数を直接呼んで数えない)" 'grep -q "pg.mouse.click" "$REPO/tools/export/test_hotel_sit.js" && ! grep -q "A.sit(i);if(window.__SIT)sat++" "$REPO/tools/export/test_hotel_sit.js"'
 # 2026-12-20 指示 20261220150600134: BGM はスクリプトで作る曲(tools/audio/lobby_bgm.py)。前の曲の大きさ(535KB)以下・つなぎ目の段差が普通の隣の音の差より小さい
 # 2026-12-21 指示 20261221141200176 本人「曲はおすすめ(ジムノペディ1番)」: BGM はパブリックドメインのピアノの録音(render-bgm・tools/audio/piano_bgm.py)。権利・長さ・つなぎ目を見る
-chk "BGM: ピアノの録音ならパブリックドメイン・つなぎ目で切れない・3 MB 以下(合成音の間は前の決まり)" 'python3 -I "$REPO/tools/selftest/bgm_check.py" "$REPO" > /dev/null'
+hchk "BGM: ピアノの録音ならパブリックドメイン・つなぎ目で切れない・3 MB 以下(合成音の間は前の決まり)" 'python3 -I "$REPO/tools/selftest/bgm_check.py" "$REPO" > /dev/null'
 mkdir -p "$W/bg/Assets/SpaceHotel/Audio" "$W/bg/docs/debug/bgm" && printf x > "$W/bg/Assets/SpaceHotel/Audio/bgm_loop.ogg" && printf '{"source":"x","license":"Public domain","seconds":180,"seam_jump":0.3,"edge_rms":0.2,"bytes":1}' > "$W/bg/docs/debug/bgm/bgm_loop.ogg.json"
 chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/bg" > /dev/null'
 # 2026-12-22 指示 20261222202700211: 作曲AI の曲は ai_model とモデルの MIT がそろう時だけ通す(使えない権利の曲を入れない)
