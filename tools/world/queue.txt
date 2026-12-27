@@ -108,3 +108,4 @@ ng claude/table-00229-bar android ref,export,check,floors # 00229・202612271156
 済 claude/table-00229-bar android ref,export,check,floors # 00229・20261227115600257 食卓のケーキ(2回目): 食卓の分は細かさを落とした軽い版(r110 は三角形 +5.1% で捨て) / main に入れた: docs/debug/pipeline/2026-12-27-38786d1-r114・実測 21 分・Actions 35 分
 ng claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(2回目、main と食い違ったので取り込み直した) / 捨てる: docs/debug/pipeline/2026-12-27-3df7ebe-r115/judge.txt・実測 20 分・Actions 36 分
 ng claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(3回目): r115 は見本を撮り直した 13・14 を古い見本の数と比べて捨てた。judge.py が撮り直しを今の HEAD で見るようにした後で回し直す / 捨てる: docs/debug/pipeline/2026-12-27-3f3abb0-r116/judge.txt・実測 25 分・Actions 41 分
+待ち claude/view-00224a android ref,export,check,floors # 00224・20261227114500254 7F の窓の外 案 A(4回目): r116 は judge.py の直し(撮り直しを今の HEAD で見る)より前の main で回り、同じ理由で捨てられた

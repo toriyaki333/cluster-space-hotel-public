@@ -791,3 +791,4 @@
 - 2026-12-27 14:51 [色] ライラックの AI 12 回目: 食卓に置いて撮れた(3,933 三角形・14 卓 +5.5 万、確かめ: docs/debug/models/lilac_ai/shots/report.txt)。ただ飲み物と同じ所に置いて重なった→飲み物 1 と 2 の間(半径 .45)に置いて撮り直す
 - 2026-12-27 15:02 [予約表 Actions] claude/view-00224a: ng(捨てる)・実測 25 分・Actions 41 分・Claude 0 回・docs/debug/pipeline/2026-12-27-3f3abb0-r116。確かめ: docs/debug/pipeline/2026-12-27-3f3abb0-r116/judge.txt
 - 2026-12-27 14:58 [色] try-model が毎回止まっていた: 1f_table_bar.json の置き換えの組が、ケーキの直しが main の見本に入った後は見つからない(0 回)。決まった試しなので done へ移した。確かめ: docs/debug/models/1f_table_bar/log.txt の止まった行
+- 2026-12-27 15:11 [色] 7F の案 A の r116 は、採否の直しより前に始まった回で同じ理由で捨てられた。入れ直した(4回目)
