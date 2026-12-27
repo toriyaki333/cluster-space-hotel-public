@@ -729,3 +729,4 @@
 - 2026-12-27 10:55 [色] 00229 机の上: 見本の食卓 14 卓の光る玉とグラス 3 つを、Poly Haven(CC0)のケーキ 2 種・真ちゅうのゴブレット・小さい真ちゅうの花瓶＋ピンクの小花を紫に塗った草に置き換えて撮る試し(tools/models/table_set.js・1f_table.json、try-model.yml が tableSet を回す)。ライラックの配布物は Poly Haven に無かった。未確かめ
 - 2026-12-27 10:59 [予約表 Actions] claude/floor-00226: ng(捨てる)・実測 10 分・Actions 21 分・Claude 0 回・docs/debug/pipeline/2026-12-27-e989c8d-r97。確かめ: docs/debug/pipeline/2026-12-27-e989c8d-r97/judge.txt
 - 2026-12-27 11:00 [2F〜7F] 予約表に積んだ: 小魚(作り直し)・ソファの両端のふた・6F の飾りの名前。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 10:59 [色] 00224 7F の景色: 見本の script.js を書き換えた案を元と同じ場所から撮る道具(tools/models/ref_variant.js、try-model.yml が refVariants を回す)と、ホテル棟の案 3 つ(A 14m 下げ・B 1.5 倍遠く 8m 下げ・C 1.3 倍遠く 14m 下げ、7f_view.json)。未確かめ
