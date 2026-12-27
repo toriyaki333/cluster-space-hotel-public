@@ -43,6 +43,14 @@ jobs:
       - name: 先頭の「待ち」を「回し中」にする
         id: p
         run: sh tools/world/pick.sh   # 中身と、なぜ外に出したかは pick.sh の頭(selftest が本当に動かす)
+      # 2026-12-27 [道具] 指示 20261227115000256: pick で先頭の件を ng にした回(main と食い違い・ブランチが無い等)は後の段が全部飛び、
+      #   最後の「待ちが残っていれば次を回す」も飛んで、後ろの「待ち」が月・木の 12:00 まで止まった(r108 の後、go.sh の通しが動かなかった)
+      - name: 拾った件を ng にした回でも、待ちが残っていれば次を回す
+        if: steps.p.outputs.found != '1'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git pull -q origin main || true
+          if [ "$(python3 -I tools/world/queue.py left tools/world/queue.txt)" -gt 0 ]; then gh api -X POST "repos/${{ github.repository }}/actions/workflows/world-queue.yml/dispatches" -f ref=main && echo "先頭を ng にしたので次を回した" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: 軽い道(見本の画に効かない直しは撮り直しを省く・変わった階だけ比べる、tools/world/route.py)
         id: r
         if: steps.p.outputs.found == '1'
