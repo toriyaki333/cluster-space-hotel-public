@@ -2,6 +2,13 @@
 # 直すのは「scene などを window.__S・__A に出す」1行と、index.html の中の script を script.js から読むことだけ(見た目は変えない)
 import sys, zipfile, os
 z = zipfile.ZipFile(sys.argv[1]); os.makedirs('/tmp/sh/site', exist_ok=True)
+# 2026-12-27 指示 20261227161100260(0 から完成まで): 雛形から作った見本(new_world.sh、<名前>_handoff/preview/ に world.js)は直さずにそのまま置く
+TOP = z.namelist()[0].split('/')[0]
+if f"{TOP}/preview/script.js" not in z.namelist():
+    for n in z.namelist():
+        if n.startswith(f"{TOP}/preview/") and not n.endswith('/'):
+            p = os.path.join('/tmp/sh/site', n[len(f"{TOP}/preview/"):]); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(z.read(n))
+    print('ok(雛形の見本をそのまま)'); sys.exit(0)
 s = z.read('SpaceHotel_handoff/preview/script.js').decode()
 a = "$('lt').textContent='星を灯しています…';\nrequestAnimationFrame(frame);"
 assert a in s

@@ -34,5 +34,5 @@ const walk = () => { const now = performance.now(), dt = Math.min(.1, (now - las
   camera.position.x += (-Math.sin(yaw) * f + Math.cos(yaw) * r) * 3 * dt; camera.position.z += (-Math.cos(yaw) * f - Math.sin(yaw) * r) * 3 * dt;
   camera.rotation.set(pitch, yaw, 0, 'YXZ'); };
 const draw = () => { walk(); const t = window.__T ?? performance.now() / 1000; for (const o of anim) o.userData.tick(o, t); renderer.render(scene, camera); };
-window.__S = { renderer, scene, camera, composer: { render: draw } };
+window.__S = { renderer, scene, camera, THREE, composer: { render: draw } };   // THREE は書き出し(tools/export/export.js)が使う
 renderer.setAnimationLoop(draw);

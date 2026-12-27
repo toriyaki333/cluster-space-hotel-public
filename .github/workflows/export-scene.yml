@@ -21,7 +21,8 @@ on:
       ref: { type: string, required: false, default: '' }
 permissions:
   contents: write
-concurrency: { group: export-scene, cancel-in-progress: true }
+# 2026-12-27 [色] r120: main への push で動いた export-scene が、予約表の候補の回(export-scene を呼んだ段)を同じ組の名前で止め、7F の窓の外の案 A が ng になった。組の名前に ref を入れて、候補の回と main の回を分ける
+concurrency: { group: "export-scene-${{ inputs.ref || 'main' }}", cancel-in-progress: true }
 jobs:
   export:
     runs-on: ubuntu-latest
@@ -38,7 +39,7 @@ jobs:
           set -o pipefail
           mkdir -p docs/debug/export
           PREV=$(sed -n '1s/.*コミット \([0-9a-f]\{40\}\).*/\1/p' docs/debug/export/export_log.txt 2>/dev/null)   # 前の書き出しの元のコミット(keep_data.sh が使う)
-          { python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+          { python3 tools/export/make_site.py "$(sed -n "s/^PREVIEW_ZIP=//p" tools/world/world.env)"
             mkdir -p /tmp/sh/out/tex && node tools/export/export.js
             python3 tools/export/gen_shaders.py /tmp/sh/out/progs.json Assets/SpaceHotel/Shaders
             python3 tools/export/to_unity.py /tmp/sh/out/scene.json Assets/SpaceHotel/Data/scene.json.gz

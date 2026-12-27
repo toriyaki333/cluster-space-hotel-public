@@ -17,7 +17,8 @@ on:
       ref: { type: string, required: false, default: '' }
 permissions:
   contents: write
-concurrency: { group: render-bgm, cancel-in-progress: true }
+# 2026-12-27 [色] r120: main への push で動いた render-bgm が、予約表の候補の回(render-bgm を呼んだ段)を同じ組の名前で止め、7F の窓の外の案 A が ng になった。組の名前に ref を入れて、候補の回と main の回を分ける
+concurrency: { group: "render-bgm-${{ inputs.ref || 'main' }}", cancel-in-progress: true }
 jobs:
   render:
     runs-on: ubuntu-latest

@@ -5,22 +5,22 @@
 #   上げるのは本人の「上げて」の後だけ: 候補で tools/cluster/upload.env を UPLOAD=1 と指示の行にし、段に upload を足して回す(docs/new-world.md の 4)
 #   結果を待って読む: sh tools/world/wait.sh
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-M=$1; ST=${2:-ref,export,check,floors}; PF=${3:-windows,mac,ios,android}
+M=$1; ST=${2:-ref,export,check,floors}; PF=${3:-windows,mac,ios,android}; BASE=${GO_BASE:-main}   # GO_BASE=world/<名前> で新しいワールドの予約表に積む
 [ -n "$M" ] || { echo "go しない: メモ(指示の番号と何を見るか)が無い"; exit 1; }
 B=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
 case "$B" in claude/*) ;; *) echo "go しない: 候補は claude/ のブランチから(今は $B)"; exit 1;; esac
 echo "$ST" | grep -qE '^(ref|export|bgm|check|floors|upload)(,(ref|export|bgm|check|floors|upload))*$' || { echo "go しない: 段の書き方が違う($ST)"; exit 1; }
 echo "$PF" | grep -qE '^(windows|mac|ios|android)(,(windows|mac|ios|android))*$' || { echo "go しない: 向けの書き方が違う($PF)"; exit 1; }
 # 候補に main に無い commit が無いと、予約表の pick が「候補の先が main に入り済み」で捨てる(12-27 の1回目の通しで捨てられた)。積む前に止める
-git -C "$REPO" fetch -q origin main && if git -C "$REPO" merge-base --is-ancestor HEAD FETCH_HEAD; then echo "go しない: 候補に main に無い直しが無い(commit してから)"; exit 1; fi
+git -C "$REPO" fetch -q origin "$BASE" && if git -C "$REPO" merge-base --is-ancestor HEAD FETCH_HEAD; then echo "go しない: 候補に $BASE に無い直しが無い(commit してから)"; exit 1; fi
 # 1) 候補を push(自己テストとコンパイルの確かめは push.sh の中)
 sh "$REPO/tools/selftest/push.sh" origin "HEAD:$B" || exit 1
-# 2) main の写しに予約表の行を足して push(作業中の木は触らない)
-W=$(mktemp -d); git -C "$REPO" fetch -q origin main && git -C "$REPO" worktree add -q --detach "$W" FETCH_HEAD || exit 1
+# 2) 積む先($BASE)の写しに予約表の行を足して push(作業中の木は触らない)
+W=$(mktemp -d); git -C "$REPO" fetch -q origin "$BASE" && git -C "$REPO" worktree add -q --detach "$W" FETCH_HEAD || exit 1
 trap 'git -C "$REPO" worktree remove --force "$W" 2>/dev/null' EXIT
 echo "待ち $B $PF $ST # $M" >> "$W/tools/world/queue.txt"
 # tools/ を変える commit には worklog の行が要る(selftest 7h)。1回目(12-27)はこれが無く、main の自己テストが落ちる形だった
 echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [go.sh] 予約表に $B を積んだ($ST・$PF): $M。確かめ: 未確かめ(予約表の結果待ち)" >> "$W/docs/worklog.md"
 git -C "$W" commit -q -m "予約表: $B を積む($ST・$PF)" tools/world/queue.txt docs/worklog.md || exit 1
-sh "$W/tools/selftest/push.sh" origin HEAD:main || exit 1
+sh "$W/tools/selftest/push.sh" origin "HEAD:$BASE" || exit 1
 echo "積んだ: $B($ST・$PF)。待って読むのは sh tools/world/wait.sh"

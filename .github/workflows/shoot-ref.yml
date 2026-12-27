@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - docs/handoff/SpaceHotel_handoff.zip
+      - docs/handoff/*.zip
       - tools/export/shoot_ref.js
       - tools/export/make_site.py
       - .github/workflows/shoot-ref.yml
@@ -18,7 +18,8 @@ on:
       ref: { type: string, required: false, default: '' }
 permissions:
   contents: write
-concurrency: { group: shoot-ref, cancel-in-progress: true }
+# 2026-12-27 [色] r120: main への push で動いた shoot-ref が、予約表の候補の回(shoot-ref を呼んだ段)を同じ組の名前で止め、7F の窓の外の案 A が ng になった。組の名前に ref を入れて、候補の回と main の回を分ける
+concurrency: { group: "shoot-ref-${{ inputs.ref || 'main' }}", cancel-in-progress: true }
 jobs:
   shoot:
     runs-on: ubuntu-latest
@@ -31,14 +32,14 @@ jobs:
       - name: playwright
         run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: site
-        run: python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
+        run: python3 tools/export/make_site.py "$(sed -n "s/^PREVIEW_ZIP=//p" tools/world/world.env)"
       - name: shoot
         run: |
           set -o pipefail
           # 2026-12-20 指示 20261220120500118: 撮るのは /tmp に。前は docs/ref の jpg を先に消してから撮り、撮れずに(ページが開かない)消したまま push して、
           #   見本の画 25 枚が main から消え、比べが4か所だけになった(ac1c4ec)。うまく撮れた時だけ docs/ref を入れ替える(CLAUDE.md「フォルダを消さない、/tmp に出す」)
           # 2026-12-23 [2F〜7F]: 5F・6F の 26〜29(docs/ref/extra)も一緒に撮る(r95 で古い見本の画と比べて「捨てる」になった)。手順は tools/export/shoot_refs.sh(selftest が偽の node で動かす)
-          sh tools/export/shoot_refs.sh docs/handoff/SpaceHotel_handoff.zip 2>&1 | tee /tmp/shoot.log
+          sh tools/export/shoot_refs.sh "$(sed -n "s/^PREVIEW_ZIP=//p" tools/world/world.env)" 2>&1 | tee /tmp/shoot.log
       - name: push
         if: success()
         run: |

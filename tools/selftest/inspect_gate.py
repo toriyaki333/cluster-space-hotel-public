@@ -9,6 +9,11 @@ FIX = re.compile(r"^(Assets/SpaceHotel/Data/|Assets/SpaceHotel/Editor/SpaceHotel
 REF = re.compile(r"総点検:\s*(docs/debug/inspect/(\d{4}-\d{2}-\d{2})-([0-9a-f]{7,40})-r\d+/inspect(?:\.md|_all\.tsv))#L(\d+)")
 R = sys.argv[1] if len(sys.argv) > 1 else "."; BASE = sys.argv[2] if len(sys.argv) > 2 else "origin/main"
 def g(*a): return subprocess.run(["git", "-C", R] + list(a), capture_output=True, text=True).stdout.strip()
+# 2026-12-27 指示 20261227161100260(0 から完成まで): 新しいワールド(world.env の WORLD_ID が space-hotel でない枝)は作る段階で、総点検の一覧がまだ無い。
+#   その枝の始まり(new_world.sh)と作る直しは止めない。宇宙ホテル(main)の仕上げの直しだけを見る
+try: WID = next((l.split("=", 1)[1].strip() for l in open(os.path.join(R, "tools/world/world.env"), encoding="utf-8") if l.startswith("WORLD_ID=")), "space-hotel")
+except OSError: WID = "space-hotel"
+if WID != "space-hotel": print(f"総点検の結びつき: 新しいワールド({WID})なので見ない"); sys.exit(0)
 mb = g("merge-base", "HEAD", BASE)
 if not mb: sys.exit(0)   # 比べる先が無い(手元だけの試し)
 bad = []
