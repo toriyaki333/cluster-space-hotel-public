@@ -1,5 +1,6 @@
 # 花瓶のライラックを無料の AI で作り、1F の食卓に置いて撮る(2026-12-27 指示 20261227115600258 本人「ライラックも改善しろ」・00229)。Unity も cluster も使わない。
-# ① tools/ai3d/make_lilac.py: FLUX.1-schnell(画)→ TRELLIS(形)の公開 Space を gradio_client で呼ぶ(ログインなし・お金なし)
+# ① 写真: tools/ai3d/pick_photo.py(Wikimedia Commons の CC0・Public domain)→ 背景を消す(rembg)→ 形: TripoSR(MIT、CPU、ログインなし・お金なし)。
+#   1 回目は FLUX→TRELLIS の公開 Space を使ったが、GitHub の機械では ZeroGPU の枠が 0 で止まった(make_lilac.py は枠のある機械用に残す)
 # ② tools/models/table_set.js: 見本の食卓に置いて、元と並べて撮る。③ 画の中のライラック色(色相 250〜300 度)の割合を、AI に渡した画と撮った画で比べる
 # 結果は /tmp に作り、できた時だけ docs/debug/models/lilac_ai/ と docs/models/lilac_ai/ に置いて push する(ほかのフォルダは消さない)。使うのは GITHUB_TOKEN だけ
 name: lilac-ai
@@ -21,10 +22,20 @@ jobs:
         with: { node-version: 20 }
       - name: 道具
         run: |
-          pip install -q gradio_client pillow numpy && python3 -c "import gradio_client,PIL,numpy;print('ok')"
+          pip install -q pillow numpy && python3 -c "import PIL,numpy;print('ok')"
           npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - name: AI で形を作る
-        run: python3 tools/ai3d/make_lilac.py /tmp/ai3d
+      - name: 写真を選ぶ(Wikimedia Commons の CC0・Public domain)
+        run: python3 tools/ai3d/pick_photo.py /tmp/ai3d
+      - name: AI で形を作る(TripoSR、MIT、CPU。公開 Space の TRELLIS は GitHub の機械だと ZeroGPU の枠が 0 で使えなかった)
+        run: |
+          set -e
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -q "rembg[cpu]" onnxruntime
+          python3 tools/ai3d/prep_photo.py /tmp/ai3d
+          git clone -q --depth 1 https://github.com/VAST-AI-Research/TripoSR /tmp/tsr_src
+          cd /tmp/tsr_src && grep -v -E "^torch|^gradio|^rembg" requirements.txt > /tmp/req.txt && pip install -q -r /tmp/req.txt
+          python3 run.py /tmp/ai3d/lilac_input.png --output-dir /tmp/tsr --device cpu --no-remove-bg --model-save-format glb --mc-resolution 256 2>&1 | tail -5 | tee -a /tmp/ai3d/ai_log.txt
+          cp /tmp/tsr/0/mesh.glb /tmp/ai3d/lilac_ai.glb && ls -la /tmp/ai3d/lilac_ai.glb | tee -a /tmp/ai3d/ai_log.txt
       - name: 食卓に置いて撮る
         run: |
           python3 tools/export/make_site.py docs/handoff/SpaceHotel_handoff.zip
