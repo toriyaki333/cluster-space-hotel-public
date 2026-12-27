@@ -1,0 +1,6 @@
+日時	回	ブランチ	段の組	段	分	やり直し	候補
+2026-12-27T12:58:50+00:00	52110375833	claude/mini-lounge-1	,ref,export,check,	check	3.1	1	b8b2502f4c825d6f6a0393c23d233b8c25f95024
+2026-12-27T12:58:50+00:00	52110375833	claude/mini-lounge-1	,ref,export,check,	export	0.8	1	b8b2502f4c825d6f6a0393c23d233b8c25f95024
+2026-12-27T12:58:50+00:00	52110375833	claude/mini-lounge-1	,ref,export,check,	judge	1.0	1	b8b2502f4c825d6f6a0393c23d233b8c25f95024
+2026-12-27T12:58:50+00:00	52110375833	claude/mini-lounge-1	,ref,export,check,	pick	0.3	1	b8b2502f4c825d6f6a0393c23d233b8c25f95024
+2026-12-27T12:58:50+00:00	52110375833	claude/mini-lounge-1	,ref,export,check,	ref	1.1	1	b8b2502f4c825d6f6a0393c23d233b8c25f95024
