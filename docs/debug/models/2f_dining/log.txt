@@ -1,4 +1,0 @@
-止まった: Error: 食卓の椅子: seats.json の 116 席に対し見つけた 0
-    at /home/runner/work/cluster-space-hotel-public/cluster-space-hotel-public/tools/models/add_model.js:101:130
-    at Array.forEach (<anonymous>)
-    at /home/runner/work/cluster-space-hotel-public/cluster-space-hotel-public/tools/models/add_model.js:100:6

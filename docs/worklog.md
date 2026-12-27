@@ -801,3 +801,4 @@
 - 2026-12-27 16:22 [道具] 指示 20261227161100260 の 2: 流れを新しいワールドの枝でも回す形にした。予約表(world-queue)は main と world/** で動き、取り込む先はその回の枝(BASE)。pick.sh・route.py・go.sh(GO_BASE)も同じ。書き出しは雛形の見本(world.js)をそのまま使い、動きの入れ物が無ければ動きの記録を作らない。見本の zip は world.env の PREVIEW_ZIP から読む(書き出し・撮り直し・比べの3つ)。確かめ: 未確かめ(試しのワールドで回す)
 - 2026-12-27 16:24 [道具] 新しいワールドの見本の zip を templates/preview から作り直す tools/world/pack_preview.sh(new_world.sh も使う)・作り直し忘れを自己テストで止める(新しいワールドの枝だけ)。確かめ: 未確かめ(試しのワールドで)
 - 2026-12-27 16:27 [道具] 総点検の結びつきの関門(inspect_gate.py)は宇宙ホテル(WORLD_ID=space-hotel)の仕上げの直しだけを見る形にした(new_world.sh の始まりの commit が止まった)。確かめ: 試し 2 個 OK
+- 2026-12-27 16:29 [new_world.sh] 新しいワールド「試しの部屋」を始めた(枝 world/test-room、見本は templates/preview の雛形。ここから上はこの枝の元の宇宙ホテルの記録)。確かめ: この枝の自己テスト
