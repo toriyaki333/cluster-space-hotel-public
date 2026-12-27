@@ -46,6 +46,11 @@ jobs:
             mkdir -p Assets/SpaceHotel/Data/Tex && rm -f Assets/SpaceHotel/Data/Tex/*.png && cp /tmp/sh/out/geo.bin Assets/SpaceHotel/Data/ && { ! ls /tmp/sh/out/tex/*.png > /dev/null 2>&1 || cp /tmp/sh/out/tex/*.png Assets/SpaceHotel/Data/Tex/; }   # 雛形の見本は絵(テクスチャ)が無いことがある
             # 2026-12-22 指示 20261222081800195: 書き出しの元が変わっていなければ Data は前のまま(シェーダーだけ置く。動きの記録は回ごとにずれる)
             sh tools/export/keep_data.sh "$PREV"
+            # 2026-12-27 指示 20261227161100260: 新しいワールドの印(Builder の HOTEL)と出る場所(見本の最初の視点)を Data に置く
+            WID=$(sed -n "s/^WORLD_ID=//p" tools/world/world.env)
+            if [ "$WID" != space-hotel ]; then echo "$WID" > Assets/SpaceHotel/Data/world_id.txt
+              [ ! -f /tmp/sh/site/views.json ] || python3 -I -c 'import json,sys;v=json.load(open("/tmp/sh/site/views.json"))[0];json.dump({"pos":v["pos"],"look":v["look"]},open(sys.argv[1],"w"))' Assets/SpaceHotel/Data/spawn.json
+              echo "新しいワールド $WID: world_id.txt・spawn.json を置いた"; fi
           } 2>&1 | tee /tmp/export.log
       # 2026-12-15 [色]: 書き出した素の記録(動きの記録 anim.json.gz と scene.json)を 3 日残す。to_unity.py を直した時に手元で同じ物から試せるように(失敗した時も残す)
       - name: keep raw

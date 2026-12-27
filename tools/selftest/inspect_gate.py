@@ -5,6 +5,7 @@ push.sh が push の前に回す。main に無い commit のうち、直しの�
   本人の写真(本人が cluster で撮った写真で場所が決まった直し。一覧がまだ無い間もこれは通る)
 GitHub の機械(作者が「(GitHub Actions)」)の commit は見ない。使い方: python3 inspect_gate.py <リポジトリ> [比べる先 既定 origin/main]"""
 import os, re, subprocess, sys
+SAME = "道具の直し(宇宙ホテルの見た目は変えない)"
 FIX = re.compile(r"^(Assets/SpaceHotel/Data/|Assets/SpaceHotel/Editor/SpaceHotelBuilder\.cs$|docs/handoff/)")
 REF = re.compile(r"総点検:\s*(docs/debug/inspect/(\d{4}-\d{2}-\d{2})-([0-9a-f]{7,40})-r\d+/inspect(?:\.md|_all\.tsv))#L(\d+)")
 R = sys.argv[1] if len(sys.argv) > 1 else "."; BASE = sys.argv[2] if len(sys.argv) > 2 else "origin/main"
@@ -23,6 +24,12 @@ for c in g("rev-list", "--reverse", f"{mb}..HEAD").split():
     if not files: continue
     msg = g("log", "-1", "--format=%B", c); head = g("log", "-1", "--format=%h %s", c)[:60]
     if "本人の写真" in msg: continue
+    # 2026-12-27 指示 20261227161100260(新しいワールドを回すための Builder の切り替え): 見た目の直しでない道具の直しは
+    #   「道具の直し(宇宙ホテルの見た目は変えない)」と書き、予約表(go.sh)でだけ main に入れる。予約表の採否(judge.py)が、
+    #   宇宙ホテルの全部の場所で形・色が変わらない(形 0.003・色の差 0.15 まで)のを確かめ、変われば捨てる。main へ直に送る push では止める
+    if SAME in msg:
+        if os.environ.get("PUSH_TO_MAIN") == "1": bad.append(f"{head}: 「{SAME}」は main へ直に送らない。予約表(sh tools/world/go.sh)で比べてから入る")
+        continue
     m = REF.search(msg)
     if not m:
         bad.append(f"{head}: 直し({files[0]} ほか {len(files) - 1})に「総点検: docs/debug/inspect/…/inspect.md#L行」も「本人の写真」も無い"); continue

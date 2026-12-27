@@ -14,6 +14,8 @@ echo "$PF" | grep -qE '^(windows|mac|ios|android)(,(windows|mac|ios|android))*$'
 # 候補に main に無い commit が無いと、予約表の pick が「候補の先が main に入り済み」で捨てる(12-27 の1回目の通しで捨てられた)。積む前に止める
 git -C "$REPO" fetch -q origin "$BASE" && if git -C "$REPO" merge-base --is-ancestor HEAD FETCH_HEAD; then echo "go しない: 候補に $BASE に無い直しが無い(commit してから)"; exit 1; fi
 # 1) 候補を push(自己テストとコンパイルの確かめは push.sh の中)
+# 2026-12-27: 前に積んだ同じ候補は、予約表が積む先を取り込んだ commit を足している(push が断られた)。先にそれを取り込む
+if git -C "$REPO" fetch -q origin "+refs/heads/$B:refs/remotes/origin/$B" 2>/dev/null; then git -C "$REPO" merge -q --no-edit "origin/$B" || { echo "go しない: 前に積んだ候補 origin/$B と食い違った"; exit 1; }; fi
 sh "$REPO/tools/selftest/push.sh" origin "HEAD:$B" || exit 1
 # 2) 積む先($BASE)の写しに予約表の行を足して push(作業中の木は触らない)
 W=$(mktemp -d); git -C "$REPO" fetch -q origin "$BASE" && git -C "$REPO" worktree add -q --detach "$W" FETCH_HEAD || exit 1
@@ -22,5 +24,10 @@ echo "待ち $B $PF $ST # $M" >> "$W/tools/world/queue.txt"
 # tools/ を変える commit には worklog の行が要る(selftest 7h)。1回目(12-27)はこれが無く、main の自己テストが落ちる形だった
 echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [go.sh] 予約表に $B を積んだ($ST・$PF): $M。確かめ: 未確かめ(予約表の結果待ち)" >> "$W/docs/worklog.md"
 git -C "$W" commit -q -m "予約表: $B を積む($ST・$PF)" tools/world/queue.txt docs/worklog.md || exit 1
-sh "$W/tools/selftest/push.sh" origin "HEAD:$BASE" || exit 1
+# 2026-12-27: 積む先(main)は予約表やほかの直しで数分ごとに進み、1回目の push が断られて go をやり直した(17:31)。取り込み直して3回まで送り直す(同じ push のやり直し)
+ok=0; for i in 1 2 3; do
+  if sh "$W/tools/selftest/push.sh" origin "HEAD:$BASE"; then ok=1; break; fi
+  rm -f "$(git -C "$W" rev-parse --git-common-dir)/push_failed"; git -C "$W" pull -q --rebase origin "$BASE" || { git -C "$W" rebase --abort 2>/dev/null; break; }
+done
+[ "$ok" = 1 ] || { echo "go: 予約表の行を $BASE に送れなかった(候補 $B は送り済み)"; exit 1; }
 echo "積んだ: $B($ST・$PF)。待って読むのは sh tools/world/wait.sh"
