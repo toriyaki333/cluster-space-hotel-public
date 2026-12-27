@@ -5,8 +5,8 @@
 // lilacCheck で向き(花瓶が下・花が上・花瓶の軸が上を向く)と縦横の比を確かめる。外れたら置かずに止める(試しは撮らずに止まり、見本は書き出しで止まる)。
 (function(G){
 const HSL=(h,s,l)=>{h/=360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return [f(h+1/3),f(h),f(h-1/3)]};
-// 色: 花は画で色相 275 度付近になるように 280〜285 度で置く(1 回目は 273〜280 度で置いて画では 267 度だった)(本人「色がピンク色？で浮いてる」→薄紫)。葉は暗く色の弱い緑、花瓶は深い青に金の縁(店の色: 深い青・金・紫)
-const COLORS={flowerLight:HSL(283,.42,.72),flowerMid:HSL(280,.38,.60),flowerBud:HSL(285,.34,.76),core:HSL(278,.34,.48),stem:HSL(120,.18,.22),leaf:HSL(125,.22,.20),vase:HSL(228,.45,.30),rim:HSL(42,.55,.48)};
+// 色: 花は画で色相 275 度付近になるように置く(1 回目 273〜280 度で画 267 度、2 回目 280〜285 度で画 281 度でピンク寄り→3 回目 272〜277 度)。花と芯の明るさの差を小さくして房の縁のざらつきを減らす(本人「色がピンク色？で浮いてる」→薄紫)。葉は暗く色の弱い緑、花瓶は深い青に金の縁(店の色: 深い青・金・紫)
+const COLORS={flowerLight:HSL(274,.40,.68),flowerMid:HSL(272,.36,.60),flowerBud:HSL(277,.32,.70),core:HSL(271,.34,.52),stem:HSL(120,.18,.22),leaf:HSL(125,.22,.20),vase:HSL(228,.45,.30),rim:HSL(42,.55,.48)};
 function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
   dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/Math.hypot(...a));
@@ -39,13 +39,13 @@ function lilacParts(o={}){const H=o.height||.35,sc=H/.35,rnd=rng(o.seed||7);
   lathe(P.rim,[[.0285,.134],[.0292,.137],[.0292,.142],[.0285,.145]],12);
   const mouth=[0,.135,0];
   // 房は 5 つ: 真ん中 1(ほぼまっすぐ上)と周り 4(25 度ほど外へ)。房の付け根は口から 9 cm、長さ 12〜13 cm、底の半径 3.8 cm
-  const pans=[{tilt:4,az:0,L:.13,n:80}].concat([0,1,2,3].map(k=>({tilt:24+rnd()*6,az:k*90+45+rnd()*20-10,L:.115+rnd()*.01,n:66})));
+  const pans=[{tilt:4,az:0,L:.13,n:96}].concat([0,1,2,3].map(k=>({tilt:24+rnd()*6,az:k*90+45+rnd()*20-10,L:.115+rnd()*.01,n:80})));
   for(const p of pans){const t=p.tilt*Math.PI/180,az=p.az*Math.PI/180,ax=norm([Math.sin(t)*Math.cos(az),Math.cos(t),Math.sin(t)*Math.sin(az)]);
     const base=add(mouth,mul(ax,.085)),Rb=.038;rod(P.stem,mouth,add(base,mul(ax,.02)),.0025);cone(P.core,base,ax,p.L*.98,Rb*.82,8);
     const [u,w]=perp(ax);
-    for(let i=0;i<p.n;i++){const tt=(i+.5)/p.n,R=Rb*Math.pow(1-tt,.6)*(.95+rnd()*.05),th=i*2.39996+rnd()*.3;
+    for(let i=0;i<p.n;i++){const tt=(i+.5)/p.n,R=Rb*Math.pow(1-tt,.6)*(.90+rnd()*.05),th=i*2.39996+rnd()*.3;
       const rad=add(mul(u,Math.cos(th)),mul(w,Math.sin(th))),c=add(add(base,mul(ax,tt*p.L)),mul(rad,R)),n=norm(add(rad,mul(ax,.45)));
-      const s=.0078*(1-.2*tt)*(.92+rnd()*.16),dst=tt>.82?P.bud:(rnd()<.55?P.light:P.mid);flower(dst,c,n,s,rnd()*Math.PI)}}
+      const s=.007*(1-.2*tt)*(.92+rnd()*.16),dst=tt>.82?P.bud:(rnd()<.55?P.light:P.mid);flower(dst,c,n,s,rnd()*Math.PI)}}
   for(let k=0;k<4;k++){const az=(k*90+rnd()*20)*Math.PI/180;leaf(P.leaf,[Math.cos(az)*.02,.138,Math.sin(az)*.02],[Math.cos(az),-.6,Math.sin(az)],.055,.032)}
   const parts=Object.values(P).filter(p=>p.pos.length);for(const p of parts)for(let i=0;i<p.pos.length;i++)p.pos[i]*=sc;return parts}
 // 向きと縦横の比の確かめ。parts の pos は置いた後の世界の座標でもよい(試し・見本は置いた後の座標を渡す)。
