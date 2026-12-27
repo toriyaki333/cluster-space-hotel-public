@@ -1,0 +1,17 @@
+書き出し: 2026-12-27T09:45:19Z コミット 64a6d986182dbc41daee58ab1af5813ce55dd27d
+ok(雛形の見本をそのまま)
+動きの記録: なし(見本に動きの入れ物 __A が無い)
+geos 21 mats 21 texs 0 draws 21 lights 3 progs 0 warn []
+ok 0
+凹凸・粗さ・金属の絵: 材質 0 個(指示 20261220185500154)
+ok 21 21 21
+前の書き出しのコミットが分からないので、Data は書き出し直した物を使う
+新しいワールド test-room: world_id.txt・spawn.json を置いた
+--- 変わったファイル
+?? Assets/SpaceHotel/Data/geo.bin
+?? Assets/SpaceHotel/Data/scene.json.gz
+?? Assets/SpaceHotel/Data/spawn.json
+?? Assets/SpaceHotel/Data/world_id.txt
+?? Assets/SpaceHotel/progs_summary.json
+?? docs/debug/export/
+?? node_modules/
