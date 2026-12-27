@@ -87,7 +87,8 @@ fs.writeFileSync(OUT+'/scene_raw.json.gz',zlib.gzipSync(fs.readFileSync(OUT+'/sc
 await pg.addScriptTag({path:path.join(__dirname,'anim_lib.js')});
 // 2026-12-14: 書き出しは時刻 10 秒で止めてある(window.__T、make_site.py)。動きの記録はそこから時間を進める(__T を外すと frame() の dt が動く。U.time は 10 から進む)。
 // 記録の 0 秒 = 書き出した瞬間なので、Unity の動きの 0 秒の姿勢は見本の画(時刻 10)と同じ
-const an=await pg.evaluate(()=>{const {scene,composer,camera}=__S,A=__A,NID=window.__NID;window.__T=null;const ms={};let t1=performance.now();const lp=n=>{ms[n]=((performance.now()-t1)/1000).toFixed(1)+'秒';t1=performance.now()};
+// 2026-12-27 指示 20261227161100260(0 から完成まで): 雛形の見本(templates/preview)は動きの入れ物 __A・frame・clock を持たない。その時は動きの記録を作らない
+const an=await pg.evaluate(()=>{if(!window.__A||!__A.frame||!__A.clock)return null;const {scene,composer,camera}=__S,A=__A,NID=window.__NID;window.__T=null;const ms={};let t1=performance.now();const lp=n=>{ms[n]=((performance.now()-t1)/1000).toFixed(1)+'秒';t1=performance.now()};
  const L=200*Math.PI,N=2520,D=L/N,SUB=5;let dt=D/SUB;A.clock.getDelta=()=>dt;composer.render=()=>{};
  const run=k=>{for(let i=0;i<k;i++)A.frame()};
  const inCam=o=>{for(let p=o;p;p=p.parent)if(p===camera)return true;return false};
@@ -170,11 +171,12 @@ const an=await pg.evaluate(()=>{const {scene,composer,camera}=__S,A=__A,NID=wind
    const lv=lives.map(L=>L.filter(x=>x.f0>=2&&x.f0+x.r.length<NF-1));
    out.meteor={dt:1/FPS,len:LM,nid:MS.map(o=>NID.get(o)),lives:lv};lp('流れ星')}}
  return out});
-const aj=Buffer.from(JSON.stringify(an));fs.writeFileSync(OUT+'/anim.json.gz',zlib.gzipSync(aj,{level:9}));lap('動きの記録');
+if(an){const aj=Buffer.from(JSON.stringify(an));fs.writeFileSync(OUT+'/anim.json.gz',zlib.gzipSync(aj,{level:9}));lap('動きの記録');
 {const MB=b=>(b/1048576).toFixed(2)+'MB',sz=f=>fs.statSync(OUT+'/'+f).size,cnt={};for(const e of an.nodes)cnt[e.grp]=(cnt[e.grp]||0)+1;const sc={};for(const e of an.stuck)sc[e.grp]=(sc[e.grp]||0)+1;
  console.log('動く物(周期あり)',JSON.stringify(cnt),'周期なし(止めたまま)',JSON.stringify(sc));
  console.log('並べた形',an.inst.map(e=>`${e.grp}:${e.n}個(周期なし ${e.per.filter(p=>p.p<0).length})`).join(' '),'頂点が動く形',an.morph.map(e=>`${e.grp}:${e.vn}点 周期${e.P?e.P.toFixed(3)+'秒':'なし'}`).join(' '),'模様のずれ',an.scroll.length);
  console.log('記録の大きさ(gzip): anim.json.gz',MB(sz('anim.json.gz')),' scene_raw.json.gz',MB(sz('scene_raw.json.gz')),' progs.json.gz',MB(sz('progs.json.gz')));
  console.log('エレベーターの1周(s・c は記録のこま、sec は秒、n は動く物の数):',JSON.stringify(an.liftcut));console.log('かかった時間:',JSON.stringify(tm),'ページの中:',JSON.stringify(an.ms))}
+}else console.log('動きの記録: なし(見本に動きの入れ物 __A が無い)');
 console.log('geos',res.geos.length,'mats',res.mats.length,'texs',res.texs.length,'draws',res.draws.length,'lights',res.lights.length,'progs',res.progs.length,'warn',res.warn);
 await b.close();srv.close()})();

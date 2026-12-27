@@ -6,7 +6,8 @@
 # 使い方: GITHUB_OUTPUT=<出す先> sh tools/world/pick.sh   (origin は GitHub のリポジトリ。main を checkout した所で)
 set -e
 Q=tools/world/queue.txt; OUT=${GITHUB_OUTPUT:?}
-git fetch -q origin main
+B0=${BASE:-main}   # 取り込む先(main か world/<名前>。2026-12-27 指示 20261227161100260)
+git fetch -q origin "$B0"
 python3 -I tools/world/queue.py pick "$Q" | tee -a "$OUT"
 git diff --quiet && exit 0
 B=$(sed -n 's/^branch=//p' "$OUT" | tail -1)
@@ -22,14 +23,14 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 #   候補の先が main に入り済み(新しい直しが無い)なら、組まずに ng にする
 if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   git fetch -q origin "$B"
-  if git merge-base --is-ancestor FETCH_HEAD origin/main; then
+  if git merge-base --is-ancestor FETCH_HEAD origin/$B0; then
     python3 -I tools/world/queue.py mark "$Q" "$B" ng "候補の先が main に入り済み(新しい直しが無い)。候補を push してから積み直す"; echo "found=0" >> "$OUT"
   fi
 fi
 if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   git fetch -q origin "$B"
   # 候補が自分で workflow を変えた時だけ ng(main 側だけが変えた時は、組むのは main の workflow なので進める。4回目で、main を後から直しただけで ng にしていた)
-  if git diff --name-only "$(git merge-base origin/main FETCH_HEAD)" FETCH_HEAD -- .github/workflows | grep -q .; then
+  if git diff --name-only "$(git merge-base origin/$B0 FETCH_HEAD)" FETCH_HEAD -- .github/workflows | grep -q .; then
     python3 -I tools/world/queue.py mark "$Q" "$B" ng "候補が workflow のファイルを変えている(Actions からは push できない)。Claude が workflow の変更を先に main に入れ、候補に main を取り込んでから積み直す"; echo "found=0" >> "$OUT"
   fi
 fi
@@ -40,7 +41,7 @@ if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   #   候補の同じ出力と食い違って ng になった(2回)。出力だけの食い違いは候補の側を取る(候補の見本から作った物。段に ref・export があれば回の中で作り直す)。
   #   ほかのファイルが1つでも食い違えば今までどおり ng
   GEN='^(Assets/SpaceHotel/Data/|docs/debug/export/|docs/ref/)'
-  mg() { git -C "$W" merge -q --no-edit origin/main -m "予約表: main を取り込む [skip ci]" && return 0
+  mg() { git -C "$W" merge -q --no-edit origin/$B0 -m "予約表: main を取り込む [skip ci]" && return 0
     # core.quotePath=false: 日本語の名前(docs/ref/01_ロビー入口から.jpg)を "\346..." で囲まずに出す
     U=$(git -C "$W" -c core.quotePath=false diff --name-only --diff-filter=U); [ -n "$U" ] && ! echo "$U" | grep -qvE "$GEN" || return 1
     echo "$U" | while read -r f; do git -C "$W" checkout -q --ours -- "$f" && git -C "$W" add -- "$f"; done
@@ -50,5 +51,5 @@ if [ -n "$B" ] && grep -q "^回し中 $B " "$Q"; then
   git worktree remove --force "$W"
 fi
 git commit -q -am "予約表: $B を回し始めた [skip ci]"
-ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
+ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin "$B0" && git push -q origin HEAD:"$B0"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
 [ "$ok" = 1 ] || { echo "予約表を push できなかった"; exit 1; }

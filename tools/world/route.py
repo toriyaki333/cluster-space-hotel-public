@@ -32,7 +32,7 @@ def decide(ch, steps, refp, fmap):
     return st, ",".join(sorted(fl)), "・".join(why)
 if __name__ == "__main__":
     R, br, steps = sys.argv[1:4]
-    ch = subprocess.run(["git", "-C", R, "-c", "core.quotePath=false", "diff", "--name-only", f"origin/main...origin/{br}"], capture_output=True, text=True).stdout.split()
+    ch = subprocess.run(["git", "-C", R, "-c", "core.quotePath=false", "diff", "--name-only", f"origin/{os.environ.get('BASE', 'main')}...origin/{br}"], capture_output=True, text=True).stdout.split()
     fmap = {k: v for k, v in json.load(open(os.path.join(R, "tools/world/floor_map.json"), encoding="utf-8")).items() if not k.startswith("_")}
     st, fl, why = decide(ch, steps, ref_paths(R), fmap)
     print(f"steps=,{','.join(st)},\nfloors={fl}\nroute={why}")

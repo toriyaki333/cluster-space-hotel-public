@@ -11,7 +11,7 @@
 name: world-queue
 on:
   push:
-    branches: [main]
+    branches: [main, 'world/**']
     paths: [tools/world/queue.txt]
   workflow_dispatch:
   schedule:
@@ -19,6 +19,8 @@ on:
 permissions:
   contents: write
   actions: write
+# 2026-12-27 指示 20261227161100260(0 から完成まで): 予約表は main(宇宙ホテル)と world/<名前>(new_world.sh で作った新しいワールド)の両方で回す。取り込む先 = この回の枝
+env: { BASE: "${{ github.ref_name }}" }
 concurrency: { group: world-pipeline, cancel-in-progress: false }
 jobs:
   pick:
@@ -39,7 +41,7 @@ jobs:
       look: ${{ steps.p.outputs.look }}
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main, fetch-depth: 0 }
+        with: { ref: "${{ github.ref_name }}", fetch-depth: 0 }
       - name: 先頭の「待ち」を「回し中」にする
         id: p
         run: sh tools/world/pick.sh   # 中身と、なぜ外に出したかは pick.sh の頭(selftest が本当に動かす)
@@ -49,8 +51,8 @@ jobs:
         if: steps.p.outputs.found != '1'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          git pull -q origin main || true
-          if [ "$(python3 -I tools/world/queue.py left tools/world/queue.txt)" -gt 0 ]; then gh api -X POST "repos/${{ github.repository }}/actions/workflows/world-queue.yml/dispatches" -f ref=main && echo "先頭を ng にしたので次を回した" >> "$GITHUB_STEP_SUMMARY"; fi
+          git pull -q origin "$BASE" || true
+          if [ "$(python3 -I tools/world/queue.py left tools/world/queue.txt)" -gt 0 ]; then gh api -X POST "repos/${{ github.repository }}/actions/workflows/world-queue.yml/dispatches" -f ref="$BASE" && echo "先頭を ng にしたので次を回した" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: 軽い道(見本の画に効かない直しは撮り直しを省く・変わった階だけ比べる、tools/world/route.py)
         id: r
         if: steps.p.outputs.found == '1'
@@ -64,7 +66,7 @@ jobs:
         if: steps.p.outputs.found == '1'
         run: |
           S=",${{ steps.r.outputs.steps || steps.p.outputs.steps }},"
-          if echo "$S" | grep -q ",upload," && git -c core.quotePath=false diff --name-only "origin/main...origin/${{ steps.p.outputs.branch }}" | grep -qx tools/cluster/upload.env; then
+          if echo "$S" | grep -q ",upload," && git -c core.quotePath=false diff --name-only "origin/$BASE...origin/${{ steps.p.outputs.branch }}" | grep -qx tools/cluster/upload.env; then
             { echo "platforms=windows,mac,ios,android"; echo "venue=secret"; if echo "$S" | grep -q ",floors,"; then echo "par=1"; else echo "par=2"; fi; } | tee -a "$GITHUB_OUTPUT"
           fi
   ref:
@@ -108,14 +110,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main, fetch-depth: 0 }
+        with: { ref: "${{ github.ref_name }}", fetch-depth: 0 }
       - name: 要約と採否
         env:
           RES: '{"ref":"${{ needs.ref.result }}","export":"${{ needs.export.result }}","bgm":"${{ needs.bgm.result }}","check":"${{ needs.check.result }}","floors":"${{ needs.floors.result }}"}'
           # 2026-12-27 [色]: 採否が「見本を撮り直した場所」を候補のブランチ(ref の段はブランチへ push する)で探すため(judge.py の JUDGE_BRANCH)
           JUDGE_BRANCH: ${{ needs.pick.outputs.branch }}
         run: |
-          git pull -q --rebase origin main || true
+          git pull -q --rebase origin "$BASE" || true
           # judge.py が撮り直した見本の画の前と後を比べるのに PIL を使う(pip で入れ、judge.py は -I なしで呼ぶ。CLAUDE.md 7w)
           pip install -q pillow && python3 -c "import PIL;print('PIL',PIL.__version__)"
           D="docs/debug/pipeline/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$(echo ${{ github.sha }} | cut -c1-7)-r${{ github.run_number }}"
@@ -156,7 +158,7 @@ jobs:
           python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" "$S" "$N・$M"
           echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [予約表 Actions] $B: $S($V)・$M・Claude 0 回・$D。確かめ: $D/judge.txt" >> docs/worklog.md
           git commit -q -am "予約表: $B は $S [skip ci]"
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase=merges --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase=merges --autostash origin "$BASE" && git push -q origin HEAD:"$BASE"; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }
           echo "$S $B: $N" >> "$GITHUB_STEP_SUMMARY"
           # 2026-12-20 指示 20261220142800131「通ったら上げて」・00132「上げるまでの流れも最適化」: GITHUB_TOKEN の push は他の workflow を起こさないので、
@@ -164,33 +166,33 @@ jobs:
           if [ "$S" = 済 ] && [ -z "${{ needs.pick.outputs.trial }}" ]; then   # 試しだけの回は main が変わらないので後の段も呼ばない
             CH=$(git diff --name-only "$H" HEAD)
             if echo "$STEPS" | grep -q ",upload,"; then
-              if echo "$CH" | grep -qx "tools/cluster/upload.env"; then MG=$(git log --merges --format=%H -1 --grep "予約表から取り込み: $B"); gh api -X POST "repos/${{ github.repository }}/actions/workflows/cluster-upload.yml/dispatches" -f ref=main -f "inputs[merge]=$MG" -f "inputs[bundles]=$([ "${{ needs.pick.outputs.venue }}" = secret ] && [ "${{ needs.check.result }}" = success ] && echo "${{ github.run_id }}:${{ github.run_number }}")" && echo "cluster へ上げる段を呼んだ" >> "$GITHUB_STEP_SUMMARY"
+              if echo "$CH" | grep -qx "tools/cluster/upload.env"; then MG=$(git log --merges --format=%H -1 --grep "予約表から取り込み: $B"); gh api -X POST "repos/${{ github.repository }}/actions/workflows/cluster-upload.yml/dispatches" -f ref="$BASE" -f "inputs[merge]=$MG" -f "inputs[bundles]=$([ "${{ needs.pick.outputs.venue }}" = secret ] && [ "${{ needs.check.result }}" = success ] && echo "${{ github.run_id }}:${{ github.run_number }}")" && echo "cluster へ上げる段を呼んだ" >> "$GITHUB_STEP_SUMMARY"
               else echo "upload の印があるが、候補が upload.env を変えていない(ユーザーの「上げて」の 指示 行が無い)ので上げない" >> "$GITHUB_STEP_SUMMARY"; fi
             fi
             # 椅子の置き方・向きが変わったら 7F を上から撮り直す(2026-12-21 指示 20261221120300170: 予約表の取り込みは GITHUB_TOKEN の push で shoot-top7f が走らなかった)
             if echo "$CH" | grep -qE "^tools/export/(armchair7f|dining2f|sofa2f|tables|model_front)\.js|^tools/export/chairs7f_skip\.json"; then
-              gh api -X POST "repos/${{ github.repository }}/actions/workflows/shoot-top7f.yml/dispatches" -f ref=main && echo "7F を上から撮り直す段を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/shoot-top7f.yml/dispatches" -f ref="$BASE" && echo "7F を上から撮り直す段を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
             # 2026-12-27 [道具](本人「ワールド制作の自動化ってどうなったん」): 見本の書き出し・組み立てが変わって main に入ったら、仕上げの総点検(inspect.yml)も続けて回す。
             #   前は総点検だけ tools/inspect/run.env の push を手でしていた(直しのたびに Claude が1回入っていた)
             if echo "$CH" | grep -qE "^Assets/SpaceHotel/(Data/|Editor/SpaceHotel(Builder|Inspect)\.cs$)"; then
-              gh api -X POST "repos/${{ github.repository }}/actions/workflows/inspect.yml/dispatches" -f ref=main && echo "仕上げの総点検を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/inspect.yml/dispatches" -f ref="$BASE" && echo "仕上げの総点検を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
             # ブラウザ版(Pages)に載る物が変わったら載せ直す
             if echo "$CH" | grep -qE "^(templates/|Assets/SpaceHotel/Data/(seats|seats_on|lift_buttons)\.json|tools/export/(make_pages_hotel\.py|test_hotel_sit\.js))"; then
-              gh api -X POST "repos/${{ github.repository }}/actions/workflows/template-shot.yml/dispatches" -f ref=main && echo "ブラウザ版を載せ直す段を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/template-shot.yml/dispatches" -f ref="$BASE" && echo "ブラウザ版を載せ直す段を呼んだ" >> "$GITHUB_STEP_SUMMARY"; fi
           fi
       - name: 途中で止まったら ng にする(回し中のまま残すと次の件が回らない)
         if: failure()
         run: |
           git config user.name "world-queue (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch -q origin main && git reset -q --hard origin/main || true
+          git fetch -q origin "$BASE" && git reset -q --hard origin/$BASE || true
           python3 -I tools/world/queue.py mark tools/world/queue.txt "$B" ng "採否の段が止まった: Actions の world-queue r${{ github.run_number }}" || exit 0
-          git commit -q -am "予約表: $B は ng(採否の段が止まった) [skip ci]" && git push -q origin HEAD:main || true
+          git commit -q -am "予約表: $B は ng(採否の段が止まった) [skip ci]" && git push -q origin HEAD:"$BASE" || true
       - name: 待ちが残っていれば次を回す
         if: always()
         run: |
-          git pull -q origin main || true
+          git pull -q origin "$BASE" || true
           [ "$(python3 -I tools/world/queue.py left tools/world/queue.txt)" -gt 0 ] || exit 0
           # 無駄が線を越えた回(waste.py の STOP)の後は次を呼ばない(Claude が見て直すまで止める、指示 20261221125000174)
           if ls docs/debug/pipeline/*-r${{ github.run_number }}/STOP > /dev/null 2>&1; then echo "無駄が 3 つ以上で止めた(waste.md)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          gh api -X POST "repos/${{ github.repository }}/actions/workflows/world-queue.yml/dispatches" -f ref=main
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/world-queue.yml/dispatches" -f ref="$BASE"
