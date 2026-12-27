@@ -827,3 +827,8 @@
 - 2026-12-27 17:37 [道具] go.sh は予約表の行の push が断られたら(main が進んだ)、取り込み直して3回まで送り直す(17:31 に go をやり直した)。確かめ: 次の go で
 - 2026-12-27 17:39 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
 - 2026-12-27 17:41 [道具] 試しの部屋: Builder の新しいワールドの切り替え(宇宙ホテルの予約表で確かめ中の claude/tool-newworld-1 と同じ直し)を候補に入れ、3回目を積む
+- 2026-12-27 17:42 [go.sh] 予約表に claude/test-room-1 を積んだ(ref,export,check・windows): 20261227161100260 新しいワールドの試し(3回目): 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 17:42 [色] 00266 ライラック 4 回目: 花の色を 6 段(根元は濃く先は淡く・花ごとに ±1 段揺らす)、色相 275→262 度、明るさ .75 と .85 で撮る。00267 飲み物: 本人の画の液は色相 233 度・彩度 .32(灰色がかった青、黄色は私の画と Unity の画では見つからない)。液を夜空の青、グラスを青みにして撮る。色の言葉を測った数で出す tools/models/color_check.py(彩度 .15 未満は白・灰、.35 未満は灰色がかった〜)と自己テスト color_word_test.py を足した。確かめ: color_word_test.py 9 個とも思いどおり
+- 2026-12-27 17:46 [予約表 Actions] claude/view-00224b: ng(捨てる)・実測 19 分・Actions 35 分・Claude 0 回・docs/debug/pipeline/2026-12-27-bf7f834-r124。確かめ: docs/debug/pipeline/2026-12-27-bf7f834-r124/judge.txt
+- 2026-12-27 17:48 [道具] 予約表の待ちが取り消された(world/test-room の r126 が main の r127 に押し出された)→ world-queue を queue: max に・自己テストで見張る。sync_world.sh は待ちの行があれば予約表を動かす。確かめ: 試しの部屋で
+- 2026-12-27 17:50 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)

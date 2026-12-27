@@ -18,6 +18,8 @@ done
 U=$(git diff --name-only --diff-filter=U)
 [ -z "$U" ] || { echo "止める: ワールドの中身でない所が食い違った(道具の直しは main で): $U"; git merge --abort; cd "$REPO"; git worktree remove --force "$W"; exit 1; }
 git diff --cached --quiet && [ "$(git rev-parse -q --verify MERGE_HEAD)" = "" ] && { echo "取り込む物なし"; cd "$REPO"; git worktree remove --force "$W"; exit 0; }
+# 待ちの行があれば、予約表の行(コメント)を1つ足して、取り込んだ道具で予約表を動かす(予約表は queue.txt の変更で動く。取り消された待ちもこれで拾う)
+grep -q "^待ち " tools/world/queue.txt 2>/dev/null && echo "# $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') main の道具を取り込んだので予約表を動かす(sync_world.sh)" >> tools/world/queue.txt && git add tools/world/queue.txt
 echo "- $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') [道具] $B に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)" >> docs/worklog.md && git add docs/worklog.md
 git commit -q -m "main の道具の直しを取り込む(ワールドの中身は $B のまま)
 

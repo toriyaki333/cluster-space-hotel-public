@@ -6,7 +6,10 @@
 (function(G){
 const HSL=(h,s,l)=>{h/=360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return [f(h+1/3),f(h),f(h-1/3)]};
 // 色: 花は画で色相 275 度付近になるように置く(1 回目 273〜280 度で画 267 度、2 回目 280〜285 度で画 281 度でピンク寄り→3 回目 272〜277 度)。花と芯の明るさの差を小さくして房の縁のざらつきを減らす(本人「色がピンク色？で浮いてる」→薄紫)。葉は暗く色の弱い緑、花瓶は深い青に金の縁(店の色: 深い青・金・紫)
-const COLORS={flowerLight:HSL(274,.40,.68),flowerMid:HSL(272,.36,.60),flowerBud:HSL(277,.32,.70),core:HSL(271,.34,.52),stem:HSL(120,.18,.22),leaf:HSL(125,.22,.20),vase:HSL(228,.45,.30),rim:HSL(42,.55,.48)};
+const COLORS={core:HSL(262,.36,.42),stem:HSL(120,.18,.22),leaf:HSL(125,.22,.20),vase:HSL(228,.45,.30),rim:HSL(42,.55,.48)};
+// 花の色は 6 段: 房の根元(f=0)は濃く、先(f=1)は淡い。色相は hue(既定 262 度、2026-12-27 本人「もっと青寄りの紫にしようか」で 275→262)から先へ +4 度。
+// 一つ一つの花は段を ±1 ずらして揺らす(本人「色が均一すぎる」)。部品ごとに 1 色なのは前と同じ(書き出しは材質の色で扱う)
+const SHADES=6,shade=(j,hue)=>{const f=j/(SHADES-1);return HSL(hue+4*f,.44-.12*f,.46+.26*f)};
 function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
   dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/Math.hypot(...a));
@@ -34,7 +37,7 @@ function leaf(P,a,dir,L,W){const d=norm(dir),side=norm(cross([0,1,0],d).some(x=>
 // 形を作る。height は花瓶の底から房の先までの高さ(m)。原点は花瓶の底の真ん中、+y が上
 function lilacParts(o={}){const H=o.height||.35,sc=H/.35,rnd=rng(o.seed||7);
   const P={vase:part('花瓶',COLORS.vase),rim:part('花瓶の縁',COLORS.rim),stem:part('茎',COLORS.stem),leaf:part('葉',COLORS.leaf),core:part('房の芯',COLORS.core),
-    light:part('花(明るい)',COLORS.flowerLight),mid:part('花(中)',COLORS.flowerMid),bud:part('つぼみ',COLORS.flowerBud)};
+};const hue=o.hue==null?262:o.hue,FL=[...Array(SHADES)].map((_,j)=>{const q=part(`花(${j+1})`,shade(j,hue));P['f'+j]=q;return q});
   lathe(P.vase,[[0,0],[.032,0],[.042,.03],[.044,.06],[.036,.10],[.024,.125],[.028,.14]],12);
   lathe(P.rim,[[.0285,.134],[.0292,.137],[.0292,.142],[.0285,.145]],12);
   const mouth=[0,.135,0];
@@ -45,7 +48,7 @@ function lilacParts(o={}){const H=o.height||.35,sc=H/.35,rnd=rng(o.seed||7);
     const [u,w]=perp(ax);
     for(let i=0;i<p.n;i++){const tt=(i+.5)/p.n,R=Rb*Math.pow(1-tt,.6)*(.90+rnd()*.05),th=i*2.39996+rnd()*.3;
       const rad=add(mul(u,Math.cos(th)),mul(w,Math.sin(th))),c=add(add(base,mul(ax,tt*p.L)),mul(rad,R)),n=norm(add(rad,mul(ax,.45)));
-      const s=.007*(1-.2*tt)*(.92+rnd()*.16),dst=tt>.82?P.bud:(rnd()<.55?P.light:P.mid);flower(dst,c,n,s,rnd()*Math.PI)}}
+      const s=.007*(1-.2*tt)*(.92+rnd()*.16),dst=FL[Math.max(0,Math.min(SHADES-1,Math.round(tt*(SHADES-1)+(rnd()*2-1)*1.2)))];flower(dst,c,n,s,rnd()*Math.PI)}}
   for(let k=0;k<4;k++){const az=(k*90+rnd()*20)*Math.PI/180;leaf(P.leaf,[Math.cos(az)*.02,.138,Math.sin(az)*.02],[Math.cos(az),-.6,Math.sin(az)],.055,.032)}
   const parts=Object.values(P).filter(p=>p.pos.length);for(const p of parts)for(let i=0;i<p.pos.length;i++)p.pos[i]*=sc;return parts}
 // 向きと縦横の比の確かめ。parts の pos は置いた後の世界の座標でもよい(試し・見本は置いた後の座標を渡す)。
@@ -82,6 +85,6 @@ function lilacMesh(T,o={}){const g=new T.Group();g.name='花瓶のライラッ�
 // 置いた後の世界の座標で確かめる
 function lilacCheckMesh(T,g){g.updateMatrixWorld(true);const parts=[];g.traverse(m=>{if(!m.isMesh)return;const a=m.geometry.attributes.position,v=new T.Vector3(),pos=[];
   for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);pos.push(v.x,v.y,v.z)}parts.push({name:m.name,pos})});return lilacCheck(parts)}
-const api={lilacParts,lilacCheck,lilacMesh,lilacCheckMesh,COLORS};
+const api={lilacParts,lilacCheck,lilacMesh,lilacCheckMesh,COLORS,shade};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else Object.assign(G,{__lilac:api});
 })(typeof window!=='undefined'?window:globalThis);
