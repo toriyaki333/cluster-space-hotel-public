@@ -848,3 +848,5 @@
 - 2026-12-27 18:23 [予約表 Actions] claude/view-00224b: 済(採る)・実測 25 分・Actions 37 分・Claude 0 回・docs/debug/pipeline/2026-12-27-1b09fea-r129。確かめ: docs/debug/pipeline/2026-12-27-1b09fea-r129/judge.txt
 - 2026-12-27 18:25 [道具] 新しいワールドの試し4回目(r133): 撮り直しは通り、書き出しが霧の無い見本で止まった(scene.fog が無い)→ export.js は霧が無ければ濃さ 0、to_unity.py は霧の濃さ .016 と差し替え(frs・liq)の見張りを宇宙ホテルだけに。確かめ: 構文 OK・GitHub は5回目で
 - 2026-12-27 18:33 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
+- 2026-12-27 18:37 [道具] ミス: 自己テストの説明の表の chk に裸の exit を書き、試しの部屋(表が説明と違う)で自己テストごと止まって go が送れなかった。なぜ: chk の中身は eval で回るので exit が自己テスト全体を終わらせる。記録: claude.ai の記録 world-making-export。仕組み: 自己テストに「chk の中身のシェルの exit は ( ) の中だけ」の見張りを足し、前からあった3つ(331・474・516 行)も ( ) で包んだ。説明の表の見張りは main だけ(hchk)。やり直し: 5回目を積み直す。確かめ: 自己テスト
+- 2026-12-27 18:40 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
