@@ -196,3 +196,4 @@
 2026-12-27 16:51(JST) cluster-check android r122 fd66e0e 結果=ok  → docs/debug/ci/2026-12-27-fd66e0e-cluster-android-r122
 2026-12-27 17:53(JST) cluster-check windows r127 3ec0389 結果=ok  → docs/debug/ci/2026-12-27-3ec0389-cluster-windows-r127
 2026-12-27 18:12(JST) cluster-check android r129 1b09fea 結果=ok  → docs/debug/ci/2026-12-27-1b09fea-cluster-android-r129
+2026-12-27 19:12(JST) cluster-check windows r135 469d4e8 結果=ok  → docs/debug/ci/2026-12-27-469d4e8-cluster-windows-r135
