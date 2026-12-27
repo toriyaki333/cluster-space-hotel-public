@@ -614,6 +614,7 @@ chk "わざとつなぎ目で切れる BGM にすると見つかる" '! python3 
 mkdir -p "$W/ba/Assets/SpaceHotel/Audio" "$W/ba/docs/debug/bgm" && printf x > "$W/ba/Assets/SpaceHotel/Audio/bgm_loop.ogg" && printf '{"source":"x","ai_model":"m","license":"CC BY-NC","seconds":87,"seam_jump":0,"edge_rms":0,"bytes":1}' > "$W/ba/docs/debug/bgm/bgm_loop.ogg.json"
 chk "わざと作曲AI の曲を使えない権利(CC BY-NC)にすると見つかる" '! python3 -I "$REPO/tools/selftest/bgm_check.py" "$W/ba" > /dev/null' 
 # 2026-12-22 指示 20261222081800195 の作業中のミス: 予約表の行を素の git push で送り、main の selftest が落ちた。pre-push が push.sh の印の無い push を止める
+chk "ボタン1つ(tools/world/go.sh)はメモ無し・段の書き違いで止まり、予約表に積んで push.sh で送る(指示 20261227115000256)" '! sh "$REPO/tools/world/go.sh" "" > /dev/null 2>&1 && sh "$REPO/tools/world/go.sh" "x" "foo" 2>&1 | grep -q "go しない" && grep -q "queue.txt" "$REPO/tools/world/go.sh" && grep -q "tools/selftest/push.sh" "$REPO/tools/world/go.sh"'
 chk "素の git push は pre-push が止め、push.sh は印を付けて通す" 'env -u CI PUSH_VIA_SH= sh "$REPO/tools/hooks/pre-push" >/dev/null 2>&1; [ $? -ne 0 ] && env -u CI PUSH_VIA_SH=1 sh "$REPO/tools/hooks/pre-push" && grep -q "PUSH_VIA_SH=1 git -C" "$REPO/tools/selftest/push_retry.sh" && grep -q "push_retry.sh" "$REPO/tools/selftest/push.sh"'
 # 2026-12-22 指示 20261222081800195 の作業中のミス: シェーダーの道具だけ直して書き出しを回し、動きの記録がずれて 06 の色の差が変わり、まとめ方のせいと読み違えた
 chk "書き出しの元が前と同じなら Data は前のまま・元が変われば書き出し直した物(keep_data.sh を本当に動かす)" 'sh "$REPO/tools/selftest/keep_data_test.sh" "$REPO" && grep -q "keep_data.sh" "$REPO/.github/workflows/export-scene.yml"'
