@@ -1,0 +1,80 @@
+Sounds                 0.0 kb	 0.0% 
+Shaders                0.0 kb	 0.0% 
+Other Assets           0.2 kb	 4.4% 
+Levels                 0.0 kb	 0.0% 
+File headers           3.9 kb	 95.6% 
+Total User Assets      4.1 kb	 100.0% 
+Complete build size    4.1 kb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 0.1 kb	 2.5% AssetBundle Object
+ 0.1 kb	 2.0% Built-in AssetBundleManifest: AssetBundleManifest
+-------------------------------------------------------------------------------
+Refreshing native plugins compatible for Editor in 0.08 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d83fde9cc5274bdcb99e95c80db99b38): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+DisplayProgressbar: Post-Process Export Resource
+[宇宙ホテル cluster]
+cluster に上げる前の確かめ(上げない): 向け windows / 名前 spacehotelcheck / Unity 6000.2.6f2
+カメラの描く範囲: 0.05 m から 6000 m(見本と同じ。cluster の既定は 1000 m まで)
+作る: 1 秒
+  始めた時刻: 12:14:49
+  データを読む: 0.0 秒
+  模様の画像: 0.0 秒
+  動く物の土台と動き: 0.0 秒
+  形と材質: 0.1 秒
+  当たり判定: 0.0 秒
+  隠れた物の焼き込み: 0.0 秒
+  映り込みの空: 0.2 秒
+  床の映り込みを焼く: 0.0 秒
+    焼き 1 回ごとの秒:
+    
+  後処理と霧: 0.1 秒
+  音・席・エレベーター・出現場所: 0.0 秒
+  保存: 0.0 秒
+  合計: 0.5 秒(終わった時刻 12:14:49)
+撮った画: 7 枚(tools/cluster/shots.txt)
+音: なし
+座れる椅子: seats.json が無い
+エレベーターのボタン: 作っていない
+動きの確かめ(Play しない): 席 0(座るギミック Ridable Item・Item 0・当たり判定 0・一緒に付けられない物 0・降りられる 0・降りる所なし 0・足元がだめ 0) / ボタン 0(行き先あり 0) / ワープ 0(着く所よし 0) / 動く物 Animator 0(動きあり 0) / クリックの線: ボタン 0(届く 0)・席 0(届く 0)
+  ボタンと席の比べ: 層 ボタン -・席 - / 当たり判定 ボタン なし・席 なし / Item ボタン False・席 False / 席の層の数  / 出現場所 1(立てる 0) / だめ 1
+  だめな所(先頭 12): SpawnPoint(床なし)
+  当たり判定(人が触れる物ごと): 物 23 個(前の決まり=不透明の止まった物のうち同じ範囲 22 個)・三角形 976・当たり判定の形 5 個・箱に当たり判定の無い物 0 / シーンの当たり判定 6 個
+  出現場所 0.00,0.00,-8.45 の真上 50 m から下へ当たる物: なし
+物の数(実測、組み立て前のシーン): GameObject 17 個・形(MeshRenderer 3・骨の形 0、骨 0)・描く回数の上限 3 回(全部が見えた時、光の描き足しは別)・三角形 488・頂点 681・光 0(点 0・スポット 0)・Animator 0・当たり判定 6
+  三角形の多い形(上位 8): c1_0_std 240 / c2_0_basic 224 / c0_0_std 24
+  流れ星: Animator 0・濃さの動き 0・長さ 0 秒
+  1000 m(cluster の既定)より先にかかる形 0 個(出現場所から、箱の近い所〜遠い所): 
+空: スカイボックス Skybox/Cubemap・まわりの光 Skybox・描く範囲 6000 m を超える形 0 個
+落ちた時の高さ: -20.0 m(建物の一番下 0.0 m の 20 m 下。見当)
+CCK の検査: 通った 
+組み立て: 1 秒
+  StandaloneWindows: 0.2 MB(spacehotelcheck)
+合計 0.2 MB・1 個
+全体: 3 秒 / 結果: ok
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SpaceHotel.SpaceHotelCluster:Check () (at Assets/Editor/SpaceHotelCluster.cs:342)
+
+(Filename: Assets/Editor/SpaceHotelCluster.cs Line: 342)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+Cleanup mono
+debugger-agent: Unable to listen on 45
+Exiting batchmode successfully now!
+
+SDL leaked 2 allocations
