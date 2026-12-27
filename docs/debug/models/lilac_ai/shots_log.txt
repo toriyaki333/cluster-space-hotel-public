@@ -1,0 +1,5 @@
+止まった: page.evaluate: RangeError: Invalid typed array length: 4
+    at new Uint8Array (<anonymous>)
+    at GLTFLoader.parse (https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js:325:38)
+    at Object.onLoad (https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js:239:11)
+    at https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:43638:38

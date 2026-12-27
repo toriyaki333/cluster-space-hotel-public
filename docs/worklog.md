@@ -774,3 +774,8 @@
 - 2026-12-27 12:51 [予約表 Actions] claude/table-00229-bar: ng(捨てる)・実測 23 分・Actions 39 分・Claude 0 回・docs/debug/pipeline/2026-12-27-5050cac-r110。確かめ: docs/debug/pipeline/2026-12-27-5050cac-r110/judge.txt
 - 2026-12-27 12:53 [色] 食卓のケーキ r110 は Unity の三角形 最大 2.94M→3.09M(+5.1%、01 ロビー)で捨てられた。食卓の分だけ細かさを落とす(lite)ように直して入れ直す(claude/table-00229-bar)。見本の近くの画では夜空のケーキと星の飲み物が食卓に出た(docs/debug/models/1f_table_bar)
 - 2026-12-27 12:59 [色] claude/table-00229-bar: 予約表が足した main の取り込みと、軽い版の直しを合わせた
+- 2026-12-27 12:54 [色] 予約表に食卓のケーキの軽い版を入れ直した
+- 2026-12-27 13:01 [色] ライラックの AI 5 回目: GitHub の機械の python3 が 3.14 で TripoSR の部品が組めず止まった(KeyError '__version__')→ python 3.11 を使う
+- 2026-12-27 13:08 [色] ライラックの AI 6 回目: 検索の言葉を足して候補の並びが変わり、決めた写真が外れて止まった→決めた写真は名前で直接読む
+- 2026-12-27 13:15 [色] ライラックの AI 7 回目: TripoSR で形はできたが、出力のフォルダが無く書き出しで止まった→先にフォルダを作る
+- 2026-12-27 13:25 [予約表 Actions] claude/e2e-1227: 済(採る)・実測 33 分・Actions 62 分・Claude 0 回・docs/debug/pipeline/2026-12-27-bef94be-r112。確かめ: docs/debug/pipeline/2026-12-27-bef94be-r112/judge.txt
