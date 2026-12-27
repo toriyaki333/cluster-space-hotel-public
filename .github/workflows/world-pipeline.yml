@@ -103,5 +103,5 @@ jobs:
           git add "$D" docs/debug/pipeline/runs.log
           git commit -q -m "ワールドの流れ r${{ github.run_number }} の要約($(head -1 "$D/summary.md" | cut -c1-60))" || exit 0
           # 食い違ったら rebase を戻して次の回へ。4 回とも push できなければ失敗にする(selftest 7t)
-          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*3)); done
+          ok=0; for i in 1 2 3 4; do if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*3)); done
           [ "$ok" = 1 ] || { echo "結果を push できなかった(取り込みの食い違い)"; exit 1; }

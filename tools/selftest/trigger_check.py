@@ -41,6 +41,9 @@ for n in sorted(os.listdir(wd)):
     if hit: fire.append(n.replace(".yml", ""))
 want = set()
 for m in re.finditer(r"回す:\s*([^\n]+)", msg): want |= {x.strip() for x in re.split(r"[,、・ ]+", m.group(1)) if x.strip()}
+# 2026-12-27 [2F〜7F]: commit のことばに [skip ci] があれば、GitHub は push で動く workflow を1つも回さない(docs.github.com「Skipping workflow runs」)。
+#   workflow の直し(unity-diag.yml の push の繰り返し)だけで Unity を回さないために使う
+if "[skip ci]" in msg: fire = []
 miss = [w for w in fire if w not in want]
 if miss:
     print("push しない: この push で動き出す Unity の回が commit に書かれていない: " + ", ".join(miss) + "(tools/selftest/trigger_check.py)")

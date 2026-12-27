@@ -672,6 +672,8 @@ chk "エレベーターの扉(1F の 1 番は 7F・7F の 0 番は 1F へ直行)
 
 chk "見本の撮り直しは 01〜25 と 5F/6F(26〜29)を両方入れ替え、片方撮れなければ何も変えない(shoot_refs.sh を偽の node で動かす。r95 で 26・27 が古いまま)" 'sh "$REPO/tools/selftest/shoot_refs_test.sh" "$REPO"'
 chk "予約表の見本の撮り直し(shoot-ref.yml)は shoot_refs.sh を使う" 'grep -q "sh tools/export/shoot_refs.sh" "$REPO/.github/workflows/shoot-ref.yml"'
+chk "stash を作ってすぐ pop で戻しても push の前に止まる(stash_pop_test.sh、2026-12-27 の5回目)" 'sh "$REPO/tools/selftest/stash_pop_test.sh" "$REPO"'
+chk "workflow の取り込んで push の繰り返しは、1回目が断られても bash -e で残りを試す(push_retry_test.sh、2026-12-27 予約表の書き出しが 1 回目で終わった)" 'sh "$REPO/tools/selftest/push_retry_test.sh" "$REPO"'
 echo "8. 後片付け"
 # 2026-12-13 v33: 見本の座標(15.4,-7.2)を ×1.3・z 反転せずに Unity に置いた。床の箱の撮る点は RefPos を通す
 B="$REPO/Assets/SpaceHotel/Editor/SpaceHotelBuilder.cs"
