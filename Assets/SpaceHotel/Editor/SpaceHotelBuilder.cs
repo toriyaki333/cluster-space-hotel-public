@@ -696,6 +696,7 @@ namespace SpaceHotel
             for (int i = 0; i < g.vn; i++) { var w = Fz(M.MultiplyPoint3x4(new Vector3(F(g.pos, i * 3), F(g.pos, i * 3 + 1), F(g.pos, i * 3 + 2)))); if (first) { b = new Bounds(w, Vector3.zero); first = false; } else b.Encapsulate(w); }
             if (first) return false;
             float dg = b.size.magnitude; if (dg < .2f || dg > 300f) return false;
+            if (!HOTEL) return true;   // 2026-12-27 指示 20261227161100260: 歩く範囲(WALKR)と階の高さ(WALKF)は宇宙ホテルの建物の数。新しいワールドは全部の止まった形に当たり判定を付ける(試しの部屋 r134 で当たり判定 0・出る場所の下に床なし)
             float hx = Mathf.Max(0, Mathf.Abs(b.center.x) - b.extents.x), hz = Mathf.Max(0, Mathf.Abs(b.center.z) - b.extents.z);
             if (hx * hx + hz * hz > WALKR * WALKR) return false;
             foreach (var f in WALKF) if (b.min.y < f + 2.2f && b.max.y > f - 2f) return true;
