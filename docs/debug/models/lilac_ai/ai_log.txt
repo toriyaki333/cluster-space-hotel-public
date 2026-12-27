@@ -1,17 +1,33 @@
-画の文: a small bouquet of purple lilac flowers (Syringa vulgaris), dense cone-shaped clusters of tiny four-petal lavender blossoms with a few green heart-shaped leaves, in a small clear glass vase, single object centered, isolated on plain white background, studio product photo, soft even light
-FLUX の受け口: Client.predict() Usage Info
----------------------------
-Named API endpoints: 1
-
- - predict(prompt, seed, randomize_seed, width, height, num_inference_steps, api_name="/infer") -> (result, seed)
-    Parameters:
-     - [Textbox] prompt: str (required)  
-     - [Slider] seed: float (not required, defaults to:   0)  
-     - [Checkbox] randomize_seed: bool (not required, defaults to:   True)  
-     - [Slider] width: float (not required, defaults to:   1024)  
-     - [Slider] height: float (not required, defaults to:   1024)  
-     - [Slider] num_inference_steps: float (not required, defaults to:   4)  
-    Returns:
-     - [Image] result: dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any)) 
-     - [Slider] seed: float (numeric value between 0 and 2147483647) 
-
+候補(CC0・Public domain):
+ - File:Van Gogh - Vase mit Gladiolen und Flieder.jpeg Public domain https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Vase_mit_Gladiolen_und_Flieder.jpeg
+ - File:F286a.jpg Public domain https://commons.wikimedia.org/wiki/File:F286a.jpg
+ - File:Léonie Louppe 1869-1920 Vase of lilacs 73x54cm.jpg Public domain https://commons.wikimedia.org/wiki/File:L%C3%A9onie_Louppe_1869-1920_Vase_of_lilacs_73x54cm.jpg
+ - File:Maria Wiik Lilacs in a vase 1882.jpg Public domain https://commons.wikimedia.org/wiki/File:Maria_Wiik_Lilacs_in_a_vase_1882.jpg
+ - File:Pyotr Konchalovsky Lilac, Crystal Vase and Basket.jpg CC0 https://commons.wikimedia.org/wiki/File:Pyotr_Konchalovsky_Lilac,_Crystal_Vase_and_Basket.jpg
+ - File:Manet, Edouard - Lilacs In A Vase, c.1882.jpg Public domain https://commons.wikimedia.org/wiki/File:Manet,_Edouard_-_Lilacs_In_A_Vase,_c.1882.jpg
+ - File:Lilac bouquet 2015 G1.jpg Public domain https://commons.wikimedia.org/wiki/File:Lilac_bouquet_2015_G1.jpg
+ - File:Peter Faes (1750-1814) - A Marble Vase of Lilac with Other Flowers on a Marble Shelf - B.M.764 - Bowes Museum.jpg Public domain https://commons.wikimedia.org/wiki/File:Peter_Faes_(1750-1814)_-_A_Marble_Vase_of_Lilac_with_Other_Flowers_on_a_Marble_Shelf_-_B.M.764_-_Bowes_Museum.jpg
+ - File:Vase with Lilac by Octav Băncilă.jpg Public domain https://commons.wikimedia.org/wiki/File:Vase_with_Lilac_by_Octav_B%C4%83ncil%C4%83.jpg
+ - File:Lilac bouquet 2017 G1.jpg Public domain https://commons.wikimedia.org/wiki/File:Lilac_bouquet_2017_G1.jpg
+ - File:Édouard Manet - White Lilacs in a Glass Vase.jpg Public domain https://commons.wikimedia.org/wiki/File:%C3%89douard_Manet_-_White_Lilacs_in_a_Glass_Vase.jpg
+ - File:Renoir - vase-of-lilacs-and-roses.jpg!PinterestLarge.jpg Public domain https://commons.wikimedia.org/wiki/File:Renoir_-_vase-of-lilacs-and-roses.jpg!PinterestLarge.jpg
+ - File:Van Gogh - Vase mit Flieder, Margeriten und Anemonen.jpeg Public domain https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Vase_mit_Flieder,_Margeriten_und_Anemonen.jpeg
+ - File:Fragrant lilac by a windowsill (Unsplash).jpg CC0 https://commons.wikimedia.org/wiki/File:Fragrant_lilac_by_a_windowsill_(Unsplash).jpg
+ - File:Czachórski Lady in a lilac dress.jpg Public domain https://commons.wikimedia.org/wiki/File:Czach%C3%B3rski_Lady_in_a_lilac_dress.jpg
+ - File:'Vase of Lilacs, Roses, and Tulips' by Gustave Courbet.JPG Public domain https://commons.wikimedia.org/wiki/File:%27Vase_of_Lilacs,_Roses,_and_Tulips%27_by_Gustave_Courbet.JPG
+ - File:Eugen Schroth - A lobster, bowls of fruit and walnuts and a vase of lilac on a table 1932.jpg Public domain https://commons.wikimedia.org/wiki/File:Eugen_Schroth_-_A_lobster,_bowls_of_fruit_and_walnuts_and_a_vase_of_lilac_on_a_table_1932.jpg
+ - File:Lilacs in Vase.jpg Public domain https://commons.wikimedia.org/wiki/File:Lilacs_in_Vase.jpg
+ - File:Annie L Pressland Lilacs in a bowl still life.jpg Public domain https://commons.wikimedia.org/wiki/File:Annie_L_Pressland_Lilacs_in_a_bowl_still_life.jpg
+ - File:Édouard Manet - Der Fliederstrauß.jpg Public domain https://commons.wikimedia.org/wiki/File:%C3%89douard_Manet_-_Der_Fliederstrau%C3%9F.jpg
+ - File:Lilacs in a Vase by Heinrich Windhausen.jpg Public domain https://commons.wikimedia.org/wiki/File:Lilacs_in_a_Vase_by_Heinrich_Windhausen.jpg
+ - File:Fernanda Frances Arribas, Vase of Lilacs.jpg Public domain https://commons.wikimedia.org/wiki/File:Fernanda_Frances_Arribas,_Vase_of_Lilacs.jpg
+ - File:Édouard Manet - Lilas blanc dans un vase de christal (RW 418).jpg Public domain https://commons.wikimedia.org/wiki/File:%C3%89douard_Manet_-_Lilas_blanc_dans_un_vase_de_christal_(RW_418).jpg
+ - File:Pieter Casteels III - Tulips, poppies, delphiniums, lilac and other flowers in a gilt-mounted ormolu vase on a wooden ledge.jpg Public domain https://commons.wikimedia.org/wiki/File:Pieter_Casteels_III_-_Tulips,_poppies,_delphiniums,_lilac_and_other_flowers_in_a_gilt-mounted_ormolu_vase_on_a_wooden_ledge.jpg
+ - File:Edouard Manet - Vase of White Lilacs and Roses - 1985.R.34 - Dallas Museum of Art.jpg Public domain https://commons.wikimedia.org/wiki/File:Edouard_Manet_-_Vase_of_White_Lilacs_and_Roses_-_1985.R.34_-_Dallas_Museum_of_Art.jpg
+ - File:Gustave Caillebotte - Lilas et pivoines dans deux vases.jpg Public domain https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_Lilas_et_pivoines_dans_deux_vases.jpg
+ - File:Bartholomeus van Winghen - A Vase of Tulips, Peonies, Lilacs, Roses, Jasmine and other Flowers with two Butterflies on a Draped Stone Ledge.jpg Public domain https://commons.wikimedia.org/wiki/File:Bartholomeus_van_Winghen_-_A_Vase_of_Tulips,_Peonies,_Lilacs,_Roses,_Jasmine_and_other_Flowers_with_two_Butterflies_on_a_Draped_Stone_Ledge.jpg
+ - File:Lucas Victor Schaefels - Azaleas, Peonies, Lilac, Iris, Blossom and other Flowers in a Vase.jpg Public domain https://commons.wikimedia.org/wiki/File:Lucas_Victor_Schaefels_-_Azaleas,_Peonies,_Lilac,_Iris,_Blossom_and_other_Flowers_in_a_Vase.jpg
+ - File:Still life with lilacs, a Greek vase and a birds nest on a marble ledge).jpeg Public domain https://commons.wikimedia.org/wiki/File:Still_life_with_lilacs,_a_Greek_vase_and_a_birds_nest_on_a_marble_ledge).jpeg
+ - File:Simon Hardimé - Still life of flowers in a vase resting on a stone ledge.jpg Public domain https://commons.wikimedia.org/wiki/File:Simon_Hardim%C3%A9_-_Still_life_of_flowers_in_a_vase_resting_on_a_stone_ledge.jpg
+ - File:Syreeneitä maljakossa, Painting by an Unknown Artist.jpg Public domain https://commons.wikimedia.org/wiki/File:Syreeneit%C3%A4_maljakossa,_Painting_by_an_Unknown_Artist.jpg
+選んだ写真: File:Van Gogh - Vase mit Gladiolen und Flieder.jpeg ・ Public domain ・作者 <bdi><a href="https://en.wikipedia.org/wiki/en:Vincent_van_Gogh" class="extiw" title="w:en:Vincent van Gogh"><span title ・ https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Vase_mit_Gladiolen_und_Flieder.jpeg
