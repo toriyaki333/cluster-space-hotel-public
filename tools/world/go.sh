@@ -11,6 +11,8 @@ B=$(git -C "$REPO" rev-parse --abbrev-ref HEAD)
 case "$B" in claude/*) ;; *) echo "go しない: 候補は claude/ のブランチから(今は $B)"; exit 1;; esac
 echo "$ST" | grep -qE '^(ref|export|bgm|check|floors|upload)(,(ref|export|bgm|check|floors|upload))*$' || { echo "go しない: 段の書き方が違う($ST)"; exit 1; }
 echo "$PF" | grep -qE '^(windows|mac|ios|android)(,(windows|mac|ios|android))*$' || { echo "go しない: 向けの書き方が違う($PF)"; exit 1; }
+# 候補に main に無い commit が無いと、予約表の pick が「候補の先が main に入り済み」で捨てる(12-27 の1回目の通しで捨てられた)。積む前に止める
+git -C "$REPO" fetch -q origin main && if git -C "$REPO" merge-base --is-ancestor HEAD FETCH_HEAD; then echo "go しない: 候補に main に無い直しが無い(commit してから)"; exit 1; fi
 # 1) 候補を push(自己テストとコンパイルの確かめは push.sh の中)
 sh "$REPO/tools/selftest/push.sh" origin "HEAD:$B" || exit 1
 # 2) main の写しに予約表の行を足して push(作業中の木は触らない)
