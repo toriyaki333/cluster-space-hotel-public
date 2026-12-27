@@ -105,4 +105,4 @@ ng claude/e2e-1227 windows,mac,ios,android ref,export,check,floors # 20261227115
 ng claude/table-00229-bar android ref,export,check,floors # 00229・20261227115600257 1F の食卓にカウンターの夜空のケーキと星の飲み物(光る玉とグラスの代わり)。前の結果: docs/debug/models/1f_table / 捨てる: docs/debug/pipeline/2026-12-27-5050cac-r110/judge.txt・実測 23 分・Actions 39 分
 # 2026-12-27 12:3x [道具] r108(pick で先頭を ng)の後に止まった予約表を動かすための行(Claude は workflow を直に呼べない、403)
 済 claude/e2e-1227 windows,mac,ios,android ref,export,check,floors # 20261227115000256 ボタン1つの通し(見本を撮る→書き出し→4つ向けの組み立てと CCK の検査→見本との比べ→採否。上げない・main に入れない) 試しだけ:20261227115000256 / 試しだけ(指示 20261227115000256、main に入れない・判定は 採る): docs/debug/pipeline/2026-12-27-bef94be-r112・実測 33 分・Actions 62 分
-待ち claude/table-00229-bar android ref,export,check,floors # 00229・20261227115600257 食卓のケーキ(2回目): 食卓の分は細かさを落とした軽い版(r110 は三角形 +5.1% で捨て)
+回し中 claude/table-00229-bar android ref,export,check,floors # 00229・20261227115600257 食卓のケーキ(2回目): 食卓の分は細かさを落とした軽い版(r110 は三角形 +5.1% で捨て)
