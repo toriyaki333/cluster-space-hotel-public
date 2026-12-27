@@ -1,0 +1,5 @@
+日時	回	ブランチ	段の組	段	分	やり直し	候補
+2026-12-27T07:36:34+00:00	52075627458	claude/test-room-1	,ref,export,check,	export	0.5	1	cbe1a1a4ace65de87ac68d994e55a3557887042a
+2026-12-27T07:36:34+00:00	52075627458	claude/test-room-1	,ref,export,check,	judge	0.8	1	cbe1a1a4ace65de87ac68d994e55a3557887042a
+2026-12-27T07:36:34+00:00	52075627458	claude/test-room-1	,ref,export,check,	pick	0.5	1	cbe1a1a4ace65de87ac68d994e55a3557887042a
+2026-12-27T07:36:34+00:00	52075627458	claude/test-room-1	,ref,export,check,	ref	0.5	1	cbe1a1a4ace65de87ac68d994e55a3557887042a

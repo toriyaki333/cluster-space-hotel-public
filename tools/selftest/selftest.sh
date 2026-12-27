@@ -584,6 +584,10 @@ chk "採否: 候補のブランチで撮り直した見本の場所は比べず�
 cat "$W/jr.txt"
 mkdir -p "$W/jr/tools/world" "$W/jr/tools/selftest" && sed 's/os.environ.get("JUDGE_BRANCH", "")/""/' "$REPO/tools/world/judge.py" > "$W/jr/tools/world/judge.py" && cp "$REPO/tools/selftest/judge_refskip.py" "$W/jr/tools/selftest/"
 chk "わざと候補のブランチを見ない judge.py(r116 の形)にすると失敗する" '! python3 "$W/jr/tools/selftest/judge_refskip.py" "$W/jr" > "$W/jr2.txt" 2>&1'
+chk "予約表が呼ぶ workflow の「前の回を止める組」に ref が入っている(r120 で main の回が候補の回を止めた)" 'python3 -I "$REPO/tools/selftest/queue_concurrency.py" "$REPO" > "$W/qc.txt" 2>&1'
+mkdir -p "$W/qc/.github/workflows" && cp "$REPO"/.github/workflows/*.yml "$W/qc/.github/workflows/" && sed -i 's/^concurrency: { group: "shoot-ref-.*/concurrency: { group: shoot-ref, cancel-in-progress: true }/' "$W/qc/.github/workflows/shoot-ref.yml"
+chk "わざと shoot-ref の組の名前から ref を外すと失敗する" '! python3 -I "$REPO/tools/selftest/queue_concurrency.py" "$W/qc" > "$W/qc2.txt" 2>&1'
+
 
 PV="$W/pv"; mkdir -p "$PV/a" "$PV/b"; V='"views": {"01": {"floor": "1F", "name": "x", "shape": 0.9, "color": 5, "light": 0, "cells": 0}}'
 printf '{"ok": true, %s, "cluster": {"windows": {"play_ng": 3}}}' "$V" > "$PV/a/summary.json"; printf '{"ok": true, %s, "cluster": {"windows": {"play_ng": 1}}}' "$V" > "$PV/b/summary.json"

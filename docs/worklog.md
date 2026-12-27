@@ -803,3 +803,10 @@
 - 2026-12-27 16:27 [道具] 総点検の結びつきの関門(inspect_gate.py)は宇宙ホテル(WORLD_ID=space-hotel)の仕上げの直しだけを見る形にした(new_world.sh の始まりの commit が止まった)。確かめ: 試し 2 個 OK
 - 2026-12-27 16:29 [new_world.sh] 新しいワールド「試しの部屋」を始めた(枝 world/test-room、見本は templates/preview の雛形。ここから上はこの枝の元の宇宙ホテルの記録)。確かめ: この枝の自己テスト
 - 2026-12-27 16:30 [道具] 試しの部屋: 奥の小部屋を1つ足す(予約表で 0 から通す試し、指示 20261227161100260)
+- 2026-12-27 16:31 [go.sh] 予約表に claude/test-room-1 を積んだ(ref,export,check・windows): 20261227161100260 新しいワールドの試し: 部屋を1つ足して書き出し→組み立て→採否→world/test-room に取り込む。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 16:36 [予約表 Actions] claude/test-room-1: ng(捨てる)・実測 3 分・Actions 4 分・Claude 0 回・docs/debug/pipeline/2026-12-27-402aad1-r121。確かめ: docs/debug/pipeline/2026-12-27-402aad1-r121/judge.txt
+- 2026-12-27 16:34 [予約表 Actions] claude/view-00224a: ng(捨てる)・実測 11 分・Actions 23 分・Claude 0 回・docs/debug/pipeline/2026-12-27-eb9ae7b-r120。確かめ: docs/debug/pipeline/2026-12-27-eb9ae7b-r120/judge.txt
+- 2026-12-27 16:37 [色] ミス(仕組み): 7F の案 A の r120 は、main への push で動いた shoot-ref・export-scene が予約表の候補の回の同じ段を同じ組の名前(cancel-in-progress)で止めて ng。なぜ: 予約表が呼ぶ workflow の組の名前が main の回と候補の回で同じだった。記録: この行。仕組み: shoot-ref・export-scene・render-bgm の組の名前に inputs.ref を入れ、tools/selftest/queue_concurrency.py が見張る。やり直し: 8 回目を積んだ。確かめ: docs/debug/pipeline/2026-12-27-eb9ae7b-r120/summary.md の「ref 止めた / export 止めた」・queue_concurrency.py ok
+- 2026-12-27 16:39 [予約表/バッチ化] BGM をジムノペディ1番(Commons のパブリックドメインの録音)の bgm_loop.ogg 1347KB にした(render-bgm、指示 20261221141200176)。確かめ: docs/debug/bgm/bgm_loop.ogg.json の seam_jump・edge_rms
+- 2026-12-27 16:39 [道具] 新しいワールドの試し1回目(予約表 r121)の止まり2つを直した: 書き出しは前の書き出しの記録が無いと sed が 2 で終わり段ごと止まった(|| true)・絵の無い見本で cp が止まる所も先に直した、撮り直しは宇宙ホテルだけの 5F・6F を撮ろうとして script.js が無く止まった(雛形の見本では 01〜 だけ撮る)。確かめ: 未確かめ(積み直す)
+- 2026-12-27 16:42 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
