@@ -802,3 +802,4 @@
 - 2026-12-27 16:24 [道具] 新しいワールドの見本の zip を templates/preview から作り直す tools/world/pack_preview.sh(new_world.sh も使う)・作り直し忘れを自己テストで止める(新しいワールドの枝だけ)。確かめ: 未確かめ(試しのワールドで)
 - 2026-12-27 16:27 [道具] 総点検の結びつきの関門(inspect_gate.py)は宇宙ホテル(WORLD_ID=space-hotel)の仕上げの直しだけを見る形にした(new_world.sh の始まりの commit が止まった)。確かめ: 試し 2 個 OK
 - 2026-12-27 16:34 [予約表 Actions] claude/view-00224a: ng(捨てる)・実測 11 分・Actions 23 分・Claude 0 回・docs/debug/pipeline/2026-12-27-eb9ae7b-r120。確かめ: docs/debug/pipeline/2026-12-27-eb9ae7b-r120/judge.txt
+- 2026-12-27 16:37 [色] ミス(仕組み): 7F の案 A の r120 は、main への push で動いた shoot-ref・export-scene が予約表の候補の回の同じ段を同じ組の名前(cancel-in-progress)で止めて ng。なぜ: 予約表が呼ぶ workflow の組の名前が main の回と候補の回で同じだった。記録: この行。仕組み: shoot-ref・export-scene・render-bgm の組の名前に inputs.ref を入れ、tools/selftest/queue_concurrency.py が見張る。やり直し: 8 回目を積んだ。確かめ: docs/debug/pipeline/2026-12-27-eb9ae7b-r120/summary.md の「ref 止めた / export 止めた」・queue_concurrency.py ok
