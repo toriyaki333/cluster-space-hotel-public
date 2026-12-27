@@ -874,3 +874,5 @@
 - 2026-12-27 20:12 [go.sh] 予約表に claude/tool-newworld-2 を積んだ(check,floors・windows): 20261227161100260 道具の直し(宇宙ホテルの見た目は変えない): 新しいワールドは全部の止まった形に当たり判定を付ける(3回目) 見直し: r135・r137 は取り込み前の自己テストの段が、裏で回した RTK の試しの誤りで落ちた。RTK の試しは元の順番に戻した。確かめ: 未確かめ(予約表の結果待ち)
 - 2026-12-27 20:25 [予約表 Actions] claude/tool-newworld-2: 済(採る)・実測 9 分・Actions 20 分・Claude 0 回・docs/debug/pipeline/2026-12-27-d98bb93-r139。確かめ: docs/debug/pipeline/2026-12-27-d98bb93-r139/judge.txt
 - 2026-12-27 20:34 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
+- 2026-12-27 20:30 [道具] 試しの部屋の8回目(r140)が world/test-room に取り込まれた(撮り直し→書き出し→組み立て→CCK→採否→取り込み、9 分・Actions 11 分)。当たり判定の直しも宇宙ホテルの 25 か所で形・色の差 0 のまま main に入った(r139)。まだ出る場所が「床なし」なので、cluster の確かめの報告に組み立ての当たり判定の数と出る場所の真下に当たる物を出す(SpaceHotelCluster.cs)。確かめ: docs/debug/pipeline/2026-12-27-16d78c4-r140(world/test-room の要約)・docs/debug/pipeline/2026-12-27-d98bb93-r139(main)・コンパイル OK
+- 2026-12-27 20:37 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
