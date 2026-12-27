@@ -729,6 +729,7 @@ namespace SpaceHotel
                 //   当たり判定の形は片面だけ(表の向き)にしていた。Unity の当たり判定の問い合わせは裏の面を通り抜ける(Physics.queriesHitBackfaces の既定は false)ので、
                 //   建物の中から外へ出られた(⑦ 157)。見本の面の向き(0=表・1=裏・2=両面)どおりに、裏・両面の物は裏返した面も入れる(AddMesh の写しと同じ)
                 var mm = MatOf(d); int sd = mm == null ? 0 : mm.side;
+                if (!HOTEL) sd = 2;   // 2026-12-27 指示 20261227161100260: 新しいワールドは当たり判定を両面に(試しの部屋 r142: 内側から見る部屋の箱の床に、出る場所の真上から下へ当てても何も当たらなかった)
                 for (int pass = 0; pass < 2; pass++)
                 {
                     bool back = pass == 1; if ((sd == 0 && back) || (sd == 1 && !back)) continue;
