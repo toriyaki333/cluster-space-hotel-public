@@ -841,3 +841,4 @@
 - 2026-12-27 18:06 [道具] 試しの部屋: 上げる印 upload.env を空から(宇宙ホテルのワールドの VENUE・GROUP・指示の行を外した。new_world.sh と同じ形)
 - 2026-12-27 18:17 [道具] 予約表の列をワールド(枝)ごとに分けた: 新しいワールドの回(r131)が宇宙ホテルの回の後ろで 15 分以上待った。main の組の名前は world-pipeline のまま(切り替えの間に宇宙ホテルの回が2つ同時に回らない)、ほかの枝は world-pipeline-<枝>。Unity は unity-diag・unity-floors の組が1つずつ回す。自己テストの見張りも直した。確かめ: 試しの部屋で
 - 2026-12-27 18:18 [道具] world/test-room に main の道具の直しを取り込んだ(tools/world/sync_world.sh、ワールドの中身は枝のまま)
+- 2026-12-27 18:23 [予約表 Actions] claude/test-room-1: ng(捨てる)・実測 3 分・Actions 5 分・Claude 0 回・docs/debug/pipeline/2026-12-27-db5e491-r133。確かめ: docs/debug/pipeline/2026-12-27-db5e491-r133/judge.txt
