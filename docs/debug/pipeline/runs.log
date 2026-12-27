@@ -129,3 +129,4 @@
 2026-12-27 13:25(JST) 戻した (main に入れていない: 済) → docs/debug/pipeline/2026-12-27-bef94be-r112
 2026-12-27 13:46(JST) world-pipeline r114 38786d1 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-27-38786d1-r114
 2026-12-27 14:23(JST) world-pipeline r115 3df7ebe 結果=ok 見る所=0 → docs/debug/pipeline/2026-12-27-3df7ebe-r115
+2026-12-27 14:24(JST) 戻した (main に入れていない: ng) → docs/debug/pipeline/2026-12-27-3df7ebe-r115
