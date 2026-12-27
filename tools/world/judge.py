@@ -120,6 +120,18 @@ for k, v in cv.items():
 for g, (n, s, col) in G.items():
     if s / n < -SHAPE_AVG: why.append(f"{g} の形の平均 {s/n:+.3f}")
     if col / n > COLOR_AVG: why.append(f"{g} の色の差の平均 {col/n:+.2f}")
+# 2026-12-27 指示 20261227161100260: 候補の commit に「道具の直し(宇宙ホテルの見た目は変えない)」があれば(inspect_gate.py が main へ直に送らせない)、
+#   見た目が変わらないことをここで確かめる: 比べた全部の場所で 形の差 0.003・色の差 0.15 まで(値の出どころ: 同じ見本・同じ組み立ての回どうしの揺れの見当。広すぎれば下げる)
+SAME = "道具の直し(宇宙ホテルの見た目は変えない)"
+JB = os.environ.get("JUDGE_BRANCH", ""); JBASE = os.environ.get("BASE", "main")
+if re.fullmatch(r"[\w./-]+", JB) and re.fullmatch(r"[\w./-]+", JBASE):
+    lr = subprocess.run(["git", "-C", R, "log", "--format=%B", f"origin/{JBASE}..origin/{JB}"], capture_output=True, text=True); lg = lr.stdout
+    if lr.returncode != 0: why.append(f"候補の commit(origin/{JBASE}..origin/{JB})を読めず、「{SAME}」の確かめができない")
+    if SAME in lg:
+        if NOV or not G: why.append(f"「{SAME}」の候補は比べの段(floors)で確かめる(比べた場所が無い)")
+        for k, v in cv.items():
+            b = bv.get(k)
+            if b and (abs(v["shape"] - b["shape"]) > .003 or abs(v["color"] - b["color"]) > .15): why.append(f"「{SAME}」なのに {k} {v['name']} が変わった: 形 {b['shape']}→{v['shape']}・色の差 {b['color']}→{v['color']}")
 print("捨てる" if why else "採る")
 print("比べた相手: " + (bp if base else "なし") + " / " + "・".join(f"{g} {n}か所 形{s/n:+.3f} 色{col/n:+.2f}" for g, (n, s, col) in G.items()))
 for w in why: print("- " + w)
