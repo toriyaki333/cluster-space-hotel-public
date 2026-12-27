@@ -4,6 +4,9 @@
 D="$(cd "$(dirname "$0")" && pwd)"; F=0
 export PATH="$HOME/.local/bin:$PATH"
 T=$(mktemp -d); export HOME="$T/home"; mkdir -p "$HOME"
+# 2026-12-27 ミス: 自己テストでこの試しを裏で先に回したら、GitHub の機械(RTK が入っていない)で落ちた。前は自己テストの途中で RTK を入れた後に回っていて、
+#   その順番に寄りかかっていた。試しは自分で RTK をそろえる(無ければ公式の入れ方で入れ、入らなければ失敗)
+command -v rtk > /dev/null 2>&1 || { sh "$D/install.sh" > /dev/null 2>&1; export PATH="$PATH:$HOME/.local/bin"; }; command -v rtk > /dev/null 2>&1 || { echo "NG   RTK が無く、入れられない"; exit 1; }
 js() { python3 -c 'import json,sys;print(json.dumps({"tool_name":"Bash","tool_input":{"command":sys.argv[1]}}))' "$1"; }
 ck() { if [ "$1" = "$2" ]; then echo "OK   $3"; else echo "NG   期待[$1] 実際[$2] $3"; F=1; fi; }
 t() { js "$2" | sh "$D/hook.sh" > /dev/null 2>&1; ck "$1" $? "$1: $2"; }
