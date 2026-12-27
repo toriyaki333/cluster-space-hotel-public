@@ -28,10 +28,9 @@ const tables=await pg.evaluate(TS=>{const S=window.__S,T=S.THREE;S.scene.updateM
   S.scene.traverse(m=>{if(!m.isMesh||!m.visible)return;const g=m.geometry,p=new T.Vector3();m.getWorldPosition(p);if(p.y<TS.floorY+.7||p.y>TS.floorY+1)return;
     if(g.type==='SphereGeometry'&&Math.abs(g.parameters.radius-.06)<.003)balls.push({m,p});
     if(g.type==='CylinderGeometry'&&Math.abs(g.parameters.radiusTop-.05)<.003&&Math.abs(g.parameters.radiusBottom-.03)<.003&&Math.abs(g.parameters.height-.16)<.003)glasses.push({m,p})});
-  const out=balls.map(bl=>({bl,gl:glasses.filter(x=>Math.hypot(x.p.x-bl.p.x,x.p.z-bl.p.z)<.7)}));window.__TB=out;
+  const out=balls.map(bl=>({bl,gl:glasses.filter(x=>Math.hypot(x.p.x-bl.p.x,x.p.z-bl.p.z)<.7)})).filter(t=>t.gl.length===3);window.__TB=out;   // 食卓はグラスが 3 つの玉だけ(r1: 光る玉 r .06 は食卓の外にも 6 つあった)
   return out.map(t=>({c:[t.bl.p.x,t.bl.p.y,t.bl.p.z],g:t.gl.map(x=>[x.p.x,x.p.y,x.p.z])}))},TS);
-const bad=tables.filter(t=>t.g.length!==3);
-if(tables.length!==TS.expect||bad.length)throw new Error(`食卓 ${tables.length} 卓(決めた数 ${TS.expect})・グラスが 3 つでない卓 ${bad.length}`);
+if(tables.length!==TS.expect)throw new Error(`食卓(グラス 3 つの光る玉) ${tables.length} 卓(決めた数 ${TS.expect})`);
 const top=t=>[t.c[0],t.c[1]-.1,t.c[2]];   // 天板の上の面: 玉の真ん中(.86)から .1 下(.76)
 await go(TS.view);const before=await shot('00_前_近く.jpg',{p:top(tables[0]),dist:TS.near||1.6,up:TS.up||.7});await go(TS.view);await shot('00_前_場所.jpg');
 const oldTri=await pg.evaluate(()=>{let t=0;for(const x of window.__TB)for(const m of [x.bl.m,...x.gl.map(g=>g.m)]){const g=m.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3}return Math.round(t)});
