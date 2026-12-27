@@ -854,3 +854,4 @@
 - 2026-12-27 21:39 [new_world.sh] 新しいワールド「小さなラウンジ(試し)」を始めた(枝 world/mini-lounge、見本は templates/preview の雛形。ここから上はこの枝の元の宇宙ホテルの記録)。確かめ: この枝の自己テスト
 - 2026-12-27 21:41 [道具] 小さなラウンジ: 1枚の説明(2部屋・置く物 8・視点 3)を書いて見本を作った(pack_preview.sh)。予約表で4つの向けまで通す(⑤ の通しの試し)
 - 2026-12-27 21:42 [go.sh] 予約表に claude/mini-lounge-1 を積んだ(ref,export,check・windows,mac,ios,android): 20261227161100260 小さなラウンジ(⑤ 0 から上げる手前までの通し): 1枚の説明から見本→撮り直し→書き出し→4つの向けの組み立てと CCK→採否→取り込み。確かめ: 未確かめ(予約表の結果待ち)
+- 2026-12-27 22:00 [予約表 Actions] claude/mini-lounge-1: 済(採る)・実測 14 分・Actions 19 分・Claude 0 回・docs/debug/pipeline/2026-12-27-1c952eb-r147。確かめ: docs/debug/pipeline/2026-12-27-1c952eb-r147/judge.txt
